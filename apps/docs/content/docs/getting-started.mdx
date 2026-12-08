@@ -1,0 +1,34 @@
+---
+title: 快速开始
+description: 在新项目中安装并配置 @palmpay/ui。
+---
+
+## 1. 安装依赖
+
+```bash
+pnpm add @palmpay/ui
+```
+
+## 2. 引入设计 Token
+
+在你的全局样式文件（如 `globals.css`）中引入 Tailwind CSS v4 与 PalmPay Tokens，并声明 `@source` 以扫描组件库样式：
+
+```css
+@import "tailwindcss";
+@import "@palmpay/ui/tokens.css";
+@source "../node_modules/@palmpay/ui/dist";
+```
+
+## 3. 使用组件
+
+```tsx
+import { Button, ConfigProvider, zhCN } from "@palmpay/ui";
+
+export function App() {
+  return (
+    <ConfigProvider locale={zhCN} density="default">
+      <Button variant="primary">确认提交</Button>
+    </ConfigProvider>
+  );
+}
+```

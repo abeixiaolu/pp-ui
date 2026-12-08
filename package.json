@@ -1,0 +1,14 @@
+{
+  "name": "pp-ui-monorepo",
+  "private": true,
+  "packageManager": "pnpm@12.18.0",
+  "scripts": {
+    "dev": "pnpm --filter @palmpay/ui dev & pnpm --filter docs dev",
+    "dev:docs": "pnpm --filter docs dev",
+    "build": "pnpm --filter @palmpay/ui build && pnpm --filter docs build",
+    "build:ui": "pnpm --filter @palmpay/ui build",
+    "build:docs": "pnpm --filter docs build",
+    "test": "pnpm --filter @palmpay/ui test",
+    "typecheck": "pnpm -r typecheck"
+  }
+}

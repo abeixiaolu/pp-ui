@@ -1,0 +1,34 @@
+---
+title: Getting Started
+description: Install and configure @palmpay/ui in your React project.
+---
+
+## 1. Install
+
+```bash
+pnpm add @palmpay/ui
+```
+
+## 2. Import Design Tokens
+
+In your root stylesheet (e.g. `globals.css`), import Tailwind CSS v4 and PalmPay tokens, and register `@source`:
+
+```css
+@import "tailwindcss";
+@import "@palmpay/ui/tokens.css";
+@source "../node_modules/@palmpay/ui/dist";
+```
+
+## 3. Usage
+
+```tsx
+import { Button, ConfigProvider, enUS } from "@palmpay/ui";
+
+export function App() {
+  return (
+    <ConfigProvider locale={enUS} density="default">
+      <Button variant="primary">Submit</Button>
+    </ConfigProvider>
+  );
+}
+```

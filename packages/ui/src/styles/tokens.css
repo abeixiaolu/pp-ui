@@ -1,0 +1,157 @@
+/* ============================================================================
+   PalmPay UI Design Tokens (Light + OneloopInfra Dark)
+   ============================================================================ */
+
+:root {
+  color-scheme: light dark;
+  --pp-accent: #6a35ff;
+}
+
+:root,
+.light,
+.dark {
+  /* Brand / Primary */
+  --pp-primary: var(--pp-accent, #6a35ff);
+  --pp-primary-hover: light-dark(
+    color-mix(in oklab, var(--pp-primary) 78%, white),
+    color-mix(in oklab, var(--pp-primary) 82%, black)
+  );
+  --pp-primary-active: light-dark(
+    color-mix(in oklab, var(--pp-primary) 72%, black),
+    color-mix(in oklab, var(--pp-primary) 68%, black)
+  );
+  --pp-primary-bg: color-mix(
+    in oklab,
+    var(--pp-primary) 14%,
+    var(--pp-bg-container, #ffffff)
+  );
+  --pp-text-on-primary: #ffffff;
+
+  /* Text */
+  --pp-text-main: light-dark(#1d2129, #f5f4f7);
+  --pp-text-normal: light-dark(#4e5969, #c7c5ce);
+  --pp-text-assist: light-dark(#86909c, #aaa8b2);
+  --pp-text-disable: light-dark(#c9cdd4, #7f7d88);
+  --pp-text-white: light-dark(#ffffff, #17171b);
+
+  /* Border */
+  --pp-border-main: light-dark(#86909c, #5d5b67);
+  --pp-border-normal: light-dark(#cfd5de, #45444d);
+  --pp-border-disable: light-dark(#e5e6eb, #34333a);
+
+  /* Fill */
+  --pp-fill-active: light-dark(#cfd5de, #35353b);
+  --pp-fill-hover: light-dark(#e5e6eb, #2e2e35);
+  --pp-fill-normal: light-dark(#f2f3f7, #27272c);
+  --pp-fill-disable: light-dark(#f7f8fa, #25252a);
+
+  /* Background */
+  --pp-bg-layout: light-dark(#f6f6f9, #09090b);
+  --pp-bg-container: light-dark(#ffffff, #1c1c20);
+  --pp-bg-elevated: light-dark(#ffffff, #1c1c20);
+  --pp-bg-spotlight: light-dark(#1d2129e5, #2f2f2f);
+  --pp-bg-mask: #00000099;
+
+  /* Status */
+  --pp-success: light-dark(#1bc286, #18cc8d);
+  --pp-success-bg: light-dark(#e4f7f0, #183b31);
+  --pp-warning: light-dark(#ff8107, #e69500);
+  --pp-warning-bg: light-dark(#fff4e5, #49371c);
+  --pp-error: light-dark(#ff4d4f, #f93636);
+  --pp-error-bg: light-dark(#fff0f0, #48252b);
+  --pp-info: light-dark(#2d7ffb, #3988ff);
+  --pp-info-bg: light-dark(#edf3ff, #25334c);
+
+  /* Link & Divider & Icon */
+  --pp-link: light-dark(#3c4abc, #667bdc);
+  --pp-link-hover: light-dark(#8997d6, #8aa0f2);
+  --pp-link-active: light-dark(#293296, #313ba6);
+  --pp-separate-line: light-dark(#e5e6eb, #34333a);
+  --pp-icon: light-dark(#718096, #aaa8b2);
+
+  /* Focus ring */
+  --pp-focus-ring: var(--pp-primary);
+
+  /* Type scale */
+  --pp-fs-title: 16px;
+  --pp-lh-title: 22px;
+  --pp-fs-subtitle: 14px;
+  --pp-lh-subtitle: 20px;
+  --pp-fs-body-compact: 12px;
+  --pp-lh-body-compact: 18px;
+
+  /* Z-index ladder */
+  --pp-z-sticky: 30;
+  --pp-z-overlay: 40;
+  --pp-z-modal: 50;
+  --pp-z-popover: 60;
+  --pp-z-tooltip: 70;
+}
+
+.light {
+  color-scheme: light;
+}
+
+.dark {
+  color-scheme: dark;
+}
+
+@theme inline {
+  --color-primary: var(--pp-primary);
+  --color-primary-hover: var(--pp-primary-hover);
+  --color-primary-active: var(--pp-primary-active);
+  --color-primary-bg: var(--pp-primary-bg);
+  --color-on-primary: var(--pp-text-on-primary);
+
+  --color-main: var(--pp-text-main);
+  --color-normal: var(--pp-text-normal);
+  --color-assist: var(--pp-text-assist);
+  --color-disable: var(--pp-text-disable);
+  --color-inverse: var(--pp-text-white);
+
+  --color-edge: var(--pp-border-main);
+  --color-edge-normal: var(--pp-border-normal);
+  --color-edge-disable: var(--pp-border-disable);
+
+  --color-fill-active: var(--pp-fill-active);
+  --color-fill-hover: var(--pp-fill-hover);
+  --color-fill-normal: var(--pp-fill-normal);
+  --color-fill-disable: var(--pp-fill-disable);
+
+  --color-layout: var(--pp-bg-layout);
+  --color-container: var(--pp-bg-container);
+  --color-elevated: var(--pp-bg-elevated);
+
+  --color-success: var(--pp-success);
+  --color-success-bg: var(--pp-success-bg);
+  --color-warning: var(--pp-warning);
+  --color-warning-bg: var(--pp-warning-bg);
+  --color-error: var(--pp-error);
+  --color-error-bg: var(--pp-error-bg);
+  --color-info: var(--pp-info);
+  --color-info-bg: var(--pp-info-bg);
+
+  --color-link: var(--pp-link);
+  --color-link-hover: var(--pp-link-hover);
+  --color-link-active: var(--pp-link-active);
+  --color-separate-line: var(--pp-separate-line);
+  --color-icon: var(--pp-icon);
+}
+
+@keyframes pp-spinner-turn {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes pp-spinner-breathe {
+  0%,
+  100% {
+    stroke-dasharray: 0.01 49.99;
+    stroke-dashoffset: -25;
+  }
+  50% {
+    stroke-dasharray: 26 24;
+    stroke-dashoffset: -12;
+  }
+}
