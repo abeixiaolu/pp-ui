@@ -9,33 +9,11 @@ Seven semantic variants establish visual hierarchy across actions:
 
 <ButtonVariantsDemo />
 
-```tsx
-import { Button } from "@palmpay/ui";
-
-<Button variant="primary">Primary</Button>
-<Button variant="secondary">Secondary</Button>
-<Button variant="dashed">Dashed</Button>
-<Button variant="filled">Filled</Button>
-<Button variant="text">Text</Button>
-<Button variant="link">Link</Button>
-<Button variant="destructive">Destructive</Button>
-```
-
 ## Sizes & Icon Buttons
 
 Four height tiers (`xl`, `lg`, `md`, `sm`) plus square `icon-*` presets:
 
 <ButtonSizesDemo />
-
-```tsx
-<Button size="xl">XL</Button>
-<Button size="lg">Large</Button>
-<Button size="md">Medium</Button>
-<Button size="sm">Small</Button>
-<Button size="icon-md" variant="secondary" aria-label="Search">
-  <Search />
-</Button>
-```
 
 ## With Icons
 
@@ -43,22 +21,11 @@ Use `leadingIcon` and `trailingIcon` slots; horizontal padding adjusts automatic
 
 <ButtonIconsDemo />
 
-```tsx
-<Button leadingIcon={<Plus />}>New Order</Button>
-<Button variant="secondary" trailingIcon={<ArrowRight />}>Next</Button>
-<Button variant="destructive" leadingIcon={<Trash2 />}>Delete</Button>
-```
-
 ## Loading & Disabled
 
 `loading` preserves button width to avoid layout shift, blocks clicks, and sets `aria-busy="true"`:
 
 <ButtonLoadingDemo />
-
-```tsx
-<Button loading>Loading</Button>
-<Button disabled>Disabled</Button>
-```
 
 ## Global Compact Density
 
@@ -66,21 +33,9 @@ When `size` is omitted, `Button` inherits `density` from `ConfigProvider`:
 
 <ButtonDensityDemo />
 
-```tsx
-<ConfigProvider density="compact">
-  <Button>Compact Primary</Button>
-</ConfigProvider>
-```
-
 ## API Reference
 
-| Prop | Type | Default | Description |
-| --- | --- | --- | --- |
-| `variant` | `"primary" \| "secondary" \| "dashed" \| "filled" \| "text" \| "link" \| "destructive"` | `"primary"` | Visual hierarchy variant |
-| `size` | `"xl" \| "lg" \| "md" \| "sm" \| "icon-xl" \| "icon-lg" \| "icon-md" \| "icon-sm"` | `"md"` | Size preset; follows `ConfigProvider.density` when omitted |
-| `loading` | `boolean` | `false` | Displays a centered spinner and blocks clicks |
-| `leadingIcon` | `ReactNode` | — | Icon rendered before the label |
-| `trailingIcon` | `ReactNode` | — | Icon rendered after the label |
-| `active` | `boolean` | `false` | Forces pressed/engaged state |
-| `render` | `ReactElement \| ((props) => ReactElement)` | — | Base UI polymorphic render prop (e.g. `<a>` or `<Link>`) |
-| `disabled` | `boolean` | `false` | Disables the button |
+<AutoTypeTable
+  path="../../packages/ui/src/components/button/button.tsx"
+  name="ButtonProps"
+/>

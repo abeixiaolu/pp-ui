@@ -11,12 +11,11 @@ pnpm add @palmpay/ui
 
 ## 2. 引入设计 Token
 
-在你的全局样式文件（如 `globals.css`）中引入 Tailwind CSS v4 与 PalmPay Tokens，并声明 `@source` 以扫描组件库样式：
+在你的全局样式文件（如 `globals.css`）中引入 Tailwind CSS v4 与 PalmPay Tokens（已内置 `@source` 扫描规则，无需额外配置）：
 
 ```css
 @import "tailwindcss";
 @import "@palmpay/ui/tokens.css";
-@source "../node_modules/@palmpay/ui/dist";
 ```
 
 ## 3. 使用组件

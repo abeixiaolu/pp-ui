@@ -11,12 +11,11 @@ pnpm add @palmpay/ui
 
 ## 2. Import Design Tokens
 
-In your root stylesheet (e.g. `globals.css`), import Tailwind CSS v4 and PalmPay tokens, and register `@source`:
+In your root stylesheet (e.g. `globals.css`), import Tailwind CSS v4 and PalmPay tokens (`@source` is already bundled inside `tokens.css`, so no extra Tailwind configuration is required):
 
 ```css
 @import "tailwindcss";
 @import "@palmpay/ui/tokens.css";
-@source "../node_modules/@palmpay/ui/dist";
 ```
 
 ## 3. Usage

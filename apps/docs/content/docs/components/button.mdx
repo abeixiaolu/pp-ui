@@ -9,33 +9,11 @@ description: 触发即时操作的基础按钮组件，基于 Base UI Button 构
 
 <ButtonVariantsDemo />
 
-```tsx
-import { Button } from "@palmpay/ui";
-
-<Button variant="primary">Primary</Button>
-<Button variant="secondary">Secondary</Button>
-<Button variant="dashed">Dashed</Button>
-<Button variant="filled">Filled</Button>
-<Button variant="text">Text</Button>
-<Button variant="link">Link</Button>
-<Button variant="destructive">Destructive</Button>
-```
-
 ## 尺寸与图标按钮
 
 支持 `xl` / `lg` / `md` / `sm` 四档标准高度，以及对应的方形图标按钮 `icon-*`：
 
 <ButtonSizesDemo />
-
-```tsx
-<Button size="xl">XL</Button>
-<Button size="lg">Large</Button>
-<Button size="md">Medium</Button>
-<Button size="sm">Small</Button>
-<Button size="icon-md" variant="secondary" aria-label="Search">
-  <Search />
-</Button>
-```
 
 ## 带图标按钮
 
@@ -43,22 +21,11 @@ import { Button } from "@palmpay/ui";
 
 <ButtonIconsDemo />
 
-```tsx
-<Button leadingIcon={<Plus />}>新建订单</Button>
-<Button variant="secondary" trailingIcon={<ArrowRight />}>下一步</Button>
-<Button variant="destructive" leadingIcon={<Trash2 />}>删除</Button>
-```
-
 ## 加载与禁用状态
 
 `loading` 状态会保留按钮原始宽度避免抖动，同时阻止重复点击并设置 `aria-busy="true"`：
 
 <ButtonLoadingDemo />
-
-```tsx
-<Button loading>Loading</Button>
-<Button disabled>Disabled</Button>
-```
 
 ## 响应全局紧凑密度
 
@@ -66,21 +33,9 @@ import { Button } from "@palmpay/ui";
 
 <ButtonDensityDemo />
 
-```tsx
-<ConfigProvider density="compact">
-  <Button>Compact Primary</Button>
-</ConfigProvider>
-```
-
 ## API 参考
 
-| 属性 | 类型 | 默认值 | 说明 |
-| --- | --- | --- | --- |
-| `variant` | `"primary" \| "secondary" \| "dashed" \| "filled" \| "text" \| "link" \| "destructive"` | `"primary"` | 按钮视觉变体 |
-| `size` | `"xl" \| "lg" \| "md" \| "sm" \| "icon-xl" \| "icon-lg" \| "icon-md" \| "icon-sm"` | `"md"` | 按钮尺寸，未传时跟随 `ConfigProvider.density` |
-| `loading` | `boolean` | `false` | 加载态，显示居中加载动画并阻止点击 |
-| `leadingIcon` | `ReactNode` | — | 前置图标 |
-| `trailingIcon` | `ReactNode` | — | 后置图标 |
-| `active` | `boolean` | `false` | 强制保持按下/激活态（如绑定弹层打开时） |
-| `render` | `ReactElement \| ((props) => ReactElement)` | — | Base UI 原生多态渲染（如渲染为 `<a>` 或 `<Link>`） |
-| `disabled` | `boolean` | `false` | 禁用按钮 |
+<AutoTypeTable
+  path="../../packages/ui/src/components/button/button.tsx"
+  name="ButtonProps"
+/>

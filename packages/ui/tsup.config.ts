@@ -1,4 +1,4 @@
-import { copyFileSync, mkdirSync } from "node:fs";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { defineConfig } from "tsup";
 
 export default defineConfig({
@@ -13,6 +13,7 @@ export default defineConfig({
   },
   onSuccess: async () => {
     mkdirSync("dist", { recursive: true });
-    copyFileSync("src/styles/tokens.css", "dist/tokens.css");
+    const tokensCss = readFileSync("src/styles/tokens.css", "utf8");
+    writeFileSync("dist/tokens.css", `@source "./";\n\n${tokensCss}`, "utf8");
   },
 });

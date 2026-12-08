@@ -1,0 +1,20 @@
+---
+title: Colors & Tokens
+description: Semantic color palette, light/dark CSS variables, and Tailwind CSS v4 token mappings in PalmPay UI.
+---
+
+## Semantic Palette
+
+All design tokens ship inside `@palmpay/ui/tokens.css` and use native CSS `light-dark()` to adapt seamlessly between Light and Dark (OneloopInfra Dark) modes without scattering `dark:` classes across components.
+
+<TokenSwatches locale="en" />
+
+## Customizing Brand Accent
+
+Override `--pp-accent` to re-theme the entire component library. Hover (`--pp-primary-hover`), active (`--pp-primary-active`), and tinted surface (`--pp-primary-bg`) tokens are derived automatically via `color-mix()`:
+
+```css
+:root {
+  --pp-accent: #1bc286;
+}
+```

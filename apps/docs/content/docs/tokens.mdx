@@ -1,0 +1,20 @@
+---
+title: 色彩与设计 Token
+description: PalmPay UI 的语义化颜色、明暗主题变量与 Tailwind CSS v4 映射规范。
+---
+
+## 语义色板
+
+所有设计变量均内置于 `@palmpay/ui/tokens.css`，基于原生 CSS `light-dark()` 实现亮色与暗色（OneloopInfra Dark）实时切换，无需在组件中重复编写 `dark:` 类名。
+
+<TokenSwatches locale="zh" />
+
+## 自定义品牌主题色
+
+通过覆写 `--pp-accent` 即可一键替换整套组件库的品牌主色，悬浮态（`--pp-primary-hover`）、按压态（`--pp-primary-active`）与浅底色（`--pp-primary-bg`）都会通过 `color-mix()` 自动派生：
+
+```css
+:root {
+  --pp-accent: #1bc286;
+}
+```

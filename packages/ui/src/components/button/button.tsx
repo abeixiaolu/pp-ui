@@ -78,17 +78,29 @@ export interface ButtonProps
   extends Omit<BaseButton.Props, "className"> {
   /** Additional CSS classes merged onto the root element. */
   className?: string;
-  /** Visual hierarchy of the button. Defaults to `"primary"`. */
+  /**
+   * Visual hierarchy of the button.
+   * @default "primary"
+   */
   variant?: ButtonVariant;
-  /** Button height & padding preset. Follows `ConfigProvider` density when omitted. */
+  /**
+   * Button height & padding preset. Follows `ConfigProvider` density when omitted.
+   * @default "md"
+   */
   size?: ButtonSize;
-  /** Shows a centered spinner while keeping button width stable and blocking clicks. */
+  /**
+   * Shows a centered spinner while keeping button width stable and blocking clicks.
+   * @default false
+   */
   loading?: boolean;
   /** Icon rendered before the label. */
   leadingIcon?: ReactNode;
   /** Icon rendered after the label. */
   trailingIcon?: ReactNode;
-  /** Forces the pressed/engaged visual state (e.g. while an attached popover is open). */
+  /**
+   * Forces the pressed/engaged visual state (e.g. while an attached popover is open).
+   * @default false
+   */
   active?: boolean;
 }
 

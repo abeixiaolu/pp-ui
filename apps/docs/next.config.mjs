@@ -6,6 +6,7 @@ const withMDX = createMDX();
 const config = {
   reactStrictMode: true,
   transpilePackages: ["@palmpay/ui"],
+  serverExternalPackages: ["typescript"],
 };
 
 export default withMDX(config);

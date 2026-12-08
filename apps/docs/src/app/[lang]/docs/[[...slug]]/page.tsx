@@ -1,4 +1,6 @@
+import type { ComponentProps } from "react";
 import { notFound } from "next/navigation";
+import { AutoTypeTable } from "fumadocs-typescript/ui";
 import defaultMdxComponents from "fumadocs-ui/mdx";
 import {
   DocsBody,
@@ -8,7 +10,9 @@ import {
 } from "fumadocs-ui/page";
 import { DemoBox } from "@/components/demo-box";
 import * as buttonDemos from "@/components/demos/button-demos";
+import { TokenSwatches } from "@/components/demos/token-swatches";
 import { source } from "@/lib/source";
+import { typeGenerator } from "@/lib/type-generator";
 
 export default async function Page({
   params,
@@ -30,7 +34,11 @@ export default async function Page({
           components={{
             ...defaultMdxComponents,
             DemoBox,
+            TokenSwatches,
             ...buttonDemos,
+            AutoTypeTable: (
+              props: Omit<ComponentProps<typeof AutoTypeTable>, "generator">
+            ) => <AutoTypeTable {...props} generator={typeGenerator} />,
           }}
         />
       </DocsBody>
