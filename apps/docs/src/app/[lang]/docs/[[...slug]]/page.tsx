@@ -5,6 +5,7 @@ import defaultMdxComponents from "fumadocs-ui/mdx";
 import { DocsBody, DocsDescription, DocsPage, DocsTitle } from "fumadocs-ui/page";
 import { DemoBox } from "@/components/demo-box";
 import * as buttonDemos from "@/components/demos/button-demos";
+import { ThemeShowcase } from "@/components/demos/theme-demos";
 import { TokenSwatches } from "@/components/demos/token-swatches";
 import { source } from "@/lib/source";
 import { typeGenerator } from "@/lib/type-generator";
@@ -33,6 +34,7 @@ export default async function Page({
           components={{
             ...defaultMdxComponents,
             DemoBox,
+            ThemeShowcase,
             TokenSwatches,
             ...buttonDemos,
             AutoTypeTable: DocsAutoTypeTable,
@@ -57,7 +59,7 @@ export async function generateMetadata({
   if (!page) notFound();
 
   return {
-    title: `${page.data.title} — PalmPay UI`,
+    title: `${page.data.title} — Palm UI`,
     description: page.data.description,
   };
 }

@@ -1,4 +1,4 @@
-# PalmPay UI (`@palmpay/ui`)
+# Palm UI (`@palmpay/ui`)
 
 PalmPay 面向 Web 中后台的轻量级 React 组件库。
 

@@ -7,7 +7,7 @@ export function GET() {
   const enPages = source.getPages("en");
 
   const lines: string[] = [
-    "# PalmPay UI (@palmpay/ui)",
+    "# Palm UI (@palmpay/ui)",
     "",
     "> Lightweight React UI component library built on Base UI and Tailwind CSS v4 with built-in light/dark semantic tokens.",
     "",

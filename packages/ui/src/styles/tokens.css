@@ -1,5 +1,5 @@
 /* ============================================================================
-   PalmPay UI Design Tokens (Light + OneloopInfra Dark)
+   Palm UI Design Tokens (Light + OneloopInfra Dark)
    ============================================================================ */
 
 :root {
@@ -7,9 +7,35 @@
   --pp-accent: #6a35ff;
 }
 
+[data-pp-theme="business"] {
+  --pp-accent: #6a35ff;
+}
+
+[data-pp-theme="oneloop"] {
+  --pp-accent: #2d7ffb;
+}
+
+[data-pp-theme="easeid"] {
+  --pp-accent: #221dff;
+}
+
+[data-pp-theme="fx"] {
+  --pp-accent: light-dark(#1acb2d, #40e252);
+}
+
+[data-pp-theme="flexi"] {
+  --pp-accent: #19b8ea;
+}
+
+[data-pp-theme="logo"] {
+  --pp-accent: #8f00ff;
+}
+
 :root,
 .light,
-.dark {
+.dark,
+[data-pp-theme],
+[data-pp-theme-scope] {
   /* Brand / Primary */
   --pp-primary: var(--pp-accent, #6a35ff);
   --pp-primary-hover: light-dark(
@@ -22,7 +48,12 @@
   );
   --pp-primary-bg: color-mix(in oklab, var(--pp-primary) 14%, var(--pp-bg-container, #ffffff));
   --pp-text-on-primary: #ffffff;
+  --pp-focus-ring: var(--pp-primary);
+}
 
+:root,
+.light,
+.dark {
   /* Text */
   --pp-text-main: light-dark(#1d2129, #f5f4f7);
   --pp-text-normal: light-dark(#4e5969, #c7c5ce);
@@ -64,9 +95,6 @@
   --pp-link-active: light-dark(#293296, #313ba6);
   --pp-separate-line: light-dark(#e5e6eb, #34333a);
   --pp-icon: light-dark(#718096, #aaa8b2);
-
-  /* Focus ring */
-  --pp-focus-ring: var(--pp-primary);
 
   /* Type scale */
   --pp-fs-title: 16px;

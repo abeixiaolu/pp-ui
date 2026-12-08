@@ -1,6 +1,6 @@
 ---
 title: Colors & Tokens
-description: Semantic color palette, light/dark CSS variables, and Tailwind CSS v4 token mappings in PalmPay UI.
+description: Semantic color palette, light/dark CSS variables, 6 business-line presets, and Tailwind CSS v4 token mappings in Palm UI.
 ---
 
 ## Semantic Palette
@@ -9,12 +9,68 @@ All design tokens ship inside `@palmpay/ui/tokens.css` and use native CSS `light
 
 <TokenSwatches locale="en" />
 
-## Customizing Brand Accent
+## Brand Theme Presets & Light/Dark Dual Accent
 
-Override `--pp-accent` to re-theme the entire component library. Hover (`--pp-primary-hover`), active (`--pp-primary-active`), and tinted surface (`--pp-primary-bg`) tokens are derived automatically via `color-mix()`:
+Palm UI ships with 6 built-in business-line brand presets. Hover (`--pp-primary-hover`), active (`--pp-primary-active`), and tinted surface (`--pp-primary-bg`) tokens are derived automatically via `color-mix()`. You can also preview any preset or custom color live using the **Accent** switcher at the bottom of the sidebar.
+
+| Preset (`ThemePreset`) | Business Line | Light     | Dark      |
+| ---------------------- | ------------- | --------- | --------- |
+| `business` (default)   | Business      | `#6A35FF` | `#6A35FF` |
+| `oneloop`              | Oneloop       | `#2D7FFB` | `#2D7FFB` |
+| `easeid`               | EaseID        | `#221DFF` | `#221DFF` |
+| `fx`                   | FX            | `#1ACB2D` | `#40E252` |
+| `flexi`                | Flexi         | `#19B8EA` | `#19B8EA` |
+| `logo`                 | PalmPay Logo  | `#8F00FF` | `#8F00FF` |
+
+<ThemeShowcase locale="en" />
+
+## Usage
+
+### 1. Via `ConfigProvider` (Recommended)
+
+By default, `ConfigProvider` syncs the active theme to `document.documentElement` so portals (modals, popovers, tooltips) inherit it automatically. Pass `scoped` to isolate a theme to a local subtree without touching the root element:
+
+```tsx
+import { Button, ConfigProvider } from "@palmpay/ui";
+
+// 1) Built-in business-line preset
+<ConfigProvider theme="fx">
+  <Button variant="primary">FX Theme</Button>
+</ConfigProvider>
+
+// 2) Custom single color
+<ConfigProvider theme="#FF5A00">
+  <Button variant="primary">Custom Accent</Button>
+</ConfigProvider>
+
+// 3) Custom light/dark pair (compiles to CSS light-dark())
+<ConfigProvider theme={{ light: "#1ACB2D", dark: "#40E252" }}>
+  <Button variant="primary">Adaptive Dual Color</Button>
+</ConfigProvider>
+
+// 4) Scoped theme (does not mutate document.documentElement)
+<ConfigProvider theme="oneloop" scoped>
+  <Button variant="primary">Scoped Card</Button>
+</ConfigProvider>
+```
+
+### 2. Via HTML Attribute or CSS Variable
+
+You can also apply a preset directly via `data-pp-theme` on `<html>` (or any container), or override `--pp-accent` in CSS:
+
+```html
+<!-- Switch built-in preset -->
+<html data-pp-theme="fx"></html>
+```
 
 ```css
+/* Custom single color */
 :root {
-  --pp-accent: #1bc286;
+  --pp-accent: #ff5a00;
+}
+
+/* Custom light/dark pair */
+:root {
+  --pp-accent: light-dark(#1acb2d, #40e252);
 }
 ```
