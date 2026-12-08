@@ -4,7 +4,7 @@
 @import "@palmpay/ui/tokens.css";
 
 /* ============================================================================
-   Palm UI Docs — Brand Theme Sync & Surface Polish
+   Palm UI × Fluid Functionalism — Unified Surface Ladder & Precision Typography
    ============================================================================ */
 
 :root,
@@ -13,59 +13,555 @@
   --color-fd-primary: var(--pp-primary);
   --color-fd-primary-foreground: var(--pp-text-on-primary);
   --color-fd-ring: var(--pp-primary);
+
+  /* Authentic Fluid Functionalism Type Scale */
+  --fs-display: 28px;
+  --lh-display: 34px;
+  --fs-title: 16px;
+  --lh-title: 22px;
+  --fs-subtitle: 14px;
+  --lh-subtitle: 20px;
+  --fs-body: 13px;
+  --lh-body: 20px;
+  --fs-caption: 12px;
+  --lh-caption: 18px;
+  --fs-micro: 11px;
+  --lh-micro: 14px;
 }
 
 :root,
 .light {
-  --color-fd-background: #fafafc;
-  --color-fd-card: #ffffff;
-  --color-fd-border: rgba(207, 213, 222, 0.7);
+  /* Pure Neutral Luminance Ladder (zero blue-slate mud) */
+  --ff-tray: #f5f5f5;
+  --ff-bg: #f8f8f8;
+  --ff-surface-1: #fafafa;
+  --ff-surface-2: #fcfcfc;
+  --ff-surface-3: rgba(252, 252, 252, 0.92);
+  --ff-fg: #171717;
+  --ff-muted: #737373;
+  --ff-subtle: #a3a3a3;
+  --ff-fg-inv: #ffffff;
+  --ff-hover: rgba(0, 0, 0, 0.042);
+  --ff-active: rgba(0, 0, 0, 0.072);
+  --ff-tint: rgba(0, 0, 0, 0.065);
+  --ff-tint-hover: rgba(0, 0, 0, 0.11);
+  --ff-hairline: rgba(0, 0, 0, 0.075);
+  --ff-hairline-strong: rgba(0, 0, 0, 0.15);
+  --ff-shadow-surface-2: 0 1px 2px rgba(0, 0, 0, 0.035), 0 0 0 1px rgba(0, 0, 0, 0.06);
+  --ff-shadow-card: 0 1px 2px rgba(0, 0, 0, 0.03), 0 8px 24px -14px rgba(0, 0, 0, 0.08);
+
+  /* Fumadocs Search Dialog & Popover sync */
+  --color-fd-background: #f5f5f5;
+  --color-fd-card: #fcfcfc;
+  --color-fd-card-foreground: #171717;
+  --color-fd-popover: #fcfcfc;
+  --color-fd-popover-foreground: #171717;
+  --color-fd-secondary: #fafafa;
+  --color-fd-secondary-foreground: #171717;
+  --color-fd-muted: #f5f5f5;
+  --color-fd-muted-foreground: #737373;
+  --color-fd-accent: rgba(0, 0, 0, 0.05);
+  --color-fd-accent-foreground: #171717;
+  --color-fd-foreground: #171717;
+  --color-fd-border: rgba(0, 0, 0, 0.08);
 }
 
 .dark {
-  --color-fd-background: #0b0b0e;
-  --color-fd-card: #151519;
-  --color-fd-border: rgba(69, 68, 77, 0.55);
+  --ff-tray: #111112;
+  --ff-bg: #111112;
+  --ff-surface-1: #171718;
+  --ff-surface-2: #1c1c1e;
+  --ff-surface-3: rgba(28, 28, 30, 0.9);
+  --ff-fg: #f5f5f5;
+  --ff-muted: #9a9aa2;
+  --ff-subtle: #66666e;
+  --ff-fg-inv: #121213;
+  --ff-hover: rgba(255, 255, 255, 0.055);
+  --ff-active: rgba(255, 255, 255, 0.095);
+  --ff-tint: rgba(255, 255, 255, 0.085);
+  --ff-tint-hover: rgba(255, 255, 255, 0.14);
+  --ff-hairline: rgba(255, 255, 255, 0.085);
+  --ff-hairline-strong: rgba(255, 255, 255, 0.17);
+  --ff-shadow-surface-2:
+    0 1px 2px rgba(0, 0, 0, 0.45), 0 0 0 1px rgba(255, 255, 255, 0.065),
+    inset 0 1px 0 rgba(255, 255, 255, 0.035);
+  --ff-shadow-card: 0 2px 8px rgba(0, 0, 0, 0.36), 0 12px 28px -14px rgba(0, 0, 0, 0.6);
+
+  --color-fd-background: #111112;
+  --color-fd-card: #1c1c1e;
+  --color-fd-card-foreground: #f5f5f5;
+  --color-fd-popover: #1c1c1e;
+  --color-fd-popover-foreground: #f5f5f5;
+  --color-fd-secondary: #171718;
+  --color-fd-secondary-foreground: #f5f5f5;
+  --color-fd-muted: #171718;
+  --color-fd-muted-foreground: #9a9aa2;
+  --color-fd-accent: rgba(255, 255, 255, 0.065);
+  --color-fd-accent-foreground: #f5f5f5;
+  --color-fd-foreground: #f5f5f5;
+  --color-fd-border: rgba(255, 255, 255, 0.09);
 }
 
-/* Smooth typography rendering */
+/* Smooth optical typography rendering */
 html {
+  font-family: var(--font-inter), -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif;
+  background-color: var(--ff-tray);
+  color: var(--ff-fg);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   text-rendering: optimizeLegibility;
 }
 
-/* Subtle dot-grid preview stage (Linear / Vercel / Radix style) */
+code,
+pre,
+kbd,
+.font-mono {
+  font-family: var(--font-jetbrains-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+/* ============================================================================
+   Typography Utilities (exact Fluid Functionalism precision scale)
+   ============================================================================ */
+.text-site-display {
+  font-size: var(--fs-display);
+  line-height: var(--lh-display);
+  letter-spacing: -0.028em;
+  font-variation-settings:
+    "wght" 700,
+    "opsz" 25;
+}
+
+.text-site-title {
+  font-size: var(--fs-title);
+  line-height: var(--lh-title);
+  letter-spacing: -0.015em;
+  font-variation-settings:
+    "wght" 550,
+    "opsz" 18;
+}
+
+.text-site-subtitle {
+  font-size: var(--fs-subtitle);
+  line-height: var(--lh-subtitle);
+  font-variation-settings:
+    "wght" 500,
+    "opsz" 16;
+}
+
+.text-site-body {
+  font-size: var(--fs-body);
+  line-height: var(--lh-body);
+  font-variation-settings:
+    "wght" 400,
+    "opsz" 14;
+}
+
+.text-site-caption {
+  font-size: var(--fs-caption);
+  line-height: var(--lh-caption);
+}
+
+.text-site-micro {
+  font-size: var(--fs-micro);
+  line-height: var(--lh-micro);
+}
+
+/* ============================================================================
+   Hero Calm Veil & Signature inset-px Tactile Buttons
+   ============================================================================ */
+.pp-hero-calm-veil {
+  background: radial-gradient(
+    ellipse 58% 54% at 50% 50%,
+    color-mix(in oklab, var(--ff-bg) 82%, transparent) 0%,
+    color-mix(in oklab, var(--ff-bg) 42%, transparent) 58%,
+    transparent 100%
+  );
+}
+
+.ff-btn {
+  position: relative;
+  isolation: isolate;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 30px;
+  padding: 0 12px;
+  border-radius: 1px;
+  font-size: 12px;
+  line-height: 18px;
+  font-variation-settings:
+    "wght" 500,
+    "opsz" 14;
+  white-space: nowrap;
+  user-select: none;
+  outline: none;
+  cursor: pointer;
+  transition: color 80ms ease;
+}
+
+.ff-btn:focus-visible {
+  box-shadow: 0 0 0 1px var(--pp-primary);
+}
+
+.ff-btn[disabled],
+.ff-btn[aria-disabled="true"] {
+  opacity: 0.35;
+  pointer-events: none;
+}
+
+.ff-btn-bg {
+  position: absolute;
+  inset: 1px;
+  border-radius: inherit;
+  z-index: -1;
+  transition:
+    box-shadow 180ms cubic-bezier(0.23, 1, 0.32, 1),
+    background-color 80ms ease;
+}
+
+.ff-btn:active .ff-btn-bg {
+  transition-duration: 80ms, 80ms;
+}
+
+.ff-btn-primary {
+  color: var(--ff-fg-inv);
+  padding-left: 10px;
+  padding-right: 12px;
+}
+
+.ff-btn-primary .ff-btn-bg {
+  --btn-bg: var(--ff-fg);
+  background-color: var(--btn-bg);
+  box-shadow: 0 0 0 1px var(--btn-bg);
+}
+
+.ff-btn-primary:hover .ff-btn-bg {
+  --btn-bg: color-mix(in oklab, var(--ff-fg) 88%, var(--ff-bg));
+}
+
+.ff-btn-primary:active .ff-btn-bg {
+  --btn-bg: color-mix(in oklab, var(--ff-fg) 78%, var(--ff-bg));
+  box-shadow: 0 0 0 0px var(--btn-bg);
+}
+
+.ff-btn-primary[data-copied="true"] {
+  color: #ffffff;
+}
+
+.ff-btn-primary[data-copied="true"] .ff-btn-bg {
+  --btn-bg: var(--pp-primary);
+  box-shadow: 0 0 0 1px var(--pp-primary);
+}
+
+.ff-btn-tint {
+  color: var(--ff-fg);
+}
+
+.ff-btn-tint .ff-btn-bg {
+  --btn-bg: var(--ff-tint);
+  background-color: var(--btn-bg);
+  box-shadow: 0 0 0 1px var(--btn-bg);
+}
+
+.ff-btn-tint:hover .ff-btn-bg {
+  --btn-bg: var(--ff-tint-hover);
+}
+
+.ff-btn-tint:active .ff-btn-bg {
+  --btn-bg: var(--ff-tint);
+  box-shadow: 0 0 0 0px var(--btn-bg);
+}
+
+.ff-btn-ghost {
+  color: var(--ff-muted);
+}
+
+.ff-btn-ghost:hover {
+  color: var(--ff-fg);
+}
+
+.ff-btn-ghost .ff-btn-bg {
+  background-color: transparent;
+  box-shadow: 0 0 0 1px transparent;
+}
+
+.ff-btn-ghost:hover .ff-btn-bg {
+  background-color: var(--ff-hover);
+  box-shadow: 0 0 0 1px var(--ff-hover);
+}
+
+.ff-btn-ghost:active .ff-btn-bg {
+  background-color: var(--ff-active);
+  box-shadow: 0 0 0 0px var(--ff-active);
+}
+
+.ff-btn svg {
+  stroke-width: 1.5;
+  transition:
+    stroke-width 80ms ease,
+    transform 180ms cubic-bezier(0.23, 1, 0.32, 1),
+    opacity 140ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+.ff-btn:hover svg {
+  stroke-width: 2;
+}
+
+/* ============================================================================
+   Instrument Sheet (Hero Prompt Card & Docs Playground)
+   ============================================================================ */
+.ff-instrument {
+  position: relative;
+  border-radius: 1px;
+  padding: 1px;
+  background: var(--ff-hairline);
+  transition: transform 150ms cubic-bezier(0.23, 1, 0.32, 1);
+  --mx: 50%;
+  --my: 0%;
+  --glow-o: 0;
+}
+
+.ff-instrument::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: radial-gradient(
+    260px circle at var(--mx) var(--my),
+    color-mix(in oklab, var(--pp-primary) 58%, transparent),
+    transparent 70%
+  );
+  opacity: var(--glow-o);
+  transition: opacity 220ms ease;
+  pointer-events: none;
+}
+
+.ff-instrument[data-pulse="true"] {
+  transform: scale(0.996);
+}
+
+.ff-instrument[data-pulse="true"]::before {
+  opacity: 1;
+  background: color-mix(in oklab, var(--pp-primary) 55%, transparent);
+}
+
+/* Spring-like stagger reveal */
+@keyframes ff-hero-reveal {
+  from {
+    opacity: 0;
+    transform: translateY(6px) scale(0.992);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.ff-reveal {
+  animation: ff-hero-reveal 240ms linear(0, 0.5729, 0.8966, 0.9789, 0.996, 1, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ff-reveal {
+    animation: none;
+  }
+}
+
+/* Calm whisper preview stage */
 .pp-demo-stage {
-  background-color: var(--pp-bg-container);
-  background-image: radial-gradient(rgba(15, 23, 42, 0.085) 1px, transparent 1px);
-  background-size: 16px 16px;
+  background-color: var(--ff-surface-2);
+  background-image: radial-gradient(rgba(23, 23, 23, 0.075) 1px, transparent 1px);
+  background-size: 20px 20px;
 }
 
 .dark .pp-demo-stage {
-  background-color: #131317;
-  background-image: radial-gradient(rgba(255, 255, 255, 0.08) 1px, transparent 1px);
-  background-size: 16px 16px;
+  background-color: #19191b;
+  background-image: radial-gradient(rgba(245, 245, 245, 0.065) 1px, transparent 1px);
+  background-size: 20px 20px;
 }
 
-/* Refined prose links & code blocks */
-.prose a:not([class]) {
-  color: var(--pp-primary);
-  text-decoration-color: color-mix(in oklab, var(--pp-primary) 35%, transparent);
-  text-underline-offset: 3px;
-  transition:
-    color 120ms ease,
-    text-decoration-color 120ms ease;
+/* ============================================================================
+   Bespoke Fluid Editorial Prose (.ff-prose) — 13px/20px Dieter Rams Precision
+   ============================================================================ */
+.ff-prose {
+  color: var(--ff-muted);
+  font-size: var(--fs-body);
+  line-height: var(--lh-body);
+  font-variation-settings:
+    "wght" 400,
+    "opsz" 14;
 }
 
-.prose a:not([class]):hover {
-  color: var(--pp-primary-hover);
-  text-decoration-color: var(--pp-primary-hover);
+.ff-prose > * + * {
+  margin-top: 1rem;
 }
 
-.prose figure.shiki,
+.ff-prose h2 {
+  margin-top: 2.5rem;
+  margin-bottom: 0.75rem;
+  color: var(--ff-fg);
+  font-size: var(--fs-title);
+  line-height: var(--lh-title);
+  letter-spacing: -0.015em;
+  font-variation-settings:
+    "wght" 550,
+    "opsz" 18;
+  scroll-margin-top: 2rem;
+}
+
+.ff-prose h2:first-child {
+  margin-top: 0;
+}
+
+.ff-prose h3 {
+  margin-top: 1.75rem;
+  margin-bottom: 0.5rem;
+  color: var(--ff-fg);
+  font-size: var(--fs-subtitle);
+  line-height: var(--lh-subtitle);
+  letter-spacing: -0.01em;
+  font-variation-settings:
+    "wght" 550,
+    "opsz" 16;
+  scroll-margin-top: 2rem;
+}
+
+.ff-prose h2 a,
+.ff-prose h3 a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.ff-prose p {
+  margin-top: 0.625rem;
+  margin-bottom: 0.625rem;
+}
+
+.ff-prose strong {
+  color: var(--ff-fg);
+  font-variation-settings:
+    "wght" 550,
+    "opsz" 14;
+  font-weight: 550;
+}
+
+.ff-prose ul,
+.ff-prose ol {
+  margin-top: 0.625rem;
+  margin-bottom: 0.75rem;
+  padding-left: 1.15rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.ff-prose ul {
+  list-style-type: disc;
+}
+
+.ff-prose ol {
+  list-style-type: decimal;
+}
+
+.ff-prose li::marker {
+  color: var(--ff-hairline-strong);
+}
+
+.ff-prose hr {
+  margin: 2rem 0;
+  border: 0;
+  border-top: 1px solid var(--ff-hairline);
+}
+
+.ff-prose a:not([class]) {
+  color: var(--ff-fg);
+  text-decoration: underline;
+  text-decoration-color: var(--ff-hairline-strong);
+  text-underline-offset: 4px;
+  transition: text-decoration-color 80ms ease;
+}
+
+.ff-prose a:not([class]):hover {
+  text-decoration-color: var(--ff-fg);
+}
+
+.ff-prose :not(pre) > code {
+  border-radius: 1px;
+  border: 1px solid var(--ff-hairline);
+  background-color: var(--ff-surface-1);
+  color: var(--ff-fg);
+  padding: 0.08rem 0.32rem;
+  font-size: 12px;
+  line-height: 18px;
+}
+
+.ff-prose blockquote {
+  border-left: 2px solid var(--ff-hairline-strong);
+  padding-left: 0.875rem;
+  color: var(--ff-muted);
+}
+
+/* Shiki Code Blocks — flat, crisp 1px architectural sheets */
+.ff-prose figure.shiki,
 figure.shiki {
-  border-radius: 0.75rem;
-  border-color: var(--pp-border-disable);
-  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+  margin-top: 1rem;
+  margin-bottom: 1.25rem;
+  border-radius: 1px;
+  border: 1px solid var(--ff-hairline);
+  background-color: var(--ff-surface-1);
+  box-shadow: none;
+  font-size: 12px;
+  line-height: 19px;
+}
+
+.ff-prose figure.shiki pre,
+figure.shiki pre {
+  font-size: 12px;
+  line-height: 19px;
+}
+
+.ff-prose figure.shiki button,
+figure.shiki button {
+  border-radius: 1px;
+}
+
+/* Markdown Tables */
+.ff-prose table {
+  width: 100%;
+  border-collapse: collapse;
+  border: 1px solid var(--ff-hairline);
+  border-radius: 1px;
+  font-size: 12.5px;
+  line-height: 19px;
+}
+
+.ff-prose thead {
+  background-color: var(--ff-surface-1);
+  border-bottom: 1px solid var(--ff-hairline);
+}
+
+.ff-prose th {
+  padding: 0.55rem 0.75rem;
+  text-align: left;
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--ff-muted);
+}
+
+.ff-prose td {
+  padding: 0.6rem 0.75rem;
+  border-top: 1px solid var(--ff-hairline);
+}
+
+/* Search dialog (⌘K) aligned with 1px architectural geometry */
+[role="dialog"] {
+  border-radius: 1px;
+  border-color: var(--ff-hairline-strong);
+  background-color: var(--ff-surface-2);
+}
+
+[role="dialog"] button,
+[role="dialog"] a {
+  border-radius: 1px;
 }

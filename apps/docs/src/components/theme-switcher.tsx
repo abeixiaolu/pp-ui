@@ -133,14 +133,16 @@ export function ThemeSwitcher({ locale = "zh" }: { locale?: "zh" | "en" }) {
   const pickerDark = HEX_COLOR_RE.test(darkInput) ? expandHex(darkInput) : pickerLight;
 
   return (
-    <div ref={containerRef} className="relative w-full border-t border-edge-disable pt-3">
-      <div className="mb-2 flex items-center justify-between text-xs">
-        <span className="font-medium text-normal">{isZh ? "主题色" : "Accent"}</span>
-        <span className="font-mono text-[11px] text-assist">{activeLabel}</span>
+    <div ref={containerRef} className="relative flex w-full flex-col gap-1.5">
+      <div className="flex items-center justify-between text-[11px] leading-[14px]">
+        <span className="text-[var(--ff-subtle)] select-none">{isZh ? "主题色" : "Accent"}</span>
+        <span className="pp-tabular-nums font-mono text-[11px] text-[var(--ff-muted)]">
+          {activeLabel}
+        </span>
       </div>
 
-      <div className="flex items-center justify-between gap-1.5">
-        <div className="flex items-center gap-1.5">
+      <div className="flex items-center justify-between gap-1">
+        <div className="flex items-center gap-2">
           {THEME_PRESET_ORDER.map((preset) => {
             const config = THEME_PRESETS[preset];
             const isSelected = themeState.type === "preset" && themeState.value === preset;
@@ -157,14 +159,16 @@ export function ThemeSwitcher({ locale = "zh" }: { locale?: "zh" | "en" }) {
                 aria-label={tooltip}
                 aria-pressed={isSelected}
                 onClick={() => handleSelectPreset(preset)}
-                className={`relative flex size-6 cursor-pointer items-center justify-center rounded-full border transition-transform hover:scale-110 ${
+                className={`relative flex size-4 cursor-pointer items-center justify-center rounded-[1px] transition-transform duration-140 ease-[cubic-bezier(0.23,1,0.32,1)] hover:scale-110 ${
                   isSelected
-                    ? "border-main ring-2 ring-primary/40 ring-offset-1 ring-offset-container"
-                    : "border-black/10 dark:border-white/15"
+                    ? "ring-1 ring-[var(--ff-fg)] ring-offset-2 ring-offset-[var(--ff-tray)]"
+                    : "shadow-[inset_0_0_0_1px_rgba(0,0,0,0.14)] dark:shadow-[inset_0_0_0_1px_rgba(255,255,255,0.16)]"
                 }`}
                 style={{ backgroundColor: resolveThemeCss(preset) }}
               >
-                {isSelected && <Check className="size-3 stroke-[2.5] text-white drop-shadow-xs" />}
+                {isSelected && (
+                  <Check className="size-2.5 stroke-[2.5] text-white drop-shadow-xs" />
+                )}
               </button>
             );
           })}
@@ -176,33 +180,33 @@ export function ThemeSwitcher({ locale = "zh" }: { locale?: "zh" | "en" }) {
           aria-label={isZh ? "自定义主题色" : "Custom accent color"}
           aria-expanded={open}
           onClick={handleToggleOpen}
-          className={`inline-flex size-6 cursor-pointer items-center justify-center rounded-full border transition-colors ${
-            themeState.type === "custom" || open
-              ? "border-primary bg-primary-bg text-primary"
-              : "border-edge-normal bg-container text-assist hover:text-main"
+          className={`ff-btn ff-btn-ghost size-6 p-0 ${
+            themeState.type === "custom" || open ? "text-primary" : ""
           }`}
         >
+          <span aria-hidden="true" className="ff-btn-bg" />
           <Palette className="size-3.5" />
         </button>
       </div>
 
       {open && (
-        <div className="absolute right-0 bottom-full left-0 z-50 mb-2 rounded-xl border border-edge-normal bg-elevated p-3 shadow-lg">
+        <div className="absolute right-0 bottom-full left-0 z-50 mb-2 rounded-[2px] border border-[var(--ff-hairline)] bg-[var(--ff-surface-2)] p-3 shadow-[var(--ff-shadow-card)]">
           <div className="mb-2.5 flex items-center justify-between">
-            <span className="text-xs font-semibold text-main">
+            <span className="font-mono text-[11px] tracking-[0.04em] text-[var(--ff-fg)] uppercase">
               {isZh ? "自定义主题色" : "Custom Accent"}
             </span>
             <button
               type="button"
               onClick={handleReset}
-              className="inline-flex cursor-pointer items-center gap-1 rounded px-1.5 py-0.5 text-[11px] text-assist transition-colors hover:bg-fill-hover hover:text-main"
+              className="ff-btn ff-btn-ghost h-6 px-1.5 text-[11px]"
             >
+              <span aria-hidden="true" className="ff-btn-bg" />
               <RotateCcw className="size-3" />
               <span>{isZh ? "重置" : "Reset"}</span>
             </button>
           </div>
 
-          <label className="mb-3 flex cursor-pointer items-center justify-between gap-2 rounded-lg bg-fill-normal px-2.5 py-1.5 text-[11px] text-normal">
+          <label className="mb-3 flex cursor-pointer items-center justify-between gap-2 rounded-[1px] border border-[var(--ff-hairline)] bg-[var(--ff-surface-1)] px-2.5 py-1.5 text-[11px] text-normal">
             <span>{isZh ? "分别设置 Light / Dark" : "Separate Light / Dark"}</span>
             <input
               type="checkbox"
@@ -220,7 +224,7 @@ export function ThemeSwitcher({ locale = "zh" }: { locale?: "zh" | "en" }) {
                 aria-label={dualMode ? "Light accent color picker" : "Accent color picker"}
                 value={pickerLight}
                 onChange={(e) => handleCustomColorChange("light", e.target.value)}
-                className="size-7 shrink-0 cursor-pointer rounded border border-edge-normal bg-transparent p-0.5"
+                className="size-7 shrink-0 cursor-pointer rounded-[1px] border border-[var(--ff-hairline)] bg-transparent p-0.5"
               />
               <input
                 type="text"
@@ -228,7 +232,7 @@ export function ThemeSwitcher({ locale = "zh" }: { locale?: "zh" | "en" }) {
                 value={lightInput}
                 onChange={(e) => handleCustomColorChange("light", e.target.value)}
                 placeholder="#6A35FF"
-                className="h-7 min-w-0 flex-1 rounded-md border border-edge-normal bg-container px-2 font-mono text-xs text-main outline-none focus:border-primary"
+                className="pp-tabular-nums h-7 min-w-0 flex-1 rounded-[1px] border border-[var(--ff-hairline)] bg-[var(--ff-surface-1)] px-2 font-mono text-xs text-[var(--ff-fg)] outline-none focus:border-primary"
               />
             </div>
 
@@ -240,7 +244,7 @@ export function ThemeSwitcher({ locale = "zh" }: { locale?: "zh" | "en" }) {
                   aria-label="Dark accent color picker"
                   value={pickerDark}
                   onChange={(e) => handleCustomColorChange("dark", e.target.value)}
-                  className="size-7 shrink-0 cursor-pointer rounded border border-edge-normal bg-transparent p-0.5"
+                  className="size-7 shrink-0 cursor-pointer rounded-[1px] border border-[var(--ff-hairline)] bg-transparent p-0.5"
                 />
                 <input
                   type="text"
@@ -248,7 +252,7 @@ export function ThemeSwitcher({ locale = "zh" }: { locale?: "zh" | "en" }) {
                   value={darkInput}
                   onChange={(e) => handleCustomColorChange("dark", e.target.value)}
                   placeholder="#40E252"
-                  className="h-7 min-w-0 flex-1 rounded-md border border-edge-normal bg-container px-2 font-mono text-xs text-main outline-none focus:border-primary"
+                  className="pp-tabular-nums h-7 min-w-0 flex-1 rounded-[1px] border border-[var(--ff-hairline)] bg-[var(--ff-surface-1)] px-2 font-mono text-xs text-[var(--ff-fg)] outline-none focus:border-primary"
                 />
               </div>
             )}

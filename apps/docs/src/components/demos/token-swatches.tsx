@@ -554,9 +554,9 @@ function ThemePreviewToolbar({
   onChange: (theme: PreviewTheme) => void;
 }) {
   return (
-    <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-edge-normal bg-container px-4 py-3">
+    <div className="flex flex-wrap items-center justify-between gap-3 rounded-[1px] border border-[var(--ff-hairline)] bg-[var(--ff-surface-1)] px-3.5 py-2.5">
       <div className="text-xs text-assist">{hint}</div>
-      <div className="inline-flex items-center gap-1 rounded-lg bg-fill-normal p-1">
+      <div className="inline-flex items-center gap-0.5 rounded-[2px] border border-[var(--ff-hairline)] bg-[var(--ff-surface-1)] p-0.5">
         {(
           [
             { key: "auto", icon: Monitor, zh: "跟随页面", en: "Auto" },
@@ -568,10 +568,10 @@ function ThemePreviewToolbar({
             key={key}
             type="button"
             onClick={() => onChange(key)}
-            className={`inline-flex cursor-pointer items-center gap-1.5 rounded-md px-2.5 py-1 text-xs font-medium transition-colors ${
+            className={`inline-flex h-[26px] cursor-pointer items-center gap-1.5 rounded-[1px] px-2.5 text-[11.5px] font-medium transition-colors duration-75 ${
               previewTheme === key
-                ? "bg-container text-main shadow-xs"
-                : "text-assist hover:text-main"
+                ? "bg-[var(--ff-surface-2)] text-[var(--ff-fg)] shadow-[0_0_0_1px_var(--ff-hairline)]"
+                : "text-assist hover:text-[var(--ff-fg)]"
             }`}
           >
             <Icon className="size-3.5" />
@@ -618,7 +618,7 @@ export function FoundationTokens({ locale = "zh" }: { locale?: "zh" | "en" }) {
       />
 
       <div
-        className={`${themeClass} space-y-8 rounded-2xl border border-edge-normal bg-layout p-5 transition-colors`}
+        className={`${themeClass} space-y-8 rounded-[2px] border border-[var(--ff-hairline)] bg-layout p-5 transition-colors`}
       >
         {/* Radius Scale */}
         <section className="space-y-3">
@@ -632,7 +632,7 @@ export function FoundationTokens({ locale = "zh" }: { locale?: "zh" | "en" }) {
                 : "6-step border radius scale mapped to Tailwind rounded-pp-* utilities without colliding with built-in classes."}
             </p>
           </div>
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
             {RADIUS_TOKENS.map((item) => {
               const copyPayload = `var(${item.cssVar})`;
               const isCopied = copiedText === copyPayload;
@@ -641,7 +641,7 @@ export function FoundationTokens({ locale = "zh" }: { locale?: "zh" | "en" }) {
                   key={item.cssVar}
                   type="button"
                   onClick={() => handleCopy(copyPayload)}
-                  className="group flex cursor-pointer items-center gap-3.5 rounded-xl border border-edge-disable bg-container p-3.5 text-left transition-colors hover:border-edge-normal"
+                  className="group flex cursor-pointer items-center gap-3.5 rounded-[2px] border border-edge-disable bg-container p-3.5 text-left transition-colors duration-75 hover:border-edge-normal"
                 >
                   <div
                     className="flex size-12 shrink-0 items-center justify-center border-2 border-primary bg-primary-bg font-mono text-[11px] font-semibold text-primary"
@@ -661,7 +661,7 @@ export function FoundationTokens({ locale = "zh" }: { locale?: "zh" | "en" }) {
                       )}
                     </div>
                     <div className="mt-1 flex flex-wrap items-center gap-1.5">
-                      <span className="rounded bg-fill-normal px-1.5 py-0.5 font-mono text-[10px] text-normal">
+                      <span className="rounded-[2px] bg-fill-normal px-1.5 py-0.5 font-mono text-[10px] text-normal">
                         {item.twClass}
                       </span>
                       <span className="font-mono text-[10px] text-assist">{item.value}</span>
@@ -688,7 +688,7 @@ export function FoundationTokens({ locale = "zh" }: { locale?: "zh" | "en" }) {
                 : "Light & Dark tuned elevation tokens. Dark mode combines a subtle top inner highlight with deeper drop shadows."}
             </p>
           </div>
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             {SHADOW_TOKENS.map((item) => {
               const copyPayload = `var(${item.cssVar})`;
               const isCopied = copiedText === copyPayload;
@@ -697,10 +697,10 @@ export function FoundationTokens({ locale = "zh" }: { locale?: "zh" | "en" }) {
                   key={item.cssVar}
                   type="button"
                   onClick={() => handleCopy(copyPayload)}
-                  className="group flex cursor-pointer flex-col gap-3 rounded-xl border border-edge-disable bg-container p-4 text-left transition-colors hover:border-edge-normal"
+                  className="group flex cursor-pointer flex-col gap-3 rounded-[2px] border border-edge-disable bg-container p-4 text-left transition-colors duration-75 hover:border-edge-normal"
                 >
                   <div
-                    className="flex h-16 w-full items-center justify-center rounded-lg border border-edge-disable/60 bg-elevated font-mono text-xs font-semibold text-main"
+                    className="flex h-16 w-full items-center justify-center rounded-[2px] border border-edge-disable/60 bg-elevated font-mono text-xs font-semibold text-main"
                     style={{ boxShadow: `var(${item.cssVar})` }}
                   >
                     {item.level}
@@ -717,7 +717,7 @@ export function FoundationTokens({ locale = "zh" }: { locale?: "zh" | "en" }) {
                       )}
                     </div>
                     <div className="mt-1">
-                      <span className="rounded bg-fill-normal px-1.5 py-0.5 font-mono text-[10px] text-normal">
+                      <span className="rounded-[2px] bg-fill-normal px-1.5 py-0.5 font-mono text-[10px] text-normal">
                         {item.twClass}
                       </span>
                     </div>
@@ -747,8 +747,9 @@ export function FoundationTokens({ locale = "zh" }: { locale?: "zh" | "en" }) {
             <button
               type="button"
               onClick={() => setMotionMoved((prev) => !prev)}
-              className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-edge-normal bg-container px-3 py-1.5 text-xs font-medium text-main transition-colors hover:border-primary hover:text-primary"
+              className="ff-btn ff-btn-tint h-7 px-2.5 text-xs"
             >
+              <span aria-hidden="true" className="ff-btn-bg" />
               <Play className="size-3" />
               <span>{isZh ? "触发对比动效" : "Replay motion"}</span>
             </button>
@@ -762,7 +763,7 @@ export function FoundationTokens({ locale = "zh" }: { locale?: "zh" | "en" }) {
                   key={item.cssVar}
                   type="button"
                   onClick={() => handleCopy(copyPayload)}
-                  className="group flex cursor-pointer flex-col gap-2.5 rounded-xl border border-edge-disable bg-container p-3.5 text-left transition-colors hover:border-edge-normal"
+                  className="group flex cursor-pointer flex-col gap-2.5 rounded-[2px] border border-edge-disable bg-container p-3.5 text-left transition-colors duration-75 hover:border-edge-normal"
                 >
                   <div className="flex items-center justify-between gap-2">
                     <div className="flex min-w-0 items-center gap-2">
@@ -770,7 +771,7 @@ export function FoundationTokens({ locale = "zh" }: { locale?: "zh" | "en" }) {
                         {item.cssVar}
                       </span>
                       {item.twClass && (
-                        <span className="rounded bg-fill-normal px-1.5 py-0.5 font-mono text-[10px] text-normal">
+                        <span className="rounded-[2px] bg-fill-normal px-1.5 py-0.5 font-mono text-[10px] text-normal">
                           {item.twClass}
                         </span>
                       )}
@@ -781,9 +782,9 @@ export function FoundationTokens({ locale = "zh" }: { locale?: "zh" | "en" }) {
                       <Copy className="size-3.5 shrink-0 text-assist opacity-0 transition-opacity group-hover:opacity-100" />
                     )}
                   </div>
-                  <div className="relative h-6 w-full overflow-hidden rounded-full bg-fill-normal p-1">
+                  <div className="relative h-6 w-full overflow-hidden rounded-[2px] bg-fill-normal p-1">
                     <div
-                      className="size-4 rounded-full bg-primary"
+                      className="size-4 rounded-[1px] bg-primary"
                       style={{
                         transform: motionMoved ? "translateX(calc(100% * 8))" : "translateX(0)",
                         transitionProperty: "transform",
@@ -818,18 +819,19 @@ export function FoundationTokens({ locale = "zh" }: { locale?: "zh" | "en" }) {
             <button
               type="button"
               onClick={() => handleCopy("pp-tabular-nums")}
-              className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-edge-normal bg-container px-3 py-1.5 font-mono text-xs text-main transition-colors hover:border-primary hover:text-primary"
+              className="ff-btn ff-btn-tint h-7 px-2.5 font-mono text-xs"
             >
+              <span aria-hidden="true" className="ff-btn-bg" />
               <span>.pp-tabular-nums</span>
               {copiedText === "pp-tabular-nums" ? (
-                <Check className="size-3.5 text-success" />
+                <Check className="size-3.5 text-primary" />
               ) : (
                 <Copy className="size-3.5 text-assist" />
               )}
             </button>
           </div>
           <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
-            <div className="rounded-xl border border-edge-disable bg-container p-4">
+            <div className="rounded-[2px] border border-edge-disable bg-container p-4">
               <div className="mb-2.5 text-[11px] font-medium text-assist">
                 {isZh ? "默认比例数字（未启用）" : "Proportional numerals (default)"}
               </div>
@@ -843,12 +845,12 @@ export function FoundationTokens({ locale = "zh" }: { locale?: "zh" | "en" }) {
                 ))}
               </div>
             </div>
-            <div className="rounded-xl border border-primary/40 bg-container p-4">
+            <div className="rounded-[2px] border border-primary/45 bg-container p-4">
               <div className="mb-2.5 flex items-center justify-between text-[11px] font-medium text-primary">
                 <span>
                   {isZh ? "启用 .pp-tabular-nums（推荐）" : "With .pp-tabular-nums (recommended)"}
                 </span>
-                <span className="rounded bg-primary-bg px-1.5 py-0.5 font-mono text-[10px]">
+                <span className="rounded-[2px] bg-primary-bg px-1.5 py-0.5 font-mono text-[10px]">
                   tabular-nums
                 </span>
               </div>
@@ -913,7 +915,7 @@ export function TokenSwatches({
       />
 
       <div
-        className={`${themeClass} space-y-8 rounded-2xl border border-edge-normal bg-layout p-5 transition-colors`}
+        className={`${themeClass} space-y-8 rounded-[2px] border border-[var(--ff-hairline)] bg-layout p-5 transition-colors`}
       >
         {TOKEN_GROUPS.map((group) => (
           <section key={group.id} className="space-y-3">
@@ -924,7 +926,7 @@ export function TokenSwatches({
               <p className="mt-0.5 text-xs text-assist">{isZh ? group.descZh : group.descEn}</p>
             </div>
 
-            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
               {group.items.map((item) => {
                 const isCopied = copiedVar === item.cssVar;
                 return (
@@ -932,23 +934,23 @@ export function TokenSwatches({
                     key={item.cssVar}
                     type="button"
                     onClick={() => handleCopy(item.cssVar)}
-                    className="group flex cursor-pointer items-center gap-3 rounded-xl border border-edge-disable bg-container p-3 text-left transition-colors hover:border-edge-normal"
+                    className="group flex cursor-pointer items-center gap-3 rounded-[2px] border border-edge-disable bg-container p-3 text-left transition-colors duration-75 hover:border-edge-normal"
                   >
                     {item.previewType === "text" ? (
                       <div
-                        className="flex size-11 shrink-0 items-center justify-center rounded-lg border border-edge-disable bg-layout text-base font-bold"
+                        className="flex size-11 shrink-0 items-center justify-center rounded-[2px] border border-edge-disable bg-layout text-base font-bold"
                         style={{ color: `var(${item.cssVar})` }}
                       >
                         Aa
                       </div>
                     ) : item.previewType === "border" ? (
                       <div
-                        className="size-11 shrink-0 rounded-lg bg-container"
+                        className="size-11 shrink-0 rounded-[2px] bg-container"
                         style={{ border: `2px solid var(${item.cssVar})` }}
                       />
                     ) : (
                       <div
-                        className="size-11 shrink-0 rounded-lg border border-edge-disable"
+                        className="size-11 shrink-0 rounded-[2px] border border-edge-disable"
                         style={{ backgroundColor: `var(${item.cssVar})` }}
                       />
                     )}
@@ -967,7 +969,7 @@ export function TokenSwatches({
                       <div className="mt-0.5 flex items-center gap-1.5 text-[11px] text-assist">
                         <span>{isZh ? item.labelZh : item.labelEn}</span>
                         {item.twName && (
-                          <span className="rounded bg-fill-normal px-1.5 py-0.5 font-mono text-[10px] text-normal">
+                          <span className="rounded-[2px] bg-fill-normal px-1.5 py-0.5 font-mono text-[10px] text-normal">
                             {item.twName}
                           </span>
                         )}

@@ -16,7 +16,7 @@ export function ThemeShowcase({ locale = "zh" }: { locale?: "zh" | "en" }) {
 
   return (
     <div className="not-prose my-6 space-y-6">
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+      <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
         {THEME_PRESET_ORDER.map((preset) => {
           const config = THEME_PRESETS[preset];
           const isDual = config.light !== config.dark;
@@ -25,22 +25,22 @@ export function ThemeShowcase({ locale = "zh" }: { locale?: "zh" | "en" }) {
               key={preset}
               theme={preset}
               scoped
-              className="flex flex-col justify-between gap-3 rounded-xl border border-edge-normal bg-container p-4"
+              className="flex flex-col justify-between gap-3 rounded-[1px] border border-[var(--ff-hairline)] bg-[var(--ff-surface-1)] p-3.5"
             >
               <div className="flex items-center justify-between gap-2">
                 <div className="flex items-center gap-2">
                   <span
-                    className="size-3.5 shrink-0 rounded-full border border-black/10 dark:border-white/15"
+                    className="size-3 shrink-0 rounded-[1px] shadow-[inset_0_0_0_1px_rgba(0,0,0,0.14)] dark:shadow-[inset_0_0_0_1px_rgba(255,255,255,0.16)]"
                     style={{ backgroundColor: resolveThemeCss(preset) }}
                   />
                   <span className="text-sm font-semibold text-main">{config.label}</span>
                 </div>
-                <code className="rounded bg-fill-normal px-1.5 py-0.5 font-mono text-[10px] text-assist">
+                <code className="rounded-[2px] border border-[var(--ff-hairline)] bg-[var(--ff-surface-1)] px-1.5 py-0.5 font-mono text-[10px] text-assist">
                   {preset}
                 </code>
               </div>
 
-              <div className="font-mono text-[11px] text-assist">
+              <div className="pp-tabular-nums font-mono text-[11px] text-assist">
                 {isDual ? `L ${config.light} · D ${config.dark}` : config.light}
               </div>
 
@@ -60,7 +60,7 @@ export function ThemeShowcase({ locale = "zh" }: { locale?: "zh" | "en" }) {
         })}
       </div>
 
-      <div className="rounded-xl border border-edge-normal bg-container p-4">
+      <div className="rounded-[1px] border border-[var(--ff-hairline)] bg-[var(--ff-surface-1)] p-4">
         <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
           <div>
             <div className="text-sm font-semibold text-main">
@@ -72,7 +72,7 @@ export function ThemeShowcase({ locale = "zh" }: { locale?: "zh" | "en" }) {
                 : "Toggle the local mode below to see how a dual-color theme adapts via light-dark()."}
             </p>
           </div>
-          <div className="inline-flex items-center gap-1 rounded-lg bg-fill-normal p-1">
+          <div className="inline-flex items-center gap-0.5 rounded-[2px] border border-[var(--ff-hairline)] bg-[var(--ff-surface-1)] p-0.5">
             {(
               [
                 { key: "light", icon: Sun, zh: "浅色", en: "Light" },
@@ -83,10 +83,10 @@ export function ThemeShowcase({ locale = "zh" }: { locale?: "zh" | "en" }) {
                 key={key}
                 type="button"
                 onClick={() => setPreviewMode(key)}
-                className={`inline-flex cursor-pointer items-center gap-1.5 rounded-md px-2.5 py-1 text-xs font-medium transition-colors ${
+                className={`inline-flex h-[26px] cursor-pointer items-center gap-1.5 rounded-[1px] px-2.5 text-[11.5px] font-medium transition-colors duration-75 ${
                   previewMode === key
-                    ? "bg-container text-main shadow-xs"
-                    : "text-assist hover:text-main"
+                    ? "bg-[var(--ff-surface-2)] text-[var(--ff-fg)] shadow-[0_0_0_1px_var(--ff-hairline)]"
+                    : "text-assist hover:text-[var(--ff-fg)]"
                 }`}
               >
                 <Icon className="size-3.5" />
@@ -97,18 +97,18 @@ export function ThemeShowcase({ locale = "zh" }: { locale?: "zh" | "en" }) {
         </div>
 
         <div
-          className={`${previewMode} grid grid-cols-1 gap-3 rounded-xl border border-edge-disable bg-layout p-4 sm:grid-cols-2`}
+          className={`${previewMode} grid grid-cols-1 gap-3 rounded-[2px] border border-[var(--ff-hairline)] bg-layout p-4 sm:grid-cols-2`}
         >
           <ConfigProvider
             theme={{ light: "#1ACB2D", dark: "#40E252" }}
             scoped
-            className="space-y-2.5 rounded-lg border border-edge-disable bg-container p-3"
+            className="space-y-2.5 rounded-[2px] border border-edge-disable bg-container p-3"
           >
             <div className="flex items-center justify-between">
               <span className="text-xs font-medium text-main">
                 {isZh ? "亮暗双色" : "Light / Dark Pair"}
               </span>
-              <code className="font-mono text-[10px] text-assist">
+              <code className="pp-tabular-nums font-mono text-[10px] text-assist">
                 {previewMode === "light" ? "#1ACB2D" : "#40E252"}
               </code>
             </div>
@@ -125,13 +125,13 @@ export function ThemeShowcase({ locale = "zh" }: { locale?: "zh" | "en" }) {
           <ConfigProvider
             theme="#FF5A00"
             scoped
-            className="space-y-2.5 rounded-lg border border-edge-disable bg-container p-3"
+            className="space-y-2.5 rounded-[2px] border border-edge-disable bg-container p-3"
           >
             <div className="flex items-center justify-between">
               <span className="text-xs font-medium text-main">
                 {isZh ? "自定义单色" : "Custom Single Color"}
               </span>
-              <code className="font-mono text-[10px] text-assist">#FF5A00</code>
+              <code className="pp-tabular-nums font-mono text-[10px] text-assist">#FF5A00</code>
             </div>
             <div className="flex flex-wrap gap-2">
               <Button size="sm" variant="primary">
