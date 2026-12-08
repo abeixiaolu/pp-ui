@@ -1,0 +1,48 @@
+import { defineConfig } from "vite-plus";
+
+const ignorePatterns = [
+  "node_modules",
+  "**/dist/**",
+  "**/.next/**",
+  "**/.source/**",
+  "**/out/**",
+  "**/coverage/**",
+  "pnpm-lock.yaml",
+  "apps/docs/next-env.d.ts",
+];
+
+export default defineConfig({
+  lint: {
+    plugins: ["eslint", "typescript", "react", "jsx-a11y", "import", "unicorn", "oxc"],
+    categories: {
+      correctness: "error",
+      suspicious: "warn",
+    },
+    env: {
+      browser: true,
+      es2022: true,
+      node: true,
+    },
+    rules: {
+      "react/react-in-jsx-scope": "off",
+      "import/no-unassigned-import": ["warn", { allow: ["**/*.css"] }],
+    },
+    overrides: [
+      {
+        files: ["**/*.test.{ts,tsx}", "**/*.spec.{ts,tsx}"],
+        plugins: ["vitest"],
+      },
+    ],
+    ignorePatterns,
+  },
+  fmt: {
+    printWidth: 100,
+    tabWidth: 2,
+    useTabs: false,
+    semi: true,
+    singleQuote: false,
+    trailingComma: "es5",
+    endOfLine: "lf",
+    ignorePatterns,
+  },
+});

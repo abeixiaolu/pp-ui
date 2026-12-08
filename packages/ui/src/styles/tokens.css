@@ -20,11 +20,7 @@
     color-mix(in oklab, var(--pp-primary) 72%, black),
     color-mix(in oklab, var(--pp-primary) 68%, black)
   );
-  --pp-primary-bg: color-mix(
-    in oklab,
-    var(--pp-primary) 14%,
-    var(--pp-bg-container, #ffffff)
-  );
+  --pp-primary-bg: color-mix(in oklab, var(--pp-primary) 14%, var(--pp-bg-container, #ffffff));
   --pp-text-on-primary: #ffffff;
 
   /* Text */

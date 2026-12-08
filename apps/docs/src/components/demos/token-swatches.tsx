@@ -400,12 +400,7 @@ export function TokenSwatches({ locale = "zh" }: { locale?: "zh" | "en" }) {
     }
   };
 
-  const themeClass =
-    previewTheme === "light"
-      ? "light"
-      : previewTheme === "dark"
-        ? "dark"
-        : "";
+  const themeClass = previewTheme === "light" ? "light" : previewTheme === "dark" ? "dark" : "";
 
   return (
     <div className="not-prose my-6 space-y-6">
@@ -449,9 +444,7 @@ export function TokenSwatches({ locale = "zh" }: { locale?: "zh" | "en" }) {
               <h3 className="text-base font-semibold text-main">
                 {isZh ? group.titleZh : group.titleEn}
               </h3>
-              <p className="mt-0.5 text-xs text-assist">
-                {isZh ? group.descZh : group.descEn}
-              </p>
+              <p className="mt-0.5 text-xs text-assist">{isZh ? group.descZh : group.descEn}</p>
             </div>
 
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">

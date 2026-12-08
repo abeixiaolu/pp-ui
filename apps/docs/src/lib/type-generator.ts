@@ -15,12 +15,10 @@ function createFilteredGenerator(): Generator {
         ...options,
         transform(entry, propertyType, propertySymbol) {
           const decls =
-            (propertySymbol.declarations as unknown as
-              | readonly { path?: string }[]
-              | undefined) ?? [];
+            (propertySymbol.declarations as unknown as readonly { path?: string }[] | undefined) ??
+            [];
           const isOnlyReactDomProp =
-            decls.length > 0 &&
-            decls.every((d) => (d.path ?? "").includes("/@types/react/"));
+            decls.length > 0 && decls.every((d) => (d.path ?? "").includes("/@types/react/"));
 
           if (isOnlyReactDomProp && !KEEP_DOM_PROPS.has(entry.name)) {
             skippedNames.add(entry.name);

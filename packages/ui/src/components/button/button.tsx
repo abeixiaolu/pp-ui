@@ -31,14 +31,10 @@ const buttonVariants = cva(
         lg: "h-10 min-h-10 px-6 text-[length:var(--pp-fs-subtitle,14px)] leading-[var(--pp-lh-subtitle,20px)] gap-2 rounded-[8px] [&_svg]:size-4",
         md: "h-[34px] min-h-[34px] px-5 text-[length:var(--pp-fs-subtitle,14px)] leading-[var(--pp-lh-subtitle,20px)] gap-2 rounded-[6px] [&_svg]:size-4",
         sm: "h-6 min-h-6 px-3 text-[length:var(--pp-fs-body-compact,12px)] leading-[var(--pp-lh-body-compact,18px)] gap-1 rounded-[4px] [&_svg]:size-3",
-        "icon-xl":
-          "h-12 w-12 min-h-12 p-0 rounded-[12px] [&_svg]:size-4",
-        "icon-lg":
-          "h-10 w-10 min-h-10 p-0 rounded-[8px] [&_svg]:size-4",
-        "icon-md":
-          "h-[34px] w-[34px] min-h-[34px] p-0 rounded-[6px] [&_svg]:size-4",
-        "icon-sm":
-          "h-6 w-6 min-h-6 p-0 rounded-[4px] [&_svg]:size-3",
+        "icon-xl": "h-12 w-12 min-h-12 p-0 rounded-[12px] [&_svg]:size-4",
+        "icon-lg": "h-10 w-10 min-h-10 p-0 rounded-[8px] [&_svg]:size-4",
+        "icon-md": "h-[34px] w-[34px] min-h-[34px] p-0 rounded-[6px] [&_svg]:size-4",
+        "icon-sm": "h-6 w-6 min-h-6 p-0 rounded-[4px] [&_svg]:size-3",
       },
       iconLeft: { true: "" },
       iconRight: { true: "" },
@@ -60,22 +56,11 @@ const buttonVariants = cva(
   }
 );
 
-export type ButtonVariant = NonNullable<
-  VariantProps<typeof buttonVariants>["variant"]
->;
+export type ButtonVariant = NonNullable<VariantProps<typeof buttonVariants>["variant"]>;
 
-export type ButtonSize =
-  | "xl"
-  | "lg"
-  | "md"
-  | "sm"
-  | "icon-xl"
-  | "icon-lg"
-  | "icon-md"
-  | "icon-sm";
+export type ButtonSize = "xl" | "lg" | "md" | "sm" | "icon-xl" | "icon-lg" | "icon-md" | "icon-sm";
 
-export interface ButtonProps
-  extends Omit<BaseButton.Props, "className"> {
+export interface ButtonProps extends Omit<BaseButton.Props, "className"> {
   /** Additional CSS classes merged onto the root element. */
   className?: string;
   /**
@@ -120,17 +105,13 @@ const bgVariants: Record<ButtonVariant, string> = {
 };
 
 const loadingBgVariants: Record<ButtonVariant, string> = Object.fromEntries(
-  (Object.entries(bgVariants) as [ButtonVariant, string][]).map(
-    ([variant, classes]) => [
-      variant,
-      classes
-        .split(" ")
-        .filter(
-          (c) => !c.startsWith("group-hover:") && !c.startsWith("group-active:")
-        )
-        .join(" "),
-    ]
-  )
+  (Object.entries(bgVariants) as [ButtonVariant, string][]).map(([variant, classes]) => [
+    variant,
+    classes
+      .split(" ")
+      .filter((c) => !c.startsWith("group-hover:") && !c.startsWith("group-active:"))
+      .join(" "),
+  ])
 ) as Record<ButtonVariant, string>;
 
 const activeBgVariants: Record<ButtonVariant, string> = {
@@ -153,13 +134,7 @@ const heldOutlineClass =
 
 function ButtonSpinner({ size }: { size: number }) {
   return (
-    <svg
-      width={size}
-      height={size}
-      viewBox="0 0 16 16"
-      fill="none"
-      aria-hidden="true"
-    >
+    <svg width={size} height={size} viewBox="0 0 16 16" fill="none" aria-hidden="true">
       <g className="origin-center [transform-box:fill-box] animate-[pp-spinner-turn_1s_cubic-bezier(0.65,0,0.35,1)_infinite] motion-reduce:[animation-duration:2s]">
         <circle
           cx="8"
@@ -194,20 +169,14 @@ const Button = forwardRef<HTMLButtonElement, ButtonProps>(
     ref
   ) => {
     const density = useDensity();
-    const resolvedSize: ButtonSize =
-      size ?? (density === "compact" ? "sm" : "md");
+    const resolvedSize: ButtonSize = size ?? (density === "compact" ? "sm" : "md");
     const isIconOnly = resolvedSize.startsWith("icon");
     const iconSize = resolvedSize === "sm" || resolvedSize === "icon-sm" ? 12 : 16;
 
-    const expanded = (rest as { "aria-expanded"?: boolean | "true" | "false" })[
-      "aria-expanded"
-    ];
+    const expanded = (rest as { "aria-expanded"?: boolean | "true" | "false" })["aria-expanded"];
     const haspopup = (rest as { "aria-haspopup"?: unknown })["aria-haspopup"];
     const held =
-      active ||
-      (!!haspopup &&
-        haspopup !== "dialog" &&
-        (expanded === true || expanded === "true"));
+      active || (!!haspopup && haspopup !== "dialog" && (expanded === true || expanded === "true"));
 
     const bgClass = held
       ? activeBgVariants[variant]
@@ -232,9 +201,7 @@ const Button = forwardRef<HTMLButtonElement, ButtonProps>(
             iconLeft: !isIconOnly && !!leadingIcon,
             iconRight: !isIconOnly && !!trailingIcon,
           }),
-          held &&
-            (variant === "secondary" || variant === "dashed") &&
-            heldOutlineClass,
+          held && (variant === "secondary" || variant === "dashed") && heldOutlineClass,
           className
         )}
         {...rest}

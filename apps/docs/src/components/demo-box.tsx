@@ -9,11 +9,7 @@ export interface DemoBoxProps {
   className?: string;
 }
 
-export function DemoBox({
-  children,
-  code,
-  className = "",
-}: DemoBoxProps) {
+export function DemoBox({ children, code, className = "" }: DemoBoxProps) {
   const [tab, setTab] = useState<"preview" | "code">("preview");
   const [copied, setCopied] = useState(false);
 
@@ -50,9 +46,7 @@ export function DemoBox({
             aria-selected={tab === "preview"}
             onClick={() => setTab("preview")}
             className={`inline-flex cursor-pointer items-center gap-1.5 rounded-md px-2.5 py-1 text-xs font-medium transition-colors ${
-              tab === "preview"
-                ? "bg-container text-main shadow-xs"
-                : "text-assist hover:text-main"
+              tab === "preview" ? "bg-container text-main shadow-xs" : "text-assist hover:text-main"
             }`}
           >
             <Eye className="size-3.5" />
@@ -64,9 +58,7 @@ export function DemoBox({
             aria-selected={tab === "code"}
             onClick={() => setTab("code")}
             className={`inline-flex cursor-pointer items-center gap-1.5 rounded-md px-2.5 py-1 text-xs font-medium transition-colors ${
-              tab === "code"
-                ? "bg-container text-main shadow-xs"
-                : "text-assist hover:text-main"
+              tab === "code" ? "bg-container text-main shadow-xs" : "text-assist hover:text-main"
             }`}
           >
             <Code2 className="size-3.5" />
@@ -95,11 +87,7 @@ export function DemoBox({
       </div>
 
       {tab === "preview" ? (
-        <div
-          className={`flex flex-wrap items-center gap-3 p-6 ${className}`}
-        >
-          {children}
-        </div>
+        <div className={`flex flex-wrap items-center gap-3 p-6 ${className}`}>{children}</div>
       ) : (
         <pre className="m-0 overflow-x-auto bg-fill-disable/70 p-4 font-mono text-[13px] leading-relaxed text-main">
           <code>{trimmedCode}</code>

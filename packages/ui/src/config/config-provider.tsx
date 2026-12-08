@@ -23,11 +23,7 @@ export interface ConfigProviderProps {
   children: ReactNode;
 }
 
-export function ConfigProvider({
-  density,
-  locale,
-  children,
-}: ConfigProviderProps) {
+export function ConfigProvider({ density, locale, children }: ConfigProviderProps) {
   const parent = useContext(ConfigContext);
   const value = useMemo<ConfigContextValue>(
     () => ({
@@ -37,9 +33,7 @@ export function ConfigProvider({
     [density, locale, parent.density, parent.locale]
   );
 
-  return (
-    <ConfigContext.Provider value={value}>{children}</ConfigContext.Provider>
-  );
+  return <ConfigContext.Provider value={value}>{children}</ConfigContext.Provider>;
 }
 
 export function useConfig(): ConfigContextValue {

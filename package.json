@@ -1,7 +1,6 @@
 {
   "name": "pp-ui-monorepo",
   "private": true,
-  "packageManager": "pnpm@12.18.0",
   "scripts": {
     "dev": "pnpm --filter @palmpay/ui dev & pnpm --filter docs dev",
     "dev:docs": "pnpm --filter docs dev",
@@ -9,6 +8,19 @@
     "build:ui": "pnpm --filter @palmpay/ui build",
     "build:docs": "pnpm --filter docs build",
     "test": "pnpm --filter @palmpay/ui test",
-    "typecheck": "pnpm -r typecheck"
-  }
+    "typecheck": "pnpm -r typecheck",
+    "lint": "vp lint",
+    "lint:fix": "vp lint --fix",
+    "format": "vp fmt",
+    "format:check": "vp fmt --check",
+    "check": "pnpm lint && pnpm format:check && pnpm typecheck && pnpm test && pnpm build",
+    "changeset": "changeset",
+    "version-packages": "changeset version",
+    "release": "pnpm build:ui && changeset publish"
+  },
+  "devDependencies": {
+    "@changesets/cli": "^3.1.0",
+    "vite-plus": "^1.9.0"
+  },
+  "packageManager": "pnpm@12.18.0"
 }

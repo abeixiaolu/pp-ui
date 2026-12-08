@@ -1,5 +1,5 @@
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vite-plus/test";
 import { ConfigProvider } from "../../config/config-provider";
 import { Button } from "./button";
 
@@ -9,7 +9,7 @@ afterEach(() => {
 
 describe("Button", () => {
   it("renders label and handles click", () => {
-    const onClick = vi.fn();
+    const onClick = vi.fn<() => void>();
     render(<Button onClick={onClick}>Save</Button>);
 
     const btn = screen.getByRole("button", { name: "Save" });
@@ -27,13 +27,11 @@ describe("Button", () => {
       </ConfigProvider>
     );
 
-    expect(screen.getByRole("button", { name: "Compact" }).dataset.size).toBe(
-      "sm"
-    );
+    expect(screen.getByRole("button", { name: "Compact" }).dataset.size).toBe("sm");
   });
 
   it("marks aria-busy and blocks click when loading", () => {
-    const onClick = vi.fn();
+    const onClick = vi.fn<() => void>();
     render(
       <Button loading onClick={onClick}>
         Submitting
@@ -50,6 +48,7 @@ describe("Button", () => {
 
   it("supports Base UI polymorphic render prop", () => {
     render(
+      // oxlint-disable-next-line jsx-a11y/control-has-associated-label -- Base UI render prop clones children ("Orders") into the anchor
       <Button nativeButton={false} render={<a href="/orders" />}>
         Orders
       </Button>
