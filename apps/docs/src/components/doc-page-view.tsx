@@ -14,7 +14,7 @@ export function DocPageView({ locale, slug }: { locale: DocLocale; slug: string 
   if (!page) {
     return (
       <FluidDocsShell locale={locale} groups={groups} toc={[]}>
-        <div className="mx-auto flex w-full max-w-[780px] flex-1 flex-col items-center justify-center px-6 py-24 text-center">
+        <div className="mx-auto flex w-full max-w-[680px] flex-1 flex-col items-center justify-center px-6 py-24 text-center">
           <span className="font-mono text-[11px] text-[var(--ff-subtle)]">404</span>
           <h1 className="text-site-display mt-2 text-[var(--ff-fg)]">
             {locale === "zh" ? "未找到该文档页面" : "Documentation page not found"}
@@ -39,22 +39,13 @@ export function DocPageView({ locale, slug }: { locale: DocLocale; slug: string 
     <FluidDocsShell locale={locale} groups={groups} toc={page.toc}>
       <article
         data-fluid-doc-article=""
-        className="mx-auto w-full max-w-[780px] flex-1 px-6 py-10 sm:px-10 sm:py-12"
+        className="mx-auto w-full max-w-[680px] flex-1 px-6 py-16 sm:py-24"
       >
-        {/* Editorial Page Header */}
-        <header className="mb-8 border-b border-[var(--ff-hairline)] pb-6">
-          <div className="mb-2 flex items-center gap-1.5 font-mono text-[11px] text-[var(--ff-subtle)]">
-            <span>{locale === "zh" ? "文档" : "Docs"}</span>
-            {slug && (
-              <>
-                <span aria-hidden="true">/</span>
-                <span className="text-[var(--ff-muted)]">{slug}</span>
-              </>
-            )}
-          </div>
+        {/* Editorial Page Header (clean, airy, zero breadcrumb noise) */}
+        <header className="mb-10">
           <h1 className="text-site-display text-[var(--ff-fg)]">{page.frontmatter.title}</h1>
           {page.frontmatter.description && (
-            <p className="mt-2.5 text-[14px] leading-[22px] text-[var(--ff-muted)]">
+            <p className="mt-3 text-[15px] leading-[24px] text-[var(--ff-muted)]">
               {page.frontmatter.description}
             </p>
           )}
@@ -69,14 +60,14 @@ export function DocPageView({ locale, slug }: { locale: DocLocale; slug: string 
         {(prev || next) && (
           <nav
             aria-label={locale === "zh" ? "上下篇导航" : "Pagination"}
-            className="mt-14 grid grid-cols-1 gap-3 border-t border-[var(--ff-hairline)] pt-6 sm:grid-cols-2"
+            className="mt-16 grid grid-cols-1 gap-3 border-t border-[var(--ff-hairline)] pt-6 sm:grid-cols-2"
           >
             {prev ? (
               <Link
                 to={prev.url as never}
-                className="group flex flex-col gap-1 rounded-[var(--ff-radius)] border border-[var(--ff-hairline)] bg-[var(--ff-surface-1)] p-3.5 transition-colors duration-75 hover:border-[var(--ff-hairline-strong)] hover:bg-[var(--ff-hover)]"
+                className="group flex flex-col gap-1 rounded-[var(--ff-radius)] p-3 transition-colors duration-75 hover:bg-[var(--ff-hover)]"
               >
-                <span className="inline-flex items-center gap-1 text-[11px] text-[var(--ff-subtle)]">
+                <span className="inline-flex items-center gap-1 text-[11.5px] text-[var(--ff-subtle)]">
                   <ArrowLeft className="size-3" />
                   <span>{locale === "zh" ? "上一篇" : "Previous"}</span>
                 </span>
@@ -91,9 +82,9 @@ export function DocPageView({ locale, slug }: { locale: DocLocale; slug: string 
             {next ? (
               <Link
                 to={next.url as never}
-                className="group flex flex-col items-end gap-1 rounded-[var(--ff-radius)] border border-[var(--ff-hairline)] bg-[var(--ff-surface-1)] p-3.5 text-right transition-colors duration-75 hover:border-[var(--ff-hairline-strong)] hover:bg-[var(--ff-hover)]"
+                className="group flex flex-col items-end gap-1 rounded-[var(--ff-radius)] p-3 text-right transition-colors duration-75 hover:bg-[var(--ff-hover)]"
               >
-                <span className="inline-flex items-center gap-1 text-[11px] text-[var(--ff-subtle)]">
+                <span className="inline-flex items-center gap-1 text-[11.5px] text-[var(--ff-subtle)]">
                   <span>{locale === "zh" ? "下一篇" : "Next"}</span>
                   <ArrowRight className="size-3" />
                 </span>

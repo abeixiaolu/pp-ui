@@ -2,13 +2,14 @@
 @import "@palmpay/ui/tokens.css";
 
 /* ============================================================================
-   Palm UI × Fluid Functionalism — Unified Surface Ladder & Precision Typography
+   Palm UI × Fluid Functionalism — Seamless Pure Canvas & Precision Ladder
+   Aligned with fluidfunctionalism.com & pp-admin-ui
    ============================================================================ */
 
 :root,
 .light,
 .dark {
-  --ff-radius: 2px;
+  --ff-radius: 6px;
 
   /* Authentic Fluid Functionalism Type Scale */
   --fs-display: 28px;
@@ -27,53 +28,67 @@
 
 :root,
 .light {
-  /* Pure Neutral Luminance Ladder (zero blue-slate mud) */
-  --ff-tray: #f5f5f5;
-  --ff-bg: #f8f8f8;
-  --ff-surface-1: #fafafa;
-  --ff-surface-2: #fcfcfc;
-  --ff-surface-3: rgba(252, 252, 252, 0.92);
-  --ff-fg: #171717;
-  --ff-muted: #737373;
-  --ff-subtle: #a3a3a3;
+  /* Seamless Pure White Canvas (#FFFFFF) matching fluidfunctionalism.com */
+  --ff-bg: #ffffff;
+  --ff-tray: #ffffff;
+  --ff-surface-1: #f7f8fa;
+  --ff-surface-2: #ffffff;
+  --ff-surface-3: rgba(255, 255, 255, 0.92);
+  --ff-fg: #1d2129;
+  --ff-muted: #4e5969;
+  --ff-subtle: #86909c;
   --ff-fg-inv: #ffffff;
-  --ff-hover: rgba(0, 0, 0, 0.042);
-  --ff-active: rgba(0, 0, 0, 0.072);
-  --ff-tint: rgba(0, 0, 0, 0.065);
-  --ff-tint-hover: rgba(0, 0, 0, 0.11);
-  --ff-hairline: rgba(0, 0, 0, 0.075);
-  --ff-hairline-strong: rgba(0, 0, 0, 0.15);
-  --ff-shadow-surface-2: 0 1px 2px rgba(0, 0, 0, 0.035), 0 0 0 1px rgba(0, 0, 0, 0.06);
-  --ff-shadow-card: 0 1px 2px rgba(0, 0, 0, 0.03), 0 8px 24px -14px rgba(0, 0, 0, 0.08);
+  --ff-hover: rgb(0 0 0 / 0.04);
+  --ff-active: rgb(0 0 0 / 0.07);
+  --ff-tint: rgb(0 0 0 / 0.08);
+  --ff-tint-hover: rgb(0 0 0 / 0.065);
+  --ff-hairline: #e5e6eb;
+  --ff-hairline-strong: #cfd5de;
+  --ff-shadow-color: rgb(0 0 0 / 0.06);
+  --ff-shadow-surface-2: 0 0 0 1px var(--ff-shadow-color), 0 1px 1px -0.5px var(--ff-shadow-color);
+  --ff-shadow-card:
+    0 0 0 1px var(--ff-shadow-color), 0 1px 1px -0.5px var(--ff-shadow-color),
+    0 3px 3px -1.5px var(--ff-shadow-color), 0 6px 6px -3px var(--ff-shadow-color);
+  --ff-shadow-popover:
+    0 0 0 1px var(--ff-shadow-color), 0 1px 1px -0.5px var(--ff-shadow-color),
+    0 3px 3px -1.5px var(--ff-shadow-color), 0 6px 6px -3px var(--ff-shadow-color),
+    0 12px 12px -6px var(--ff-shadow-color);
 }
 
 .dark {
-  --ff-tray: #111112;
-  --ff-bg: #111112;
-  --ff-surface-1: #171718;
-  --ff-surface-2: #1c1c1e;
-  --ff-surface-3: rgba(28, 28, 30, 0.9);
-  --ff-fg: #f5f5f5;
-  --ff-muted: #9a9aa2;
-  --ff-subtle: #66666e;
-  --ff-fg-inv: #121213;
-  --ff-hover: rgba(255, 255, 255, 0.055);
-  --ff-active: rgba(255, 255, 255, 0.095);
-  --ff-tint: rgba(255, 255, 255, 0.085);
-  --ff-tint-hover: rgba(255, 255, 255, 0.14);
-  --ff-hairline: rgba(255, 255, 255, 0.085);
-  --ff-hairline-strong: rgba(255, 255, 255, 0.17);
+  /* Seamless Deep Zinc Canvas (#09090B) matching fluidfunctionalism.com */
+  --ff-bg: #09090b;
+  --ff-tray: #09090b;
+  --ff-surface-1: #141417;
+  --ff-surface-2: #1c1c20;
+  --ff-surface-3: rgba(28, 28, 32, 0.92);
+  --ff-fg: #f5f4f7;
+  --ff-muted: #c7c5ce;
+  --ff-subtle: #8b8994;
+  --ff-fg-inv: #17171b;
+  --ff-hover: rgb(255 255 255 / 0.06);
+  --ff-active: rgb(255 255 255 / 0.1);
+  --ff-tint: rgb(255 255 255 / 0.14);
+  --ff-tint-hover: rgb(255 255 255 / 0.2);
+  --ff-hairline: #27272c;
+  --ff-hairline-strong: #3c3c44;
+  --ff-shadow-color: rgb(0 0 0 / 0.24);
   --ff-shadow-surface-2:
-    0 1px 2px rgba(0, 0, 0, 0.45), 0 0 0 1px rgba(255, 255, 255, 0.065),
-    inset 0 1px 0 rgba(255, 255, 255, 0.035);
-  --ff-shadow-card: 0 2px 8px rgba(0, 0, 0, 0.36), 0 12px 28px -14px rgba(0, 0, 0, 0.6);
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.03), inset 0 0 0 1px rgba(255, 255, 255, 0.06),
+    0 1px 1px -0.5px rgba(0, 0, 0, 0.25);
+  --ff-shadow-card:
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.04), inset 0 0 0 1px rgba(255, 255, 255, 0.07),
+    0 3px 3px -1.5px rgba(0, 0, 0, 0.28), 0 6px 6px -3px rgba(0, 0, 0, 0.28);
+  --ff-shadow-popover:
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.05), inset 0 0 0 1px rgba(255, 255, 255, 0.08),
+    0 6px 12px -4px rgba(0, 0, 0, 0.45), 0 16px 28px -8px rgba(0, 0, 0, 0.55);
 }
 
 /* ============================================================================
    Real-Time Shape / Radius Presets (Right Settings Panel)
    ============================================================================ */
 [data-pp-shape="sharp"] {
-  --ff-radius: 1px;
+  --ff-radius: 2px;
   --pp-radius-xs: 1px;
   --pp-radius-sm: 2px;
   --pp-radius-md: 2px;
@@ -82,7 +97,7 @@
 }
 
 [data-pp-shape="default"] {
-  --ff-radius: 2px;
+  --ff-radius: 6px;
   --pp-radius-xs: 4px;
   --pp-radius-sm: 6px;
   --pp-radius-md: 8px;
@@ -91,7 +106,7 @@
 }
 
 [data-pp-shape="rounded"] {
-  --ff-radius: 6px;
+  --ff-radius: 8px;
   --pp-radius-xs: 6px;
   --pp-radius-sm: 10px;
   --pp-radius-md: 12px;
@@ -100,7 +115,7 @@
 }
 
 [data-pp-shape="pill"] {
-  --ff-radius: 8px;
+  --ff-radius: 9999px;
   --pp-radius-xs: 9999px;
   --pp-radius-sm: 9999px;
   --pp-radius-md: 9999px;
@@ -127,7 +142,6 @@
 [data-ff-style="flat"] {
   --ff-shadow-surface-2: none;
   --ff-shadow-card: none;
-  --ff-tray: var(--ff-surface-2);
 }
 
 [data-ff-style="bordered"] {
@@ -135,14 +149,20 @@
   --ff-shadow-card: 0 0 0 1px var(--ff-hairline-strong);
 }
 
-/* Smooth optical typography rendering */
+/* Smooth optical typography & stable scrollbar gutter */
 html {
+  scrollbar-gutter: stable;
   font-family: "Inter", -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif;
-  background-color: var(--ff-tray);
+  background-color: var(--ff-bg);
   color: var(--ff-fg);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   text-rendering: optimizeLegibility;
+}
+
+body {
+  background-color: var(--ff-bg);
+  color: var(--ff-fg);
 }
 
 code,
@@ -361,7 +381,7 @@ kbd,
    ============================================================================ */
 .ff-instrument {
   position: relative;
-  border-radius: var(--ff-radius);
+  border-radius: calc(min(var(--ff-radius), 12px) + 1px);
   padding: 1px;
   background: var(--ff-hairline);
   transition: transform 150ms cubic-bezier(0.23, 1, 0.32, 1);
@@ -419,23 +439,23 @@ kbd,
 /* Calm whisper preview stage */
 .pp-demo-stage {
   background-color: var(--ff-surface-2);
-  background-image: radial-gradient(rgba(23, 23, 23, 0.075) 1px, transparent 1px);
+  background-image: radial-gradient(rgba(29, 33, 41, 0.065) 1px, transparent 1px);
   background-size: 20px 20px;
 }
 
 .dark .pp-demo-stage {
-  background-color: #19191b;
-  background-image: radial-gradient(rgba(245, 245, 245, 0.065) 1px, transparent 1px);
+  background-color: #141417;
+  background-image: radial-gradient(rgba(245, 244, 247, 0.06) 1px, transparent 1px);
   background-size: 20px 20px;
 }
 
 /* ============================================================================
-   Bespoke Fluid Editorial Prose (.ff-prose) — 13px/20px Dieter Rams Precision
+   Bespoke Fluid Editorial Prose (.ff-prose)
    ============================================================================ */
 .ff-prose {
   color: var(--ff-muted);
-  font-size: var(--fs-body);
-  line-height: var(--lh-body);
+  font-size: 14px;
+  line-height: 22px;
   font-variation-settings:
     "wght" 400,
     "opsz" 14;
@@ -446,7 +466,7 @@ kbd,
 }
 
 .ff-prose h2 {
-  margin-top: 2.5rem;
+  margin-top: 2.75rem;
   margin-bottom: 0.75rem;
   color: var(--ff-fg);
   font-size: var(--fs-title);
@@ -501,7 +521,7 @@ kbd,
   padding-left: 1.15rem;
   display: flex;
   flex-direction: column;
-  gap: 0.35rem;
+  gap: 0.4rem;
 }
 
 .ff-prose ul {
@@ -535,11 +555,11 @@ kbd,
 }
 
 .ff-prose :not(pre) > code {
-  border-radius: var(--ff-radius);
+  border-radius: min(var(--ff-radius), 6px);
   border: 1px solid var(--ff-hairline);
   background-color: var(--ff-surface-1);
   color: var(--ff-fg);
-  padding: 0.08rem 0.32rem;
+  padding: 0.08rem 0.35rem;
   font-size: 12px;
   line-height: 18px;
 }
@@ -554,8 +574,8 @@ kbd,
 .ff-prose table {
   width: 100%;
   border-collapse: collapse;
-  font-size: 12.5px;
-  line-height: 19px;
+  font-size: 13px;
+  line-height: 20px;
 }
 
 .ff-prose thead {
@@ -566,9 +586,9 @@ kbd,
 .ff-prose th {
   padding: 0.55rem 0.75rem;
   text-align: left;
-  font-size: 11px;
+  font-size: 11.5px;
   font-weight: 500;
-  color: var(--ff-muted);
+  color: var(--ff-subtle);
 }
 
 .ff-prose td {

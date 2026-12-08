@@ -58,7 +58,7 @@ function RootDocument() {
         <HeadContent />
         <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
       </head>
-      <body className="min-h-dvh bg-[var(--ff-tray)] text-[var(--ff-fg)] antialiased">
+      <body className="min-h-dvh bg-[var(--ff-bg)] text-[var(--ff-fg)] antialiased">
         <DocsSettingsProvider locale={locale}>
           <Outlet />
           <SearchDialog locale={locale} />
