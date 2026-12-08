@@ -3,9 +3,7 @@ import defaultMdxComponents from "fumadocs-ui/mdx";
 import { DocsBody, DocsDescription, DocsPage, DocsTitle } from "fumadocs-ui/page";
 import { ApiTable, type ApiTableProps } from "@/components/api-table";
 import { DemoBox } from "@/components/demo-box";
-import * as buttonDemos from "@/components/demos/button-demos";
-import { ThemeShowcase } from "@/components/demos/theme-demos";
-import { TokenSwatches } from "@/components/demos/token-swatches";
+import * as docDemos from "@/components/demos";
 import { HomeHero, type HomeHeroProps } from "@/components/home-hero";
 import { source } from "@/lib/source";
 
@@ -52,9 +50,7 @@ export default async function Page({
           components={{
             ...defaultMdxComponents,
             DemoBox,
-            ThemeShowcase,
-            TokenSwatches,
-            ...buttonDemos,
+            ...docDemos,
             HomeHero: LocalizedHomeHero,
             ApiTable: LocalizedApiTable,
             AutoTypeTable: LocalizedApiTable,

@@ -1,7 +1,8 @@
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vite-plus/test";
 import { ConfigProvider } from "../../config/config-provider";
-import { Button } from "./button";
+import { expectNoA11yViolations } from "../../test/a11y";
+import { Button, type ButtonVariant } from "./button";
 
 afterEach(() => {
   cleanup();
@@ -68,5 +69,54 @@ describe("Button", () => {
 
     const btn = screen.getByRole("button", { name: "Filter" });
     expect(btn.hasAttribute("data-active")).toBe(true);
+  });
+
+  describe("accessibility (axe)", () => {
+    const variants: ButtonVariant[] = [
+      "primary",
+      "secondary",
+      "dashed",
+      "filled",
+      "text",
+      "link",
+      "destructive",
+    ];
+
+    it("has no violations across all button variants", async () => {
+      const { container } = render(
+        <div>
+          {variants.map((variant) => (
+            <Button key={variant} variant={variant}>
+              {variant}
+            </Button>
+          ))}
+        </div>
+      );
+
+      await expectNoA11yViolations(container);
+    });
+
+    it("has no violations in disabled and loading states", async () => {
+      const { container } = render(
+        <div>
+          <Button disabled>Disabled action</Button>
+          <Button loading>Submitting order</Button>
+        </div>
+      );
+
+      await expectNoA11yViolations(container);
+    });
+
+    it("has no violations for icon-md button with aria-label", async () => {
+      const { container } = render(
+        <Button size="icon-md" aria-label="Search transactions">
+          <svg viewBox="0 0 16 16" aria-hidden="true">
+            <circle cx="7" cy="7" r="5" />
+          </svg>
+        </Button>
+      );
+
+      await expectNoA11yViolations(container);
+    });
   });
 });

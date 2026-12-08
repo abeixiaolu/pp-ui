@@ -14,6 +14,7 @@
     "format": "vp fmt",
     "format:check": "vp fmt --check",
     "check": "pnpm lint && pnpm format:check && pnpm typecheck && pnpm test && pnpm build",
+    "new:component": "node scripts/new-component.mjs",
     "changeset": "changeset",
     "version-packages": "changeset version",
     "release": "pnpm build:ui && changeset publish"

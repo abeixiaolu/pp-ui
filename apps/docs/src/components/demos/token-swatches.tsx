@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Check, Copy, Monitor, Moon, Sun } from "lucide-react";
+import { Check, Copy, Monitor, Moon, Play, Sun } from "lucide-react";
 
 interface TokenItem {
   cssVar: string;
@@ -381,12 +381,509 @@ const TOKEN_GROUPS: TokenGroup[] = [
 ];
 
 type PreviewTheme = "auto" | "light" | "dark";
+type TokenSection = "colors" | "foundations" | "all";
 
-export function TokenSwatches({ locale = "zh" }: { locale?: "zh" | "en" }) {
+interface RadiusToken {
+  cssVar: string;
+  twClass: string;
+  value: string;
+  usageZh: string;
+  usageEn: string;
+}
+
+const RADIUS_TOKENS: RadiusToken[] = [
+  {
+    cssVar: "--pp-radius-xs",
+    twClass: "rounded-pp-xs",
+    value: "4px",
+    usageZh: "紧凑按钮、徽章、小标签",
+    usageEn: "Compact buttons, badges, tags",
+  },
+  {
+    cssVar: "--pp-radius-sm",
+    twClass: "rounded-pp-sm",
+    value: "6px",
+    usageZh: "常规按钮、输入框、下拉项",
+    usageEn: "Default buttons, inputs, menu items",
+  },
+  {
+    cssVar: "--pp-radius-md",
+    twClass: "rounded-pp-md",
+    value: "8px",
+    usageZh: "大按钮、卡片、Popover 浮层",
+    usageEn: "Large buttons, cards, popovers",
+  },
+  {
+    cssVar: "--pp-radius-lg",
+    twClass: "rounded-pp-lg",
+    value: "12px",
+    usageZh: "容器面板、Dialog 模态框",
+    usageEn: "Panels, dialogs, drawers",
+  },
+  {
+    cssVar: "--pp-radius-xl",
+    twClass: "rounded-pp-xl",
+    value: "16px",
+    usageZh: "大型展示卡片、引导浮窗",
+    usageEn: "Feature cards, spotlight sheets",
+  },
+  {
+    cssVar: "--pp-radius-full",
+    twClass: "rounded-pp-full",
+    value: "9999px",
+    usageZh: "胶囊标签、头像、开关轨道",
+    usageEn: "Pills, avatars, switch tracks",
+  },
+];
+
+interface ShadowToken {
+  cssVar: string;
+  twClass: string;
+  level: string;
+  usageZh: string;
+  usageEn: string;
+}
+
+const SHADOW_TOKENS: ShadowToken[] = [
+  {
+    cssVar: "--pp-shadow-xs",
+    twClass: "shadow-pp-xs",
+    level: "XS",
+    usageZh: "卡片微阴影、静止容器层级",
+    usageEn: "Subtle card lift & resting containers",
+  },
+  {
+    cssVar: "--pp-shadow-sm",
+    twClass: "shadow-pp-sm",
+    level: "SM",
+    usageZh: "悬浮卡片、按钮与输入反馈",
+    usageEn: "Hovered controls & subtle feedback",
+  },
+  {
+    cssVar: "--pp-shadow-md",
+    twClass: "shadow-pp-md",
+    level: "MD",
+    usageZh: "下拉菜单、Popover、日期选择器",
+    usageEn: "Dropdowns, popovers, pickers",
+  },
+  {
+    cssVar: "--pp-shadow-lg",
+    twClass: "shadow-pp-lg",
+    level: "LG",
+    usageZh: "Dialog 弹窗、Drawer 抽屉模态层",
+    usageEn: "Dialogs, drawers, modal overlays",
+  },
+];
+
+interface MotionToken {
+  cssVar: string;
+  value: string;
+  kind: "duration" | "ease";
+  twClass?: string;
+  usageZh: string;
+  usageEn: string;
+  demoDuration: string;
+  demoEase: string;
+}
+
+const MOTION_TOKENS: MotionToken[] = [
+  {
+    cssVar: "--pp-duration-fast",
+    value: "80ms",
+    kind: "duration",
+    usageZh: "微交互、悬浮/按压色变反馈",
+    usageEn: "Micro-interactions, hover/active states",
+    demoDuration: "var(--pp-duration-fast)",
+    demoEase: "var(--pp-ease-standard)",
+  },
+  {
+    cssVar: "--pp-duration-normal",
+    value: "180ms",
+    kind: "duration",
+    usageZh: "下拉展开、Tab 切换、气泡显隐",
+    usageEn: "Dropdowns, tab transitions, popovers",
+    demoDuration: "var(--pp-duration-normal)",
+    demoEase: "var(--pp-ease-standard)",
+  },
+  {
+    cssVar: "--pp-duration-slow",
+    value: "280ms",
+    kind: "duration",
+    usageZh: "弹窗入场、抽屉滑出、大面积布局",
+    usageEn: "Modals, drawers, larger surface moves",
+    demoDuration: "var(--pp-duration-slow)",
+    demoEase: "var(--pp-ease-emphasized)",
+  },
+  {
+    cssVar: "--pp-ease-standard",
+    value: "cubic-bezier(0.2, 0, 0, 1)",
+    kind: "ease",
+    twClass: "ease-pp-standard",
+    usageZh: "常规状态切换与属性过渡",
+    usageEn: "Default state changes & property transitions",
+    demoDuration: "var(--pp-duration-normal)",
+    demoEase: "var(--pp-ease-standard)",
+  },
+  {
+    cssVar: "--pp-ease-emphasized",
+    value: "cubic-bezier(0.23, 1, 0.32, 1)",
+    kind: "ease",
+    twClass: "ease-pp-emphasized",
+    usageZh: "弹层入场、强调性位移动效",
+    usageEn: "Emphasized entrances & overlay motion",
+    demoDuration: "var(--pp-duration-slow)",
+    demoEase: "var(--pp-ease-emphasized)",
+  },
+];
+
+const LEDGER_SAMPLES = [
+  { id: "ORD-20261208-1111", rate: "1,511.11", amount: "₦ 1,111,111.00" },
+  { id: "ORD-20261208-8888", rate: "1,588.88", amount: "₦ 8,888,888.88" },
+  { id: "ORD-20261208-2450", rate: "1,542.09", amount: "₦ 245,019.45" },
+];
+
+function ThemePreviewToolbar({
+  isZh,
+  hint,
+  previewTheme,
+  onChange,
+}: {
+  isZh: boolean;
+  hint: string;
+  previewTheme: PreviewTheme;
+  onChange: (theme: PreviewTheme) => void;
+}) {
+  return (
+    <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-edge-normal bg-container px-4 py-3">
+      <div className="text-xs text-assist">{hint}</div>
+      <div className="inline-flex items-center gap-1 rounded-lg bg-fill-normal p-1">
+        {(
+          [
+            { key: "auto", icon: Monitor, zh: "跟随页面", en: "Auto" },
+            { key: "light", icon: Sun, zh: "浅色", en: "Light" },
+            { key: "dark", icon: Moon, zh: "深色", en: "Dark" },
+          ] as const
+        ).map(({ key, icon: Icon, zh, en }) => (
+          <button
+            key={key}
+            type="button"
+            onClick={() => onChange(key)}
+            className={`inline-flex cursor-pointer items-center gap-1.5 rounded-md px-2.5 py-1 text-xs font-medium transition-colors ${
+              previewTheme === key
+                ? "bg-container text-main shadow-xs"
+                : "text-assist hover:text-main"
+            }`}
+          >
+            <Icon className="size-3.5" />
+            <span>{isZh ? zh : en}</span>
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+export function FoundationTokens({ locale = "zh" }: { locale?: "zh" | "en" }) {
+  const [previewTheme, setPreviewTheme] = useState<PreviewTheme>("auto");
+  const [copiedText, setCopiedText] = useState<string | null>(null);
+  const [motionMoved, setMotionMoved] = useState(false);
+
+  const isZh = locale === "zh";
+
+  const handleCopy = async (text: string) => {
+    try {
+      await navigator.clipboard.writeText(text);
+      setCopiedText(text);
+      window.setTimeout(() => {
+        setCopiedText((prev) => (prev === text ? null : prev));
+      }, 1600);
+    } catch {
+      // Clipboard API unavailable
+    }
+  };
+
+  const themeClass = previewTheme === "light" ? "light" : previewTheme === "dark" ? "dark" : "";
+
+  return (
+    <div className="not-prose my-6 space-y-6">
+      <ThemePreviewToolbar
+        isZh={isZh}
+        hint={
+          isZh
+            ? "点击任意卡片复制 CSS 变量或工具类，支持切换明暗模式预览阴影层级。"
+            : "Click any card to copy its CSS variable or utility class. Toggle Light/Dark to inspect elevation shadows."
+        }
+        previewTheme={previewTheme}
+        onChange={setPreviewTheme}
+      />
+
+      <div
+        className={`${themeClass} space-y-8 rounded-2xl border border-edge-normal bg-layout p-5 transition-colors`}
+      >
+        {/* Radius Scale */}
+        <section className="space-y-3">
+          <div>
+            <h3 className="text-base font-semibold text-main">
+              {isZh ? "圆角阶梯 Radius" : "Radius Scale"}
+            </h3>
+            <p className="mt-0.5 text-xs text-assist">
+              {isZh
+                ? "覆盖紧凑控件到模态弹层与胶囊标签的 6 档圆角，同步映射为 Tailwind rounded-pp-*。"
+                : "6-step border radius scale mapped to Tailwind rounded-pp-* utilities without colliding with built-in classes."}
+            </p>
+          </div>
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            {RADIUS_TOKENS.map((item) => {
+              const copyPayload = `var(${item.cssVar})`;
+              const isCopied = copiedText === copyPayload;
+              return (
+                <button
+                  key={item.cssVar}
+                  type="button"
+                  onClick={() => handleCopy(copyPayload)}
+                  className="group flex cursor-pointer items-center gap-3.5 rounded-xl border border-edge-disable bg-container p-3.5 text-left transition-colors hover:border-edge-normal"
+                >
+                  <div
+                    className="flex size-12 shrink-0 items-center justify-center border-2 border-primary bg-primary-bg font-mono text-[11px] font-semibold text-primary"
+                    style={{ borderRadius: `var(${item.cssVar})` }}
+                  >
+                    {item.value === "9999px" ? "∞" : item.value}
+                  </div>
+                  <div className="min-w-0 flex-1">
+                    <div className="flex items-center justify-between gap-1">
+                      <span className="truncate font-mono text-xs font-medium text-main">
+                        {item.cssVar}
+                      </span>
+                      {isCopied ? (
+                        <Check className="size-3.5 shrink-0 text-success" />
+                      ) : (
+                        <Copy className="size-3.5 shrink-0 text-assist opacity-0 transition-opacity group-hover:opacity-100" />
+                      )}
+                    </div>
+                    <div className="mt-1 flex flex-wrap items-center gap-1.5">
+                      <span className="rounded bg-fill-normal px-1.5 py-0.5 font-mono text-[10px] text-normal">
+                        {item.twClass}
+                      </span>
+                      <span className="font-mono text-[10px] text-assist">{item.value}</span>
+                    </div>
+                    <div className="mt-1 truncate text-[11px] text-assist">
+                      {isZh ? item.usageZh : item.usageEn}
+                    </div>
+                  </div>
+                </button>
+              );
+            })}
+          </div>
+        </section>
+
+        {/* Elevation Shadows */}
+        <section className="space-y-3">
+          <div>
+            <h3 className="text-base font-semibold text-main">
+              {isZh ? "阴影层级 Elevation Shadows" : "Elevation Shadows"}
+            </h3>
+            <p className="mt-0.5 text-xs text-assist">
+              {isZh
+                ? "Light / Dark 双套调优：暗黑模式下融合顶部细微内高光与深投影，保持浮层边界清晰。"
+                : "Light & Dark tuned elevation tokens. Dark mode combines a subtle top inner highlight with deeper drop shadows."}
+            </p>
+          </div>
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            {SHADOW_TOKENS.map((item) => {
+              const copyPayload = `var(${item.cssVar})`;
+              const isCopied = copiedText === copyPayload;
+              return (
+                <button
+                  key={item.cssVar}
+                  type="button"
+                  onClick={() => handleCopy(copyPayload)}
+                  className="group flex cursor-pointer flex-col gap-3 rounded-xl border border-edge-disable bg-container p-4 text-left transition-colors hover:border-edge-normal"
+                >
+                  <div
+                    className="flex h-16 w-full items-center justify-center rounded-lg border border-edge-disable/60 bg-elevated font-mono text-xs font-semibold text-main"
+                    style={{ boxShadow: `var(${item.cssVar})` }}
+                  >
+                    {item.level}
+                  </div>
+                  <div className="min-w-0">
+                    <div className="flex items-center justify-between gap-1">
+                      <span className="truncate font-mono text-xs font-medium text-main">
+                        {item.cssVar}
+                      </span>
+                      {isCopied ? (
+                        <Check className="size-3.5 shrink-0 text-success" />
+                      ) : (
+                        <Copy className="size-3.5 shrink-0 text-assist opacity-0 transition-opacity group-hover:opacity-100" />
+                      )}
+                    </div>
+                    <div className="mt-1">
+                      <span className="rounded bg-fill-normal px-1.5 py-0.5 font-mono text-[10px] text-normal">
+                        {item.twClass}
+                      </span>
+                    </div>
+                    <div className="mt-1.5 text-[11px] leading-relaxed text-assist">
+                      {isZh ? item.usageZh : item.usageEn}
+                    </div>
+                  </div>
+                </button>
+              );
+            })}
+          </div>
+        </section>
+
+        {/* Motion */}
+        <section className="space-y-3">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h3 className="text-base font-semibold text-main">
+                {isZh ? "动效规范 Motion" : "Motion"}
+              </h3>
+              <p className="mt-0.5 text-xs text-assist">
+                {isZh
+                  ? "统一时长与缓动曲线，点击右侧按钮实时对比不同时长与缓动节奏。"
+                  : "Standardized durations and easing curves. Trigger the preview to compare motion curves live."}
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={() => setMotionMoved((prev) => !prev)}
+              className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-edge-normal bg-container px-3 py-1.5 text-xs font-medium text-main transition-colors hover:border-primary hover:text-primary"
+            >
+              <Play className="size-3" />
+              <span>{isZh ? "触发对比动效" : "Replay motion"}</span>
+            </button>
+          </div>
+          <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
+            {MOTION_TOKENS.map((item) => {
+              const copyPayload = `var(${item.cssVar})`;
+              const isCopied = copiedText === copyPayload;
+              return (
+                <button
+                  key={item.cssVar}
+                  type="button"
+                  onClick={() => handleCopy(copyPayload)}
+                  className="group flex cursor-pointer flex-col gap-2.5 rounded-xl border border-edge-disable bg-container p-3.5 text-left transition-colors hover:border-edge-normal"
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <div className="flex min-w-0 items-center gap-2">
+                      <span className="truncate font-mono text-xs font-medium text-main">
+                        {item.cssVar}
+                      </span>
+                      {item.twClass && (
+                        <span className="rounded bg-fill-normal px-1.5 py-0.5 font-mono text-[10px] text-normal">
+                          {item.twClass}
+                        </span>
+                      )}
+                    </div>
+                    {isCopied ? (
+                      <Check className="size-3.5 shrink-0 text-success" />
+                    ) : (
+                      <Copy className="size-3.5 shrink-0 text-assist opacity-0 transition-opacity group-hover:opacity-100" />
+                    )}
+                  </div>
+                  <div className="relative h-6 w-full overflow-hidden rounded-full bg-fill-normal p-1">
+                    <div
+                      className="size-4 rounded-full bg-primary"
+                      style={{
+                        transform: motionMoved ? "translateX(calc(100% * 8))" : "translateX(0)",
+                        transitionProperty: "transform",
+                        transitionDuration: item.demoDuration,
+                        transitionTimingFunction: item.demoEase,
+                      }}
+                    />
+                  </div>
+                  <div className="flex items-center justify-between gap-2 text-[11px]">
+                    <span className="text-assist">{isZh ? item.usageZh : item.usageEn}</span>
+                    <span className="shrink-0 font-mono text-[10px] text-normal">{item.value}</span>
+                  </div>
+                </button>
+              );
+            })}
+          </div>
+        </section>
+
+        {/* Tabular Numerals */}
+        <section className="space-y-3">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h3 className="text-base font-semibold text-main">
+                {isZh ? "金融等宽数字 Tabular Numerals" : "Financial Tabular Numerals"}
+              </h3>
+              <p className="mt-0.5 text-xs text-assist">
+                {isZh
+                  ? "为金额、订单号、利率与数据表格数值列添加 .pp-tabular-nums，确保纵向小数点与位数精准对齐。"
+                  : "Apply .pp-tabular-nums to monetary amounts, order IDs, FX rates, and table columns for crisp vertical alignment."}
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={() => handleCopy("pp-tabular-nums")}
+              className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-edge-normal bg-container px-3 py-1.5 font-mono text-xs text-main transition-colors hover:border-primary hover:text-primary"
+            >
+              <span>.pp-tabular-nums</span>
+              {copiedText === "pp-tabular-nums" ? (
+                <Check className="size-3.5 text-success" />
+              ) : (
+                <Copy className="size-3.5 text-assist" />
+              )}
+            </button>
+          </div>
+          <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
+            <div className="rounded-xl border border-edge-disable bg-container p-4">
+              <div className="mb-2.5 text-[11px] font-medium text-assist">
+                {isZh ? "默认比例数字（未启用）" : "Proportional numerals (default)"}
+              </div>
+              <div className="space-y-1.5 text-sm text-main">
+                {LEDGER_SAMPLES.map((row) => (
+                  <div key={row.id} className="flex items-center justify-between gap-3">
+                    <span className="text-xs text-assist">{row.id}</span>
+                    <span className="text-xs text-normal">{row.rate}</span>
+                    <span className="font-medium">{row.amount}</span>
+                  </div>
+                ))}
+              </div>
+            </div>
+            <div className="rounded-xl border border-primary/40 bg-container p-4">
+              <div className="mb-2.5 flex items-center justify-between text-[11px] font-medium text-primary">
+                <span>
+                  {isZh ? "启用 .pp-tabular-nums（推荐）" : "With .pp-tabular-nums (recommended)"}
+                </span>
+                <span className="rounded bg-primary-bg px-1.5 py-0.5 font-mono text-[10px]">
+                  tabular-nums
+                </span>
+              </div>
+              <div className="pp-tabular-nums space-y-1.5 text-sm text-main">
+                {LEDGER_SAMPLES.map((row) => (
+                  <div key={row.id} className="flex items-center justify-between gap-3">
+                    <span className="text-xs text-assist">{row.id}</span>
+                    <span className="text-xs text-normal">{row.rate}</span>
+                    <span className="font-medium">{row.amount}</span>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+    </div>
+  );
+}
+
+export function TokenSwatches({
+  locale = "zh",
+  section = "colors",
+}: {
+  locale?: "zh" | "en";
+  section?: TokenSection;
+}) {
   const [previewTheme, setPreviewTheme] = useState<PreviewTheme>("auto");
   const [copiedVar, setCopiedVar] = useState<string | null>(null);
 
   const isZh = locale === "zh";
+
+  if (section === "foundations") {
+    return <FoundationTokens locale={locale} />;
+  }
 
   const handleCopy = async (cssVar: string) => {
     try {
@@ -404,36 +901,16 @@ export function TokenSwatches({ locale = "zh" }: { locale?: "zh" | "en" }) {
 
   return (
     <div className="not-prose my-6 space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-edge-normal bg-container px-4 py-3">
-        <div className="text-xs text-assist">
-          {isZh
+      <ThemePreviewToolbar
+        isZh={isZh}
+        hint={
+          isZh
             ? "点击任意色卡即可复制对应 CSS 变量（var(--pp-*)），支持切换明暗预览。"
-            : "Click any swatch to copy its CSS variable (var(--pp-*)). Toggle theme preview below."}
-        </div>
-        <div className="inline-flex items-center gap-1 rounded-lg bg-fill-normal p-1">
-          {(
-            [
-              { key: "auto", icon: Monitor, zh: "跟随页面", en: "Auto" },
-              { key: "light", icon: Sun, zh: "浅色", en: "Light" },
-              { key: "dark", icon: Moon, zh: "深色", en: "Dark" },
-            ] as const
-          ).map(({ key, icon: Icon, zh, en }) => (
-            <button
-              key={key}
-              type="button"
-              onClick={() => setPreviewTheme(key)}
-              className={`inline-flex cursor-pointer items-center gap-1.5 rounded-md px-2.5 py-1 text-xs font-medium transition-colors ${
-                previewTheme === key
-                  ? "bg-container text-main shadow-xs"
-                  : "text-assist hover:text-main"
-              }`}
-            >
-              <Icon className="size-3.5" />
-              <span>{isZh ? zh : en}</span>
-            </button>
-          ))}
-        </div>
-      </div>
+            : "Click any swatch to copy its CSS variable (var(--pp-*)). Toggle theme preview below."
+        }
+        previewTheme={previewTheme}
+        onChange={setPreviewTheme}
+      />
 
       <div
         className={`${themeClass} space-y-8 rounded-2xl border border-edge-normal bg-layout p-5 transition-colors`}
@@ -506,6 +983,8 @@ export function TokenSwatches({ locale = "zh" }: { locale?: "zh" | "en" }) {
           </section>
         ))}
       </div>
+
+      {section === "all" && <FoundationTokens locale={locale} />}
     </div>
   );
 }

@@ -31,6 +31,14 @@ export default defineConfig({
       {
         files: ["**/*.test.{ts,tsx}", "**/*.spec.{ts,tsx}"],
         plugins: ["vitest"],
+        rules: {
+          "vitest/expect-expect": [
+            "error",
+            {
+              assertFunctionNames: ["expect", "expectNoA11yViolations"],
+            },
+          ],
+        },
       },
     ],
     ignorePatterns,

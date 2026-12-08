@@ -1,6 +1,6 @@
 ---
 title: 色彩与设计 Token
-description: Palm UI 的语义化颜色、明暗主题变量、6 套业务线预设与 Tailwind CSS v4 映射规范。
+description: Palm UI 的语义化颜色、圆角、阴影、动效、等宽数字、6 套业务线预设与 Tailwind CSS v4 映射规范。
 ---
 
 ## 语义色板
@@ -8,6 +8,56 @@ description: Palm UI 的语义化颜色、明暗主题变量、6 套业务线预
 所有设计变量均内置于 `@palmpay/ui/tokens.css`，基于原生 CSS `light-dark()` 实现亮色与暗色（OneloopInfra Dark）实时切换，无需在组件中重复编写 `dark:` 类名。
 
 <TokenSwatches locale="zh" />
+
+## 圆角、阴影、动效与等宽数字
+
+除颜色之外，Palm UI 在 `@palmpay/ui/tokens.css` 中内置了企业级中后台必备的圆角阶梯、Light / Dark 双套阴影层级、动效时长与缓动曲线，以及面向金融金额与数据表格的等宽数字工具类 `.pp-tabular-nums`。
+
+<TokenSwatches locale="zh" section="foundations" />
+
+### 圆角阶梯（Radius）
+
+通过 Tailwind v4 `@theme inline` 同步映射为 `rounded-pp-*`，不与 Tailwind 默认 `rounded-*` 冲突：
+
+| CSS 变量           | Tailwind 类名     | 默认值   | 推荐场景                   |
+| ------------------ | ----------------- | -------- | -------------------------- |
+| `--pp-radius-xs`   | `rounded-pp-xs`   | `4px`    | 紧凑按钮、徽章、小标签     |
+| `--pp-radius-sm`   | `rounded-pp-sm`   | `6px`    | 常规按钮、输入框、下拉选项 |
+| `--pp-radius-md`   | `rounded-pp-md`   | `8px`    | 大按钮、卡片、Popover 浮层 |
+| `--pp-radius-lg`   | `rounded-pp-lg`   | `12px`   | 容器面板、Dialog 模态框    |
+| `--pp-radius-xl`   | `rounded-pp-xl`   | `16px`   | 大型展示卡片、引导浮窗     |
+| `--pp-radius-full` | `rounded-pp-full` | `9999px` | 胶囊标签、头像、开关轨道   |
+
+### 阴影层级（Elevation Shadows）
+
+支持 Light / Dark 双套自动切换（暗黑模式下通过细微顶部内高光 + 深投影保持层次清晰），映射为 `shadow-pp-*`：
+
+| CSS 变量         | Tailwind 类名  | 适用层级               |
+| ---------------- | -------------- | ---------------------- |
+| `--pp-shadow-xs` | `shadow-pp-xs` | 卡片微阴影、静止容器   |
+| `--pp-shadow-sm` | `shadow-pp-sm` | 悬浮态、按钮与输入反馈 |
+| `--pp-shadow-md` | `shadow-pp-md` | 下拉菜单、Popover 弹层 |
+| `--pp-shadow-lg` | `shadow-pp-lg` | Dialog / Drawer 模态层 |
+
+### 动效规范（Motion）
+
+| CSS 变量               | Tailwind 映射        | 默认值                           | 推荐场景                             |
+| ---------------------- | -------------------- | -------------------------------- | ------------------------------------ |
+| `--pp-duration-fast`   | —                    | `80ms`                           | 微交互、悬浮 / 按压状态反馈          |
+| `--pp-duration-normal` | —                    | `180ms`                          | 下拉展开、Tab 切换、Popover 显隐     |
+| `--pp-duration-slow`   | —                    | `280ms`                          | Dialog / Drawer 入场、大面积面板切换 |
+| `--pp-ease-standard`   | `ease-pp-standard`   | `cubic-bezier(0.2, 0, 0, 1)`     | 常规属性过渡                         |
+| `--pp-ease-emphasized` | `ease-pp-emphasized` | `cubic-bezier(0.23, 1, 0.32, 1)` | 弹层入场与强调性位移动效             |
+
+### 等宽数字（Tabular Numerals）
+
+在金融中后台的金额、订单号、利率与数据表格数值列中，推荐添加 `.pp-tabular-nums`（底层设置 `font-variant-numeric: tabular-nums`），避免数字宽度不一导致列抖动或错位：
+
+```tsx
+<div className="rounded-pp-lg bg-container p-4 shadow-pp-xs">
+  <span className="pp-tabular-nums text-lg font-semibold text-main">₦ 8,888,888.88</span>
+</div>
+```
 
 ## 业务线主题预设与亮暗双色
 

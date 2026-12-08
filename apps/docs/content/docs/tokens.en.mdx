@@ -1,6 +1,6 @@
 ---
 title: Colors & Tokens
-description: Semantic color palette, light/dark CSS variables, 6 business-line presets, and Tailwind CSS v4 token mappings in Palm UI.
+description: Semantic color palette, radius, elevation shadows, motion curves, tabular numerals, 6 business-line presets, and Tailwind CSS v4 token mappings in Palm UI.
 ---
 
 ## Semantic Palette
@@ -8,6 +8,56 @@ description: Semantic color palette, light/dark CSS variables, 6 business-line p
 All design tokens ship inside `@palmpay/ui/tokens.css` and use native CSS `light-dark()` to adapt seamlessly between Light and Dark (OneloopInfra Dark) modes without scattering `dark:` classes across components.
 
 <TokenSwatches locale="en" />
+
+## Radius, Shadows, Motion & Tabular Numerals
+
+Beyond colors, `@palmpay/ui/tokens.css` provides enterprise admin foundation tokens: a 6-step radius scale, Light/Dark-tuned elevation shadows, standardized motion durations and easing curves, and a `.pp-tabular-nums` utility for financial figures and data tables.
+
+<TokenSwatches locale="en" section="foundations" />
+
+### Radius Scale
+
+Mapped in Tailwind v4 `@theme inline` as `rounded-pp-*` without colliding with built-in `rounded-*` utilities:
+
+| CSS Variable       | Tailwind Class    | Value    | Recommended Usage                   |
+| ------------------ | ----------------- | -------- | ----------------------------------- |
+| `--pp-radius-xs`   | `rounded-pp-xs`   | `4px`    | Compact buttons, badges, tags       |
+| `--pp-radius-sm`   | `rounded-pp-sm`   | `6px`    | Default buttons, inputs, menu items |
+| `--pp-radius-md`   | `rounded-pp-md`   | `8px`    | Large buttons, cards, popovers      |
+| `--pp-radius-lg`   | `rounded-pp-lg`   | `12px`   | Panels, dialogs, drawers            |
+| `--pp-radius-xl`   | `rounded-pp-xl`   | `16px`   | Feature cards, spotlight sheets     |
+| `--pp-radius-full` | `rounded-pp-full` | `9999px` | Pills, avatars, switch tracks       |
+
+### Elevation Shadows
+
+Automatically tuned for Light and Dark modes (combining a subtle top inner highlight with deeper drop shadows in `.dark`) and mapped as `shadow-pp-*`:
+
+| CSS Variable     | Tailwind Class | Elevation Level                       |
+| ---------------- | -------------- | ------------------------------------- |
+| `--pp-shadow-xs` | `shadow-pp-xs` | Subtle card lift & resting containers |
+| `--pp-shadow-sm` | `shadow-pp-sm` | Hover states, button & input feedback |
+| `--pp-shadow-md` | `shadow-pp-md` | Dropdown menus, popovers, pickers     |
+| `--pp-shadow-lg` | `shadow-pp-lg` | Dialogs, drawers, modal overlays      |
+
+### Motion
+
+| CSS Variable           | Tailwind Mapping     | Value                            | Recommended Usage                             |
+| ---------------------- | -------------------- | -------------------------------- | --------------------------------------------- |
+| `--pp-duration-fast`   | —                    | `80ms`                           | Micro-interactions, hover/active feedback     |
+| `--pp-duration-normal` | —                    | `180ms`                          | Dropdowns, tab switches, popovers             |
+| `--pp-duration-slow`   | —                    | `280ms`                          | Dialog/drawer entrances, larger surface moves |
+| `--pp-ease-standard`   | `ease-pp-standard`   | `cubic-bezier(0.2, 0, 0, 1)`     | Default property transitions                  |
+| `--pp-ease-emphasized` | `ease-pp-emphasized` | `cubic-bezier(0.23, 1, 0.32, 1)` | Overlay entrances & emphasized motion         |
+
+### Tabular Numerals
+
+Apply `.pp-tabular-nums` (`font-variant-numeric: tabular-nums`) to monetary amounts, order IDs, FX rates, and numeric table columns so digits stay vertically aligned:
+
+```tsx
+<div className="rounded-pp-lg bg-container p-4 shadow-pp-xs">
+  <span className="pp-tabular-nums text-lg font-semibold text-main">₦ 8,888,888.88</span>
+</div>
+```
 
 ## Brand Theme Presets & Light/Dark Dual Accent
 
