@@ -1,9 +1,11 @@
 node_modules
-.next
-.source
+.output
+.tanstack
+.nitro
 dist
 out
 coverage
 *.tsbuildinfo
 .DS_Store
 .env*.local
+apps/docs/src/routeTree.gen.ts

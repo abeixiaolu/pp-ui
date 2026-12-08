@@ -1,9 +1,7 @@
-"use client";
-
-import { Suspense, useRef, useState, type ComponentPropsWithoutRef, type ReactNode } from "react";
-import { usePathname } from "next/navigation";
-import { useShiki } from "fumadocs-core/highlight/client";
+import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useLocation } from "@tanstack/react-router";
 import { Check, Code2, Copy, Eye } from "lucide-react";
+import { highlightCodeToHtml } from "@/mdx/shiki-client";
 
 export interface DemoBoxProps {
   children: ReactNode;
@@ -30,43 +28,40 @@ const LABELS = {
   },
 } as const;
 
-function ShikiPre({ className = "", style: _style, ...props }: ComponentPropsWithoutRef<"pre">) {
+function ShikiCodeView({ code, lang }: { code: string; lang: string }) {
+  const [html, setHtml] = useState<string | null>(null);
+
+  useEffect(() => {
+    let cancelled = false;
+    void highlightCodeToHtml(code, lang).then((rendered) => {
+      if (!cancelled) {
+        setHtml(rendered);
+      }
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [code, lang]);
+
+  if (!html) {
+    return (
+      <pre className="m-0 overflow-x-auto bg-transparent px-4 py-4 font-mono text-[12.5px] leading-relaxed text-[var(--ff-fg)]">
+        <code>{code}</code>
+      </pre>
+    );
+  }
+
   return (
-    <pre
-      {...props}
-      className={`shiki m-0 overflow-x-auto bg-transparent py-4 font-mono text-[12.5px] leading-relaxed ${className}`}
+    <div
+      className="ff-demo-shiki overflow-x-auto [&_pre]:m-0 [&_pre]:bg-transparent! [&_pre]:px-4 [&_pre]:py-4 [&_pre]:font-mono [&_pre]:text-[12.5px] [&_pre]:leading-relaxed"
+      dangerouslySetInnerHTML={{ __html: html }}
     />
   );
 }
 
-const SHIKI_COMPONENTS = {
-  pre: ShikiPre,
-};
-
-function ShikiCodeBlock({ code, lang }: { code: string; lang: string }) {
-  const rendered = useShiki(code, {
-    lang,
-    themes: {
-      light: "github-light",
-      dark: "github-dark",
-    },
-    defaultColor: false,
-    components: SHIKI_COMPONENTS,
-  });
-
-  return <>{rendered}</>;
-}
-
-function CodeFallback({ code }: { code: string }) {
-  return (
-    <pre className="m-0 overflow-x-auto bg-transparent px-4 py-4 font-mono text-[12.5px] leading-relaxed text-[var(--ff-fg)]">
-      <code>{code}</code>
-    </pre>
-  );
-}
-
 export function DemoBox({ children, code, lang = "tsx", locale, className = "" }: DemoBoxProps) {
-  const pathname = usePathname();
+  const location = useLocation();
+  const pathname = location.pathname;
   const [tab, setTab] = useState<"preview" | "code">("preview");
   const [copied, setCopied] = useState(false);
   const [pulsing, setPulsing] = useState(false);
@@ -77,9 +72,9 @@ export function DemoBox({ children, code, lang = "tsx", locale, className = "" }
 
   const resolvedLocale: "zh" | "en" =
     locale ??
-    (pathname?.startsWith("/en")
+    (pathname.startsWith("/en")
       ? "en"
-      : pathname?.startsWith("/zh")
+      : pathname.startsWith("/zh")
         ? "zh"
         : typeof document !== "undefined" && document.documentElement.lang.startsWith("en")
           ? "en"
@@ -97,7 +92,7 @@ export function DemoBox({ children, code, lang = "tsx", locale, className = "" }
       window.setTimeout(() => setPulsing(false), 200);
       window.setTimeout(() => setCopied(false), 1800);
     } catch {
-      // Clipboard API unavailable in non-secure contexts
+      // Clipboard API unavailable
     }
   };
 
@@ -138,7 +133,7 @@ export function DemoBox({ children, code, lang = "tsx", locale, className = "" }
   if (!trimmedCode) {
     return (
       <div
-        className={`not-prose pp-demo-stage my-5 flex min-h-[120px] flex-wrap items-center gap-3 rounded-[2px] border border-[var(--ff-hairline)] p-6 shadow-[var(--ff-shadow-card)] ${className}`}
+        className={`not-prose pp-demo-stage my-5 flex min-h-[120px] flex-wrap items-center gap-3 rounded-[var(--ff-radius)] border border-[var(--ff-hairline)] p-6 shadow-[var(--ff-shadow-card)] ${className}`}
       >
         {children}
       </div>
@@ -153,7 +148,7 @@ export function DemoBox({ children, code, lang = "tsx", locale, className = "" }
       onPointerLeave={handleFramePointerLeave}
       className="not-prose ff-instrument my-6"
     >
-      <div className="relative overflow-hidden rounded-[1px] bg-[var(--ff-surface-2)]">
+      <div className="relative overflow-hidden rounded-[var(--ff-radius)] bg-[var(--ff-surface-2)]">
         <div className="flex h-[38px] items-center justify-between border-b border-[var(--ff-hairline)] bg-[var(--ff-surface-1)] px-2">
           <div
             ref={tabGroupRef}
@@ -164,7 +159,7 @@ export function DemoBox({ children, code, lang = "tsx", locale, className = "" }
             <div
               ref={pillRef}
               aria-hidden="true"
-              className="pointer-events-none absolute top-0 left-0 z-0 rounded-[1px] bg-[var(--ff-hover)] opacity-0 transition-[transform,width,height,opacity] duration-180 ease-[cubic-bezier(0.23,1,0.32,1)]"
+              className="pointer-events-none absolute top-0 left-0 z-0 rounded-[var(--ff-radius)] bg-[var(--ff-hover)] opacity-0 transition-[transform,width,height,opacity] duration-180 ease-[cubic-bezier(0.23,1,0.32,1)]"
             />
             <button
               type="button"
@@ -172,7 +167,7 @@ export function DemoBox({ children, code, lang = "tsx", locale, className = "" }
               aria-selected={tab === "preview"}
               onPointerOver={handleTabPointerOver}
               onClick={() => setTab("preview")}
-              className={`relative z-10 inline-flex h-[26px] cursor-pointer items-center gap-1.5 rounded-[1px] px-2.5 text-[11.5px] transition-colors duration-75 ${
+              className={`relative z-10 inline-flex h-[26px] cursor-pointer items-center gap-1.5 rounded-[var(--ff-radius)] px-2.5 text-[11.5px] transition-colors duration-75 ${
                 tab === "preview"
                   ? "bg-[var(--ff-surface-2)] text-[var(--ff-fg)] shadow-[0_0_0_1px_var(--ff-hairline)]"
                   : "text-assist hover:text-[var(--ff-fg)]"
@@ -191,7 +186,7 @@ export function DemoBox({ children, code, lang = "tsx", locale, className = "" }
               aria-selected={tab === "code"}
               onPointerOver={handleTabPointerOver}
               onClick={() => setTab("code")}
-              className={`relative z-10 inline-flex h-[26px] cursor-pointer items-center gap-1.5 rounded-[1px] px-2.5 text-[11.5px] transition-colors duration-75 ${
+              className={`relative z-10 inline-flex h-[26px] cursor-pointer items-center gap-1.5 rounded-[var(--ff-radius)] px-2.5 text-[11.5px] transition-colors duration-75 ${
                 tab === "code"
                   ? "bg-[var(--ff-surface-2)] text-[var(--ff-fg)] shadow-[0_0_0_1px_var(--ff-hairline)]"
                   : "text-assist hover:text-[var(--ff-fg)]"
@@ -252,9 +247,7 @@ export function DemoBox({ children, code, lang = "tsx", locale, className = "" }
           </div>
         ) : (
           <div className="bg-[var(--ff-surface-1)]">
-            <Suspense fallback={<CodeFallback code={trimmedCode} />}>
-              <ShikiCodeBlock code={trimmedCode} lang={lang} />
-            </Suspense>
+            <ShikiCodeView code={trimmedCode} lang={lang} />
           </div>
         )}
       </div>

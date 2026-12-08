@@ -1,7 +1,5 @@
-"use client";
-
 import { useCallback, useEffect, useRef, useState } from "react";
-import Link from "next/link";
+import { Link } from "@tanstack/react-router";
 import { THEME_PRESETS } from "@palmpay/ui";
 import { FluidLatticeBg } from "@/components/fluid-lattice-bg";
 import { useDocTheme } from "@/lib/theme-store";
@@ -363,7 +361,11 @@ export function HomeHero({ lang = "zh" }: HomeHeroProps) {
             </kbd>
           </button>
 
-          <Link href={`/${locale}/docs/getting-started`} className="ff-btn ff-btn-tint">
+          <Link
+            to="/$lang/docs/$"
+            params={{ lang: locale, _splat: "getting-started" }}
+            className="ff-btn ff-btn-tint"
+          >
             <span aria-hidden="true" className="ff-btn-bg" />
             <span>{t.docsCta}</span>
             <ArrowRightIcon className="size-3.5" />
@@ -587,7 +589,8 @@ export function HomeHero({ lang = "zh" }: HomeHeroProps) {
           </div>
 
           <Link
-            href={t.switchLangHref}
+            to="/$lang"
+            params={{ lang: locale === "zh" ? "en" : "zh" }}
             className="font-mono text-[11px] text-assist transition-colors hover:text-[var(--ff-fg)]"
           >
             {t.switchLangLabel}

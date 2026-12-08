@@ -1,21 +1,20 @@
 import type { ReactNode } from "react";
-import type { DocEntry } from "fumadocs-typescript";
+import { API_TYPE_TABLES } from "virtual:palm-api-types";
 import {
   API_TABLE_HEADERS,
   resolvePropDefault,
   resolvePropDescription,
   type ApiLocale,
 } from "@/lib/api-i18n";
-import { typeGenerator } from "@/lib/type-generator";
+import type { ApiPropEntry } from "@/mdx/types";
 
 export interface ApiTableProps {
   path?: string;
   name?: string;
-  type?: string;
   lang?: string;
 }
 
-function formatDisplayType(entry: DocEntry): { text: string; fullType?: string } {
+function formatDisplayType(entry: ApiPropEntry): { text: string; fullType?: string } {
   const full = entry.type.replace(/\s+/g, " ").trim();
   const simplified = entry.simplifiedType.replace(/\s+/g, " ").trim();
 
@@ -38,7 +37,7 @@ function renderInlineMarkdown(text: string): ReactNode {
       return (
         <code
           key={idx}
-          className="mx-0.5 rounded-[2px] border border-[var(--ff-hairline)] bg-[var(--ff-surface-1)] px-1.5 py-0.5 font-mono text-[11.5px] text-[var(--ff-fg)]"
+          className="mx-0.5 rounded-[var(--ff-radius)] border border-[var(--ff-hairline)] bg-[var(--ff-surface-1)] px-1.5 py-0.5 font-mono text-[11.5px] text-[var(--ff-fg)]"
         >
           {segment.slice(1, -1)}
         </code>
@@ -48,11 +47,12 @@ function renderInlineMarkdown(text: string): ReactNode {
   });
 }
 
-export async function ApiTable({ path, name, type, lang = "zh" }: ApiTableProps) {
+export function ApiTable({ path, name, lang = "zh" }: ApiTableProps) {
   const locale: ApiLocale = lang === "en" ? "en" : "zh";
   const headers = API_TABLE_HEADERS[locale];
 
-  const docs = await typeGenerator.generateTypeTable({ path, name, type });
+  const key = path && name ? `${path}::${name}` : "";
+  const docs = API_TYPE_TABLES[key] ?? [];
   const entries = docs.flatMap((doc) =>
     doc.entries.map((entry) => ({
       docName: doc.name,
@@ -62,14 +62,14 @@ export async function ApiTable({ path, name, type, lang = "zh" }: ApiTableProps)
 
   if (entries.length === 0) {
     return (
-      <div className="not-prose my-5 rounded-[1px] border border-[var(--ff-hairline)] bg-[var(--ff-surface-1)] px-4 py-6 text-center text-[12.5px] text-[var(--ff-muted)]">
+      <div className="not-prose my-5 rounded-[var(--ff-radius)] border border-[var(--ff-hairline)] bg-[var(--ff-surface-1)] px-4 py-6 text-center text-[12.5px] text-[var(--ff-muted)]">
         {headers.empty}
       </div>
     );
   }
 
   return (
-    <div className="not-prose my-4 overflow-hidden rounded-[1px] border border-[var(--ff-hairline)] bg-[var(--ff-surface-2)]">
+    <div className="not-prose my-4 overflow-hidden rounded-[var(--ff-radius)] border border-[var(--ff-hairline)] bg-[var(--ff-surface-2)]">
       <div className="overflow-x-auto">
         <table className="w-full border-collapse text-left">
           <thead>
@@ -118,7 +118,7 @@ export async function ApiTable({ path, name, type, lang = "zh" }: ApiTableProps)
                         />
                       )}
                       {entry.deprecated && (
-                        <span className="rounded-[1px] bg-warning-bg px-1 py-0.5 font-mono text-[10px] text-warning">
+                        <span className="rounded-[var(--ff-radius)] bg-warning-bg px-1 py-0.5 font-mono text-[10px] text-warning">
                           {headers.deprecated}
                         </span>
                       )}
@@ -128,7 +128,7 @@ export async function ApiTable({ path, name, type, lang = "zh" }: ApiTableProps)
                   <td className="px-3.5 py-2.5">
                     <code
                       title={displayType.fullType}
-                      className="inline-block max-w-[200px] font-mono text-[11.5px] leading-[18px] break-words text-[var(--ff-muted)]"
+                      className="inline-block max-w-[220px] font-mono text-[11.5px] leading-[18px] break-words text-[var(--ff-muted)]"
                     >
                       {displayType.text}
                     </code>
@@ -136,7 +136,7 @@ export async function ApiTable({ path, name, type, lang = "zh" }: ApiTableProps)
 
                   <td className="px-3.5 py-2.5 whitespace-nowrap">
                     {defaultVal ? (
-                      <code className="pp-tabular-nums rounded-[1px] bg-[var(--ff-surface-1)] px-1.5 py-0.5 font-mono text-[11px] text-[var(--ff-fg)]">
+                      <code className="pp-tabular-nums rounded-[var(--ff-radius)] bg-[var(--ff-surface-1)] px-1.5 py-0.5 font-mono text-[11px] text-[var(--ff-fg)]">
                         {defaultVal}
                       </code>
                     ) : (

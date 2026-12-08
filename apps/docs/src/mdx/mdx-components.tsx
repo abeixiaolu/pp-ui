@@ -1,0 +1,96 @@
+import type { ComponentPropsWithoutRef, ComponentType } from "react";
+import { Link } from "@tanstack/react-router";
+import { ApiTable, type ApiTableProps } from "@/components/api-table";
+import { DemoBox } from "@/components/demo-box";
+import {
+  ButtonDensityDemo,
+  ButtonIconsDemo,
+  ButtonLoadingDemo,
+  ButtonSizesDemo,
+  ButtonVariantsDemo,
+  ThemeShowcase,
+  TokenSwatches,
+} from "@/components/demos";
+import { CodeBlock } from "@/mdx/code-block";
+
+function HeadingWithAnchor({
+  as: Tag,
+  id,
+  children,
+  ...props
+}: ComponentPropsWithoutRef<"h2"> & { as: "h2" | "h3" }) {
+  return (
+    <Tag id={id} {...props} className="group relative flex items-center gap-1.5">
+      {id ? (
+        <a
+          href={`#${id}`}
+          className="no-underline hover:underline hover:decoration-[var(--ff-hairline-strong)]"
+        >
+          {children}
+          <span
+            aria-hidden="true"
+            className="ml-1.5 font-mono text-[12px] text-[var(--ff-subtle)] opacity-0 transition-opacity duration-100 group-hover:opacity-100"
+          >
+            #
+          </span>
+        </a>
+      ) : (
+        children
+      )}
+    </Tag>
+  );
+}
+
+function MdxLink({ href = "", children, ...props }: ComponentPropsWithoutRef<"a">) {
+  const isExternal = /^https?:\/\//.test(href);
+  const isHash = href.startsWith("#");
+  const isAsset = href === "/llms.txt";
+
+  if (isExternal || isHash || isAsset) {
+    return (
+      <a
+        href={href}
+        target={isExternal || isAsset ? "_blank" : undefined}
+        rel={isExternal || isAsset ? "noreferrer" : undefined}
+        {...props}
+      >
+        {children}
+      </a>
+    );
+  }
+
+  return (
+    <Link to={href as never} {...(props as Record<string, unknown>)}>
+      {children}
+    </Link>
+  );
+}
+
+function MdxTable({ children, ...props }: ComponentPropsWithoutRef<"table">) {
+  return (
+    <div className="my-4 overflow-x-auto rounded-[var(--ff-radius)] border border-[var(--ff-hairline)]">
+      <table {...props} className="m-0 border-0">
+        {children}
+      </table>
+    </div>
+  );
+}
+
+export function createMdxComponents(locale: "zh" | "en"): Record<string, ComponentType<any>> {
+  return {
+    h2: (props: ComponentPropsWithoutRef<"h2">) => <HeadingWithAnchor as="h2" {...props} />,
+    h3: (props: ComponentPropsWithoutRef<"h3">) => <HeadingWithAnchor as="h3" {...props} />,
+    a: MdxLink,
+    pre: CodeBlock,
+    table: MdxTable,
+    DemoBox,
+    ButtonVariantsDemo,
+    ButtonSizesDemo,
+    ButtonIconsDemo,
+    ButtonLoadingDemo,
+    ButtonDensityDemo,
+    ThemeShowcase,
+    TokenSwatches,
+    AutoTypeTable: (props: ApiTableProps) => <ApiTable {...props} lang={locale} />,
+  };
+}

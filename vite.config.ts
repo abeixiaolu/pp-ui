@@ -3,12 +3,13 @@ import { defineConfig } from "vite-plus";
 const ignorePatterns = [
   "node_modules",
   "**/dist/**",
-  "**/.next/**",
-  "**/.source/**",
+  "**/.output/**",
+  "**/.tanstack/**",
+  "**/.nitro/**",
+  "**/routeTree.gen.ts",
   "**/out/**",
   "**/coverage/**",
   "pnpm-lock.yaml",
-  "apps/docs/next-env.d.ts",
 ];
 
 export default defineConfig({

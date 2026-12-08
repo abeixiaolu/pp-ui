@@ -1,11 +1,7 @@
-import type { DocEntry } from "fumadocs-typescript";
+import type { ApiPropEntry } from "@/mdx/types";
 
 export type ApiLocale = "zh" | "en";
 
-/**
- * Fallback Chinese descriptions for props inherited from external libraries
- * (e.g. `@base-ui/react` or `@types/react`) that do not carry `@zh` JSDoc tags.
- */
 const COMMON_ZH_DESCRIPTIONS: Record<string, string> = {
   className: "合并到组件根元素的自定义 CSS 类名。",
   style: "作用于组件根元素的内联样式对象或根据组件状态动态返回样式的函数。",
@@ -19,58 +15,43 @@ const COMMON_ZH_DESCRIPTIONS: Record<string, string> = {
   children: "组件内部渲染的子元素内容。",
 };
 
-/**
- * Fallback English descriptions for inherited DOM props whose `@types/react`
- * declarations have empty JSDoc comments.
- */
 const COMMON_EN_DESCRIPTIONS: Record<string, string> = {
   disabled: "Prevents user interaction and applies the disabled visual state.",
   style: "Inline CSS styles applied to the root element, or a function receiving component state.",
   className: "Additional CSS classes merged onto the root element.",
 };
 
-/**
- * Component-specific Chinese overrides keyed by `<TypeName>.<propName>`.
- */
 const SCOPED_ZH_DESCRIPTIONS: Record<string, string> = {};
 
-function getTagText(entry: DocEntry, tagName: string): string | undefined {
+function getTagText(entry: ApiPropEntry, tagName: string): string | undefined {
   const tag = entry.tags.find((item) => item.name === tagName);
   const text = tag?.text?.trim();
   return text && text.length > 0 ? text : undefined;
 }
 
 export function resolvePropDescription(
-  entry: DocEntry,
+  entry: ApiPropEntry,
   locale: ApiLocale,
   typeName?: string
 ): string {
   if (locale === "zh") {
     const zhTag = getTagText(entry, "zh");
-    if (zhTag) {
-      return zhTag;
-    }
+    if (zhTag) return zhTag;
     if (typeName) {
       const scoped = SCOPED_ZH_DESCRIPTIONS[`${typeName}.${entry.name}`];
-      if (scoped) {
-        return scoped;
-      }
+      if (scoped) return scoped;
     }
     const common = COMMON_ZH_DESCRIPTIONS[entry.name];
-    if (common) {
-      return common;
-    }
+    if (common) return common;
     return entry.description.trim();
   }
 
   const desc = entry.description.trim();
-  if (desc) {
-    return desc;
-  }
+  if (desc) return desc;
   return COMMON_EN_DESCRIPTIONS[entry.name] ?? "";
 }
 
-export function resolvePropDefault(entry: DocEntry): string | undefined {
+export function resolvePropDefault(entry: ApiPropEntry): string | undefined {
   return getTagText(entry, "default") ?? getTagText(entry, "defaultValue");
 }
 
