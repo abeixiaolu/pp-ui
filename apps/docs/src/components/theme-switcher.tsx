@@ -1,148 +1,25 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   DEFAULT_THEME_PRESET,
   THEME_PRESETS,
   THEME_PRESET_ORDER,
-  isThemePreset,
   resolveThemeCss,
   type ThemePreset,
 } from "@palmpay/ui";
 import { Check, Moon, Palette, RotateCcw, Sun } from "lucide-react";
-
-const STORAGE_KEY = "palm-ui-theme";
-const THEME_EVENT = "palm-ui-theme-change";
-const HEX_COLOR_RE = /^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/;
-
-type StoredTheme =
-  | { type: "preset"; value: ThemePreset }
-  | { type: "custom"; light: string; dark: string; dual: boolean };
-
-const DEFAULT_STORED_THEME: StoredTheme = {
-  type: "preset",
-  value: DEFAULT_THEME_PRESET,
-};
-
-function expandHex(hex: string): string {
-  if (hex.length === 4) {
-    return `#${hex[1]}${hex[1]}${hex[2]}${hex[2]}${hex[3]}${hex[3]}`.toUpperCase();
-  }
-  return hex.toUpperCase();
-}
-
-function applyThemeToRoot(state: StoredTheme) {
-  if (typeof document === "undefined") {
-    return;
-  }
-
-  const root = document.documentElement;
-  if (state.type === "preset") {
-    root.setAttribute("data-pp-theme", state.value);
-    root.style.removeProperty("--pp-accent");
-    return;
-  }
-
-  root.removeAttribute("data-pp-theme");
-  const cssValue = state.dual
-    ? resolveThemeCss({ light: state.light, dark: state.dark })
-    : resolveThemeCss(state.light);
-  root.style.setProperty("--pp-accent", cssValue);
-}
-
-function parseStoredTheme(raw: string | null): StoredTheme | null {
-  if (!raw) {
-    return null;
-  }
-  try {
-    const parsed: unknown = JSON.parse(raw);
-    if (!parsed || typeof parsed !== "object") {
-      return null;
-    }
-    const candidate = parsed as Record<string, unknown>;
-    if (candidate.type === "preset" && isThemePreset(candidate.value)) {
-      return { type: "preset", value: candidate.value };
-    }
-    if (
-      candidate.type === "custom" &&
-      typeof candidate.light === "string" &&
-      typeof candidate.dark === "string" &&
-      HEX_COLOR_RE.test(candidate.light) &&
-      HEX_COLOR_RE.test(candidate.dark)
-    ) {
-      return {
-        type: "custom",
-        light: expandHex(candidate.light),
-        dark: expandHex(candidate.dark),
-        dual: Boolean(candidate.dual),
-      };
-    }
-  } catch {
-    return null;
-  }
-  return null;
-}
-
-function subscribeThemeStorage(callback: () => void) {
-  if (typeof window === "undefined") {
-    return () => {};
-  }
-  const handleStorage = (event: StorageEvent) => {
-    if (event.key === null || event.key === STORAGE_KEY) {
-      callback();
-    }
-  };
-  window.addEventListener("storage", handleStorage);
-  window.addEventListener(THEME_EVENT, callback);
-  return () => {
-    window.removeEventListener("storage", handleStorage);
-    window.removeEventListener(THEME_EVENT, callback);
-  };
-}
-
-function getThemeSnapshot(): string | null {
-  try {
-    return window.localStorage.getItem(STORAGE_KEY);
-  } catch {
-    return null;
-  }
-}
-
-function getServerThemeSnapshot(): string | null {
-  return null;
-}
-
-function writeStoredTheme(next: StoredTheme) {
-  try {
-    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
-    window.dispatchEvent(new Event(THEME_EVENT));
-  } catch {
-    // localStorage unavailable
-  }
-}
+import { expandHex, HEX_COLOR_RE, useDocTheme } from "@/lib/theme-store";
 
 export function ThemeSwitcher({ locale = "zh" }: { locale?: "zh" | "en" }) {
   const isZh = locale === "zh";
-  const rawStored = useSyncExternalStore(
-    subscribeThemeStorage,
-    getThemeSnapshot,
-    getServerThemeSnapshot
-  );
-
-  const themeState = useMemo<StoredTheme>(
-    () => parseStoredTheme(rawStored) ?? DEFAULT_STORED_THEME,
-    [rawStored]
-  );
+  const { themeState, commitTheme } = useDocTheme();
 
   const [open, setOpen] = useState(false);
   const [dualMode, setDualMode] = useState(false);
   const [lightInput, setLightInput] = useState("#6A35FF");
   const [darkInput, setDarkInput] = useState("#8B5CF6");
   const containerRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    applyThemeToRoot(themeState);
-  }, [themeState]);
 
   useEffect(() => {
     if (!open) {
@@ -168,11 +45,6 @@ export function ThemeSwitcher({ locale = "zh" }: { locale?: "zh" | "en" }) {
       document.removeEventListener("keydown", handleKeyDown);
     };
   }, [open]);
-
-  const commitTheme = (next: StoredTheme) => {
-    applyThemeToRoot(next);
-    writeStoredTheme(next);
-  };
 
   const handleSelectPreset = (preset: ThemePreset) => {
     commitTheme({ type: "preset", value: preset });

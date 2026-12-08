@@ -61,29 +61,42 @@ export type ButtonVariant = NonNullable<VariantProps<typeof buttonVariants>["var
 export type ButtonSize = "xl" | "lg" | "md" | "sm" | "icon-xl" | "icon-lg" | "icon-md" | "icon-sm";
 
 export interface ButtonProps extends Omit<BaseButton.Props, "className"> {
-  /** Additional CSS classes merged onto the root element. */
+  /**
+   * Additional CSS classes merged onto the root element.
+   * @zh 合并到按钮根元素的自定义 CSS 类名。
+   */
   className?: string;
   /**
    * Visual hierarchy of the button.
+   * @zh 按钮的视觉语义变体，用于区分页面中的操作层级。
    * @default "primary"
    */
   variant?: ButtonVariant;
   /**
    * Button height & padding preset. Follows `ConfigProvider` density when omitted.
+   * @zh 按钮尺寸与内边距预设；未指定时自动跟随 `ConfigProvider` 的全局密度配置。
    * @default "md"
    */
   size?: ButtonSize;
   /**
    * Shows a centered spinner while keeping button width stable and blocking clicks.
+   * @zh 加载中状态：居中显示加载动画，保持按钮原始宽度避免抖动，并阻止重复点击。
    * @default false
    */
   loading?: boolean;
-  /** Icon rendered before the label. */
+  /**
+   * Icon rendered before the label.
+   * @zh 按钮文案左侧的前置图标节点。
+   */
   leadingIcon?: ReactNode;
-  /** Icon rendered after the label. */
+  /**
+   * Icon rendered after the label.
+   * @zh 按钮文案右侧的后置图标节点。
+   */
   trailingIcon?: ReactNode;
   /**
    * Forces the pressed/engaged visual state (e.g. while an attached popover is open).
+   * @zh 强制保持按钮的激活/按下视觉态（例如关联的浮层或下拉菜单处于打开状态时）。
    * @default false
    */
   active?: boolean;

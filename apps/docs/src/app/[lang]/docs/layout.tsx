@@ -18,7 +18,18 @@ export default async function Layout({
       tree={source.getPageTree(lang)}
       i18n={i18n}
       nav={{
-        title: "Palm UI",
+        title: (
+          <span className="inline-flex items-center gap-2 font-semibold tracking-tight">
+            <span
+              aria-hidden="true"
+              className="inline-flex size-5 items-center justify-center rounded-md text-[11px] font-bold text-white shadow-xs"
+              style={{ backgroundColor: "var(--pp-primary)" }}
+            >
+              P
+            </span>
+            <span>Palm UI</span>
+          </span>
+        ),
         url: `/${lang}/docs`,
       }}
       sidebar={{
