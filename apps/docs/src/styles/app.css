@@ -615,70 +615,83 @@ kbd,
     "opsz" 14;
 }
 
-.ff-prose
-  :is(
-    p,
-    ul,
-    ol,
-    pre,
-    blockquote,
-    figure,
-    table,
-    .typeset-scroll,
-    .not-prose,
-    img,
-    video,
-    h1,
-    h2,
-    h3,
-    h4,
-    h5,
-    h6,
-    li
-  ) {
+:where(
+  .ff-prose
+    :is(
+      p,
+      ul,
+      ol,
+      pre,
+      blockquote,
+      figure,
+      table,
+      .typeset-scroll,
+      .not-prose,
+      img,
+      video,
+      h1,
+      h2,
+      h3,
+      h4,
+      h5,
+      h6,
+      li
+    )
+) {
   margin: 0;
 }
 
-.ff-prose :is(p, li, h1, h2, h3, h4, h5, h6) {
+:where(.ff-prose :is(p, li, h1, h2, h3, h4, h5, h6)) {
   text-wrap-style: auto;
 }
 
-.ff-prose
-  *
-  + :is(p, ul, ol, pre, blockquote, figure, table, .typeset-scroll, .not-prose, img, video) {
+:where(
+  .ff-prose
+    *
+    + :is(p, ul, ol, pre, blockquote, figure, table, .typeset-scroll, .not-prose, img, video)
+) {
   margin-top: var(--typeset-space-block);
 }
 
-.ff-prose * + :is(h1, h2) {
+:where(.ff-prose * + :is(h1, h2)) {
   margin-top: var(--typeset-space-section);
 }
 
-.ff-prose * + :is(h3, h4, h5, h6) {
+:where(.ff-prose * + :is(h3, h4, h5, h6)) {
   margin-top: var(--typeset-space-subsection);
 }
 
-.ff-prose
-  :is(h1, h2, h3, h4, h5, h6)
-  + :is(
-    p,
-    ul,
-    ol,
-    pre,
-    blockquote,
-    figure,
-    table,
-    .typeset-scroll,
-    .not-prose,
-    h1,
-    h2,
-    h3,
-    h4,
-    h5,
-    h6,
-    hr,
-    div,
-    section
-  ) {
+:where(
+  .ff-prose
+    :is(h1, h2, h3, h4, h5, h6)
+    + :is(
+      p,
+      ul,
+      ol,
+      pre,
+      blockquote,
+      figure,
+      table,
+      .typeset-scroll,
+      .not-prose,
+      h1,
+      h2,
+      h3,
+      h4,
+      h5,
+      h6,
+      hr,
+      div,
+      section,
+      aside,
+      dl,
+      details,
+      nav,
+      header,
+      footer,
+      form
+    )
+) {
   margin-top: var(--typeset-space-heading);
 }
 
@@ -781,41 +794,52 @@ kbd,
   color: var(--ff-muted);
 }
 
-.ff-prose li + li,
-.ff-prose li > ul,
-.ff-prose li > ol,
-.ff-prose li > p + p {
+:where(
+  .ff-prose li + li,
+  .ff-prose li > ul,
+  .ff-prose li > ol,
+  .ff-prose li > p + p
+) {
   margin-top: var(--typeset-space-item);
 }
 
-.ff-prose hr {
+:where(.ff-prose hr) {
   border: 0;
   border-top: 1px solid var(--ff-hairline);
   margin-top: var(--typeset-space-rule);
 }
 
-.ff-prose
-  hr
-  + :is(
-    p,
-    ul,
-    ol,
-    pre,
-    blockquote,
-    figure,
-    table,
-    .typeset-scroll,
-    .not-prose,
-    h1,
-    h2,
-    h3,
-    h4,
-    h5,
-    h6,
-    hr,
-    div,
-    section
-  ) {
+:where(
+  .ff-prose
+    hr
+    + :is(
+      p,
+      ul,
+      ol,
+      pre,
+      blockquote,
+      figure,
+      table,
+      .typeset-scroll,
+      .not-prose,
+      h1,
+      h2,
+      h3,
+      h4,
+      h5,
+      h6,
+      hr,
+      div,
+      section,
+      aside,
+      dl,
+      details,
+      nav,
+      header,
+      footer,
+      form
+    )
+) {
   margin-top: var(--typeset-space-rule);
 }
 
