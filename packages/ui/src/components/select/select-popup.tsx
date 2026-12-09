@@ -6,6 +6,7 @@ import { useFluidHover, useRegisterFluidHoverItem } from "../../hooks/use-fluid-
 import { cn } from "../../lib/cn";
 import { isDisabledRow, popupMotionClass, popupPositionerClass } from "../../lib/popup";
 import { FluidHoverHighlight } from "../fluid-hover-highlight";
+import { SelectSelectionFills, buildSelectionRuns } from "./select-selection-fills";
 import {
   isOptionGroup,
   type SelectOption,
@@ -159,22 +160,45 @@ export function SelectPopup({
   const listRef = useRef<HTMLDivElement>(null);
   const hover = useFluidHover(listRef, { isItemDisabled: isDisabledRow });
 
-  const optionIndexMap = useMemo(() => {
-    const map = new Map<string, number>();
-    let idx = 0;
+  const flatVisibleOptions = useMemo(() => {
+    const list: Array<{ option: SelectOption; groupKey: string | null }> = [];
     for (const item of filteredItems) {
       if (isOptionGroup(item)) {
         for (const opt of item.options) {
-          map.set(opt.value, idx);
-          idx += 1;
+          list.push({ option: opt, groupKey: item.label });
         }
       } else {
-        map.set(item.value, idx);
-        idx += 1;
+        list.push({ option: item, groupKey: null });
       }
     }
-    return map;
+    return list;
   }, [filteredItems]);
+
+  const optionIndexMap = useMemo(() => {
+    const map = new Map<string, number>();
+    flatVisibleOptions.forEach((entry, idx) => {
+      map.set(entry.option.value, idx);
+    });
+    return map;
+  }, [flatVisibleOptions]);
+
+  const selectedIndices = useMemo(() => {
+    const indices: number[] = [];
+    flatVisibleOptions.forEach((entry, idx) => {
+      if (selectedValueSet.has(entry.option.value)) indices.push(idx);
+    });
+    return indices;
+  }, [flatVisibleOptions, selectedValueSet]);
+
+  const groupKeys = useMemo(
+    () => flatVisibleOptions.map((entry) => entry.groupKey),
+    [flatVisibleOptions]
+  );
+
+  const selectionRuns = useMemo(
+    () => buildSelectionRuns(selectedIndices, groupKeys),
+    [selectedIndices, groupKeys]
+  );
 
   const renderOptionRow = (option: SelectOption) => {
     const index = optionIndexMap.get(option.value) ?? 0;
@@ -267,15 +291,20 @@ export function SelectPopup({
             aria-label={listLabel}
             data-slot="select-list"
             data-pointer-hover={hover.activeIndex !== null ? "" : undefined}
-            className="group/select-list relative flex-1 overflow-y-auto p-1 outline-none"
+            className="group/select-list relative flex flex-1 flex-col gap-0.5 overflow-y-auto p-1 outline-none"
             {...hover.handlers}
           >
+            <SelectSelectionFills
+              runs={selectionRuns}
+              itemRects={hover.itemRects}
+              isMeasured={hover.isMeasured}
+            />
             <FluidHoverHighlight
               activeIndex={hover.activeIndex}
               itemRects={hover.itemRects}
               isMeasured={hover.isMeasured}
               session={hover.session}
-              className="rounded-pp-sm bg-fill-hover"
+              className="rounded-pp-xs bg-fill-hover"
             />
             {loading && visibleOptionCount === 0 ? (
               <div
@@ -298,7 +327,7 @@ export function SelectPopup({
                   <Combobox.Group
                     key={item.label}
                     data-slot="select-group"
-                    className="py-1 first:pt-0"
+                    className="flex flex-col gap-0.5 py-1 first:pt-0"
                   >
                     <Combobox.GroupLabel
                       data-slot="select-group-label"

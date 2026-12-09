@@ -102,6 +102,36 @@ describe("Select", () => {
     expect(screen.getByRole("listbox", { name: "Currency" })).toBeTruthy();
   });
 
+  it("toggles closed when clicking the trigger again while open", () => {
+    render(<Select aria-label="Currency" options={CURRENCIES} />);
+
+    const trigger = screen.getByRole("combobox", { name: "Currency" });
+    fireEvent.click(trigger);
+    expect(screen.getByRole("listbox", { name: "Currency" })).toBeTruthy();
+    expect(document.querySelector("[data-slot='popup-shield']")).toBeTruthy();
+
+    fireEvent.click(trigger);
+    expect(screen.queryByRole("listbox")).toBeNull();
+    expect(document.querySelector("[data-slot='popup-shield']")).toBeNull();
+  });
+
+  it("keeps selected option rows transparent so selection fills can merge behind them", () => {
+    render(
+      <Select
+        aria-label="Currencies"
+        multiple
+        options={CURRENCIES}
+        defaultValue={["NGN", "GHS"]}
+        defaultOpen
+      />
+    );
+
+    const ngn = screen.getByRole("option", { name: /NGN/ });
+    expect(ngn.className).toContain("data-selected:text-primary");
+    expect(ngn.className).not.toContain("data-selected:bg-primary-bg");
+    expect(ngn.className).not.toContain("bg-primary-bg");
+  });
+
   it("supports controlled value updates", () => {
     render(<ControlledDemo />);
     const trigger = screen.getByRole("combobox", { name: "Currency" });
@@ -245,6 +275,10 @@ describe("Select", () => {
     expect(root?.getAttribute("data-variant")).toBe("borderless");
     expect(root?.className).toContain("border-transparent");
     expect(root?.className).toContain("bg-transparent");
+    expect(root?.className).toContain("w-auto");
+    expect(root?.className).toContain("hover:bg-fill-hover");
+    expect(root?.className).toContain("data-open:bg-fill-active");
+    expect(root?.className).not.toContain("border-edge-normal");
   });
 
   it("has no accessibility violations in closed, open, and multiple states", async () => {

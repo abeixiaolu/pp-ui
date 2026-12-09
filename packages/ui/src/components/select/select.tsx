@@ -1,6 +1,7 @@
 import { forwardRef, useMemo, useRef, useState } from "react";
 import { Combobox } from "@base-ui/react/combobox";
 import { useDensity, useLocale } from "../../config/config-provider";
+import { PopupShield } from "../../lib/popup";
 import { SelectPopup } from "./select-popup";
 import { SelectTrigger } from "./select-trigger";
 import {
@@ -241,6 +242,7 @@ const Select = forwardRef<HTMLButtonElement, SelectProps>(
         onInputValueChange={handleSearchChange}
         itemToStringLabel={(val) => optionMap.get(val)?.label ?? val}
       >
+        <PopupShield open={currentOpen} anchor={anchorRef} />
         <SelectTrigger
           anchorRef={anchorRef}
           triggerRef={ref}

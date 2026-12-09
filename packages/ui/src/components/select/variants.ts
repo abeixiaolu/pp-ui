@@ -17,9 +17,10 @@ export const selectTriggerVariants = cva(
           "data-disabled:border-edge-normal data-disabled:bg-fill-disable data-disabled:hover:border-edge-normal",
         ],
         borderless: [
-          "border-transparent bg-transparent hover:bg-fill-hover",
-          "data-open:bg-fill-hover data-popup-open:bg-fill-hover",
-          "focus-within:bg-fill-hover",
+          "w-auto border-transparent bg-transparent shadow-none hover:bg-fill-hover",
+          "focus-within:border-transparent focus-within:bg-fill-hover focus-within:hover:bg-fill-hover",
+          "data-open:border-transparent data-open:bg-fill-active data-open:hover:bg-fill-active",
+          "data-popup-open:bg-fill-active",
           "data-disabled:border-transparent data-disabled:bg-transparent data-disabled:hover:bg-transparent",
         ],
       },
@@ -37,13 +38,35 @@ export const selectTriggerVariants = cva(
 );
 
 export const selectTagVariants = cva(
-  "inline-flex max-w-full items-center gap-1 rounded-pp-xs bg-fill-normal font-normal text-main data-disabled:text-disable",
+  "inline-flex max-w-full items-center gap-0.5 rounded-pp-xs bg-fill-normal font-normal text-main data-disabled:text-disable",
   {
     variants: {
       size: {
-        lg: "h-7 px-2 text-pp-md",
-        md: "h-6 px-2 text-pp-sm",
-        sm: "h-5 px-1.5 text-pp-body-compact",
+        lg: "h-10 pl-2 pr-0.5 text-pp-sm",
+        md: "h-8 pl-2 pr-0.5 text-pp-sm",
+        sm: "h-6 pl-1.5 pr-0.5 text-pp-body-compact",
+      },
+    },
+    defaultVariants: {
+      size: "md",
+    },
+  }
+);
+
+export const selectTagRemoveVariants = cva(
+  [
+    "relative inline-flex shrink-0 cursor-pointer items-center justify-center rounded-full text-assist outline-none",
+    "transition-colors duration-100 ease-pp-standard",
+    "hover:bg-fill-active hover:text-main active:bg-fill-active",
+    "focus-visible:ring-2 focus-visible:ring-focus",
+    "before:absolute before:-inset-0.5",
+  ],
+  {
+    variants: {
+      size: {
+        lg: "size-9",
+        md: "size-7",
+        sm: "size-5",
       },
     },
     defaultVariants: {
@@ -56,9 +79,9 @@ export const selectOptionVariants = cva(
   [
     "relative z-1 flex w-full cursor-pointer select-none items-center justify-between gap-2 rounded-pp-xs text-left font-normal text-main outline-none",
     "transition-colors duration-100 ease-pp-standard",
-    "data-highlighted:bg-fill-normal group-data-pointer-hover/select-list:data-highlighted:not-data-selected:bg-transparent",
-    "data-selected:bg-primary-bg data-selected:font-medium data-selected:text-primary",
-    "data-disabled:cursor-not-allowed data-disabled:bg-transparent data-disabled:text-disable",
+    "data-highlighted:bg-fill-normal group-data-pointer-hover/select-list:data-highlighted:bg-transparent",
+    "data-selected:font-medium data-selected:text-primary",
+    "data-disabled:cursor-not-allowed data-disabled:text-disable",
   ],
   {
     variants: {

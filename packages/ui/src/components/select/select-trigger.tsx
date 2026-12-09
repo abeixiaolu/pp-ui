@@ -1,9 +1,25 @@
 import { useRef, type MouseEvent, type ReactNode, type Ref } from "react";
 import { Combobox } from "@base-ui/react/combobox";
+import { motion } from "motion/react";
 import type { Locale } from "../../config/locales";
 import { cn } from "../../lib/cn";
+import { SelectTags } from "./select-tags";
 import type { SelectOption, SelectSize, SelectVariant } from "./types";
-import { selectTagVariants, selectTriggerVariants } from "./variants";
+import { useChipRowHeight } from "./use-chip-row-height";
+import { selectTriggerVariants } from "./variants";
+
+const CHIP_PAD_Y = 8;
+const CHIP_BORDER_Y = 2;
+
+const CHIP_ROW_H: Record<SelectSize, string> = {
+  lg: "h-10",
+  md: "h-8",
+  sm: "h-6",
+};
+
+const MULTI_GAP = "gap-1";
+
+const MULTI_INSET = "gap-1 px-1 py-1";
 
 function assignRef<T>(ref: Ref<T> | undefined, value: T | null) {
   if (typeof ref === "function") {
@@ -44,14 +60,6 @@ function ClearIcon() {
         d="M14.6667 8C14.6667 11.6819 11.6819 14.6667 8 14.6667C4.3181 14.6667 1.33333 11.6819 1.33333 8C1.33333 4.3181 4.3181 1.33333 8 1.33333C11.6819 1.33333 14.6667 4.3181 14.6667 8ZM10.3101 5.68999C10.0758 5.45568 9.69587 5.45568 9.46155 5.68999L8.00006 7.15149L6.53871 5.69014C6.30439 5.45582 5.92449 5.45582 5.69018 5.69014C5.45586 5.92445 5.45586 6.30435 5.69018 6.53866L7.15153 8.00002L5.69032 9.46123C5.456 9.69554 5.456 10.0754 5.69032 10.3098C5.92463 10.5441 6.30453 10.5441 6.53885 10.3098L8.00006 8.84854L9.46141 10.3099C9.69572 10.5442 10.0756 10.5442 10.3099 10.3099C10.5443 10.0756 10.5443 9.69568 10.3099 9.46137L8.84859 8.00002L10.3101 6.53852C10.5444 6.30421 10.5444 5.92431 10.3101 5.68999Z"
         fill="currentColor"
       />
-    </svg>
-  );
-}
-
-function CloseSmallIcon() {
-  return (
-    <svg width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true">
-      <path d="M3 3L9 9M9 3L3 9" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
     </svg>
   );
 }
@@ -131,6 +139,9 @@ export function SelectTrigger({
   const hasValue = selectedOptions.length > 0;
   const showClear = allowClear && hasValue && !disabled && !loading;
   const singleOption = !multiple ? selectedOptions[0] : undefined;
+  const { measure: measureChipRows, height: chipRowsHeight } = useChipRowHeight(
+    CHIP_PAD_Y + CHIP_BORDER_Y
+  );
 
   const visibleTags =
     multiple && maxTagCount !== undefined && maxTagCount >= 0
@@ -150,7 +161,7 @@ export function SelectTrigger({
   };
 
   return (
-    <div
+    <motion.div
       ref={anchorRef}
       data-slot="select"
       data-size={size}
@@ -161,53 +172,51 @@ export function SelectTrigger({
       data-disabled={disabled ? "" : undefined}
       data-invalid={invalid ? "" : undefined}
       data-loading={loading ? "" : undefined}
-      className={cn(selectTriggerVariants({ variant, size }), className)}
+      style={multiple ? { height: chipRowsHeight } : undefined}
+      className={cn(
+        selectTriggerVariants({ variant, size }),
+        multiple && ["items-start!", MULTI_INSET],
+        className
+      )}
       onClick={handleRootClick}
     >
       {leadingIcon ? (
         <span
           aria-hidden="true"
-          className="inline-flex shrink-0 items-center text-icon [&>svg]:size-4"
+          className={cn(
+            "inline-flex shrink-0 items-center text-icon [&>svg]:size-4",
+            multiple && CHIP_ROW_H[size]
+          )}
         >
           {leadingIcon}
         </span>
       ) : null}
 
-      <div className="flex min-w-0 flex-1 flex-wrap items-center gap-1">
-        {multiple && hasValue
-          ? visibleTags.map((opt) => (
-              <span
-                key={opt.value}
-                data-slot="select-tag"
-                data-disabled={disabled ? "" : undefined}
-                className={selectTagVariants({ size })}
-              >
-                <span className="truncate">{opt.label}</span>
-                {!disabled ? (
-                  <button
-                    type="button"
-                    aria-label={`${locale.select.remove} ${opt.label}`}
-                    onClick={(event) => {
-                      event.stopPropagation();
-                      onRemoveTag(opt.value);
-                    }}
-                    className="inline-flex shrink-0 cursor-pointer items-center justify-center rounded-pp-xs text-assist transition-colors duration-100 hover:text-main focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
-                  >
-                    <CloseSmallIcon />
-                  </button>
-                ) : null}
-              </span>
-            ))
-          : null}
-
-        {multiple && omittedTags.length > 0 ? (
-          <span
-            data-slot="select-tag-overflow"
-            data-disabled={disabled ? "" : undefined}
-            className={selectTagVariants({ size })}
+      <div className="flex min-w-0 flex-1 items-start">
+        {multiple && hasValue ? (
+          <div
+            ref={measureChipRows}
+            className={cn(
+              "flex min-w-0 flex-1 flex-wrap items-center",
+              MULTI_GAP
+            )}
           >
-            {maxTagPlaceholder ? maxTagPlaceholder(omittedTags) : `+${omittedTags.length}`}
-          </span>
+            <SelectTags
+              tags={visibleTags}
+              overflowCount={omittedTags.length}
+              overflowContent={
+                omittedTags.length > 0
+                  ? maxTagPlaceholder
+                    ? maxTagPlaceholder(omittedTags)
+                    : `+${omittedTags.length}`
+                  : undefined
+              }
+              size={size}
+              disabled={disabled}
+              locale={locale}
+              onRemoveTag={onRemoveTag}
+            />
+          </div>
         ) : null}
 
         <Combobox.Trigger
@@ -223,9 +232,13 @@ export function SelectTrigger({
           aria-invalid={ariaInvalid ?? (invalid ? true : undefined)}
           data-slot="select-trigger"
           className={cn(
-            "flex min-w-0 flex-1 cursor-pointer items-center bg-transparent text-left outline-none",
-            "disabled:cursor-not-allowed",
-            multiple && hasValue && "min-w-4 py-0.5"
+            "cursor-pointer bg-transparent text-left outline-none disabled:cursor-not-allowed",
+            multiple && hasValue
+              ? "sr-only"
+              : cn(
+                  "flex min-w-0 flex-1 items-center",
+                  multiple && CHIP_ROW_H[size]
+                )
           )}
         >
           {!multiple && singleOption ? (
@@ -237,14 +250,17 @@ export function SelectTrigger({
               {placeholder}
             </span>
           ) : (
-            <span className="sr-only">
-              {selectedOptions.map((option) => option.label).join(", ")}
-            </span>
+            <span>{selectedOptions.map((option) => option.label).join(", ")}</span>
           )}
         </Combobox.Trigger>
       </div>
 
-      <span className="inline-flex shrink-0 items-center gap-1">
+      <span
+        className={cn(
+          "inline-flex shrink-0 items-center gap-1",
+          multiple && CHIP_ROW_H[size]
+        )}
+      >
         {loading ? <SpinnerIcon /> : null}
         {showClear ? (
           <button
@@ -261,6 +277,6 @@ export function SelectTrigger({
         ) : null}
         <ChevronIcon open={open} />
       </span>
-    </div>
+    </motion.div>
   );
 }

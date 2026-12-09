@@ -143,6 +143,27 @@ export function SelectGroupedDemo() {
   );
 }`;
 
+const VARIANTS_CODE = `import { Select } from "@palmpay/ui";
+
+export function SelectVariantsDemo() {
+  return (
+    <>
+      <Select
+        aria-label="Outline"
+        variant="outline"
+        defaultValue="NGN"
+        options={CURRENCY_OPTIONS}
+      />
+      <Select
+        aria-label="Borderless"
+        variant="borderless"
+        defaultValue="NGN"
+        options={CURRENCY_OPTIONS}
+      />
+    </>
+  );
+}`;
+
 const SIZES_CODE = `import { ConfigProvider, Select } from "@palmpay/ui";
 
 export function SelectSizesDemo() {
@@ -261,6 +282,27 @@ export function SelectGroupedDemo() {
           options={RICH_GROUPED_OPTIONS}
           defaultValue="NGN"
           dropdownFooter={<span className="text-assist">共 8 种结算币种（含 1 项禁用）</span>}
+        />
+      </Stack>
+    </DemoBox>
+  );
+}
+
+export function SelectVariantsDemo() {
+  return (
+    <DemoBox code={VARIANTS_CODE} align="top" padding="compact" minHeightClass="min-h-0">
+      <Stack>
+        <Select
+          aria-label="Outline"
+          variant="outline"
+          defaultValue="NGN"
+          options={CURRENCY_OPTIONS}
+        />
+        <Select
+          aria-label="Borderless"
+          variant="borderless"
+          defaultValue="NGN"
+          options={CURRENCY_OPTIONS}
         />
       </Stack>
     </DemoBox>
