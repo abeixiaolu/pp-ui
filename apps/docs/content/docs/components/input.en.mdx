@@ -1,0 +1,38 @@
+---
+title: Input
+description: Single-line text field for forms, search, and filters.
+---
+
+## States
+
+The default border uses the normal edge color, and the placeholder uses assist text. Hover switches the border to the primary hover color, and focus switches it to primary. A clear button appears on the right while the field is focused and not empty. Disabled fields use the disabled fill and disabled text color:
+
+<InputStatesDemo />
+
+## Sizes
+
+`md` matches the design spec (40px tall, 12px horizontal padding, 6px radius, 14/22 type). `lg` and `sm` step along the same radius and type scale:
+
+<InputSizesDemo />
+
+## Icons
+
+Pass a 16px icon through `leadingIcon` or `trailingIcon`. Icon color follows `--pp-icon`:
+
+<InputIconsDemo />
+
+## Clear
+
+`allowClear` defaults to `true`. The clear button shows while the field is focused and not empty, using the active locale label. Set it to `false` to hide it:
+
+<InputClearDemo />
+
+## Density
+
+When `size` is omitted, the field follows the surrounding `ConfigProvider` `density`:
+
+<InputDensityDemo />
+
+## API Reference
+
+<AutoTypeTable path="../../packages/ui/src/components/input/input.tsx" name="InputProps" />

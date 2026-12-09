@@ -1,0 +1,38 @@
+---
+title: Input 输入框
+description: 单行文本输入框，用于表单、搜索和筛选。
+---
+
+## 状态
+
+默认边框为描边色，占位文字为辅助色。悬停边框切到主色悬停色，聚焦切到主色。有内容且处于聚焦时，右侧出现清空按钮；失焦后只保留正文。禁用态使用禁用填充和禁用文字色：
+
+<InputStatesDemo />
+
+## 尺寸
+
+`md` 为设计稿默认尺寸（高 40、左右间距 12、圆角 6、字号 14/22）。`lg` / `sm` 沿同一套圆角和字号阶梯缩放：
+
+<InputSizesDemo />
+
+## 前后图标
+
+通过 `leadingIcon` 和 `trailingIcon` 放入 16px 图标。图标颜色跟随 `--pp-icon`：
+
+<InputIconsDemo />
+
+## 清空
+
+`allowClear` 默认为 `true`。聚焦且有内容时显示清空按钮，文案来自当前语言包。设为 `false` 可关掉：
+
+<InputClearDemo />
+
+## 响应全局紧凑密度
+
+未显式指定 `size` 时，会自动响应外层 `ConfigProvider` 的 `density` 设置：
+
+<InputDensityDemo />
+
+## API 参考
+
+<AutoTypeTable path="../../packages/ui/src/components/input/input.tsx" name="InputProps" />

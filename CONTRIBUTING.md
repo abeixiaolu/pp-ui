@@ -47,7 +47,7 @@ pnpm new:component alert --zh "警告提示"
 
 ### 2.2 尺寸与全局密度
 
-- 标准尺寸档位统一为 `xl | lg | md | sm`（方形图标按钮等扩展档位使用 `icon-xl | icon-lg | icon-md | icon-sm`）。
+- 标准尺寸档位为 `lg | md | sm`。`xl` 以及方形图标档 `icon-xl | icon-lg | icon-md | icon-sm` 仅用于 Button。
 - 所有支持 `size` 的组件必须接入 `useDensity()`：当调用方未显式传入 `size` 时，自动根据 `ConfigProvider` 的 `density` 解析默认尺寸（`compact` -> `"sm"`，`default` -> `"md"`）。
 - `className` 永远通过 `cn(..., className)` 合并到根元素类名列表的**最末尾**，保证外部样式覆盖可预测。
 

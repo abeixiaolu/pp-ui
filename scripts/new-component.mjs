@@ -92,7 +92,6 @@ const ${variantsName} = cva(
         subtle: "border-transparent bg-fill-normal text-main",
       },
       size: {
-        xl: "px-5 py-3 text-[length:var(--pp-fs-title,16px)] leading-[var(--pp-lh-title,22px)] gap-2.5",
         lg: "px-4 py-2.5 text-[length:var(--pp-fs-subtitle,14px)] leading-[var(--pp-lh-subtitle,20px)] gap-2",
         md: "px-3.5 py-2 text-[length:var(--pp-fs-subtitle,14px)] leading-[var(--pp-lh-subtitle,20px)] gap-2",
         sm: "px-2.5 py-1 text-[length:var(--pp-fs-body-compact,12px)] leading-[var(--pp-lh-body-compact,18px)] gap-1.5",
@@ -107,7 +106,7 @@ const ${variantsName} = cva(
 
 export type ${pascal}Variant = NonNullable<VariantProps<typeof ${variantsName}>["variant"]>;
 
-export type ${pascal}Size = "xl" | "lg" | "md" | "sm";
+export type ${pascal}Size = "lg" | "md" | "sm";
 
 export interface ${pascal}Props extends HTMLAttributes<HTMLDivElement> {
   /**

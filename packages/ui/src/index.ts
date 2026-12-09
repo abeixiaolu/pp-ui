@@ -6,6 +6,8 @@ export {
   type ButtonVariant,
 } from "./components/button";
 
+export { Input, inputVariants, type InputProps, type InputSize } from "./components/input";
+
 export {
   ScrollArea,
   ScrollBar,

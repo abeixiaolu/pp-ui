@@ -1,4 +1,4 @@
 {
   "title": "Components",
-  "pages": ["button", "scroll-area"]
+  "pages": ["button", "input", "scroll-area"]
 }
