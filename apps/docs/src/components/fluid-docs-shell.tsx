@@ -2,12 +2,14 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Link, useLocation } from "@tanstack/react-router";
 import { ScrollArea } from "@palmpay/ui";
 import { Keyboard, Menu, PanelLeft, PanelRight, Search, X } from "lucide-react";
+import { FluidHoverHighlight } from "@/components/fluid-hover-highlight";
 import { PalmLogoMark } from "@/components/palm-logo";
 import { SettingsPanel } from "@/components/settings-panel";
 import { useDocsSettings } from "@/lib/docs-settings";
-import type { DocLocale, NavGroup } from "@/lib/docs-source";
+import type { DocLocale, NavGroup, NavItem } from "@/lib/docs-source";
 import { formatModKey, useIsMac } from "@/lib/platform";
 import { useAnimatedPresence } from "@/lib/use-animated-presence";
+import { useFluidHover, useRegisterFluidHoverItem } from "@/lib/use-fluid-hover";
 
 export interface FluidDocsShellProps {
   locale: DocLocale;
@@ -65,7 +67,39 @@ function FluidLabel({ text, active }: { text: string; active?: boolean }) {
   );
 }
 
-/** 对齐 FF NavGroup：caption 标题 + hairline + h-8 行 */
+function FluidNavRow({
+  index,
+  registerItem,
+  item,
+  active,
+  onNavigate,
+}: {
+  index: number;
+  registerItem: (index: number, element: HTMLElement | null) => void;
+  item: NavItem;
+  active: boolean;
+  onNavigate?: () => void;
+}) {
+  const ref = useRef<HTMLLIElement>(null);
+  useRegisterFluidHoverItem(registerItem, index, ref);
+
+  return (
+    <li ref={ref} className="relative z-10">
+      <Link
+        to={item.url as never}
+        activeOptions={{ exact: true }}
+        onClick={onNavigate}
+        aria-current={active ? "page" : undefined}
+        title={item.title}
+        className="group/nav relative flex h-8 w-full items-center gap-2 rounded-[min(var(--ff-radius),8px)] pl-2 outline-none focus-visible:ring-1 focus-visible:ring-primary"
+      >
+        <FluidLabel text={item.title} active={active} />
+      </Link>
+    </li>
+  );
+}
+
+/** 对齐 FF NavGroup：caption 标题 + hairline + h-8 行，悬停色块在行间滑动 */
 function ProximityNavGroup({
   group,
   pathname,
@@ -76,25 +110,7 @@ function ProximityNavGroup({
   onNavigate?: () => void;
 }) {
   const listRef = useRef<HTMLUListElement>(null);
-  const pillRef = useRef<HTMLDivElement>(null);
-
-  const handleOver = (e: React.PointerEvent<HTMLElement>) => {
-    const list = listRef.current;
-    const pill = pillRef.current;
-    if (!list || !pill) return;
-    const lRect = list.getBoundingClientRect();
-    const iRect = e.currentTarget.getBoundingClientRect();
-    pill.style.width = `${iRect.width}px`;
-    pill.style.height = `${iRect.height}px`;
-    pill.style.transform = `translate3d(${iRect.left - lRect.left}px, ${iRect.top - lRect.top}px, 0)`;
-    pill.style.opacity = "1";
-  };
-
-  const handleLeave = () => {
-    if (pillRef.current) {
-      pillRef.current.style.opacity = "0";
-    }
-  };
+  const hover = useFluidHover(listRef);
 
   return (
     <div className={`flex flex-col p-2 ${group.label ? "pt-4" : ""}`}>
@@ -116,32 +132,23 @@ function ProximityNavGroup({
       )}
       <ul
         ref={listRef}
-        onPointerLeave={handleLeave}
         className="relative flex flex-col gap-0.5 select-none"
+        {...hover.handlers}
       >
-        <div
-          ref={pillRef}
-          aria-hidden="true"
-          className="pointer-events-none absolute top-0 left-0 z-0 rounded-[min(var(--ff-radius),8px)] bg-[var(--ff-hover)] opacity-0 transition-[transform,width,height,opacity] duration-180 ease-[cubic-bezier(0.23,1,0.32,1)]"
+        <FluidHoverHighlight
+          hover={hover}
+          className="z-0 rounded-[min(var(--ff-radius),8px)]"
         />
-        {group.items.map((item) => {
-          const active = pathname === item.url;
-          return (
-            <li key={item.url} className="relative z-10">
-              <Link
-                to={item.url as never}
-                activeOptions={{ exact: true }}
-                onClick={onNavigate}
-                onPointerOver={handleOver}
-                aria-current={active ? "page" : undefined}
-                title={item.title}
-                className="group/nav relative flex h-8 w-full items-center gap-2 rounded-[min(var(--ff-radius),8px)] pl-2 outline-none focus-visible:ring-1 focus-visible:ring-primary"
-              >
-                <FluidLabel text={item.title} active={active} />
-              </Link>
-            </li>
-          );
-        })}
+        {group.items.map((item, index) => (
+          <FluidNavRow
+            key={item.url}
+            index={index}
+            registerItem={hover.registerItem}
+            item={item}
+            active={pathname === item.url}
+            onNavigate={onNavigate}
+          />
+        ))}
       </ul>
     </div>
   );
