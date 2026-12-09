@@ -23,13 +23,13 @@ description: 触发即时操作的基础按钮组件，基于 Base UI Button 构
 
 ## 带图标按钮
 
-通过 `leadingIcon` 和 `trailingIcon` 传入图标节点，组件会自动平衡两侧内边距：
+通过 `leadingIcon` 和 `trailingIcon` 传入图标节点，有图标的一侧内边距会收窄，以平衡视觉间距：
 
 <ButtonIconsDemo />
 
 ## 加载与禁用状态
 
-`loading` 状态会保留按钮原始宽度避免抖动，同时阻止重复点击并设置 `aria-busy="true"`：
+`loading` 会在文案前显示加载图标，阻止重复点击，并设置 `aria-busy="true"`：
 
 <ButtonLoadingDemo />
 
