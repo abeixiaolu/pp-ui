@@ -11,19 +11,40 @@ import {
   ThemeShowcase,
   TokenSwatches,
 } from "@/components/demos";
+import { copyToClipboard } from "@/lib/clipboard";
+import { useDocsSettings } from "@/lib/docs-settings";
 import { CodeBlock } from "@/mdx/code-block";
 
 function HeadingWithAnchor({
   as: Tag,
   id,
+  locale,
   children,
   ...props
-}: ComponentPropsWithoutRef<"h2"> & { as: "h2" | "h3" }) {
+}: ComponentPropsWithoutRef<"h2"> & { as: "h2" | "h3"; locale: "zh" | "en" }) {
+  const { showToast } = useDocsSettings();
+
+  const handleAnchorClick = () => {
+    if (!id || typeof window === "undefined") return;
+    const url = `${window.location.origin}${window.location.pathname}#${id}`;
+    void copyToClipboard(url).then((ok) => {
+      if (ok) {
+        showToast({
+          key: "#",
+          label: locale === "zh" ? "已复制章节链接" : "Section link copied",
+          durationMs: 1500,
+        });
+      }
+    });
+  };
+
   return (
     <Tag id={id} {...props} className="group relative flex items-center gap-1.5">
       {id ? (
         <a
           href={`#${id}`}
+          onClick={handleAnchorClick}
+          title={locale === "zh" ? "点击复制章节链接" : "Click to copy section link"}
           className="no-underline hover:underline hover:decoration-[var(--ff-hairline-strong)]"
         >
           {children}
@@ -78,10 +99,14 @@ function MdxTable({ children, ...props }: ComponentPropsWithoutRef<"table">) {
 
 export function createMdxComponents(locale: "zh" | "en"): Record<string, ComponentType<any>> {
   return {
-    h2: (props: ComponentPropsWithoutRef<"h2">) => <HeadingWithAnchor as="h2" {...props} />,
-    h3: (props: ComponentPropsWithoutRef<"h3">) => <HeadingWithAnchor as="h3" {...props} />,
+    h2: (props: ComponentPropsWithoutRef<"h2">) => (
+      <HeadingWithAnchor as="h2" locale={locale} {...props} />
+    ),
+    h3: (props: ComponentPropsWithoutRef<"h3">) => (
+      <HeadingWithAnchor as="h3" locale={locale} {...props} />
+    ),
     a: MdxLink,
-    pre: CodeBlock,
+    pre: (props: ComponentPropsWithoutRef<"pre">) => <CodeBlock {...props} locale={locale} />,
     table: MdxTable,
     DemoBox,
     ButtonVariantsDemo,

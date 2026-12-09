@@ -1,6 +1,8 @@
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { useLocation } from "@tanstack/react-router";
 import { Check, Code2, Copy, Eye } from "lucide-react";
+import { copyToClipboard } from "@/lib/clipboard";
+import { useDocsSettings } from "@/lib/docs-settings";
 import { highlightCodeToHtml } from "@/mdx/shiki-client";
 
 export interface DemoBoxProps {
@@ -18,6 +20,7 @@ const LABELS = {
     copy: "复制",
     copied: "已复制",
     copyAria: "复制代码",
+    copyFailed: "复制失败，请手动复制",
   },
   en: {
     preview: "Preview",
@@ -25,6 +28,7 @@ const LABELS = {
     copy: "Copy",
     copied: "Copied",
     copyAria: "Copy code",
+    copyFailed: "Copy failed — please copy manually",
   },
 } as const;
 
@@ -62,13 +66,19 @@ function ShikiCodeView({ code, lang }: { code: string; lang: string }) {
 export function DemoBox({ children, code, lang = "tsx", locale, className = "" }: DemoBoxProps) {
   const location = useLocation();
   const pathname = location.pathname;
+  const { showToast } = useDocsSettings();
   const [tab, setTab] = useState<"preview" | "code">("preview");
   const [copied, setCopied] = useState(false);
   const [pulsing, setPulsing] = useState(false);
 
   const frameRef = useRef<HTMLDivElement>(null);
   const tabGroupRef = useRef<HTMLDivElement>(null);
-  const pillRef = useRef<HTMLDivElement>(null);
+  const hoverPillRef = useRef<HTMLDivElement>(null);
+  const activePillRef = useRef<HTMLDivElement>(null);
+  const previewBtnRef = useRef<HTMLButtonElement>(null);
+  const codeBtnRef = useRef<HTMLButtonElement>(null);
+  const copyTimerRef = useRef<number | null>(null);
+  const pulseTimerRef = useRef<number | null>(null);
 
   const resolvedLocale: "zh" | "en" =
     locale ??
@@ -83,16 +93,48 @@ export function DemoBox({ children, code, lang = "tsx", locale, className = "" }
   const t = LABELS[resolvedLocale];
   const trimmedCode = code?.trim();
 
+  useEffect(() => {
+    return () => {
+      if (copyTimerRef.current !== null) window.clearTimeout(copyTimerRef.current);
+      if (pulseTimerRef.current !== null) window.clearTimeout(pulseTimerRef.current);
+    };
+  }, []);
+
+  // Spatial continuity: glide active pill between Preview and Code
+  useLayoutEffect(() => {
+    const group = tabGroupRef.current;
+    const activePill = activePillRef.current;
+    const btn = tab === "preview" ? previewBtnRef.current : codeBtnRef.current;
+    if (!group || !activePill || !btn) return;
+    const gRect = group.getBoundingClientRect();
+    const bRect = btn.getBoundingClientRect();
+    activePill.style.width = `${bRect.width}px`;
+    activePill.style.height = `${bRect.height}px`;
+    activePill.style.transform = `translate3d(${bRect.left - gRect.left}px, ${bRect.top - gRect.top}px, 0)`;
+    activePill.style.opacity = "1";
+  }, [tab]);
+
   const handleCopy = async () => {
     if (!trimmedCode) return;
-    try {
-      await navigator.clipboard.writeText(trimmedCode);
-      setCopied(true);
-      setPulsing(true);
-      window.setTimeout(() => setPulsing(false), 200);
-      window.setTimeout(() => setCopied(false), 1800);
-    } catch {
-      // Clipboard API unavailable
+    const ok = await copyToClipboard(trimmedCode);
+    if (!ok) {
+      showToast({ label: t.copyFailed, tone: "error" });
+      return;
+    }
+    setCopied(true);
+    setPulsing(true);
+    if (pulseTimerRef.current !== null) window.clearTimeout(pulseTimerRef.current);
+    if (copyTimerRef.current !== null) window.clearTimeout(copyTimerRef.current);
+    pulseTimerRef.current = window.setTimeout(() => setPulsing(false), 200);
+    copyTimerRef.current = window.setTimeout(() => setCopied(false), 1800);
+  };
+
+  const handleTabKeyDown = (event: React.KeyboardEvent<HTMLDivElement>) => {
+    if (event.key === "ArrowRight" || event.key === "ArrowLeft") {
+      event.preventDefault();
+      const next = tab === "preview" ? "code" : "preview";
+      setTab(next);
+      (next === "preview" ? previewBtnRef.current : codeBtnRef.current)?.focus();
     }
   };
 
@@ -113,7 +155,7 @@ export function DemoBox({ children, code, lang = "tsx", locale, className = "" }
 
   const handleTabPointerOver = (event: React.PointerEvent<HTMLButtonElement>) => {
     const group = tabGroupRef.current;
-    const pill = pillRef.current;
+    const pill = hoverPillRef.current;
     if (!group || !pill) return;
     const gRect = group.getBoundingClientRect();
     const tRect = event.currentTarget.getBoundingClientRect();
@@ -124,7 +166,7 @@ export function DemoBox({ children, code, lang = "tsx", locale, className = "" }
   };
 
   const handleTabGroupPointerLeave = () => {
-    const pill = pillRef.current;
+    const pill = hoverPillRef.current;
     if (pill) {
       pill.style.opacity = "0";
     }
@@ -153,24 +195,31 @@ export function DemoBox({ children, code, lang = "tsx", locale, className = "" }
           <div
             ref={tabGroupRef}
             role="tablist"
+            tabIndex={-1}
+            onKeyDown={handleTabKeyDown}
             onPointerLeave={handleTabGroupPointerLeave}
             className="relative inline-flex items-center gap-0.5"
           >
             <div
-              ref={pillRef}
+              ref={hoverPillRef}
               aria-hidden="true"
               className="pointer-events-none absolute top-0 left-0 z-0 rounded-[var(--ff-radius)] bg-[var(--ff-hover)] opacity-0 transition-[transform,width,height,opacity] duration-180 ease-[cubic-bezier(0.23,1,0.32,1)]"
             />
+            <div
+              ref={activePillRef}
+              aria-hidden="true"
+              className="pointer-events-none absolute top-0 left-0 z-[1] rounded-[var(--ff-radius)] bg-[var(--ff-surface-2)] opacity-0 shadow-[0_0_0_1px_var(--ff-hairline)] transition-[transform,width,height,opacity] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)]"
+            />
             <button
+              ref={previewBtnRef}
               type="button"
               role="tab"
+              tabIndex={tab === "preview" ? 0 : -1}
               aria-selected={tab === "preview"}
               onPointerOver={handleTabPointerOver}
               onClick={() => setTab("preview")}
-              className={`relative z-10 inline-flex h-[26px] cursor-pointer items-center gap-1.5 rounded-[var(--ff-radius)] px-2.5 text-[11.5px] transition-colors duration-75 ${
-                tab === "preview"
-                  ? "bg-[var(--ff-surface-2)] text-[var(--ff-fg)] shadow-[0_0_0_1px_var(--ff-hairline)]"
-                  : "text-assist hover:text-[var(--ff-fg)]"
+              className={`relative z-10 inline-flex h-[26px] cursor-pointer items-center gap-1.5 rounded-[var(--ff-radius)] px-2.5 text-[11.5px] outline-none transition-colors duration-75 focus-visible:ring-1 focus-visible:ring-primary ${
+                tab === "preview" ? "text-[var(--ff-fg)]" : "text-assist hover:text-[var(--ff-fg)]"
               }`}
               style={{
                 fontVariationSettings:
@@ -181,15 +230,15 @@ export function DemoBox({ children, code, lang = "tsx", locale, className = "" }
               <span>{t.preview}</span>
             </button>
             <button
+              ref={codeBtnRef}
               type="button"
               role="tab"
+              tabIndex={tab === "code" ? 0 : -1}
               aria-selected={tab === "code"}
               onPointerOver={handleTabPointerOver}
               onClick={() => setTab("code")}
-              className={`relative z-10 inline-flex h-[26px] cursor-pointer items-center gap-1.5 rounded-[var(--ff-radius)] px-2.5 text-[11.5px] transition-colors duration-75 ${
-                tab === "code"
-                  ? "bg-[var(--ff-surface-2)] text-[var(--ff-fg)] shadow-[0_0_0_1px_var(--ff-hairline)]"
-                  : "text-assist hover:text-[var(--ff-fg)]"
+              className={`relative z-10 inline-flex h-[26px] cursor-pointer items-center gap-1.5 rounded-[var(--ff-radius)] px-2.5 text-[11.5px] outline-none transition-colors duration-75 focus-visible:ring-1 focus-visible:ring-primary ${
+                tab === "code" ? "text-[var(--ff-fg)]" : "text-assist hover:text-[var(--ff-fg)]"
               }`}
               style={{
                 fontVariationSettings:

@@ -1,5 +1,6 @@
 import { HeadContent, Outlet, Scripts, createRootRoute, useLocation } from "@tanstack/react-router";
 import { SearchDialog } from "@/components/search-dialog";
+import { ShortcutsDialog } from "@/components/shortcuts-dialog";
 import { DocsSettingsProvider } from "@/lib/docs-settings";
 import type { DocLocale } from "@/lib/docs-source";
 import appCss from "@/styles/app.css?url";
@@ -62,6 +63,7 @@ function RootDocument() {
         <DocsSettingsProvider locale={locale}>
           <Outlet />
           <SearchDialog locale={locale} />
+          <ShortcutsDialog locale={locale} />
         </DocsSettingsProvider>
         <Scripts />
       </body>

@@ -21,6 +21,9 @@ export const DEFAULT_STORED_THEME: StoredTheme = {
   value: DEFAULT_THEME_PRESET,
 };
 
+// Optimistic in-memory fallback so updates apply instantly even if localStorage is blocked.
+let memoryThemeSnapshot: string | null = null;
+
 export function expandHex(hex: string): string {
   if (hex.length === 4) {
     return `#${hex[1]}${hex[1]}${hex[2]}${hex[2]}${hex[3]}${hex[3]}`.toUpperCase();
@@ -86,6 +89,7 @@ function subscribeThemeStorage(callback: () => void) {
   }
   const handleStorage = (event: StorageEvent) => {
     if (event.key === null || event.key === STORAGE_KEY) {
+      memoryThemeSnapshot = event.newValue;
       callback();
     }
   };
@@ -98,10 +102,13 @@ function subscribeThemeStorage(callback: () => void) {
 }
 
 function getThemeSnapshot(): string | null {
+  if (memoryThemeSnapshot !== null) {
+    return memoryThemeSnapshot;
+  }
   try {
     return window.localStorage.getItem(STORAGE_KEY);
   } catch {
-    return null;
+    return memoryThemeSnapshot;
   }
 }
 
@@ -109,13 +116,21 @@ function getServerThemeSnapshot(): string | null {
   return null;
 }
 
+export function getCurrentStoredTheme(): StoredTheme {
+  return parseStoredTheme(getThemeSnapshot()) ?? DEFAULT_STORED_THEME;
+}
+
 export function commitStoredTheme(next: StoredTheme) {
+  const serialized = JSON.stringify(next);
+  memoryThemeSnapshot = serialized;
   applyThemeToRoot(next);
   try {
-    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
-    window.dispatchEvent(new Event(THEME_EVENT));
+    window.localStorage.setItem(STORAGE_KEY, serialized);
   } catch {
-    // localStorage unavailable
+    // localStorage unavailable; in-memory snapshot keeps UI optimistic
+  }
+  if (typeof window !== "undefined") {
+    window.dispatchEvent(new Event(THEME_EVENT));
   }
 }
 

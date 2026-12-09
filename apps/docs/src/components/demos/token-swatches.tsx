@@ -2,6 +2,8 @@
 
 import { useState } from "react";
 import { Check, Copy, Monitor, Moon, Play, Sun } from "lucide-react";
+import { copyToClipboard } from "@/lib/clipboard";
+import { useDocsSettings } from "@/lib/docs-settings";
 
 interface TokenItem {
   cssVar: string;
@@ -584,6 +586,7 @@ function ThemePreviewToolbar({
 }
 
 export function FoundationTokens({ locale = "zh" }: { locale?: "zh" | "en" }) {
+  const { showToast } = useDocsSettings();
   const [previewTheme, setPreviewTheme] = useState<PreviewTheme>("auto");
   const [copiedText, setCopiedText] = useState<string | null>(null);
   const [motionMoved, setMotionMoved] = useState(false);
@@ -591,15 +594,23 @@ export function FoundationTokens({ locale = "zh" }: { locale?: "zh" | "en" }) {
   const isZh = locale === "zh";
 
   const handleCopy = async (text: string) => {
-    try {
-      await navigator.clipboard.writeText(text);
-      setCopiedText(text);
-      window.setTimeout(() => {
-        setCopiedText((prev) => (prev === text ? null : prev));
-      }, 1600);
-    } catch {
-      // Clipboard API unavailable
+    const ok = await copyToClipboard(text);
+    if (!ok) {
+      showToast({
+        label: isZh ? "复制失败，请手动复制" : "Copy failed — please copy manually",
+        tone: "error",
+      });
+      return;
     }
+    setCopiedText(text);
+    showToast({
+      label: isZh ? `已复制 ${text}` : `Copied ${text}`,
+      tone: "success",
+      durationMs: 1600,
+    });
+    window.setTimeout(() => {
+      setCopiedText((prev) => (prev === text ? null : prev));
+    }, 1600);
   };
 
   const themeClass = previewTheme === "light" ? "light" : previewTheme === "dark" ? "dark" : "";
@@ -878,6 +889,7 @@ export function TokenSwatches({
   locale?: "zh" | "en";
   section?: TokenSection;
 }) {
+  const { showToast } = useDocsSettings();
   const [previewTheme, setPreviewTheme] = useState<PreviewTheme>("auto");
   const [copiedVar, setCopiedVar] = useState<string | null>(null);
 
@@ -887,16 +899,25 @@ export function TokenSwatches({
     return <FoundationTokens locale={locale} />;
   }
 
-  const handleCopy = async (cssVar: string) => {
-    try {
-      await navigator.clipboard.writeText(`var(${cssVar})`);
-      setCopiedVar(cssVar);
-      window.setTimeout(() => {
-        setCopiedVar((prev) => (prev === cssVar ? null : prev));
-      }, 1600);
-    } catch {
-      // Clipboard API unavailable
+  const handleCopy = async (item: TokenItem, shiftKey: boolean) => {
+    const payload = shiftKey && item.twName ? item.twName : `var(${item.cssVar})`;
+    const ok = await copyToClipboard(payload);
+    if (!ok) {
+      showToast({
+        label: isZh ? "复制失败，请手动复制" : "Copy failed — please copy manually",
+        tone: "error",
+      });
+      return;
     }
+    setCopiedVar(item.cssVar);
+    showToast({
+      label: isZh ? `已复制 ${payload}` : `Copied ${payload}`,
+      tone: "success",
+      durationMs: 1600,
+    });
+    window.setTimeout(() => {
+      setCopiedVar((prev) => (prev === item.cssVar ? null : prev));
+    }, 1600);
   };
 
   const themeClass = previewTheme === "light" ? "light" : previewTheme === "dark" ? "dark" : "";
@@ -907,8 +928,8 @@ export function TokenSwatches({
         isZh={isZh}
         hint={
           isZh
-            ? "点击任意色卡即可复制对应 CSS 变量（var(--pp-*)），支持切换明暗预览。"
-            : "Click any swatch to copy its CSS variable (var(--pp-*)). Toggle theme preview below."
+            ? "点击色卡复制 var(--pp-*)，按住 Shift 点击复制 Tailwind 语义名。"
+            : "Click to copy var(--pp-*), or Shift+Click to copy the Tailwind token name."
         }
         previewTheme={previewTheme}
         onChange={setPreviewTheme}
@@ -933,7 +954,7 @@ export function TokenSwatches({
                   <button
                     key={item.cssVar}
                     type="button"
-                    onClick={() => handleCopy(item.cssVar)}
+                    onClick={(e) => void handleCopy(item, e.shiftKey)}
                     className="group flex cursor-pointer items-center gap-3 rounded-[2px] border border-edge-disable bg-container p-3 text-left transition-colors duration-75 hover:border-edge-normal"
                   >
                     {item.previewType === "text" ? (

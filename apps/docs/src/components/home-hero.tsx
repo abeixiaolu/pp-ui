@@ -1,7 +1,11 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { THEME_PRESETS } from "@palmpay/ui";
 import { FluidLatticeBg } from "@/components/fluid-lattice-bg";
+import { copyToClipboard } from "@/lib/clipboard";
+import { useDocsSettings } from "@/lib/docs-settings";
+import { buildInstallPrompt } from "@/lib/install-prompt";
+import { formatModKey, useIsMac } from "@/lib/platform";
 import { useDocTheme } from "@/lib/theme-store";
 
 export interface HomeHeroProps {
@@ -15,7 +19,9 @@ interface CopyText {
   desc: string;
   copyIdle: string;
   copyDone: string;
+  copyFailed: string;
   docsCta: string;
+  commandCta: string;
   specBase: string;
   specTheme: string;
   specOklab: string;
@@ -27,9 +33,11 @@ const COPY: Record<"zh" | "en", CopyText> = {
   zh: {
     eyebrow: "AI-Ready Design System",
     desc: "面向 PalmPay 中后台的轻量 React 组件库。把下面的安装提示词直接交给 AI 编程助手，一步完成依赖、语义 Token 与主题接入。",
-    copyIdle: "Copy install prompt",
-    copyDone: "Copied",
+    copyIdle: "复制 AI 安装提示词",
+    copyDone: "已复制",
+    copyFailed: "复制失败，请手动复制",
     docsCta: "阅读文档",
+    commandCta: "指令面板",
     specBase: "Base UI 无样式原语",
     specTheme: "6 套业务线主题色",
     specOklab: "oklab 原生亮暗双模",
@@ -41,7 +49,9 @@ const COPY: Record<"zh" | "en", CopyText> = {
     desc: "Refined React primitives for PalmPay admin consoles. Copy the install prompt below so your AI coding agent wires up packages, tokens, and themes in one step.",
     copyIdle: "Copy install prompt",
     copyDone: "Copied",
+    copyFailed: "Copy failed — please copy manually",
     docsCta: "Documentation",
+    commandCta: "Commands",
     specBase: "Headless Base UI",
     specTheme: "6 Business Accents",
     specOklab: "oklab Light & Dark",
@@ -50,48 +60,11 @@ const COPY: Record<"zh" | "en", CopyText> = {
   },
 };
 
-const INSTALL_PROMPT_RAW = [
-  "Install and configure Palm UI (@palmpay/ui) in this project:",
-  "1. Run `pnpm add @palmpay/ui`.",
-  '2. Import `@palmpay/ui/tokens.css` right after `@import "tailwindcss";` in the global CSS entry.',
-  "3. Wrap the app root with `<ConfigProvider>` from `@palmpay/ui` and read `/llms.txt` for available components and `--pp-*` semantic tokens.",
-].join("\n");
-
-const SNIPPET_RAW: Record<SnippetMode, string> = {
-  prompt: INSTALL_PROMPT_RAW,
-  cli: "pnpm add @palmpay/ui",
-  css: '@import "tailwindcss";\n@import "@palmpay/ui/tokens.css";',
-};
-
-const MODE_TABS: readonly { id: SnippetMode; label: string }[] = [
-  { id: "prompt", label: "AI Prompt" },
-  { id: "cli", label: "pnpm" },
-  { id: "css", label: "tokens.css" },
+const MODE_TABS: readonly { id: SnippetMode; label: string; keyHint: string }[] = [
+  { id: "prompt", label: "AI Prompt", keyHint: "1" },
+  { id: "cli", label: "pnpm", keyHint: "2" },
+  { id: "css", label: "tokens.css", keyHint: "3" },
 ];
-
-async function copyToClipboard(text: string): Promise<boolean> {
-  try {
-    if (navigator.clipboard && window.isSecureContext) {
-      await navigator.clipboard.writeText(text);
-      return true;
-    }
-  } catch {
-    // Fallback below
-  }
-  try {
-    const textarea = document.createElement("textarea");
-    textarea.value = text;
-    textarea.style.position = "fixed";
-    textarea.style.opacity = "0";
-    document.body.appendChild(textarea);
-    textarea.select();
-    document.execCommand("copy");
-    textarea.remove();
-    return true;
-  } catch {
-    return false;
-  }
-}
 
 function CopyIcon({ className }: { className?: string }) {
   return (
@@ -161,7 +134,9 @@ function ArrowUpRightIcon({ className }: { className?: string }) {
 export function HomeHero({ lang = "zh" }: HomeHeroProps) {
   const locale = lang === "en" ? "en" : "zh";
   const t = COPY[locale];
+  const { settings, searchOpen, shortcutsOpen, setSearchOpen, showToast } = useDocsSettings();
   const { themeState } = useDocTheme();
+  const isMac = useIsMac();
 
   const [mode, setMode] = useState<SnippetMode>("prompt");
   const [primaryCopied, setPrimaryCopied] = useState(false);
@@ -171,11 +146,33 @@ export function HomeHero({ lang = "zh" }: HomeHeroProps) {
 
   const instrumentRef = useRef<HTMLDivElement>(null);
   const tabGroupRef = useRef<HTMLDivElement>(null);
-  const pillRef = useRef<HTMLDivElement>(null);
+  const hoverPillRef = useRef<HTMLDivElement>(null);
+  const activePillRef = useRef<HTMLDivElement>(null);
+  const tabButtonRefs = useRef<Record<SnippetMode, HTMLButtonElement | null>>({
+    prompt: null,
+    cli: null,
+    css: null,
+  });
 
   const primaryTimerRef = useRef<number | null>(null);
   const miniTimerRef = useRef<number | null>(null);
   const pulseTimerRef = useRef<number | null>(null);
+
+  const installPromptText = buildInstallPrompt({ settings, themeState });
+
+  // Spatial continuity: glide active pill under selected tab
+  useLayoutEffect(() => {
+    const group = tabGroupRef.current;
+    const activePill = activePillRef.current;
+    const btn = tabButtonRefs.current[mode];
+    if (!group || !activePill || !btn) return;
+    const gRect = group.getBoundingClientRect();
+    const bRect = btn.getBoundingClientRect();
+    activePill.style.width = `${bRect.width}px`;
+    activePill.style.height = `${bRect.height}px`;
+    activePill.style.transform = `translate3d(${bRect.left - gRect.left}px, ${bRect.top - gRect.top}px, 0)`;
+    activePill.style.opacity = "1";
+  }, [mode]);
 
   const triggerCardAndLatticeFeedback = useCallback(() => {
     setPulseCount((c) => c + 1);
@@ -187,7 +184,11 @@ export function HomeHero({ lang = "zh" }: HomeHeroProps) {
   }, []);
 
   const handlePrimaryCopy = useCallback(async () => {
-    await copyToClipboard(INSTALL_PROMPT_RAW);
+    const ok = await copyToClipboard(installPromptText);
+    if (!ok) {
+      showToast({ label: t.copyFailed, tone: "error" });
+      return;
+    }
     setPrimaryCopied(true);
     triggerCardAndLatticeFeedback();
 
@@ -195,10 +196,20 @@ export function HomeHero({ lang = "zh" }: HomeHeroProps) {
       window.clearTimeout(primaryTimerRef.current);
     }
     primaryTimerRef.current = window.setTimeout(() => setPrimaryCopied(false), 2200);
-  }, [triggerCardAndLatticeFeedback]);
+  }, [installPromptText, showToast, t.copyFailed, triggerCardAndLatticeFeedback]);
 
   const handleMiniCopy = useCallback(async () => {
-    await copyToClipboard(SNIPPET_RAW[mode]);
+    const content =
+      mode === "prompt"
+        ? installPromptText
+        : mode === "cli"
+          ? "pnpm add @palmpay/ui"
+          : '@import "tailwindcss";\n@import "@palmpay/ui/tokens.css";';
+    const ok = await copyToClipboard(content);
+    if (!ok) {
+      showToast({ label: t.copyFailed, tone: "error" });
+      return;
+    }
     setMiniCopied(true);
     triggerCardAndLatticeFeedback();
 
@@ -206,22 +217,33 @@ export function HomeHero({ lang = "zh" }: HomeHeroProps) {
       window.clearTimeout(miniTimerRef.current);
     }
     miniTimerRef.current = window.setTimeout(() => setMiniCopied(false), 2200);
-  }, [mode, triggerCardAndLatticeFeedback]);
+  }, [installPromptText, mode, showToast, t.copyFailed, triggerCardAndLatticeFeedback]);
 
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
+      if (searchOpen || shortcutsOpen) return;
       if (event.metaKey || event.ctrlKey || event.altKey) {
         return;
       }
       const target = event.target as HTMLElement | null;
       if (
         target &&
-        (target.tagName === "INPUT" || target.tagName === "TEXTAREA" || target.isContentEditable)
+        (target.tagName === "INPUT" ||
+          target.tagName === "TEXTAREA" ||
+          target.tagName === "SELECT" ||
+          target.isContentEditable)
       ) {
         return;
       }
-      if (event.key.toLowerCase() === "c") {
+      const key = event.key.toLowerCase();
+      if (key === "c") {
         void handlePrimaryCopy();
+      } else if (key === "1") {
+        setMode("prompt");
+      } else if (key === "2") {
+        setMode("cli");
+      } else if (key === "3") {
+        setMode("css");
       }
     };
 
@@ -232,7 +254,32 @@ export function HomeHero({ lang = "zh" }: HomeHeroProps) {
       if (miniTimerRef.current !== null) window.clearTimeout(miniTimerRef.current);
       if (pulseTimerRef.current !== null) window.clearTimeout(pulseTimerRef.current);
     };
-  }, [handlePrimaryCopy]);
+  }, [handlePrimaryCopy, searchOpen, shortcutsOpen]);
+
+  const handleTabKeyDown = (event: React.KeyboardEvent<HTMLDivElement>) => {
+    const order: SnippetMode[] = ["prompt", "cli", "css"];
+    const idx = order.indexOf(mode);
+    if (event.key === "ArrowRight") {
+      event.preventDefault();
+      const next = order[(idx + 1) % order.length];
+      setMode(next);
+      tabButtonRefs.current[next]?.focus();
+    } else if (event.key === "ArrowLeft") {
+      event.preventDefault();
+      const next = order[(idx - 1 + order.length) % order.length];
+      setMode(next);
+      tabButtonRefs.current[next]?.focus();
+    } else if (event.key === "Home") {
+      event.preventDefault();
+      setMode(order[0]);
+      tabButtonRefs.current[order[0]]?.focus();
+    } else if (event.key === "End") {
+      event.preventDefault();
+      const last = order[order.length - 1];
+      setMode(last);
+      tabButtonRefs.current[last]?.focus();
+    }
+  };
 
   const handleInstrumentPointerMove = (event: React.PointerEvent<HTMLDivElement>) => {
     const el = instrumentRef.current;
@@ -251,7 +298,7 @@ export function HomeHero({ lang = "zh" }: HomeHeroProps) {
 
   const handleTabPointerOver = (event: React.PointerEvent<HTMLButtonElement>) => {
     const group = tabGroupRef.current;
-    const pill = pillRef.current;
+    const pill = hoverPillRef.current;
     if (!group || !pill) return;
     const gRect = group.getBoundingClientRect();
     const tRect = event.currentTarget.getBoundingClientRect();
@@ -262,18 +309,14 @@ export function HomeHero({ lang = "zh" }: HomeHeroProps) {
   };
 
   const handleTabGroupPointerLeave = () => {
-    const pill = pillRef.current;
+    const pill = hoverPillRef.current;
     if (pill) {
       pill.style.opacity = "0";
     }
   };
 
   const activePresetLabel =
-    themeState.type === "preset"
-      ? THEME_PRESETS[themeState.value].label
-      : locale === "zh"
-        ? "Custom"
-        : "Custom";
+    themeState.type === "preset" ? THEME_PRESETS[themeState.value].label : "Custom";
 
   const activePresetHex =
     themeState.type === "preset" ? THEME_PRESETS[themeState.value].light : themeState.light;
@@ -286,7 +329,7 @@ export function HomeHero({ lang = "zh" }: HomeHeroProps) {
         statusRight={`${activePresetLabel} · ${activePresetHex}`}
       />
 
-      {/* Proposal B — Prompt-First Instrument Hero (Zero topbar, zero demo) */}
+      {/* Prompt-First Instrument Hero */}
       <div className="relative z-10 flex w-full max-w-[700px] flex-col">
         {/* Eyebrow */}
         <div className="ff-reveal mb-3.5 inline-flex items-center gap-2 font-mono text-[11px] text-assist">
@@ -370,6 +413,18 @@ export function HomeHero({ lang = "zh" }: HomeHeroProps) {
             <span>{t.docsCta}</span>
             <ArrowRightIcon className="size-3.5" />
           </Link>
+
+          <button
+            type="button"
+            onClick={() => setSearchOpen(true)}
+            className="ff-btn ff-btn-ghost text-assist hover:text-[var(--ff-fg)]"
+          >
+            <span aria-hidden="true" className="ff-btn-bg" />
+            <span>{t.commandCta}</span>
+            <kbd className="inline-flex h-4 items-center rounded-[3px] border border-[var(--ff-hairline)] bg-[var(--ff-surface-1)] px-1 font-mono text-[10px] leading-none text-[var(--ff-subtle)]">
+              {formatModKey(isMac, "K")}
+            </kbd>
+          </button>
         </div>
 
         {/* Transparent Install Prompt Instrument Sheet */}
@@ -384,33 +439,42 @@ export function HomeHero({ lang = "zh" }: HomeHeroProps) {
           <div className="relative overflow-hidden rounded-[1px] bg-[var(--ff-surface-3)] backdrop-blur-md">
             {/* Sheet Header */}
             <div className="flex h-[38px] items-center justify-between border-b border-[var(--ff-hairline)] bg-[var(--ff-surface-1)]/85 pr-2 pl-2">
-              {/* Proximity Hover Mode Tabs */}
+              {/* Proximity Hover + Sliding Active Mode Tabs */}
               <div
                 ref={tabGroupRef}
                 role="tablist"
+                tabIndex={-1}
                 aria-label="Install snippet mode"
+                onKeyDown={handleTabKeyDown}
                 onPointerLeave={handleTabGroupPointerLeave}
                 className="relative inline-flex items-center gap-0.5"
               >
                 <div
-                  ref={pillRef}
+                  ref={hoverPillRef}
                   aria-hidden="true"
                   className="pointer-events-none absolute top-0 left-0 z-0 rounded-[1px] bg-[var(--ff-hover)] opacity-0 transition-[transform,width,height,opacity] duration-180 ease-[cubic-bezier(0.23,1,0.32,1)]"
+                />
+                <div
+                  ref={activePillRef}
+                  aria-hidden="true"
+                  className="pointer-events-none absolute top-0 left-0 z-[1] rounded-[1px] bg-[var(--ff-surface-2)] opacity-0 shadow-[0_0_0_1px_var(--ff-hairline)] transition-[transform,width,height,opacity] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)]"
                 />
                 {MODE_TABS.map((tab) => {
                   const isActive = mode === tab.id;
                   return (
                     <button
                       key={tab.id}
+                      ref={(el) => {
+                        tabButtonRefs.current[tab.id] = el;
+                      }}
                       type="button"
                       role="tab"
+                      tabIndex={isActive ? 0 : -1}
                       aria-selected={isActive}
                       onPointerOver={handleTabPointerOver}
                       onClick={() => setMode(tab.id)}
-                      className={`relative z-10 inline-flex h-[26px] cursor-pointer items-center rounded-[1px] px-2.5 text-[11.5px] transition-colors duration-75 ${
-                        isActive
-                          ? "bg-[var(--ff-surface-2)] text-[var(--ff-fg)] shadow-[0_0_0_1px_var(--ff-hairline)]"
-                          : "text-assist hover:text-[var(--ff-fg)]"
+                      className={`relative z-10 inline-flex h-[26px] cursor-pointer items-center gap-1.5 rounded-[1px] px-2.5 text-[11.5px] outline-none transition-colors duration-75 focus-visible:ring-1 focus-visible:ring-primary ${
+                        isActive ? "text-[var(--ff-fg)]" : "text-assist hover:text-[var(--ff-fg)]"
                       }`}
                       style={{
                         fontVariationSettings: isActive
@@ -418,7 +482,13 @@ export function HomeHero({ lang = "zh" }: HomeHeroProps) {
                           : "'wght' 440, 'opsz' 14",
                       }}
                     >
-                      {tab.label}
+                      <span>{tab.label}</span>
+                      <span
+                        aria-hidden="true"
+                        className="hidden font-mono text-[9.5px] opacity-45 sm:inline"
+                      >
+                        {tab.keyHint}
+                      </span>
                     </button>
                   );
                 })}

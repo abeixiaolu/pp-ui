@@ -1,9 +1,11 @@
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { Link, useLocation } from "@tanstack/react-router";
-import { Menu, PanelLeft, PanelRight, Search, X } from "lucide-react";
+import { ArrowUp, Keyboard, Menu, PanelLeft, PanelRight, Search, X } from "lucide-react";
 import { SettingsPanel } from "@/components/settings-panel";
 import { useDocsSettings } from "@/lib/docs-settings";
 import type { DocLocale, NavGroup } from "@/lib/docs-source";
+import { formatModKey, useIsMac } from "@/lib/platform";
+import { useAnimatedPresence } from "@/lib/use-animated-presence";
 import type { TocItem } from "@/mdx/types";
 
 export interface FluidDocsShellProps {
@@ -15,20 +17,24 @@ export interface FluidDocsShellProps {
 
 const LABELS = {
   zh: {
-    search: "搜索",
+    search: "搜索或指令...",
     onThisPage: "本页目录",
     home: "首页",
     menu: "菜单",
+    shortcuts: "快捷键 ?",
+    backToTop: "返回顶部",
     collapseLeft: "收起导航 [",
     expandLeft: "展开导航 [",
     collapseRight: "收起设置 ]",
     expandRight: "展开设置 ]",
   },
   en: {
-    search: "Search",
+    search: "Search or command...",
     onThisPage: "On this page",
     home: "Home",
     menu: "Menu",
+    shortcuts: "Shortcuts ?",
+    backToTop: "Back to top",
     collapseLeft: "Collapse sidebar [",
     expandLeft: "Expand sidebar [",
     collapseRight: "Collapse panel ]",
@@ -133,6 +139,7 @@ function ProximityNavGroup({
                 onClick={onNavigate}
                 onPointerOver={handleOver}
                 aria-current={active ? "page" : undefined}
+                title={item.title}
                 className={`group/nav flex h-8 w-full items-center justify-between gap-2 rounded-[var(--ff-radius)] px-2 outline-none focus-visible:ring-1 focus-visible:ring-primary ${
                   active ? "bg-[var(--ff-active)]" : ""
                 }`}
@@ -147,21 +154,55 @@ function ProximityNavGroup({
   );
 }
 
-function RightTocPanel({ label, toc }: { label: string; toc: TocItem[] }) {
+function RightTocPanel({
+  label,
+  backToTopLabel,
+  toc,
+  onNavigate,
+}: {
+  label: string;
+  backToTopLabel: string;
+  toc: TocItem[];
+  onNavigate?: () => void;
+}) {
   const [headings, setHeadings] = useState<TocItem[]>(toc);
   const [activeId, setActiveId] = useState<string>(toc[0]?.id ?? "");
+  const [showBackToTop, setShowBackToTop] = useState(false);
+
   const listRef = useRef<HTMLUListElement>(null);
   const pillRef = useRef<HTMLDivElement>(null);
+  const indicatorRef = useRef<HTMLDivElement>(null);
+  const linkRefs = useRef<Record<string, HTMLAnchorElement | null>>({});
 
   useEffect(() => {
     let observer: IntersectionObserver | null = null;
+    let headingEls: Element[] = [];
+
+    const onScroll = () => {
+      setShowBackToTop(window.scrollY > 360);
+      if (headingEls.length === 0) return;
+
+      // Ensure last heading activates cleanly when scrolled to bottom of page
+      const nearBottom =
+        window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 24;
+      if (nearBottom) {
+        const last = headingEls[headingEls.length - 1];
+        if (last?.id) setActiveId(last.id);
+        return;
+      }
+
+      if (window.scrollY < 48 && headingEls[0]?.id) {
+        setActiveId(headingEls[0].id);
+      }
+    };
+
     const rafId = window.requestAnimationFrame(() => {
       const article = document.querySelector("[data-fluid-doc-article]");
       if (!article) return;
 
-      const els = Array.from(article.querySelectorAll("h2[id], h3[id]"));
-      if (toc.length === 0 && els.length > 0) {
-        const parsed: TocItem[] = els.map((el) => ({
+      headingEls = Array.from(article.querySelectorAll("h2[id], h3[id]"));
+      if (toc.length === 0 && headingEls.length > 0) {
+        const parsed: TocItem[] = headingEls.map((el) => ({
           id: el.id,
           text: el.textContent?.replace(/#$/, "").trim() ?? "",
           level: el.tagName === "H3" ? 3 : 2,
@@ -170,7 +211,7 @@ function RightTocPanel({ label, toc }: { label: string; toc: TocItem[] }) {
         setActiveId(parsed[0]?.id ?? "");
       }
 
-      if (els.length === 0) return;
+      if (headingEls.length === 0) return;
 
       observer = new IntersectionObserver(
         (entries) => {
@@ -181,17 +222,39 @@ function RightTocPanel({ label, toc }: { label: string; toc: TocItem[] }) {
             setActiveId(visible[0].target.id);
           }
         },
-        { rootMargin: "-48px 0px -70% 0px", threshold: 0 }
+        { rootMargin: "-48px 0px -68% 0px", threshold: 0 }
       );
 
-      els.forEach((el) => observer?.observe(el));
+      headingEls.forEach((el) => observer?.observe(el));
+      onScroll();
     });
 
+    window.addEventListener("scroll", onScroll, { passive: true });
     return () => {
       window.cancelAnimationFrame(rafId);
+      window.removeEventListener("scroll", onScroll);
       observer?.disconnect();
     };
   }, [toc]);
+
+  // Spatial continuity: glide vertical active bar to active TOC link
+  useLayoutEffect(() => {
+    const list = listRef.current;
+    const indicator = indicatorRef.current;
+    const activeEl = activeId ? linkRefs.current[activeId] : null;
+    if (!list || !indicator) return;
+    if (!activeEl) {
+      indicator.style.opacity = "0";
+      return;
+    }
+    const lRect = list.getBoundingClientRect();
+    const aRect = activeEl.getBoundingClientRect();
+    const barHeight = Math.max(14, aRect.height - 10);
+    const barTop = aRect.top - lRect.top + (aRect.height - barHeight) / 2;
+    indicator.style.height = `${barHeight}px`;
+    indicator.style.transform = `translate3d(0, ${barTop}px, 0)`;
+    indicator.style.opacity = "1";
+  }, [activeId]);
 
   const handleOver = (e: React.PointerEvent<HTMLElement>) => {
     const list = listRef.current;
@@ -232,8 +295,13 @@ function RightTocPanel({ label, toc }: { label: string; toc: TocItem[] }) {
       <ul
         ref={listRef}
         onPointerLeave={handleLeave}
-        className="relative flex flex-col gap-0.5 select-none"
+        className="relative flex flex-col gap-0.5 pl-1 select-none"
       >
+        <div
+          ref={indicatorRef}
+          aria-hidden="true"
+          className="pointer-events-none absolute top-0 left-1 z-20 w-[2px] rounded-full bg-primary opacity-0 transition-[transform,height,opacity] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)]"
+        />
         <div
           ref={pillRef}
           aria-hidden="true"
@@ -244,10 +312,18 @@ function RightTocPanel({ label, toc }: { label: string; toc: TocItem[] }) {
           return (
             <li key={h.id} className="relative z-10">
               <a
+                ref={(el) => {
+                  linkRefs.current[h.id] = el;
+                }}
                 href={`#${h.id}`}
+                onClick={() => {
+                  setActiveId(h.id);
+                  onNavigate?.();
+                }}
                 onPointerOver={handleOver}
-                className={`flex h-7 items-center truncate rounded-[var(--ff-radius)] pr-2 text-[12.5px] leading-[18px] transition-[color,font-variation-settings] duration-75 ${
-                  h.level === 3 ? "pl-4" : "pl-2"
+                aria-current={isActive ? "location" : undefined}
+                className={`flex h-7 items-center truncate rounded-[var(--ff-radius)] pr-2 text-[12.5px] leading-[18px] outline-none transition-[color,font-variation-settings] duration-75 focus-visible:ring-1 focus-visible:ring-primary ${
+                  h.level === 3 ? "pl-5" : "pl-2.5"
                 } ${
                   isActive
                     ? "text-[var(--ff-fg)]"
@@ -265,6 +341,21 @@ function RightTocPanel({ label, toc }: { label: string; toc: TocItem[] }) {
           );
         })}
       </ul>
+
+      {/* Progressive disclosure: Back to top appears only after scrolling down */}
+      <div className="ff-collapse mt-2" data-open={showBackToTop ? "true" : "false"}>
+        <div>
+          <button
+            type="button"
+            onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
+            className="ff-btn ff-btn-ghost h-7 w-full justify-start px-2 text-[11.5px] text-[var(--ff-subtle)]"
+          >
+            <span aria-hidden="true" className="ff-btn-bg" />
+            <ArrowUp className="size-3" />
+            <span>{backToTopLabel}</span>
+          </button>
+        </div>
+      </div>
     </nav>
   );
 }
@@ -272,15 +363,27 @@ function RightTocPanel({ label, toc }: { label: string; toc: TocItem[] }) {
 export function FluidDocsShell({ locale, groups, toc = [], children }: FluidDocsShellProps) {
   const location = useLocation();
   const pathname = location.pathname;
-  const { setSearchOpen, showToast } = useDocsSettings();
+  const {
+    leftRailOpen,
+    setLeftRailOpen,
+    toggleLeftRail,
+    rightRailOpen,
+    setRightRailOpen,
+    toggleRightRail,
+    searchOpen,
+    shortcutsOpen,
+    setSearchOpen,
+    setShortcutsOpen,
+  } = useDocsSettings();
   const [mobileOpen, setMobileOpen] = useState(false);
-  const [leftOpen, setLeftOpen] = useState(true);
-  const [rightOpen, setRightOpen] = useState(true);
+  const mobilePresence = useAnimatedPresence(mobileOpen, 160);
+  const isMac = useIsMac();
   const t = LABELS[locale];
 
   // Rail toggle shortcuts: "[" toggles left sidebar, "]" toggles right settings panel
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
+      if (searchOpen || shortcutsOpen) return;
       if (e.metaKey || e.ctrlKey || e.altKey) return;
       const target = e.target as HTMLElement | null;
       if (
@@ -295,147 +398,179 @@ export function FluidDocsShell({ locale, groups, toc = [], children }: FluidDocs
 
       if (e.key === "[") {
         e.preventDefault();
-        setLeftOpen((prev) => {
-          const next = !prev;
-          showToast("[", next ? "Sidebar expanded" : "Sidebar collapsed");
-          return next;
-        });
+        toggleLeftRail(true);
       } else if (e.key === "]") {
         e.preventDefault();
-        setRightOpen((prev) => {
-          const next = !prev;
-          showToast("]", next ? "Settings expanded" : "Settings collapsed");
-          return next;
-        });
+        toggleRightRail(true);
       }
     };
 
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [showToast]);
+  }, [searchOpen, shortcutsOpen, toggleLeftRail, toggleRightRail]);
+
+  // Mobile drawer Escape key & body scroll lock
+  useEffect(() => {
+    if (!mobileOpen) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        setMobileOpen(false);
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener("keydown", onKeyDown);
+    };
+  }, [mobileOpen]);
 
   return (
     <div className="flex min-h-dvh w-full bg-[var(--ff-bg)] text-[var(--ff-fg)]">
       {/* Desktop reopen left rail button when collapsed */}
-      {!leftOpen && (
-        <button
-          type="button"
-          onClick={() => setLeftOpen(true)}
-          title={t.expandLeft}
-          aria-label={t.expandLeft}
-          className="ff-btn ff-btn-ghost fixed top-4 left-4 z-40 hidden size-8 p-0 lg:inline-flex"
-        >
-          <span aria-hidden="true" className="ff-btn-bg" />
-          <PanelLeft className="size-4" />
-        </button>
-      )}
+      <button
+        type="button"
+        onClick={() => setLeftRailOpen(true)}
+        title={t.expandLeft}
+        aria-label={t.expandLeft}
+        tabIndex={leftRailOpen ? -1 : 0}
+        className={`ff-btn ff-btn-ghost fixed top-4 left-4 z-40 hidden size-8 p-0 transition-[opacity,transform] duration-200 lg:inline-flex ${
+          leftRailOpen
+            ? "pointer-events-none -translate-x-2 opacity-0"
+            : "translate-x-0 opacity-100"
+        }`}
+      >
+        <span aria-hidden="true" className="ff-btn-bg" />
+        <PanelLeft className="size-4" />
+      </button>
 
       {/* Desktop reopen right rail button when collapsed */}
-      {!rightOpen && (
-        <button
-          type="button"
-          onClick={() => setRightOpen(true)}
-          title={t.expandRight}
-          aria-label={t.expandRight}
-          className="ff-btn ff-btn-ghost fixed top-4 right-4 z-40 hidden size-8 p-0 xl:inline-flex"
-        >
-          <span aria-hidden="true" className="ff-btn-bg" />
-          <PanelRight className="size-4" />
-        </button>
-      )}
+      <button
+        type="button"
+        onClick={() => setRightRailOpen(true)}
+        title={t.expandRight}
+        aria-label={t.expandRight}
+        tabIndex={rightRailOpen ? -1 : 0}
+        className={`ff-btn ff-btn-ghost fixed top-4 right-4 z-40 hidden size-8 p-0 transition-[opacity,transform] duration-200 xl:inline-flex ${
+          rightRailOpen
+            ? "pointer-events-none translate-x-2 opacity-0"
+            : "translate-x-0 opacity-100"
+        }`}
+      >
+        <span aria-hidden="true" className="ff-btn-bg" />
+        <PanelRight className="size-4" />
+      </button>
 
       {/* ====================================================================
-          LEFT BORDERLESS SIDEBAR — Floating directly on pure canvas
+          LEFT BORDERLESS SIDEBAR — Smooth spatial collapse/expand
          ==================================================================== */}
-      {leftOpen && (
-        <aside
-          aria-label="Documentation navigation"
-          className="sticky top-4 ml-2 hidden max-h-[calc(100dvh-2rem)] w-[236px] shrink-0 self-start flex-col justify-between overflow-y-auto px-2 py-2 lg:flex"
-        >
-          <div className="flex flex-col gap-3">
-            {/* Brand Header */}
-            <div className="flex h-8 items-center justify-between px-2">
-              <Link
-                to="/$lang"
-                params={{ lang: locale }}
-                className="group inline-flex items-center gap-2 outline-none focus-visible:ring-1 focus-visible:ring-primary"
-              >
-                <span
-                  aria-hidden="true"
-                  className="inline-flex size-4 items-center justify-center rounded-[4px] font-mono text-[9.5px] font-bold text-white"
-                  style={{ backgroundColor: "var(--pp-primary)" }}
-                >
-                  P
-                </span>
-                <span
-                  className="text-[13px] tracking-[-0.01em] text-[var(--ff-fg)]"
-                  style={{ fontVariationSettings: "'wght' 600, 'opsz' 16" }}
-                >
-                  Palm UI
-                </span>
-              </Link>
-              <button
-                type="button"
-                onClick={() => setLeftOpen(false)}
-                title={t.collapseLeft}
-                aria-label={t.collapseLeft}
-                className="ff-btn ff-btn-ghost size-6 p-0"
-              >
-                <span aria-hidden="true" className="ff-btn-bg" />
-                <PanelLeft className="size-3.5" />
-              </button>
-            </div>
-
-            {/* Borderless Search Trigger (⌘K) */}
-            <button
-              type="button"
-              onClick={() => setSearchOpen(true)}
-              className="group flex h-8 w-full cursor-pointer items-center justify-between rounded-[var(--ff-radius)] px-2 text-[13px] text-[var(--ff-subtle)] transition-colors duration-75 hover:bg-[var(--ff-hover)] hover:text-[var(--ff-fg)]"
-            >
-              <span className="inline-flex items-center gap-2">
-                <Search className="size-3.5 stroke-[1.5] transition-[stroke-width] duration-75 group-hover:stroke-[2]" />
-                <span>{t.search}</span>
-              </span>
-              <kbd className="inline-flex h-[18px] items-center rounded-[4px] border border-[var(--ff-hairline)] bg-[var(--ff-surface-1)] px-1 font-mono text-[10px] text-[var(--ff-subtle)]">
-                ⌘K
-              </kbd>
-            </button>
-
-            {/* Nav Groups with hairline headers + tabular counts */}
-            <div className="flex flex-col gap-3">
-              {groups.map((group, idx) => (
-                <ProximityNavGroup
-                  key={`${group.label}-${idx}`}
-                  group={group}
-                  pathname={pathname}
-                />
-              ))}
-            </div>
-          </div>
-
-          {/* Quiet Left Footer */}
-          <div className="mt-8 flex items-center justify-between px-2 pt-3 text-[11.5px] text-[var(--ff-subtle)]">
+      <aside
+        aria-label="Documentation navigation"
+        aria-hidden={!leftRailOpen}
+        className={`ff-rail sticky top-4 hidden max-h-[calc(100dvh-2rem)] shrink-0 self-start flex-col justify-between lg:flex ${
+          leftRailOpen
+            ? "ml-2 w-[236px] translate-x-0 overflow-y-auto px-2 py-2 opacity-100"
+            : "pointer-events-none ml-0 w-0 -translate-x-3 overflow-hidden px-0 py-2 opacity-0"
+        }`}
+      >
+        <div className="flex w-[220px] flex-col gap-3">
+          {/* Brand Header */}
+          <div className="flex h-8 items-center justify-between px-2">
             <Link
               to="/$lang"
               params={{ lang: locale }}
-              className="transition-colors duration-75 hover:text-[var(--ff-fg)]"
+              tabIndex={leftRailOpen ? 0 : -1}
+              className="group inline-flex items-center gap-2 outline-none focus-visible:ring-1 focus-visible:ring-primary"
             >
-              ← {t.home}
+              <span
+                aria-hidden="true"
+                className="inline-flex size-4 items-center justify-center rounded-[4px] font-mono text-[9.5px] font-bold text-white"
+                style={{ backgroundColor: "var(--pp-primary)" }}
+              >
+                P
+              </span>
+              <span
+                className="text-[13px] tracking-[-0.01em] text-[var(--ff-fg)]"
+                style={{ fontVariationSettings: "'wght' 600, 'opsz' 16" }}
+              >
+                Palm UI
+              </span>
             </Link>
+            <button
+              type="button"
+              onClick={() => setLeftRailOpen(false)}
+              title={t.collapseLeft}
+              aria-label={t.collapseLeft}
+              tabIndex={leftRailOpen ? 0 : -1}
+              className="ff-btn ff-btn-ghost size-6 p-0"
+            >
+              <span aria-hidden="true" className="ff-btn-bg" />
+              <PanelLeft className="size-3.5" />
+            </button>
+          </div>
+
+          {/* Borderless Command / Search Trigger (⌘K) */}
+          <button
+            type="button"
+            onClick={() => setSearchOpen(true)}
+            tabIndex={leftRailOpen ? 0 : -1}
+            className="group flex h-8 w-full cursor-pointer items-center justify-between rounded-[var(--ff-radius)] px-2 text-[13px] text-[var(--ff-subtle)] outline-none transition-colors duration-75 hover:bg-[var(--ff-hover)] hover:text-[var(--ff-fg)] focus-visible:ring-1 focus-visible:ring-primary"
+          >
+            <span className="inline-flex min-w-0 items-center gap-2 truncate">
+              <Search className="size-3.5 shrink-0 stroke-[1.5] transition-[stroke-width] duration-75 group-hover:stroke-[2]" />
+              <span className="truncate">{t.search}</span>
+            </span>
+            <kbd className="inline-flex h-[18px] shrink-0 items-center rounded-[4px] border border-[var(--ff-hairline)] bg-[var(--ff-surface-1)] px-1 font-mono text-[10px] text-[var(--ff-subtle)]">
+              {formatModKey(isMac, "K")}
+            </kbd>
+          </button>
+
+          {/* Nav Groups with hairline headers + tabular counts */}
+          <div className="flex flex-col gap-3">
+            {groups.map((group, idx) => (
+              <ProximityNavGroup key={`${group.label}-${idx}`} group={group} pathname={pathname} />
+            ))}
+          </div>
+        </div>
+
+        {/* Quiet Left Footer with ? Shortcuts trigger */}
+        <div className="mt-8 flex w-[220px] items-center justify-between px-2 pt-3 text-[11.5px] text-[var(--ff-subtle)]">
+          <Link
+            to="/$lang"
+            params={{ lang: locale }}
+            tabIndex={leftRailOpen ? 0 : -1}
+            className="transition-colors duration-75 hover:text-[var(--ff-fg)]"
+          >
+            ← {t.home}
+          </Link>
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => setShortcutsOpen(true)}
+              title={t.shortcuts}
+              aria-label={t.shortcuts}
+              tabIndex={leftRailOpen ? 0 : -1}
+              className="inline-flex cursor-pointer items-center gap-1 rounded-[4px] px-1 py-0.5 font-mono text-[11px] text-[var(--ff-subtle)] transition-colors duration-75 hover:bg-[var(--ff-hover)] hover:text-[var(--ff-fg)]"
+            >
+              <Keyboard className="size-3" />
+              <span>?</span>
+            </button>
             <a
               href="/llms.txt"
               target="_blank"
               rel="noreferrer"
+              tabIndex={leftRailOpen ? 0 : -1}
               className="font-mono transition-colors duration-75 hover:text-[var(--ff-fg)]"
             >
               llms.txt ↗
             </a>
           </div>
-        </aside>
-      )}
+        </div>
+      </aside>
 
       {/* ====================================================================
-          CENTER DOCUMENT COLUMN — Seamless on pure canvas (no grey tray/box)
+          CENTER DOCUMENT COLUMN — Seamless on pure canvas
          ==================================================================== */}
       <main className="relative flex min-h-dvh min-w-0 flex-1 flex-col">
         {/* Mobile Header (< lg) */}
@@ -483,21 +618,27 @@ export function FluidDocsShell({ locale, groups, toc = [], children }: FluidDocs
       </main>
 
       {/* ====================================================================
-          RIGHT FLOATING PANEL — "Make them yours" Settings (top) + TOC (below)
+          RIGHT FLOATING PANEL — Smooth spatial collapse/expand
          ==================================================================== */}
-      {rightOpen && (
-        <aside
-          aria-label="Live settings and page outline"
-          className="sticky top-4 mr-4 hidden max-h-[calc(100dvh-2rem)] w-[256px] shrink-0 self-start flex-col overflow-y-auto px-1 py-2 xl:flex"
-        >
+      <aside
+        aria-label="Live settings and page outline"
+        aria-hidden={!rightRailOpen}
+        className={`ff-rail sticky top-4 hidden max-h-[calc(100dvh-2rem)] shrink-0 self-start flex-col xl:flex ${
+          rightRailOpen
+            ? "mr-4 w-[256px] translate-x-0 overflow-y-auto px-1 py-2 opacity-100"
+            : "pointer-events-none mr-0 w-0 translate-x-3 overflow-hidden px-0 py-2 opacity-0"
+        }`}
+      >
+        <div className="flex w-[248px] flex-col">
           <SettingsPanel
             locale={locale}
             headerAction={
               <button
                 type="button"
-                onClick={() => setRightOpen(false)}
+                onClick={() => setRightRailOpen(false)}
                 title={t.collapseRight}
                 aria-label={t.collapseRight}
+                tabIndex={rightRailOpen ? 0 : -1}
                 className="ff-btn ff-btn-ghost size-6 p-0"
               >
                 <span aria-hidden="true" className="ff-btn-bg" />
@@ -505,21 +646,31 @@ export function FluidDocsShell({ locale, groups, toc = [], children }: FluidDocs
               </button>
             }
           />
-          <RightTocPanel key={pathname} label={t.onThisPage} toc={toc} />
-        </aside>
-      )}
+          <RightTocPanel
+            key={pathname}
+            label={t.onThisPage}
+            backToTopLabel={t.backToTop}
+            toc={toc}
+          />
+        </div>
+      </aside>
 
       {/* ====================================================================
-          MOBILE NAVIGATION & SETTINGS DRAWER
+          MOBILE NAVIGATION, SETTINGS & TOC DRAWER (Smooth Slide-In)
          ==================================================================== */}
-      {mobileOpen && (
+      {mobilePresence.mounted && (
         <div className="fixed inset-0 z-50 flex lg:hidden">
           <div
             aria-hidden="true"
             onClick={() => setMobileOpen(false)}
-            className="fixed inset-0 bg-black/40 backdrop-blur-[1px]"
+            className={`ff-backdrop fixed inset-0 bg-black/40 backdrop-blur-[1px] ${mobilePresence.stateClass}`}
           />
-          <div className="relative z-10 flex h-full w-[288px] max-w-[85vw] flex-col gap-5 overflow-y-auto bg-[var(--ff-bg)] p-4 shadow-xl">
+          <dialog
+            open
+            aria-modal="true"
+            aria-label={t.menu}
+            className={`ff-drawer relative z-10 m-0 flex h-full w-[292px] max-w-[85vw] flex-col gap-5 overflow-y-auto border-0 bg-[var(--ff-bg)] p-4 text-[var(--ff-fg)] shadow-xl ${mobilePresence.stateClass}`}
+          >
             <div className="flex items-center justify-between px-1">
               <Link
                 to="/$lang"
@@ -559,7 +710,19 @@ export function FluidDocsShell({ locale, groups, toc = [], children }: FluidDocs
                 />
               ))}
             </div>
-          </div>
+
+            {toc.length > 0 && (
+              <div className="border-t border-[var(--ff-hairline)] pt-2">
+                <RightTocPanel
+                  key={`m-toc-${pathname}`}
+                  label={t.onThisPage}
+                  backToTopLabel={t.backToTop}
+                  toc={toc}
+                  onNavigate={() => setMobileOpen(false)}
+                />
+              </div>
+            )}
+          </dialog>
         </div>
       )}
     </div>
