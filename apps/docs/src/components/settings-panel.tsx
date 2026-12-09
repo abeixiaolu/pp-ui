@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useLocation, useNavigate } from "@tanstack/react-router";
 import {
+  Badge,
   Button,
   DEFAULT_THEME_PRESET,
   IconSwap,
@@ -337,12 +338,15 @@ export function SettingsPanel({
               {t.title}
             </h2>
             {isModified && (
-              <span
-                className="pp-tabular-nums inline-flex h-4 min-w-4 items-center justify-center rounded-full bg-primary/14 px-1 font-mono text-[10px] font-semibold text-primary"
+              <Badge
+                tone="primary"
+                variant="subtle"
+                size="sm"
+                className="h-4 min-w-4 px-1 font-mono text-[10px] font-semibold"
                 title={isZh ? `${modifiedCount} 项已自定义` : `${modifiedCount} customized`}
               >
                 {modifiedCount}
-              </span>
+              </Badge>
             )}
           </div>
           <div className="flex items-center gap-0.5">
@@ -655,9 +659,14 @@ export function SettingsPanel({
               <span className="truncate">{promptCopied ? t.copiedPrompt : t.copyPrompt}</span>
             </span>
             {isModified && !promptCopied && (
-              <span className="shrink-0 rounded-sm bg-white/20 px-1.5 py-0.5 text-[9.5px] leading-none text-white">
+              <Badge
+                tone="primary"
+                variant="subtle"
+                size="sm"
+                className="h-4.5 rounded-sm bg-white/20 px-1.5 text-[9.5px] leading-none text-white"
+              >
                 {t.promptCustomized}
-              </span>
+              </Badge>
             )}
           </Button>
 

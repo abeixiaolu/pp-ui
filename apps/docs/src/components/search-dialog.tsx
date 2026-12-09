@@ -1,13 +1,18 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useLocation, useNavigate } from "@tanstack/react-router";
 import {
+  Badge,
   Button,
-  Dialog,
-  DialogContent,
-  Input,
+  CommandMenu,
+  CommandMenuDialog,
+  CommandMenuEmpty,
+  CommandMenuFooter,
+  CommandMenuGroup,
+  CommandMenuInput,
+  CommandMenuItem,
+  CommandMenuList,
   Kbd,
   KbdGroup,
-  ScrollArea,
   THEME_PRESETS,
   THEME_PRESET_ORDER,
   resolveThemeCss,
@@ -88,6 +93,7 @@ const COPY = {
     navigate: "切换",
     run: "执行 / 打开",
     commandsTip: "> 仅搜指令",
+    activeTag: "当前",
     copiedPrompt: "已复制 AI 安装提示词",
     copiedImport: "已复制组件导入语句",
     copiedConfig: "已复制 ConfigProvider 配置代码",
@@ -104,6 +110,7 @@ const COPY = {
     navigate: "Navigate",
     run: "Run / Open",
     commandsTip: "> commands",
+    activeTag: "Active",
     copiedPrompt: "Copied AI install prompt",
     copiedImport: "Copied component import",
     copiedConfig: "Copied ConfigProvider snippet",
@@ -120,7 +127,7 @@ function HighlightMatch({ text, query }: { text: string; query: string }) {
   return (
     <>
       {text.slice(0, idx)}
-      <mark className="rounded-[2px] bg-primary/15 px-0.5 text-(--ff-fg)">
+      <mark className="rounded-xs bg-primary/15 px-0.5 text-main">
         {text.slice(idx, idx + q.length)}
       </mark>
       {text.slice(idx + q.length)}
@@ -150,9 +157,7 @@ function CommandPaletteContent({ locale, onClose }: { locale: DocLocale; onClose
   const { themeState, commitTheme } = useDocTheme();
 
   const [query, setQuery] = useState("");
-  const [activeIndex, setActiveIndex] = useState(0);
   const inputRef = useRef<HTMLInputElement>(null);
-  const itemRefs = useRef<Array<HTMLButtonElement | null>>([]);
   const t = COPY[locale];
   const isZh = locale === "zh";
 
@@ -216,7 +221,7 @@ function CommandPaletteContent({ locale, onClose }: { locale: DocLocale; onClose
             ? "一步交给 AI 助手完成 Palm UI 接入"
             : "Paste directly into your AI coding assistant",
         keywords: "ai prompt install copy llm setup 安装 提示词 复制",
-        icon: <Sparkles className="size-3.5 text-primary" />,
+        icon: <Sparkles className="text-primary" />,
         onSelect: () => {
           const prompt = buildInstallPrompt({
             settings,
@@ -232,7 +237,7 @@ function CommandPaletteContent({ locale, onClose }: { locale: DocLocale; onClose
         title: isZh ? "复制当前 <ConfigProvider> 代码" : "Copy <ConfigProvider> snippet",
         subtitle: isZh ? "将当前实时预览的主题色导出为 JSX" : "Export current live accent as JSX",
         keywords: "configprovider jsx code export theme 配置 代码 复制",
-        icon: <Code2 className="size-3.5 text-(--ff-subtle)" />,
+        icon: <Code2 />,
         onSelect: () => {
           void runCopy(buildConfigProviderSnippet(settings, themeState), t.copiedConfig);
         },
@@ -244,7 +249,7 @@ function CommandPaletteContent({ locale, onClose }: { locale: DocLocale; onClose
         keywords: "theme light mode bright 浅色 亮色 主题",
         shortcut: "T",
         active: settings.appearance === "light",
-        icon: <Sun className="size-3.5 text-(--ff-subtle)" />,
+        icon: <Sun />,
         onSelect: () => {
           onClose();
           setAppearance("light", true);
@@ -257,7 +262,7 @@ function CommandPaletteContent({ locale, onClose }: { locale: DocLocale; onClose
         keywords: "theme dark mode night 深色 暗黑 主题",
         shortcut: "T",
         active: settings.appearance === "dark",
-        icon: <Moon className="size-3.5 text-(--ff-subtle)" />,
+        icon: <Moon />,
         onSelect: () => {
           onClose();
           setAppearance("dark", true);
@@ -270,7 +275,7 @@ function CommandPaletteContent({ locale, onClose }: { locale: DocLocale; onClose
         keywords: "theme system auto os 跟随系统 主题",
         shortcut: "T",
         active: settings.appearance === "system",
-        icon: <Monitor className="size-3.5 text-(--ff-subtle)" />,
+        icon: <Monitor />,
         onSelect: () => {
           onClose();
           setAppearance("system", true);
@@ -282,7 +287,7 @@ function CommandPaletteContent({ locale, onClose }: { locale: DocLocale; onClose
         title: isZh ? "Switch to English (切换英文)" : "切换到中文 (Chinese)",
         keywords: "language locale zh en chinese english 语言 切换 中英",
         shortcut: "L",
-        icon: <Languages className="size-3.5 text-(--ff-subtle)" />,
+        icon: <Languages />,
         onSelect: () => {
           onClose();
           const nextLang: DocLocale = isZh ? "en" : "zh";
@@ -302,11 +307,7 @@ function CommandPaletteContent({ locale, onClose }: { locale: DocLocale; onClose
             : "Enter focus reading mode",
         subtitle: isZh ? "一键收起或恢复左右侧边栏" : "Collapse or restore both side rails at once",
         keywords: "focus zen reading fullscreen sidebar 专注 阅读 全屏 收起",
-        icon: isFocusMode ? (
-          <Minimize2 className="size-3.5 text-(--ff-subtle)" />
-        ) : (
-          <Maximize2 className="size-3.5 text-(--ff-subtle)" />
-        ),
+        icon: isFocusMode ? <Minimize2 /> : <Maximize2 />,
         onSelect: () => {
           onClose();
           toggleFocusMode();
@@ -324,7 +325,7 @@ function CommandPaletteContent({ locale, onClose }: { locale: DocLocale; onClose
             : "Expand left sidebar",
         keywords: "sidebar left nav collapse expand 左侧 导航 收起 展开",
         shortcut: "[",
-        icon: <PanelLeft className="size-3.5 text-(--ff-subtle)" />,
+        icon: <PanelLeft />,
         onSelect: () => {
           onClose();
           toggleLeftRail(true);
@@ -342,7 +343,7 @@ function CommandPaletteContent({ locale, onClose }: { locale: DocLocale; onClose
             : "Expand right settings panel",
         keywords: "panel right settings toc collapse expand 右侧 设置 目录 收起 展开",
         shortcut: "]",
-        icon: <PanelRight className="size-3.5 text-(--ff-subtle)" />,
+        icon: <PanelRight />,
         onSelect: () => {
           onClose();
           toggleRightRail(true);
@@ -353,7 +354,7 @@ function CommandPaletteContent({ locale, onClose }: { locale: DocLocale; onClose
         group: "commands",
         title: isZh ? "复制当前页面链接" : "Copy current page link",
         keywords: "copy link url share 复制 链接 分享",
-        icon: <Link2 className="size-3.5 text-(--ff-subtle)" />,
+        icon: <Link2 />,
         onSelect: () => {
           if (typeof window !== "undefined") {
             void runCopy(window.location.href, t.copiedUrl);
@@ -368,7 +369,7 @@ function CommandPaletteContent({ locale, onClose }: { locale: DocLocale; onClose
           ? "面向 AI 编程助手的结构化文档清单"
           : "Machine-readable docs index for AI agents",
         keywords: "llms txt ai agent markdown 索引",
-        icon: <Globe className="size-3.5 text-(--ff-subtle)" />,
+        icon: <Globe />,
         onSelect: () => {
           onClose();
           window.open("/llms.txt", "_blank", "noopener,noreferrer");
@@ -380,7 +381,7 @@ function CommandPaletteContent({ locale, onClose }: { locale: DocLocale; onClose
         title: isZh ? "查看全部快捷键" : "View keyboard shortcuts",
         keywords: "keyboard shortcuts help cheat sheet 快捷键 帮助",
         shortcut: "?",
-        icon: <Keyboard className="size-3.5 text-(--ff-subtle)" />,
+        icon: <Keyboard />,
         onSelect: () => {
           onClose();
           setShortcutsOpen(true);
@@ -395,7 +396,7 @@ function CommandPaletteContent({ locale, onClose }: { locale: DocLocale; onClose
         title: isZh ? "重置全部自定义设置" : "Reset all settings to defaults",
         subtitle: isZh ? "支持撤销恢复" : "Instant with Undo",
         keywords: "reset default restore clear 重置 默认 恢复",
-        icon: <RotateCcw className="size-3.5 text-(--ff-subtle)" />,
+        icon: <RotateCcw />,
         onSelect: () => {
           onClose();
           resetAll();
@@ -440,7 +441,7 @@ function CommandPaletteContent({ locale, onClose }: { locale: DocLocale; onClose
         title: isZh ? opt.zh : opt.en,
         keywords: `radius shape ${opt.value} 圆角 形状`,
         active: settings.shape === opt.value,
-        icon: <Command className="size-3.5 text-(--ff-subtle)" />,
+        icon: <Command />,
         onSelect: () => {
           onClose();
           setShape(opt.value, true);
@@ -488,7 +489,7 @@ function CommandPaletteContent({ locale, onClose }: { locale: DocLocale; onClose
             ? `复制 import { ${currentComponentName} } from "@palmpay/ui"`
             : `Copy import { ${currentComponentName} } from "@palmpay/ui"`,
           subtitle: isZh ? "当前组件快捷导入" : "Quick import for current component",
-          icon: <Copy className="size-3.5 text-primary" />,
+          icon: <Copy className="text-primary" />,
           onSelect: () => {
             void runCopy(`import { ${currentComponentName} } from "@palmpay/ui";`, t.copiedImport);
           },
@@ -505,7 +506,7 @@ function CommandPaletteContent({ locale, onClose }: { locale: DocLocale; onClose
               ? `跳转至本页章节 · ${currentDocPage.frontmatter.title}`
               : `Jump to section · ${currentDocPage.frontmatter.title}`,
             badge: "§",
-            icon: <Hash className="size-3.5 text-(--ff-subtle)" />,
+            icon: <Hash />,
             onSelect: () => goToUrl(`${currentDocPage.url}#${heading.id}`),
           });
         }
@@ -521,7 +522,7 @@ function CommandPaletteContent({ locale, onClose }: { locale: DocLocale; onClose
           title: entry.title,
           subtitle: entry.url,
           badge: "↵",
-          icon: <Clock className="size-3.5 text-(--ff-subtle)" />,
+          icon: <Clock />,
           onSelect: () => goToUrl(entry.url),
         });
       }
@@ -549,7 +550,7 @@ function CommandPaletteContent({ locale, onClose }: { locale: DocLocale; onClose
           subtitle: page.frontmatter.description,
           badge: page.url === pathname ? (isZh ? "当前" : "Current") : "↵",
           active: page.url === pathname,
-          icon: <FileText className="size-3.5 text-(--ff-subtle)" />,
+          icon: <FileText />,
           onSelect: () => goToUrl(page.url),
         });
       }
@@ -576,11 +577,7 @@ function CommandPaletteContent({ locale, onClose }: { locale: DocLocale; onClose
         title: hit.title,
         subtitle: hit.description,
         badge: hit.section ? "§" : "↵",
-        icon: hit.section ? (
-          <Hash className="size-3.5 text-(--ff-subtle)" />
-        ) : (
-          <FileText className="size-3.5 text-(--ff-subtle)" />
-        ),
+        icon: hit.section ? <Hash /> : <FileText />,
         onSelect: () => goToUrl(hit.url),
       };
       if (hit.section) {
@@ -617,24 +614,22 @@ function CommandPaletteContent({ locale, onClose }: { locale: DocLocale; onClose
     const groups: Array<{
       group: PaletteItem["group"];
       label: string;
-      entries: Array<{ item: PaletteItem; flatIndex: number }>;
+      entries: PaletteItem[];
     }> = [];
     const map = new Map<PaletteItem["group"], (typeof groups)[number]>();
 
-    items.forEach((item, flatIndex) => {
+    for (const item of items) {
       let bucket = map.get(item.group);
       if (!bucket) {
         bucket = { group: item.group, label: GROUP_LABELS[locale][item.group], entries: [] };
         map.set(item.group, bucket);
         groups.push(bucket);
       }
-      bucket.entries.push({ item, flatIndex });
-    });
+      bucket.entries.push(item);
+    }
 
     return groups;
   }, [items, locale]);
-
-  const clampedActiveIndex = items.length > 0 ? Math.min(activeIndex, items.length - 1) : 0;
 
   useEffect(() => {
     const raf = window.requestAnimationFrame(() => {
@@ -646,98 +641,67 @@ function CommandPaletteContent({ locale, onClose }: { locale: DocLocale; onClose
     };
   }, []);
 
-  useEffect(() => {
-    const activeBtn = itemRefs.current[clampedActiveIndex];
-    activeBtn?.scrollIntoView({ block: "nearest" });
-  }, [clampedActiveIndex]);
-
-  const handleInputKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
-    if (e.key === "ArrowDown" || (e.ctrlKey && e.key.toLowerCase() === "n")) {
-      e.preventDefault();
-      setActiveIndex((prev) => (items.length > 0 ? (prev + 1) % items.length : 0));
-    } else if (e.key === "ArrowUp" || (e.ctrlKey && e.key.toLowerCase() === "p")) {
-      e.preventDefault();
-      setActiveIndex((prev) => (items.length > 0 ? (prev - 1 + items.length) % items.length : 0));
-    } else if (e.key === "Home") {
-      e.preventDefault();
-      setActiveIndex(0);
-    } else if (e.key === "End" && items.length > 0) {
-      e.preventDefault();
-      setActiveIndex(items.length - 1);
-    } else if (e.key === "Enter" && items[clampedActiveIndex]) {
-      e.preventDefault();
-      items[clampedActiveIndex].onSelect();
-    }
-  };
-
   return (
-    <>
-      <div className="flex h-11 items-center gap-2 border-b border-(--ff-hairline) px-3.5">
-        <Input
-          ref={inputRef}
-          type="text"
-          variant="borderless"
-          size="md"
-          allowClear={false}
-          aria-label={t.dialogLabel}
-          value={query}
-          onKeyDown={handleInputKeyDown}
-          onValueChange={(next) => {
-            setQuery(next);
-            setActiveIndex(0);
-          }}
-          placeholder={t.placeholder}
-          leadingIcon={
-            isCommandOnly ? (
-              <Terminal className="size-4 text-primary" />
-            ) : (
-              <Search className="size-4 text-(--ff-subtle)" />
-            )
-          }
-          className="h-full flex-1 rounded-none px-0 text-[13px] hover:bg-transparent"
-        />
-        {isCommandOnly && (
-          <span className="shrink-0 rounded-[4px] bg-primary/12 px-1.5 py-0.5 font-mono text-[10px] text-primary">
-            {t.commandModeHint}
-          </span>
-        )}
-        {query && (
-          <Button
-            variant="ghost"
-            size="sm"
-            onClick={() => {
-              setQuery("");
-              setActiveIndex(0);
-              inputRef.current?.focus();
-            }}
-            aria-label={t.clearQuery}
-            className="px-1.5 text-[11px]"
-          >
-            {t.clearQuery}
-          </Button>
-        )}
-        <Button variant="ghost" size="icon-sm" onClick={onClose} aria-label="Close">
-          <X className="size-3.5" />
-        </Button>
-      </div>
+    <CommandMenu>
+      <CommandMenuInput
+        ref={inputRef}
+        type="text"
+        aria-label={t.dialogLabel}
+        value={query}
+        onValueChange={setQuery}
+        placeholder={t.placeholder}
+        leadingIcon={
+          isCommandOnly ? (
+            <Terminal className="size-4 text-primary" />
+          ) : (
+            <Search className="size-4 text-assist" />
+          )
+        }
+        trailing={
+          <>
+            {isCommandOnly && (
+              <Badge tone="primary" variant="subtle" size="sm" className="font-mono">
+                {t.commandModeHint}
+              </Badge>
+            )}
+            {query && (
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={() => {
+                  setQuery("");
+                  inputRef.current?.focus();
+                }}
+                aria-label={t.clearQuery}
+                className="px-1.5 text-pp-body-compact"
+              >
+                {t.clearQuery}
+              </Button>
+            )}
+            <Button variant="ghost" size="icon-sm" onClick={onClose} aria-label="Close">
+              <X className="size-3.5" />
+            </Button>
+          </>
+        }
+      />
 
-      <ScrollArea
-        className="max-h-[380px]"
-        viewportClassName="scroll-fade h-auto! max-h-[380px] p-1.5"
+      <CommandMenuList
+        label={t.dialogLabel}
+        className="max-h-95"
+        viewportClassName="scroll-fade h-auto! max-h-95"
       >
         {items.length === 0 ? (
-          <div className="flex flex-col items-center px-4 py-8 text-center">
-            <div className="text-[13px] font-medium text-(--ff-fg)">
+          <CommandMenuEmpty className="flex-col">
+            <div className="text-pp-md font-medium text-main">
               {t.emptyTitle.replace("{q}", query.trim())}
             </div>
-            <p className="mt-1 text-[12px] text-(--ff-subtle)">{t.emptyHint}</p>
+            <p className="mt-1 text-pp-sm text-assist">{t.emptyHint}</p>
             <div className="mt-4 flex flex-wrap items-center justify-center gap-1.5">
               <Button
                 variant="filled"
                 size="sm"
                 onClick={() => {
                   setQuery("");
-                  setActiveIndex(0);
                   inputRef.current?.focus();
                 }}
               >
@@ -749,7 +713,6 @@ function CommandPaletteContent({ locale, onClose }: { locale: DocLocale; onClose
                 leadingIcon={<Terminal className="size-3" />}
                 onClick={() => {
                   setQuery("> ");
-                  setActiveIndex(0);
                   inputRef.current?.focus();
                 }}
               >
@@ -763,84 +726,54 @@ function CommandPaletteContent({ locale, onClose }: { locale: DocLocale; onClose
                 Button
               </Button>
             </div>
-          </div>
+          </CommandMenuEmpty>
         ) : (
-          <div className="flex flex-col gap-2 py-0.5">
-            {groupedSections.map((section) => (
-              <div key={section.group} className="flex flex-col gap-0.5">
-                <div className="flex items-center justify-between px-2.5 pt-1 pb-0.5 text-[10.5px] font-medium text-(--ff-subtle) select-none">
+          groupedSections.map((section) => (
+            <CommandMenuGroup
+              key={section.group}
+              heading={
+                <span className="flex items-center justify-between">
                   <span>{section.label}</span>
-                  <span className="pp-tabular-nums font-mono text-[10px]">
+                  <span className="pp-tabular-nums font-mono text-pp-body-compact">
                     {section.entries.length}
                   </span>
-                </div>
-                <ul className="flex flex-col gap-0.5">
-                  {section.entries.map(({ item, flatIndex }) => {
-                    const isActive = flatIndex === clampedActiveIndex;
-                    return (
-                      <li key={item.id}>
-                        <button
-                          id={`ff-cmd-${item.id}`}
-                          ref={(el) => {
-                            itemRefs.current[flatIndex] = el;
-                          }}
-                          type="button"
-                          aria-current={isActive ? "true" : undefined}
-                          onMouseEnter={() => setActiveIndex(flatIndex)}
-                          onClick={item.onSelect}
-                          className={`relative flex w-full cursor-pointer items-center justify-between gap-3 rounded-[min(var(--ff-radius),8px)] px-2.5 py-2 text-left transition-colors duration-75 ${
-                            isActive ? "bg-(--ff-active) text-(--ff-fg)" : "text-(--ff-muted)"
-                          }`}
-                        >
-                          {isActive && (
-                            <span
-                              aria-hidden="true"
-                              className="absolute top-2 bottom-2 left-0 w-[2.5px] rounded-full bg-primary"
-                            />
-                          )}
-                          <div className="flex min-w-0 items-center gap-2.5">
-                            <span className="flex size-4 shrink-0 items-center justify-center">
-                              {item.icon}
-                            </span>
-                            <div className="min-w-0">
-                              <div className="flex items-center gap-1.5 truncate text-[13px] text-(--ff-fg)">
-                                <span className="truncate">
-                                  <HighlightMatch text={item.title} query={normalizedQuery} />
-                                </span>
-                                {item.active && (
-                                  <span
-                                    aria-hidden="true"
-                                    className="size-1.5 shrink-0 rounded-full bg-primary"
-                                  />
-                                )}
-                              </div>
-                              {item.subtitle && (
-                                <div className="truncate text-[11.5px] text-(--ff-subtle)">
-                                  <HighlightMatch text={item.subtitle} query={normalizedQuery} />
-                                </div>
-                              )}
-                            </div>
-                          </div>
-                          <div className="flex shrink-0 items-center gap-1.5">
-                            {item.shortcut && <KbdGroup keys={item.shortcut} size="sm" />}
-                            {item.badge && (
-                              <span className="font-mono text-[10px] text-(--ff-subtle)">
-                                {item.badge}
-                              </span>
-                            )}
-                          </div>
-                        </button>
-                      </li>
-                    );
-                  })}
-                </ul>
-              </div>
-            ))}
-          </div>
+                </span>
+              }
+            >
+              {section.entries.map((item) => (
+                <CommandMenuItem
+                  key={item.id}
+                  id={`ff-cmd-${item.id}`}
+                  icon={item.icon}
+                  description={
+                    item.subtitle ? (
+                      <HighlightMatch text={item.subtitle} query={normalizedQuery} />
+                    ) : undefined
+                  }
+                  shortcut={item.shortcut}
+                  badge={
+                    item.active ? (
+                      <Badge tone="primary" variant="dot" size="sm">
+                        {item.badge ?? t.activeTag}
+                      </Badge>
+                    ) : item.badge ? (
+                      <span className="font-mono text-pp-body-compact text-assist">
+                        {item.badge}
+                      </span>
+                    ) : undefined
+                  }
+                  active={item.active || undefined}
+                  onSelect={item.onSelect}
+                >
+                  <HighlightMatch text={item.title} query={normalizedQuery} />
+                </CommandMenuItem>
+              ))}
+            </CommandMenuGroup>
+          ))
         )}
-      </ScrollArea>
+      </CommandMenuList>
 
-      <div className="flex flex-wrap items-center justify-between gap-2 border-t border-(--ff-hairline) bg-(--ff-surface-1) px-3.5 py-2 text-[11px] text-(--ff-subtle)">
+      <CommandMenuFooter>
         <div className="flex items-center gap-3">
           <span className="inline-flex items-center gap-1.5">
             <KbdGroup keys={["↑", "↓"]} size="sm" />
@@ -855,17 +788,16 @@ function CommandPaletteContent({ locale, onClose }: { locale: DocLocale; onClose
             size="sm"
             onClick={() => {
               setQuery(isCommandOnly ? "" : "> ");
-              setActiveIndex(0);
               inputRef.current?.focus();
             }}
-            className="h-5 min-h-5 px-1.5 font-mono text-[10.5px]"
+            className="h-5 min-h-5 px-1.5 font-mono text-pp-body-compact"
           >
             {t.commandsTip}
           </Button>
         </div>
         <Kbd size="sm">ESC</Kbd>
-      </div>
-    </>
+      </CommandMenuFooter>
+    </CommandMenu>
   );
 }
 
@@ -873,15 +805,12 @@ export function SearchDialog({ locale }: { locale: DocLocale }) {
   const { searchOpen, setSearchOpen } = useDocsSettings();
 
   return (
-    <Dialog open={searchOpen} onOpenChange={setSearchOpen}>
-      <DialogContent
-        size="lg"
-        showClose={false}
-        aria-label={COPY[locale].dialogLabel}
-        className="p-0 overflow-hidden"
-      >
-        <CommandPaletteContent locale={locale} onClose={() => setSearchOpen(false)} />
-      </DialogContent>
-    </Dialog>
+    <CommandMenuDialog
+      open={searchOpen}
+      onOpenChange={setSearchOpen}
+      label={COPY[locale].dialogLabel}
+    >
+      <CommandPaletteContent locale={locale} onClose={() => setSearchOpen(false)} />
+    </CommandMenuDialog>
   );
 }

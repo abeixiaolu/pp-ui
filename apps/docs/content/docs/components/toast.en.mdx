@@ -1,0 +1,42 @@
+---
+title: Toast
+description: Non-blocking feedback notifications built on @base-ui/react/toast with semantic icons, action buttons, shortcut hints, and external manager support.
+---
+
+## Basic
+
+Wrap your application with `<Toaster>` and trigger notifications from any descendant using `useToast()`:
+
+<ToastBasicDemo />
+
+## Semantic Tones
+
+Set `tone` to `default`, `success`, `info`, `warning`, or `error` to render matching semantic status icons via `<IconSlot>`:
+
+<ToastTonesDemo />
+
+## Action, Shortcut & Close Button
+
+Attach an interactive `action`, a keyboard `shortcut` (rendered via `<KbdGroup>`), and a localized `closable` dismiss button:
+
+<ToastActionDemo />
+
+## Positions
+
+`Toaster` defaults to `bottom-center` and also supports `bottom-right`, `top-center`, and `top-right`. For imperative calls outside the React tree, create an external manager with `createToastManager()` and pass it to `toastManager`:
+
+<ToastPositionDemo />
+
+## API Reference
+
+### Toaster
+
+<AutoTypeTable path="../../packages/ui/src/components/toast/toast.tsx" name="ToasterProps" />
+
+### ToastData
+
+<AutoTypeTable path="../../packages/ui/src/components/toast/toast.tsx" name="ToastData" />
+
+### ToastActionConfig
+
+<AutoTypeTable path="../../packages/ui/src/components/toast/toast.tsx" name="ToastActionConfig" />

@@ -11,3 +11,6 @@ export * from "./kbd-demos";
 export * from "./tooltip-demos";
 export * from "./tabs-demos";
 export * from "./dialog-demos";
+export * from "./badge-demos";
+export * from "./toast-demos";
+export * from "./command-menu-demos";

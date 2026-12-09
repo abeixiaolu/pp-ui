@@ -9,8 +9,14 @@ import {
   useSyncExternalStore,
   type ReactNode,
 } from "react";
-import { ConfigProvider, DEFAULT_THEME_PRESET, enUS, zhCN } from "@palmpay/ui";
-import { RotateCcw } from "lucide-react";
+import {
+  ConfigProvider,
+  DEFAULT_THEME_PRESET,
+  Toaster,
+  createToastManager,
+  enUS,
+  zhCN,
+} from "@palmpay/ui";
 import {
   DEFAULT_STORED_THEME,
   commitStoredTheme,
@@ -18,7 +24,6 @@ import {
   useDocTheme,
   type StoredTheme,
 } from "@/lib/theme-store";
-import { formatModKey, useIsMac } from "@/lib/platform";
 
 export type AppearanceMode = "system" | "light" | "dark";
 export type ShapePreset = "sharp" | "default" | "rounded" | "pill";
@@ -36,7 +41,6 @@ export const DEFAULT_DOCS_SETTINGS: DocsSettingsState = {
 const STORAGE_KEY = "palm-ui-docs-settings";
 const SETTINGS_EVENT = "palm-ui-docs-settings-change";
 
-// Optimistic in-memory fallback so updates remain instant even if localStorage is blocked
 let memorySettingsSnapshot: string | null = null;
 
 export interface ToastAction {
@@ -50,10 +54,6 @@ export interface ToastOptions {
   tone?: "default" | "success" | "error";
   action?: ToastAction;
   durationMs?: number;
-}
-
-interface ActiveToast extends ToastOptions {
-  id: number;
 }
 
 interface DocsSettingsContextValue {
@@ -202,7 +202,7 @@ function commitSettings(next: DocsSettingsState) {
   try {
     window.localStorage.setItem(STORAGE_KEY, serialized);
   } catch {
-    // storage unavailable; in-memory snapshot keeps UI optimistic
+    memorySettingsSnapshot = serialized;
   }
   if (typeof window !== "undefined") {
     window.dispatchEvent(new Event(SETTINGS_EVENT));
@@ -238,23 +238,19 @@ export function DocsSettingsProvider({
   const [rightRailOpen, setRightRailOpen] = useState(true);
   const [searchOpen, setSearchOpen] = useState(false);
   const [shortcutsOpen, setShortcutsOpen] = useState(false);
-  const [toast, setToast] = useState<ActiveToast | null>(null);
+  const [toastManager] = useState(() => createToastManager());
 
-  const toastElRef = useRef<HTMLOutputElement>(null);
-  const toastTimerRef = useRef<number | null>(null);
+  const activeToastIdRef = useRef<string | null>(null);
+  const activeUndoRef = useRef<(() => void) | null>(null);
   const toastIdRef = useRef(0);
-  const toastRemainingRef = useRef<number>(1800);
-  const toastStartRef = useRef<number>(0);
 
   const { themeState } = useDocTheme();
-  const isMac = useIsMac();
   const copy = TOAST_LABELS[locale];
 
   useEffect(() => {
     applySettingsToRoot(settings);
   }, [settings]);
 
-  // Watch OS color-scheme changes when appearance === "system"
   useEffect(() => {
     if (settings.appearance !== "system") return;
     const mql = window.matchMedia("(prefers-color-scheme: dark)");
@@ -263,76 +259,68 @@ export function DocsSettingsProvider({
     return () => mql.removeEventListener("change", onChange);
   }, [settings.appearance]);
 
-  const clearToastTimer = useCallback(() => {
-    if (toastTimerRef.current !== null) {
-      window.clearTimeout(toastTimerRef.current);
-      toastTimerRef.current = null;
-    }
-  }, []);
-
   const dismissToast = useCallback(() => {
-    clearToastTimer();
-    setToast(null);
-  }, [clearToastTimer]);
-
-  const scheduleToastDismiss = useCallback(
-    (ms: number) => {
-      clearToastTimer();
-      toastRemainingRef.current = ms;
-      toastStartRef.current = Date.now();
-      toastTimerRef.current = window.setTimeout(() => {
-        setToast(null);
-        toastTimerRef.current = null;
-      }, ms);
-    },
-    [clearToastTimer]
-  );
+    if (activeToastIdRef.current !== null) {
+      const currentId = activeToastIdRef.current;
+      activeToastIdRef.current = null;
+      activeUndoRef.current = null;
+      toastManager.close(currentId);
+    }
+  }, [toastManager]);
 
   const showToast = useCallback(
     (keyOrOptions: string | ToastOptions, label?: string) => {
       const options: ToastOptions =
         typeof keyOrOptions === "string"
-          ? { key: keyOrOptions || undefined, label: label ?? "" }
+          ? {
+              key: label !== undefined ? keyOrOptions || undefined : undefined,
+              label: label ?? keyOrOptions,
+            }
           : keyOrOptions;
-      const id = ++toastIdRef.current;
-      const duration = options.durationMs ?? (options.action ? 5200 : 1800);
-      setToast({ ...options, id });
-      scheduleToastDismiss(duration);
+
+      if (activeToastIdRef.current !== null) {
+        toastManager.close(activeToastIdRef.current);
+        activeToastIdRef.current = null;
+        activeUndoRef.current = null;
+      }
+
+      const tone = options.tone ?? "default";
+      const timeout = options.durationMs ?? (options.action ? 5200 : 1800);
+      const id = `docs-toast-${++toastIdRef.current}`;
+      const rawAction = options.action;
+
+      activeToastIdRef.current = id;
+      activeUndoRef.current = rawAction ? rawAction.onClick : null;
+
+      toastManager.add({
+        id,
+        title: options.label,
+        type: tone,
+        timeout,
+        onClose: () => {
+          if (activeToastIdRef.current === id) {
+            activeToastIdRef.current = null;
+            activeUndoRef.current = null;
+          }
+        },
+        data: {
+          tone,
+          action: rawAction
+            ? {
+                label: rawAction.label,
+                onClick: () => {
+                  dismissToast();
+                  rawAction.onClick();
+                },
+              }
+            : undefined,
+          shortcut: rawAction ? "Mod+Z" : options.key,
+        },
+      });
     },
-    [scheduleToastDismiss]
+    [dismissToast, toastManager]
   );
 
-  useEffect(() => {
-    return () => clearToastTimer();
-  }, [clearToastTimer]);
-
-  // Pause auto-dismiss while hovering over toast so users never miss an Undo button
-  useEffect(() => {
-    const el = toastElRef.current;
-    if (!toast || !el) return;
-    let paused = false;
-
-    const onEnter = () => {
-      paused = true;
-      const elapsed = Date.now() - toastStartRef.current;
-      toastRemainingRef.current = Math.max(800, toastRemainingRef.current - elapsed);
-      clearToastTimer();
-    };
-    const onLeave = () => {
-      if (!paused) return;
-      paused = false;
-      scheduleToastDismiss(toastRemainingRef.current);
-    };
-
-    el.addEventListener("mouseenter", onEnter);
-    el.addEventListener("mouseleave", onLeave);
-    return () => {
-      el.removeEventListener("mouseenter", onEnter);
-      el.removeEventListener("mouseleave", onLeave);
-    };
-  }, [clearToastTimer, scheduleToastDismiss, toast]);
-
-  // Global keyboard shortcuts: ⌘K / Ctrl+K, "/" for search, "?" for shortcuts overlay, ⌘Z for active undo toast
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
@@ -343,9 +331,9 @@ export function DocsSettingsProvider({
       }
 
       if ((e.metaKey || e.ctrlKey) && !e.shiftKey && e.key.toLowerCase() === "z") {
-        if (toast?.action && !isEditableTarget(e.target)) {
+        if (activeUndoRef.current && !isEditableTarget(e.target)) {
           e.preventDefault();
-          const fn = toast.action.onClick;
+          const fn = activeUndoRef.current;
           dismissToast();
           fn();
           return;
@@ -367,7 +355,7 @@ export function DocsSettingsProvider({
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [dismissToast, searchOpen, toast]);
+  }, [dismissToast, searchOpen]);
 
   const setAppearance = useCallback(
     (appearance: AppearanceMode, viaShortcut = false) => {
@@ -510,44 +498,9 @@ export function DocsSettingsProvider({
   return (
     <DocsSettingsContext.Provider value={value}>
       <ConfigProvider locale={locale === "en" ? enUS : zhCN}>
-        {children}
-        {toast && (
-          <output
-            ref={toastElRef}
-            key={toast.id}
-            aria-live="polite"
-            className={`ff-toast fixed bottom-5 left-1/2 z-50 flex -translate-x-1/2 items-center gap-2 rounded-full border bg-[var(--ff-surface-2)]/95 px-3.5 py-1.5 text-[12px] text-[var(--ff-fg)] shadow-[var(--ff-shadow-popover)] backdrop-blur-md ${
-              toast.tone === "error"
-                ? "border-error/45"
-                : toast.tone === "success"
-                  ? "border-primary/35"
-                  : "border-[var(--ff-hairline-strong)]"
-            }`}
-          >
-            {toast.key && <kbd className="ff-kbd">{toast.key}</kbd>}
-            <span className={toast.tone === "error" ? "text-error" : undefined}>{toast.label}</span>
-            {toast.action && (
-              <>
-                <span aria-hidden="true" className="h-3 w-px bg-[var(--ff-hairline)]" />
-                <button
-                  type="button"
-                  onClick={() => {
-                    const fn = toast.action?.onClick;
-                    dismissToast();
-                    fn?.();
-                  }}
-                  className="inline-flex cursor-pointer items-center gap-1 rounded-[min(var(--ff-radius),4px)] px-1.5 py-0.5 text-[11.5px] font-medium text-primary transition-colors duration-75 hover:bg-[var(--ff-hover)] focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-primary"
-                >
-                  <RotateCcw className="size-3" />
-                  <span>{toast.action.label}</span>
-                  <kbd className="ml-0.5 hidden font-mono text-[9.5px] text-[var(--ff-subtle)] sm:inline">
-                    {formatModKey(isMac, "Z")}
-                  </kbd>
-                </button>
-              </>
-            )}
-          </output>
-        )}
+        <Toaster toastManager={toastManager} position="bottom-center" limit={1}>
+          {children}
+        </Toaster>
       </ConfigProvider>
     </DocsSettingsContext.Provider>
   );

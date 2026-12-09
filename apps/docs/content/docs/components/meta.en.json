@@ -10,6 +10,9 @@
     "kbd",
     "tooltip",
     "tabs",
-    "dialog"
+    "dialog",
+    "badge",
+    "toast",
+    "command-menu"
   ]
 }

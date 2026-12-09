@@ -189,3 +189,49 @@ export {
   type DialogTitleProps,
   type DialogTriggerProps,
 } from "./components/dialog";
+
+export {
+  Badge,
+  badgeVariants,
+  type BadgeProps,
+  type BadgeVariant,
+  type BadgeTone,
+  type BadgeSize,
+} from "./components/badge";
+
+export {
+  ToastProvider,
+  ToastViewport,
+  Toaster,
+  useToast,
+  createToastManager,
+  toastVariants,
+  type ToastTone,
+  type ToastPosition,
+  type ToastData,
+  type ToastActionConfig,
+  type ToastAddOptions,
+  type ToastPromiseOptions,
+  type ToastProviderProps,
+  type ToastViewportProps,
+  type ToasterProps,
+} from "./components/toast";
+
+export {
+  CommandMenu,
+  CommandMenuDialog,
+  CommandMenuEmpty,
+  CommandMenuFooter,
+  CommandMenuGroup,
+  CommandMenuInput,
+  CommandMenuItem,
+  CommandMenuList,
+  type CommandMenuDialogProps,
+  type CommandMenuEmptyProps,
+  type CommandMenuFooterProps,
+  type CommandMenuGroupProps,
+  type CommandMenuInputProps,
+  type CommandMenuItemProps,
+  type CommandMenuListProps,
+  type CommandMenuProps,
+} from "./components/command-menu";

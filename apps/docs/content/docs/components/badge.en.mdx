@@ -1,0 +1,32 @@
+---
+title: Badge
+description: Compact semantic badge for status indicators, category labels, and tabular numeric counters.
+---
+
+## Basic
+
+`Badge` defaults to the `subtle` variant and `neutral` tone. Switch across 6 semantic tones with `tone`, with built-in `tabular-nums` for aligned numeric badges:
+
+<BadgeBasicDemo />
+
+## Variants
+
+Choose from `subtle` (tinted surface), `solid` (filled semantic surface), `outline` (bordered transparent surface), and `dot` (compact surface with a 6px status dot):
+
+<BadgeVariantsDemo />
+
+## Variants & Tones Matrix
+
+Every `variant` combines cleanly with `neutral`, `primary`, `success`, `warning`, `error`, and `info`:
+
+<BadgeTonesMatrixDemo />
+
+## Sizes & Icons
+
+Available in `sm` (default, 20px height) and `md` (24px height), with an optional leading `icon` slot:
+
+<BadgeSizesAndIconsDemo />
+
+## API Reference
+
+<AutoTypeTable path="../../packages/ui/src/components/badge/badge.tsx" name="BadgeProps" />

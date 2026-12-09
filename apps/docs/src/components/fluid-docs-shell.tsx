@@ -1,15 +1,20 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Link, useLocation } from "@tanstack/react-router";
-import { ScrollArea } from "@palmpay/ui";
+import {
+  Button,
+  FluidHoverHighlight,
+  ScrollArea,
+  Tooltip,
+  TooltipProvider,
+  useFluidHover,
+  useRegisterFluidHoverItem,
+} from "@palmpay/ui";
 import { Keyboard, Menu, PanelLeft, PanelRight, Search, X } from "lucide-react";
-import { FluidHoverHighlight } from "@/components/fluid-hover-highlight";
 import { PalmLogoMark } from "@/components/palm-logo";
 import { SettingsPanel } from "@/components/settings-panel";
 import { useDocsSettings } from "@/lib/docs-settings";
 import type { DocLocale, NavGroup, NavItem } from "@/lib/docs-source";
-import { formatModKey, useIsMac } from "@/lib/platform";
 import { useAnimatedPresence } from "@/lib/use-animated-presence";
-import { useFluidHover, useRegisterFluidHoverItem } from "@/lib/use-fluid-hover";
 
 export interface FluidDocsShellProps {
   locale: DocLocale;
@@ -22,25 +27,26 @@ const LABELS = {
     search: "搜索",
     home: "返回首页",
     menu: "菜单",
-    shortcuts: "快捷键 ?",
-    collapseLeft: "收起侧栏 [",
-    expandLeft: "展开侧栏 [",
-    collapseRight: "收起属性面板 ]",
-    expandRight: "展开属性面板 ]",
+    closeMenu: "关闭菜单",
+    shortcuts: "快捷键",
+    collapseLeft: "收起侧栏",
+    expandLeft: "展开侧栏",
+    collapseRight: "收起属性面板",
+    expandRight: "展开属性面板",
   },
   en: {
     search: "Search",
     home: "Home",
     menu: "Menu",
-    shortcuts: "Shortcuts ?",
-    collapseLeft: "Collapse sidebar [",
-    expandLeft: "Expand sidebar [",
-    collapseRight: "Collapse properties ]",
-    expandRight: "Expand properties ]",
+    closeMenu: "Close menu",
+    shortcuts: "Shortcuts",
+    collapseLeft: "Collapse sidebar",
+    expandLeft: "Expand sidebar",
+    collapseRight: "Collapse properties",
+    expandRight: "Expand properties",
   },
 } as const;
 
-/** 对齐 FF SidebarMenuButton 的字重动画标签 */
 function FluidLabel({ text, active }: { text: string; active?: boolean }) {
   return (
     <span className="text-site-body inline-grid min-w-0 text-left">
@@ -53,9 +59,7 @@ function FluidLabel({ text, active }: { text: string; active?: boolean }) {
       </span>
       <span
         className={`col-start-1 row-start-1 truncate transition-[color,font-variation-settings] duration-75 ${
-          active
-            ? "text-[var(--ff-fg)]"
-            : "text-[var(--ff-muted)] group-hover/nav:text-[var(--ff-fg)]"
+          active ? "text-(--ff-fg)" : "text-(--ff-muted) group-hover/nav:text-(--ff-fg)"
         }`}
         style={{
           fontVariationSettings: active ? "'wght' 550, 'opsz' 18" : "'wght' 400, 'opsz' 14",
@@ -99,7 +103,6 @@ function FluidNavRow({
   );
 }
 
-/** 对齐 FF NavGroup：caption 标题 + hairline + h-8 行，悬停色块在行间滑动 */
 function ProximityNavGroup({
   group,
   pathname,
@@ -118,20 +121,26 @@ function ProximityNavGroup({
         <>
           <div className="mb-1 flex h-8 items-center gap-2 px-2 select-none">
             <span
-              className="text-site-caption text-[var(--ff-fg)]"
+              className="text-site-caption text-(--ff-fg)"
               style={{ fontVariationSettings: "'wght' 550, 'opsz' 18" }}
             >
               {group.label}
             </span>
-            <span className="text-site-caption ml-auto flex h-5 min-w-5 items-center justify-center px-1 tabular-nums text-[var(--ff-muted)]">
+            <span className="text-site-caption ml-auto flex h-5 min-w-5 items-center justify-center px-1 tabular-nums text-(--ff-muted)">
               {group.items.length}
             </span>
           </div>
-          <div aria-hidden className="mb-1 ml-2 mr-3 h-px shrink-0 bg-[var(--ff-hairline)]" />
+          <div aria-hidden className="mb-1 ml-2 mr-3 h-px shrink-0 bg-(--ff-hairline)" />
         </>
       )}
       <ul ref={listRef} className="relative flex flex-col gap-0.5 select-none" {...hover.handlers}>
-        <FluidHoverHighlight hover={hover} className="z-0 rounded-[min(var(--ff-radius),8px)]" />
+        <FluidHoverHighlight
+          activeIndex={hover.activeIndex}
+          itemRects={hover.itemRects}
+          isMeasured={hover.isMeasured}
+          session={hover.session}
+          className="z-0 rounded-[min(var(--ff-radius),8px)] bg-(--ff-hover)"
+        />
         {group.items.map((item, index) => (
           <FluidNavRow
             key={item.url}
@@ -164,7 +173,6 @@ export function FluidDocsShell({ locale, groups, children }: FluidDocsShellProps
   } = useDocsSettings();
   const [mobileOpen, setMobileOpen] = useState(false);
   const mobilePresence = useAnimatedPresence(mobileOpen, 160);
-  const isMac = useIsMac();
   const t = LABELS[locale];
 
   useEffect(() => {
@@ -212,255 +220,276 @@ export function FluidDocsShell({ locale, groups, children }: FluidDocsShellProps
   }, [mobileOpen]);
 
   return (
-    <div className="relative flex min-h-dvh w-full bg-[var(--ff-bg)] text-[var(--ff-fg)]">
-      {/* Desktop reopen left rail button when collapsed */}
-      <button
-        type="button"
-        onClick={() => setLeftRailOpen(true)}
-        title={t.expandLeft}
-        aria-label={t.expandLeft}
-        tabIndex={leftRailOpen ? -1 : 0}
-        className={`ff-btn ff-btn-tint fixed top-4 left-4 z-40 hidden size-8 p-0 bg-[var(--ff-bg)]/70 backdrop-blur-md transition-[opacity,transform] duration-200 xl:inline-flex ${
-          leftRailOpen
-            ? "pointer-events-none -translate-x-2 opacity-0"
-            : "translate-x-0 opacity-100"
-        }`}
-      >
-        <span aria-hidden="true" className="ff-btn-bg" />
-        <PanelLeft className="size-4" />
-      </button>
+    <TooltipProvider>
+      <div className="relative flex min-h-dvh w-full bg-(--ff-bg) text-(--ff-fg)">
+        <Tooltip content={t.expandLeft} shortcut="[" side="right" disabled={leftRailOpen}>
+          <Button
+            variant="ghost"
+            size="icon-sm"
+            onClick={() => setLeftRailOpen(true)}
+            aria-label={t.expandLeft}
+            aria-keyshortcuts="["
+            tabIndex={leftRailOpen ? -1 : 0}
+            className={`fixed top-4 left-4 z-40 hidden size-8 rounded-[min(var(--ff-radius),8px)] bg-(--ff-bg)/70 backdrop-blur-md transition-[opacity,transform,color,background-color] duration-200 xl:inline-flex [&_svg]:size-4 ${
+              leftRailOpen
+                ? "pointer-events-none -translate-x-2 opacity-0"
+                : "translate-x-0 opacity-100"
+            }`}
+          >
+            <PanelLeft />
+          </Button>
+        </Tooltip>
 
-      {/* Desktop reopen right rail button when collapsed */}
-      <button
-        type="button"
-        onClick={() => setRightRailOpen(true)}
-        title={t.expandRight}
-        aria-label={t.expandRight}
-        tabIndex={rightRailOpen ? -1 : 0}
-        className={`ff-btn ff-btn-tint fixed top-4 right-4 z-40 hidden size-8 p-0 bg-[var(--ff-bg)]/70 backdrop-blur-md transition-[opacity,transform] duration-200 xl:inline-flex ${
-          rightRailOpen
-            ? "pointer-events-none translate-x-2 opacity-0"
-            : "translate-x-0 opacity-100"
-        }`}
-      >
-        <span aria-hidden="true" className="ff-btn-bg" />
-        <PanelRight className="size-4" />
-      </button>
+        <Tooltip content={t.expandRight} shortcut="]" side="left" disabled={rightRailOpen}>
+          <Button
+            variant="ghost"
+            size="icon-sm"
+            onClick={() => setRightRailOpen(true)}
+            aria-label={t.expandRight}
+            aria-keyshortcuts="]"
+            tabIndex={rightRailOpen ? -1 : 0}
+            className={`fixed top-4 right-4 z-40 hidden size-8 rounded-[min(var(--ff-radius),8px)] bg-(--ff-bg)/70 backdrop-blur-md transition-[opacity,transform,color,background-color] duration-200 xl:inline-flex [&_svg]:size-4 ${
+              rightRailOpen
+                ? "pointer-events-none translate-x-2 opacity-0"
+                : "translate-x-0 opacity-100"
+            }`}
+          >
+            <PanelRight />
+          </Button>
+        </Tooltip>
 
-      {/* 左栏：对齐 FF 16rem + ml-2，xl 断点 */}
-      <aside
-        aria-label="Documentation navigation"
-        aria-hidden={!leftRailOpen}
-        className={`ff-rail sticky top-0 ml-2 hidden h-dvh shrink-0 self-start flex-col xl:flex ${
-          leftRailOpen
-            ? "w-64 translate-x-0 opacity-100"
-            : "pointer-events-none ml-0 w-0 -translate-x-3 overflow-hidden opacity-0"
-        }`}
-      >
-        <ScrollArea
-          className="h-full"
-          viewportClassName="scroll-fade py-2 [&>div]:!block [&>div]:!min-w-0"
+        <aside
+          aria-label="Documentation navigation"
+          aria-hidden={!leftRailOpen}
+          className={`ff-rail sticky top-0 ml-2 hidden h-dvh shrink-0 self-start flex-col xl:flex ${
+            leftRailOpen
+              ? "w-64 translate-x-0 opacity-100"
+              : "pointer-events-none ml-0 w-0 -translate-x-3 overflow-hidden opacity-0"
+          }`}
         >
-          <div className="flex min-h-full w-64 flex-col justify-between">
-            <div className="flex flex-col">
-              <div className="flex h-8 items-center justify-between px-4">
+          <ScrollArea
+            className="h-full"
+            viewportClassName="scroll-fade py-2 [&>div]:block! [&>div]:min-w-0!"
+          >
+            <div className="flex min-h-full w-64 flex-col justify-between">
+              <div className="flex flex-col">
+                <div className="flex h-8 items-center justify-between px-4">
+                  <Link
+                    to="/$lang"
+                    params={{ lang: locale }}
+                    activeOptions={{ exact: true }}
+                    tabIndex={leftRailOpen ? 0 : -1}
+                    className="text-site-body inline-flex items-center gap-2 outline-none focus-visible:ring-1 focus-visible:ring-primary"
+                    style={{ fontVariationSettings: "'wght' 550, 'opsz' 18" }}
+                  >
+                    <PalmLogoMark className="size-5" />
+                    <span>Palm UI</span>
+                  </Link>
+                  <Tooltip
+                    content={t.collapseLeft}
+                    shortcut="["
+                    side="right"
+                    disabled={!leftRailOpen}
+                  >
+                    <Button
+                      variant="ghost"
+                      size="icon-sm"
+                      onClick={() => setLeftRailOpen(false)}
+                      aria-label={t.collapseLeft}
+                      aria-keyshortcuts="["
+                      tabIndex={leftRailOpen ? 0 : -1}
+                      className="size-7 rounded-[min(var(--ff-radius),8px)] [&_svg]:size-3.5"
+                    >
+                      <PanelLeft />
+                    </Button>
+                  </Tooltip>
+                </div>
+
+                <div className="p-2">
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    leadingIcon={<Search className="size-3.5" />}
+                    shortcut="Mod+K"
+                    onClick={() => setSearchOpen(true)}
+                    tabIndex={leftRailOpen ? 0 : -1}
+                    className="h-8 w-full justify-start gap-2 rounded-[min(var(--ff-radius),8px)] px-2 text-site-body [&_svg]:size-3.5"
+                  >
+                    <span className="flex-1 truncate text-left">{t.search}</span>
+                  </Button>
+                </div>
+
+                {groups.map((group, idx) => (
+                  <ProximityNavGroup
+                    key={`${group.label}-${idx}`}
+                    group={group}
+                    pathname={pathname}
+                  />
+                ))}
+              </div>
+
+              <div className="mt-8 flex items-center justify-between px-4 pb-3 text-site-caption text-(--ff-muted)">
                 <Link
                   to="/$lang"
                   params={{ lang: locale }}
                   activeOptions={{ exact: true }}
                   tabIndex={leftRailOpen ? 0 : -1}
-                  className="text-site-body inline-flex items-center gap-2 outline-none focus-visible:ring-1 focus-visible:ring-primary"
+                  className="transition-colors hover:text-(--ff-fg)"
+                >
+                  ← {t.home}
+                </Link>
+                <div className="flex items-center gap-2">
+                  <Tooltip content={t.shortcuts} shortcut="?" side="top" disabled={!leftRailOpen}>
+                    <Button
+                      variant="ghost"
+                      size="icon-sm"
+                      onClick={() => setShortcutsOpen(true)}
+                      aria-label={t.shortcuts}
+                      aria-keyshortcuts="?"
+                      tabIndex={leftRailOpen ? 0 : -1}
+                      className="rounded-[min(var(--ff-radius),6px)] [&_svg]:size-3.5"
+                    >
+                      <Keyboard />
+                    </Button>
+                  </Tooltip>
+                  <a
+                    href="/llms.txt"
+                    target="_blank"
+                    rel="noreferrer"
+                    tabIndex={leftRailOpen ? 0 : -1}
+                    className="font-mono transition-colors hover:text-(--ff-fg)"
+                  >
+                    llms.txt ↗
+                  </a>
+                </div>
+              </div>
+            </div>
+          </ScrollArea>
+        </aside>
+
+        <main className="relative flex min-h-dvh min-w-0 flex-1 flex-col bg-(--ff-bg)">
+          <Tooltip content={t.menu} side="right">
+            <Button
+              variant="ghost"
+              size="icon-sm"
+              onClick={() => setMobileOpen(true)}
+              aria-label={t.menu}
+              className="fixed top-4 left-4 z-40 hidden size-8 rounded-[min(var(--ff-radius),8px)] bg-(--ff-bg)/70 backdrop-blur-md max-xl:inline-flex [&_svg]:size-4"
+            >
+              <Menu />
+            </Button>
+          </Tooltip>
+          <Tooltip content={t.search} side="left">
+            <Button
+              variant="ghost"
+              size="icon-sm"
+              onClick={() => setSearchOpen(true)}
+              aria-label={t.search}
+              aria-keyshortcuts="Meta+K"
+              className="fixed top-4 right-4 z-40 hidden size-8 rounded-[min(var(--ff-radius),8px)] bg-(--ff-bg)/70 backdrop-blur-md max-xl:inline-flex [&_svg]:size-4"
+            >
+              <Search />
+            </Button>
+          </Tooltip>
+
+          {children}
+        </main>
+
+        <aside
+          aria-label="Live settings"
+          aria-hidden={!rightRailOpen}
+          className={`ff-rail sticky top-4 mt-4 hidden max-h-[calc(100svh-2rem)] shrink-0 self-start flex-col xl:flex ${
+            rightRailOpen
+              ? "mr-3 w-66 translate-x-0 opacity-100"
+              : "pointer-events-none mr-0 w-0 translate-x-3 overflow-hidden opacity-0"
+          }`}
+        >
+          <ScrollArea
+            className="h-full max-h-[calc(100svh-2rem-48px)]"
+            viewportClassName="scroll-fade [&>div]:block! [&>div]:min-w-0!"
+          >
+            <div className="flex w-66 flex-col">
+              <SettingsPanel
+                locale={locale}
+                headerAction={
+                  <Tooltip
+                    content={t.collapseRight}
+                    shortcut="]"
+                    side="left"
+                    disabled={!rightRailOpen}
+                  >
+                    <Button
+                      variant="ghost"
+                      size="icon-sm"
+                      onClick={() => setRightRailOpen(false)}
+                      aria-label={t.collapseRight}
+                      aria-keyshortcuts="]"
+                      tabIndex={rightRailOpen ? 0 : -1}
+                      className="size-7 rounded-[min(var(--ff-radius),8px)] [&_svg]:size-3.5"
+                    >
+                      <PanelRight />
+                    </Button>
+                  </Tooltip>
+                }
+              />
+            </div>
+          </ScrollArea>
+        </aside>
+
+        {mobilePresence.mounted && (
+          <div className="fixed inset-0 z-50 flex xl:hidden">
+            <div
+              aria-hidden="true"
+              onClick={() => setMobileOpen(false)}
+              className={`ff-backdrop fixed inset-0 bg-black/40 dark:bg-black/80 ${mobilePresence.stateClass}`}
+            />
+            <dialog
+              open
+              aria-modal="true"
+              aria-label={t.menu}
+              className={`ff-drawer relative z-10 m-0 flex h-full w-72 max-w-[88vw] flex-col overflow-hidden border-0 bg-(--ff-bg) p-0 text-(--ff-fg) shadow-2xl ${mobilePresence.stateClass}`}
+            >
+              <div className="flex shrink-0 items-center justify-between px-4 pt-4 pb-2">
+                <span
+                  className="text-site-title leading-none text-(--ff-fg)"
                   style={{ fontVariationSettings: "'wght' 550, 'opsz' 18" }}
                 >
-                  <PalmLogoMark className="size-5" />
-                  <span>Palm UI</span>
-                </Link>
-                <button
-                  type="button"
-                  onClick={() => setLeftRailOpen(false)}
-                  title={t.collapseLeft}
-                  aria-label={t.collapseLeft}
-                  tabIndex={leftRailOpen ? 0 : -1}
-                  className="inline-flex size-7 items-center justify-center rounded-[min(var(--ff-radius),8px)] text-[var(--ff-muted)] transition-colors hover:bg-[var(--ff-hover)] hover:text-[var(--ff-fg)]"
+                  {locale === "zh" ? "自定义主题" : "Make them yours"}
+                </span>
+                <Button
+                  variant="ghost"
+                  size="icon-sm"
+                  onClick={() => setMobileOpen(false)}
+                  aria-label={t.closeMenu}
+                  className="size-7 rounded-[min(var(--ff-radius),8px)] [&_svg]:size-4"
                 >
-                  <PanelLeft className="size-3.5" />
-                </button>
+                  <X />
+                </Button>
               </div>
 
-              {/* Search 行 — 对齐 FF SidebarMenuButton + ⌘K */}
-              <div className="p-2">
-                <button
-                  type="button"
-                  onClick={() => setSearchOpen(true)}
-                  tabIndex={leftRailOpen ? 0 : -1}
-                  className="group flex h-8 w-full cursor-pointer items-center gap-2 rounded-[min(var(--ff-radius),8px)] pl-2 text-[var(--ff-muted)] outline-none transition-colors hover:bg-[var(--ff-hover)] hover:text-[var(--ff-fg)] focus-visible:ring-1 focus-visible:ring-primary"
-                >
-                  <Search className="size-3.5 shrink-0" />
-                  <span className="text-site-body truncate">{t.search}</span>
-                  <kbd className="ff-kbd ml-auto mr-1 shrink-0 [@media(hover:none)]:hidden">
-                    {formatModKey(isMac, "K")}
-                  </kbd>
-                </button>
-              </div>
-
-              {groups.map((group, idx) => (
-                <ProximityNavGroup
-                  key={`${group.label}-${idx}`}
-                  group={group}
-                  pathname={pathname}
-                />
-              ))}
-            </div>
-
-            <div className="mt-8 flex items-center justify-between px-4 pb-3 text-site-caption text-[var(--ff-muted)]">
-              <Link
-                to="/$lang"
-                params={{ lang: locale }}
-                activeOptions={{ exact: true }}
-                tabIndex={leftRailOpen ? 0 : -1}
-                className="transition-colors hover:text-[var(--ff-fg)]"
+              <ScrollArea
+                className="min-h-0 flex-1"
+                viewportClassName="scroll-fade pb-4 [&>div]:block! [&>div]:min-w-0!"
               >
-                ← {t.home}
-              </Link>
-              <div className="flex items-center gap-2">
-                <button
-                  type="button"
-                  onClick={() => setShortcutsOpen(true)}
-                  title={t.shortcuts}
-                  aria-label={t.shortcuts}
-                  tabIndex={leftRailOpen ? 0 : -1}
-                  className="inline-flex cursor-pointer items-center gap-1 rounded-[4px] px-1.5 py-0.5 transition-colors hover:bg-[var(--ff-hover)] hover:text-[var(--ff-fg)]"
-                >
-                  <Keyboard className="size-3" />
-                  <span>?</span>
-                </button>
-                <a
-                  href="/llms.txt"
-                  target="_blank"
-                  rel="noreferrer"
-                  tabIndex={leftRailOpen ? 0 : -1}
-                  className="font-mono transition-colors hover:text-[var(--ff-fg)]"
-                >
-                  llms.txt ↗
-                </a>
-              </div>
-            </div>
-          </div>
-        </ScrollArea>
-      </aside>
-
-      {/* 中栏 */}
-      <main className="relative flex min-h-dvh min-w-0 flex-1 flex-col bg-[var(--ff-bg)]">
-        {/* 移动顶栏触发 — 对齐 FF fixed SidebarTrigger（仅 <1280） */}
-        <button
-          type="button"
-          onClick={() => setMobileOpen(true)}
-          aria-label={t.menu}
-          className="ff-btn ff-btn-tint fixed top-4 left-4 z-40 hidden size-8 p-0 bg-[var(--ff-bg)]/70 backdrop-blur-md max-xl:inline-flex"
-        >
-          <span aria-hidden="true" className="ff-btn-bg" />
-          <Menu className="size-4" />
-        </button>
-        <button
-          type="button"
-          onClick={() => setSearchOpen(true)}
-          aria-label={t.search}
-          className="ff-btn ff-btn-tint fixed top-4 right-4 z-40 hidden size-8 p-0 bg-[var(--ff-bg)]/70 backdrop-blur-md max-xl:inline-flex"
-        >
-          <span aria-hidden="true" className="ff-btn-bg" />
-          <Search className="size-4" />
-        </button>
-
-        {children}
-      </main>
-
-      {/* 右栏：对齐 FF 264px */}
-      <aside
-        aria-label="Live settings"
-        aria-hidden={!rightRailOpen}
-        className={`ff-rail sticky top-4 mt-4 hidden max-h-[calc(100svh-2rem)] shrink-0 self-start flex-col xl:flex ${
-          rightRailOpen
-            ? "mr-3 w-[264px] translate-x-0 opacity-100"
-            : "pointer-events-none mr-0 w-0 translate-x-3 overflow-hidden opacity-0"
-        }`}
-      >
-        <ScrollArea
-          className="h-full max-h-[calc(100svh-2rem-48px)]"
-          viewportClassName="scroll-fade [&>div]:!block [&>div]:!min-w-0"
-        >
-          <div className="flex w-[264px] flex-col">
-            <SettingsPanel
-              locale={locale}
-              headerAction={
-                <button
-                  type="button"
-                  onClick={() => setRightRailOpen(false)}
-                  title={t.collapseRight}
-                  aria-label={t.collapseRight}
-                  tabIndex={rightRailOpen ? 0 : -1}
-                  className="inline-flex size-7 items-center justify-center rounded-[min(var(--ff-radius),8px)] text-[var(--ff-muted)] transition-colors hover:bg-[var(--ff-hover)] hover:text-[var(--ff-fg)]"
-                >
-                  <PanelRight className="size-3.5" />
-                </button>
-              }
-            />
-          </div>
-        </ScrollArea>
-      </aside>
-
-      {/* 移动抽屉：设置在上、导航其次 — 对齐 FF mobile sheet */}
-      {mobilePresence.mounted && (
-        <div className="fixed inset-0 z-50 flex xl:hidden">
-          <div
-            aria-hidden="true"
-            onClick={() => setMobileOpen(false)}
-            className={`ff-backdrop fixed inset-0 bg-black/40 dark:bg-black/80 ${mobilePresence.stateClass}`}
-          />
-          <dialog
-            open
-            aria-modal="true"
-            aria-label={t.menu}
-            className={`ff-drawer relative z-10 m-0 flex h-full w-[18rem] max-w-[88vw] flex-col overflow-hidden border-0 bg-[var(--ff-bg)] p-0 text-[var(--ff-fg)] shadow-2xl ${mobilePresence.stateClass}`}
-          >
-            <div className="flex shrink-0 items-center justify-between px-4 pt-4 pb-2">
-              <span
-                className="text-site-title leading-none text-[var(--ff-fg)]"
-                style={{ fontVariationSettings: "'wght' 550, 'opsz' 18" }}
-              >
-                {locale === "zh" ? "自定义主题" : "Make them yours"}
-              </span>
-              <button
-                type="button"
-                onClick={() => setMobileOpen(false)}
-                aria-label="Close menu"
-                className="inline-flex size-7 items-center justify-center rounded-[min(var(--ff-radius),8px)] text-[var(--ff-muted)] hover:bg-[var(--ff-hover)]"
-              >
-                <X className="size-4" />
-              </button>
-            </div>
-
-            <ScrollArea
-              className="min-h-0 flex-1"
-              viewportClassName="scroll-fade pb-4 [&>div]:!block [&>div]:!min-w-0"
-            >
-              <div className="flex flex-col">
-                <div className="px-4 pb-4">
-                  <SettingsPanel locale={locale} />
+                <div className="flex flex-col">
+                  <div className="px-4 pb-4">
+                    <SettingsPanel locale={locale} />
+                  </div>
+                  <div aria-hidden className="mx-4 mb-2 h-px shrink-0 bg-(--ff-hairline)" />
+                  {groups.map((group, idx) => (
+                    <ProximityNavGroup
+                      key={`m-${group.label}-${idx}`}
+                      group={group}
+                      pathname={pathname}
+                      onNavigate={() => setMobileOpen(false)}
+                    />
+                  ))}
                 </div>
-                <div aria-hidden className="mx-4 mb-2 h-px shrink-0 bg-[var(--ff-hairline)]" />
-                {groups.map((group, idx) => (
-                  <ProximityNavGroup
-                    key={`m-${group.label}-${idx}`}
-                    group={group}
-                    pathname={pathname}
-                    onNavigate={() => setMobileOpen(false)}
-                  />
-                ))}
-              </div>
-            </ScrollArea>
-          </dialog>
-        </div>
-      )}
-    </div>
+              </ScrollArea>
+            </dialog>
+          </div>
+        )}
+      </div>
+    </TooltipProvider>
   );
 }

@@ -1,0 +1,60 @@
+---
+title: CommandMenu 命令面板
+description: 键盘优先的命令检索与快捷操作面板，支持内联展示与模态弹窗两种形态。
+---
+
+## 内联过滤面板
+
+`CommandMenu` 内置完整的键盘导航（`↑`、`↓`、`Home`、`End`、`Enter`），自动跳过禁用项，并通过 `useFluidHover` 与 `FluidHoverHighlight` 实现共享悬停滑行高亮；当过滤结果为空时自动保持上次非空列表高度，避免容器塌陷跳动：
+
+<CommandMenuInlineDemo />
+
+## 弹窗触发模式
+
+使用 `CommandMenuDialog` 作为模态外壳，基于 `Dialog` 自动处理焦点管理、遮罩与 `Esc` 关闭，适合全局 `⌘K` 命令面板场景：
+
+<CommandMenuDialogDemo />
+
+## API 参考
+
+### CommandMenuDialog
+
+<AutoTypeTable
+  path="../../packages/ui/src/components/command-menu/types.ts"
+  name="CommandMenuDialogProps"
+/>
+
+### CommandMenu
+
+<AutoTypeTable
+  path="../../packages/ui/src/components/command-menu/types.ts"
+  name="CommandMenuProps"
+/>
+
+### CommandMenuInput
+
+<AutoTypeTable
+  path="../../packages/ui/src/components/command-menu/types.ts"
+  name="CommandMenuInputProps"
+/>
+
+### CommandMenuList
+
+<AutoTypeTable
+  path="../../packages/ui/src/components/command-menu/types.ts"
+  name="CommandMenuListProps"
+/>
+
+### CommandMenuGroup
+
+<AutoTypeTable
+  path="../../packages/ui/src/components/command-menu/types.ts"
+  name="CommandMenuGroupProps"
+/>
+
+### CommandMenuItem
+
+<AutoTypeTable
+  path="../../packages/ui/src/components/command-menu/types.ts"
+  name="CommandMenuItemProps"
+/>
