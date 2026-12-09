@@ -2,6 +2,8 @@
 
 - 禁止除了 props 以外的注释
 - 创建新组件遵循 CONTRIBUTING.md
+- 凡 `@base-ui/react` 已提供对应交互原语，禁止用低层原语（如 `Popover`）重新手写状态机与键盘导航
+- 单组件文件不超过 350 行，超出必须拆分为子组件或内部 hooks
 
 ## Tailwind CSS v4 语法规范
 
