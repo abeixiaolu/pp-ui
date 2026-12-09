@@ -3,6 +3,7 @@ import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vite-plus/test";
 import { expectNoA11yViolations } from "../../test/a11y";
 import { Tooltip, TooltipProvider } from "./tooltip";
+import { TooltipGroup } from "./tooltip-group";
 
 if (typeof window.PointerEvent !== "function") {
   window.PointerEvent = class extends MouseEvent {} as typeof PointerEvent;
@@ -56,9 +57,8 @@ describe("Tooltip", () => {
     );
 
     expect(screen.getByText("Search", { selector: "span" })).toBeTruthy();
-    const singleKbd = document.querySelectorAll("kbd");
-    expect(singleKbd).toHaveLength(1);
-    expect(singleKbd[0]?.textContent).toBe("⌘K");
+    const singleCombo = document.querySelectorAll("kbd");
+    expect(Array.from(singleCombo).map((el) => el.textContent)).toEqual(["⌘", "K"]);
 
     rerender(
       <Tooltip content="Quick action" shortcut={["⌘", "Shift", "P"]} open>
@@ -68,7 +68,7 @@ describe("Tooltip", () => {
 
     const multiKbd = document.querySelectorAll("kbd");
     expect(multiKbd).toHaveLength(3);
-    expect(Array.from(multiKbd).map((el) => el.textContent)).toEqual(["⌘", "Shift", "P"]);
+    expect(Array.from(multiKbd).map((el) => el.textContent)).toEqual(["⌘", "⇧", "P"]);
   });
 
   it("does not open when disabled", () => {
@@ -104,6 +104,44 @@ describe("Tooltip", () => {
     fireEvent.focus(screen.getByRole("button", { name: "B" }));
     expect(screen.getByText("Bold")).toBeTruthy();
 
+    fireEvent.focus(screen.getByRole("button", { name: "I" }));
+    expect(screen.getByText("Italic")).toBeTruthy();
+  });
+
+  it("glides between TooltipGroup siblings when opening instantly", async () => {
+    const { playTooltipGroupFlip } = await import("./tooltip-group");
+    const animate = vi.fn();
+    const el = document.createElement("div");
+    el.animate = animate as typeof el.animate;
+    el.getAnimations = () => [] as Animation[];
+
+    const played = playTooltipGroupFlip(
+      el,
+      { left: 0, top: 0, width: 40, height: 24 },
+      { left: 48, top: 0, width: 40, height: 24 }
+    );
+
+    expect(played).toBe(true);
+    expect(animate).toHaveBeenCalledTimes(1);
+    const keyframes = animate.mock.calls[0]?.[0] as Array<{ transform: string }>;
+    expect(keyframes[0]?.transform).toBe("translate(-48px, 0px)");
+    expect(keyframes[1]?.transform).toBe("translate(0px, 0px)");
+
+    render(
+      <TooltipGroup delay={0}>
+        <div>
+          <Tooltip content="Bold">
+            <button type="button">B</button>
+          </Tooltip>
+          <Tooltip content="Italic">
+            <button type="button">I</button>
+          </Tooltip>
+        </div>
+      </TooltipGroup>
+    );
+
+    fireEvent.focus(screen.getByRole("button", { name: "B" }));
+    expect(screen.getByText("Bold")).toBeTruthy();
     fireEvent.focus(screen.getByRole("button", { name: "I" }));
     expect(screen.getByText("Italic")).toBeTruthy();
   });

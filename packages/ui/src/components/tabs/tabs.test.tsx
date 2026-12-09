@@ -91,10 +91,10 @@ describe("Tabs", () => {
 
     const pillList = screen.getByRole("tablist");
     expect(pillList.dataset.variant).toBe("pill");
-    expect(pillList.className).toContain("bg-fill-normal");
+    expect(pillList.className).not.toContain("bg-fill-normal");
     const pillIndicator = container.querySelector("[data-slot='tabs-indicator']");
     expect(pillIndicator?.getAttribute("data-variant")).toBe("pill");
-    expect(pillIndicator?.className).toContain("bg-container");
+    expect(pillIndicator?.className).toContain("bg-fill-normal");
 
     rerender(
       <Tabs defaultValue="a" variant="line">

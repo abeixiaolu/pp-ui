@@ -1,7 +1,7 @@
 "use client";
 
 import type { ReactNode } from "react";
-import { Button, Tooltip, TooltipProvider } from "@palmpay/ui";
+import { Button, Tooltip, TooltipGroup } from "@palmpay/ui";
 import { AlignCenter, AlignLeft, AlignRight, Copy, Download, Search, Trash2 } from "lucide-react";
 import { DemoBox } from "../demo-box";
 
@@ -61,12 +61,12 @@ export function TooltipShortcutDemo() {
   );
 }`;
 
-const GROUP_CODE = `import { Button, Tooltip, TooltipProvider } from "@palmpay/ui";
+const GROUP_CODE = `import { Button, Tooltip, TooltipGroup } from "@palmpay/ui";
 import { AlignCenter, AlignLeft, AlignRight, Trash2 } from "lucide-react";
 
 export function TooltipGroupDemo() {
   return (
-    <TooltipProvider delay={300} closeDelay={0}>
+    <TooltipGroup>
       <div className="inline-flex items-center gap-1 rounded-pp-md border border-solid border-edge-normal bg-container p-1">
         <Tooltip content="左对齐">
           <Button variant="text" size="icon-sm" aria-label="Align left">
@@ -89,7 +89,7 @@ export function TooltipGroupDemo() {
           </Button>
         </Tooltip>
       </div>
-    </TooltipProvider>
+    </TooltipGroup>
   );
 }`;
 
@@ -157,7 +157,7 @@ export function TooltipShortcutDemo() {
 export function TooltipGroupDemo() {
   return (
     <DemoBox code={GROUP_CODE} align="center" padding="compact" minHeightClass="min-h-0">
-      <TooltipProvider delay={300} closeDelay={0}>
+      <TooltipGroup>
         <div className="inline-flex items-center gap-1 rounded-pp-md border border-solid border-edge-normal bg-container p-1">
           <Tooltip content="左对齐">
             <Button variant="text" size="icon-sm" aria-label="Align left">
@@ -180,7 +180,7 @@ export function TooltipGroupDemo() {
             </Button>
           </Tooltip>
         </div>
-      </TooltipProvider>
+      </TooltipGroup>
     </DemoBox>
   );
 }

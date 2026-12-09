@@ -142,11 +142,13 @@ export {
 export {
   Tooltip,
   TooltipProvider,
+  TooltipGroup,
   TooltipRoot,
   TooltipTrigger,
   TooltipPopup,
   type TooltipProps,
   type TooltipProviderProps,
+  type TooltipGroupProps,
   type TooltipSide,
   type TooltipAlign,
 } from "./components/tooltip";

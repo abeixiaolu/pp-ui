@@ -21,9 +21,9 @@ description: 悬停或聚焦在触发元素上时弹出的轻量说明气泡，�
 
 <TooltipShortcutDemo />
 
-## 连续按钮组（TooltipProvider）
+## 连续按钮组（TooltipGroup）
 
-使用 `TooltipProvider` 包裹一组工具栏按钮后，首个按钮悬停等待 `300ms` 弹出，随后在相邻按钮间滑行切换会跳过延迟即时展示：
+使用 `TooltipGroup` 包裹一组工具栏按钮后，首个按钮悬停等待 `200ms` 弹出；在相邻按钮间快速切换时，气泡会以横向微移跟随，并跳过延迟即时展示：
 
 <TooltipGroupDemo />
 
@@ -34,4 +34,9 @@ description: 悬停或聚焦在触发元素上时弹出的轻量说明气泡，�
 <AutoTypeTable
   path="../../packages/ui/src/components/tooltip/tooltip.tsx"
   name="TooltipProviderProps"
+/>
+
+<AutoTypeTable
+  path="../../packages/ui/src/components/tooltip/tooltip-group.tsx"
+  name="TooltipGroupProps"
 />

@@ -1,10 +1,42 @@
-import { forwardRef, type ReactElement, type ReactNode } from "react";
+import {
+  forwardRef,
+  useContext,
+  useRef,
+  type ReactElement,
+  type ReactNode,
+  type Ref,
+} from "react";
 import { Tooltip as TooltipPrimitive } from "@base-ui/react/tooltip";
 import { cn } from "../../lib/cn";
-import { popupMotionClass } from "../../lib/popup";
+import { KbdGroup, formatShortcutKeys } from "../kbd";
+import {
+  TooltipAmbientContext,
+  captureTooltipGroupFlip,
+  useTooltipGroupStore,
+} from "./tooltip-group";
 
 export type TooltipSide = "top" | "bottom" | "left" | "right";
 export type TooltipAlign = "start" | "center" | "end";
+
+const DEFAULT_DELAY = 200;
+const DEFAULT_TIMEOUT = 300;
+
+const tooltipMotionClass = [
+  "origin-(--transform-origin)",
+  "[--tooltip-enter-x:0px] [--tooltip-enter-y:4px]",
+  "data-[side=bottom]:[--tooltip-enter-x:0px] data-[side=bottom]:[--tooltip-enter-y:-4px]",
+  "in-data-[side=bottom]:[--tooltip-enter-x:0px] in-data-[side=bottom]:[--tooltip-enter-y:-4px]",
+  "data-[side=top]:[--tooltip-enter-x:0px] data-[side=top]:[--tooltip-enter-y:4px]",
+  "in-data-[side=top]:[--tooltip-enter-x:0px] in-data-[side=top]:[--tooltip-enter-y:4px]",
+  "data-[side=left]:[--tooltip-enter-x:4px] data-[side=left]:[--tooltip-enter-y:0px]",
+  "in-data-[side=left]:[--tooltip-enter-x:4px] in-data-[side=left]:[--tooltip-enter-y:0px]",
+  "data-[side=right]:[--tooltip-enter-x:-4px] data-[side=right]:[--tooltip-enter-y:0px]",
+  "in-data-[side=right]:[--tooltip-enter-x:-4px] in-data-[side=right]:[--tooltip-enter-y:0px]",
+  "transition-[opacity,translate] duration-(--pp-duration-enter-fast,120ms) ease-pp-spring-fast",
+  "data-starting-style:translate-x-(--tooltip-enter-x) data-starting-style:translate-y-(--tooltip-enter-y) data-starting-style:opacity-0",
+  "data-ending-style:translate-x-(--tooltip-enter-x) data-ending-style:translate-y-(--tooltip-enter-y) data-ending-style:opacity-0 data-ending-style:duration-(--pp-duration-exit-fast,80ms)",
+  "motion-reduce:transition-opacity motion-reduce:data-starting-style:translate-x-0 motion-reduce:data-starting-style:translate-y-0 motion-reduce:data-ending-style:translate-x-0 motion-reduce:data-ending-style:translate-y-0",
+].join(" ");
 
 export interface TooltipProviderProps {
   /**
@@ -15,7 +47,7 @@ export interface TooltipProviderProps {
   /**
    * Wait time in milliseconds before opening the first tooltip on hover.
    * @zh 悬停后打开首个提示气泡的延迟时间（毫秒）。
-   * @default 300
+   * @default 200
    */
   delay?: number;
   /**
@@ -27,7 +59,7 @@ export interface TooltipProviderProps {
   /**
    * Window in milliseconds during which moving to an adjacent tooltip opens it instantly.
    * @zh 切换至相邻提示气泡时跳过延迟的时间窗口（毫秒）。
-   * @default 400
+   * @default 300
    */
   timeout?: number;
 }
@@ -45,7 +77,8 @@ export interface TooltipProps {
   children: ReactElement;
   /**
    * Optional keyboard shortcut hint rendered as keycaps next to the content.
-   * @zh 可选快捷键提示，在文案右侧以紧凑键帽形式展示。
+   * A combo string ("⇧⌘O") is split into one cap per key.
+   * @zh 可选快捷键提示；组合字符串会按键拆成多个键帽，在文案右侧展示。
    */
   shortcut?: string | readonly string[];
   /**
@@ -63,9 +96,14 @@ export interface TooltipProps {
   /**
    * Distance in pixels between the trigger and the tooltip popup.
    * @zh 提示气泡与触发器之间的间距（像素）。
-   * @default 6
+   * @default 8
    */
   sideOffset?: number;
+  /**
+   * Hover delay before this tooltip opens, in ms. Overrides the ambient provider delay when set.
+   * @zh 该提示气泡的悬停打开延迟（毫秒）；设置后覆盖外层 Provider 的延迟。
+   */
+  delay?: number;
   /**
    * Controlled open state of the tooltip.
    * @zh 受控打开状态。
@@ -89,21 +127,44 @@ export interface TooltipProps {
    */
   disabled?: boolean;
   /**
+   * When false, pointer events pass through the bubble so it never blocks nearby targets.
+   * @zh 为 false 时气泡不拦截指针，避免遮挡相邻可点击目标。
+   * @default true
+   */
+  hoverable?: boolean;
+  /**
    * Additional CSS classes merged onto the tooltip popup element.
    * @zh 合并到提示气泡浮层元素的自定义 CSS 类名。
    */
   className?: string;
 }
 
-function TooltipProvider({ delay = 300, closeDelay = 0, timeout, children }: TooltipProviderProps) {
+function TooltipProvider({
+  delay = DEFAULT_DELAY,
+  closeDelay = 0,
+  timeout = DEFAULT_TIMEOUT,
+  children,
+}: TooltipProviderProps) {
   return (
-    <TooltipPrimitive.Provider delay={delay} closeDelay={closeDelay} timeout={timeout}>
-      {children}
-    </TooltipPrimitive.Provider>
+    <TooltipAmbientContext.Provider value={true}>
+      <TooltipPrimitive.Provider delay={delay} closeDelay={closeDelay} timeout={timeout}>
+        {children}
+      </TooltipPrimitive.Provider>
+    </TooltipAmbientContext.Provider>
   );
 }
 
 TooltipProvider.displayName = "TooltipProvider";
+
+function resolveShortcutKeys(shortcut: string | readonly string[] | undefined): string[] {
+  if (shortcut === undefined) return [];
+  return formatShortcutKeys(shortcut, "mac").filter(Boolean);
+}
+
+function assignRef<T>(ref: Ref<T> | undefined, value: T | null) {
+  if (typeof ref === "function") ref(value);
+  else if (ref) ref.current = value;
+}
 
 const Tooltip = forwardRef<HTMLDivElement, TooltipProps>(
   (
@@ -113,59 +174,78 @@ const Tooltip = forwardRef<HTMLDivElement, TooltipProps>(
       shortcut,
       side = "top",
       align = "center",
-      sideOffset = 6,
+      sideOffset = 8,
+      delay,
       open,
       defaultOpen,
       onOpenChange,
       disabled = false,
+      hoverable = true,
       className,
     },
     ref
   ) => {
-    const shortcutKeys =
-      shortcut === undefined
-        ? []
-        : (typeof shortcut === "string" ? [shortcut] : shortcut).filter(Boolean);
+    const hasAmbientProvider = useContext(TooltipAmbientContext);
+    const groupStore = useTooltipGroupStore();
+    const inGroup = groupStore !== null;
+    const passThrough = inGroup || !hoverable;
+    const shortcutKeys = resolveShortcutKeys(shortcut);
+    const popupRef = useRef<HTMLDivElement | null>(null);
+    const flipRafRef = useRef<number | null>(null);
 
-    return (
+    const tooltip = (
       <TooltipPrimitive.Root
         open={open}
         defaultOpen={defaultOpen}
         onOpenChange={onOpenChange}
         disabled={disabled}
+        disableHoverablePopup={passThrough ? true : undefined}
       >
-        <TooltipPrimitive.Trigger render={children} />
+        <TooltipPrimitive.Trigger render={children} delay={delay} />
         <TooltipPrimitive.Portal>
           <TooltipPrimitive.Positioner
             side={side}
             align={align}
             sideOffset={sideOffset}
-            className="z-(--pp-z-tooltip) outline-none"
+            className={cn("z-(--pp-z-tooltip) outline-none", passThrough && "pointer-events-none")}
           >
             <TooltipPrimitive.Popup
-              ref={ref}
+              ref={(node) => {
+                popupRef.current = node;
+                assignRef(ref, node);
+                if (flipRafRef.current !== null) {
+                  cancelAnimationFrame(flipRafRef.current);
+                  flipRafRef.current = null;
+                }
+                if (node && groupStore) {
+                  flipRafRef.current = requestAnimationFrame(() => {
+                    flipRafRef.current = null;
+                    if (popupRef.current === node) {
+                      captureTooltipGroupFlip(node, groupStore);
+                    }
+                  });
+                }
+              }}
               data-slot="tooltip-popup"
               className={cn(
-                popupMotionClass,
-                "max-w-72 rounded-pp-sm bg-(--pp-bg-spotlight) px-2.5 py-1.5 text-pp-sm text-inverse shadow-pp-md outline-none",
+                tooltipMotionClass,
+                "max-w-72 rounded-pp-sm bg-(--pp-bg-spotlight) px-2 py-1 text-pp-body-compact text-inverse shadow-pp-md outline-none",
                 "data-instant:transition-none",
-                "motion-reduce:transition-opacity motion-reduce:data-starting-style:translate-x-0 motion-reduce:data-starting-style:translate-y-0 motion-reduce:data-starting-style:scale-100 motion-reduce:data-ending-style:translate-x-0 motion-reduce:data-ending-style:translate-y-0 motion-reduce:data-ending-style:scale-100",
                 className
               )}
             >
               {shortcutKeys.length > 0 ? (
                 <span className="inline-flex items-center gap-2">
                   <span>{content}</span>
-                  <span data-slot="tooltip-shortcut" className="inline-flex items-center gap-0.5">
-                    {shortcutKeys.map((key, index) => (
-                      <kbd
-                        key={`${key}-${index}`}
-                        className="inline-flex min-w-4 items-center justify-center rounded-pp-xs border border-solid border-current/25 bg-current/12 px-1 font-sans text-pp-body-compact leading-4 font-medium"
-                      >
-                        {key}
-                      </kbd>
-                    ))}
-                  </span>
+                  <KbdGroup
+                    keys={shortcutKeys}
+                    size="sm"
+                    variant="inverse"
+                    platform="mac"
+                    data-slot="tooltip-shortcut"
+                    aria-hidden="true"
+                    className="-my-1"
+                  />
                 </span>
               ) : (
                 content
@@ -174,6 +254,14 @@ const Tooltip = forwardRef<HTMLDivElement, TooltipProps>(
           </TooltipPrimitive.Positioner>
         </TooltipPrimitive.Portal>
       </TooltipPrimitive.Root>
+    );
+
+    if (hasAmbientProvider) return tooltip;
+
+    return (
+      <TooltipPrimitive.Provider delay={delay ?? DEFAULT_DELAY} timeout={DEFAULT_TIMEOUT}>
+        {tooltip}
+      </TooltipPrimitive.Provider>
     );
   }
 );

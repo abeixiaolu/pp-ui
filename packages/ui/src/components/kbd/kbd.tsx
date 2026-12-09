@@ -10,19 +10,20 @@ import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "../../lib/cn";
 
 const kbdVariants = cva(
-  "inline-flex items-center justify-center font-sans font-medium leading-none select-none whitespace-nowrap align-middle tabular-nums",
+  [
+    "inline-flex shrink-0 items-center justify-center rounded-pp-xs font-sans font-normal leading-none",
+    "select-none whitespace-nowrap align-middle",
+  ],
   {
     variants: {
       variant: {
-        default:
-          "rounded-pp-xs border border-solid border-edge-normal bg-container text-normal shadow-pp-xs",
-        subtle: "rounded-pp-xs border border-solid border-separate-line bg-fill-normal text-assist",
-        inverse:
-          "rounded-pp-xs border border-solid border-on-primary/20 bg-on-primary/15 text-on-primary",
+        default: "bg-fill-normal text-normal",
+        subtle: "bg-main/8 text-assist",
+        inverse: "bg-on-primary/15 text-on-primary",
       },
       size: {
-        sm: "h-5 min-w-5 px-1 text-pp-body-compact",
-        md: "h-6 min-w-6 px-1.5 text-pp-sm",
+        sm: "h-4.5 min-w-4.5 px-1 text-pp-body-compact",
+        md: "h-5.5 min-w-5.5 px-1.5 text-pp-sm",
       },
     },
     defaultVariants: {
@@ -31,6 +32,10 @@ const kbdVariants = cva(
     },
   }
 );
+
+function isWordKey(key: ReactNode): boolean {
+  return typeof key === "string" && key.length > 1 && /[a-z]/i.test(key);
+}
 
 export type KbdVariant = NonNullable<VariantProps<typeof kbdVariants>["variant"]>;
 
@@ -151,16 +156,22 @@ function detectIsMac(): boolean {
 }
 
 const Kbd = forwardRef<HTMLElement, KbdProps>(
-  ({ className, variant = "default", size = "sm", ...rest }, ref) => {
+  ({ className, variant = "default", size = "sm", children, ...rest }, ref) => {
     return (
       <kbd
         ref={ref}
         data-slot="kbd"
         data-variant={variant}
         data-size={size}
-        className={cn(kbdVariants({ variant, size }), className)}
+        className={cn(
+          kbdVariants({ variant, size }),
+          isWordKey(children) && "tracking-tight",
+          className
+        )}
         {...rest}
-      />
+      >
+        {children}
+      </kbd>
     );
   }
 );
@@ -189,7 +200,7 @@ const KbdGroup = forwardRef<HTMLSpanElement, KbdGroupProps>(
         ref={ref}
         data-slot="kbd-group"
         data-platform={resolvedPlatform}
-        className={cn("inline-flex items-center gap-1", className)}
+        className={cn("inline-flex shrink-0 items-center gap-0.5", className)}
         {...rest}
       >
         {formattedKeys.map((key, index) => (

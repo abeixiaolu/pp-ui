@@ -9,3 +9,4 @@ export {
   type TooltipSide,
   type TooltipAlign,
 } from "./tooltip";
+export { TooltipGroup, type TooltipGroupProps } from "./tooltip-group";

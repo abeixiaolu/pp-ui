@@ -16,10 +16,10 @@ import { useFluidHover, useRegisterFluidHoverItem } from "../../hooks/use-fluid-
 import { cn } from "../../lib/cn";
 import { FluidHoverHighlight } from "../fluid-hover-highlight";
 
-const tabsListVariants = cva("relative inline-flex shrink-0 items-center outline-none", {
+const tabsListVariants = cva("relative inline-flex shrink-0 items-center outline-none select-none", {
   variants: {
     variant: {
-      pill: "gap-0.5 rounded-pp-sm bg-fill-normal p-1",
+      pill: "gap-0.5",
       line: "gap-1",
     },
     orientation: {
@@ -77,7 +77,7 @@ function getIndicatorClassName(variant: TabsVariant, orientation: TabsOrientatio
   if (variant === "pill") {
     return cn(
       INDICATOR_BASE,
-      "top-0 left-0 h-(--active-tab-height) w-(--active-tab-width) translate-x-(--active-tab-left) translate-y-(--active-tab-top) rounded-pp-xs bg-container shadow-pp-xs"
+      "top-0 left-0 h-(--active-tab-height) w-(--active-tab-width) translate-x-(--active-tab-left) translate-y-(--active-tab-top) rounded-pp-xs bg-fill-normal"
     );
   }
   return cn(
@@ -252,7 +252,7 @@ const TabsList = forwardRef<HTMLDivElement, TabsListProps>(
             itemRects={hover.itemRects}
             isMeasured={hover.isMeasured}
             session={hover.session}
-            className="rounded-pp-xs bg-fill-hover"
+            className="rounded-pp-xs bg-fill-normal/40"
           />
           <TabsPrimitive.Indicator
             data-slot="tabs-indicator"

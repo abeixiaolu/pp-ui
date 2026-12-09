@@ -23,7 +23,7 @@ Pass `shortcut` as a string or array of strings to render compact `<kbd>` keycap
 
 ## Grouped Toolbar (`TooltipProvider`)
 
-Wrap adjacent buttons with `TooltipProvider` so the first tooltip opens after `300ms` while moving across sibling buttons switches instantly with zero delay:
+Wrap adjacent buttons with `TooltipGroup` so the first tooltip opens after `200ms`. Moving across sibling buttons then skips the delay and the bubble glides sideways to the next trigger:
 
 <TooltipGroupDemo />
 
@@ -34,4 +34,9 @@ Wrap adjacent buttons with `TooltipProvider` so the first tooltip opens after `3
 <AutoTypeTable
   path="../../packages/ui/src/components/tooltip/tooltip.tsx"
   name="TooltipProviderProps"
+/>
+
+<AutoTypeTable
+  path="../../packages/ui/src/components/tooltip/tooltip-group.tsx"
+  name="TooltipGroupProps"
 />
