@@ -11,7 +11,7 @@ import { cn } from "../../lib/cn";
 
 const kbdVariants = cva(
   [
-    "inline-flex shrink-0 items-center justify-center rounded-pp-xs font-sans font-normal leading-none",
+    "inline-flex shrink-0 items-center justify-center rounded-pp-xs font-mono font-normal leading-none",
     "select-none whitespace-nowrap align-middle",
   ],
   {
@@ -32,6 +32,10 @@ const kbdVariants = cva(
     },
   }
 );
+
+function isGlyphKey(key: ReactNode): boolean {
+  return typeof key === "string" && !/[a-z0-9]/i.test(key);
+}
 
 function isWordKey(key: ReactNode): boolean {
   return typeof key === "string" && key.length > 1 && /[a-z]/i.test(key);
@@ -165,6 +169,7 @@ const Kbd = forwardRef<HTMLElement, KbdProps>(
         data-size={size}
         className={cn(
           kbdVariants({ variant, size }),
+          isGlyphKey(children) && "font-sans",
           isWordKey(children) && "tracking-tight",
           className
         )}

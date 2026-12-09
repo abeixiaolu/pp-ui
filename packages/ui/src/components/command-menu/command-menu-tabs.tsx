@@ -74,10 +74,7 @@ export const CommandMenuShortcut = forwardRef<HTMLSpanElement, CommandMenuShortc
       variant="subtle"
       size="sm"
       data-slot="command-menu-shortcut"
-      className={cn(
-        "ml-auto align-middle [&_[data-slot=kbd]]:rounded-[2px] [&_[data-slot=kbd]]:font-mono",
-        className
-      )}
+      className={cn("ml-auto align-middle [&_[data-slot=kbd]]:rounded-[2px]", className)}
       {...props}
     />
   )

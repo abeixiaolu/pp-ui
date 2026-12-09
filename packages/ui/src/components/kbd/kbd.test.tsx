@@ -47,6 +47,17 @@ describe("Kbd", () => {
     expect(key.dataset.size).toBe("sm");
   });
 
+  it("uses font-sans for modifier glyphs and font-mono for letter keys", () => {
+    const { container } = render(<KbdGroup keys="⌘⇧L" platform="mac" />);
+    const kbds = Array.from(container.querySelectorAll("kbd"));
+
+    expect(kbds.map((node) => node.textContent)).toEqual(["⌘", "⇧", "L"]);
+    expect(kbds[0]?.className).toContain("font-sans");
+    expect(kbds[1]?.className).toContain("font-sans");
+    expect(kbds[2]?.className).toContain("font-mono");
+    expect(kbds[2]?.className).not.toContain("font-sans");
+  });
+
   it("formats shortcut strings and arrays across platforms", () => {
     expect(formatShortcutKeys("⌘K", "mac")).toEqual(["⌘", "K"]);
     expect(formatShortcutKeys("⌘K", "other")).toEqual(["Ctrl", "K"]);
