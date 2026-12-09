@@ -212,7 +212,8 @@
   [data-slot="select-popup"],
   [data-slot="dialog-surface"],
   [data-slot="command-menu"],
-  [data-slot="tooltip-popup"]
+  [data-slot="tooltip-popup"],
+  [data-slot="toast-surface"]
 ) {
   --pp-radius-xs: 4px;
   --pp-radius-sm: 6px;
@@ -222,5 +223,5 @@
 }
 
 [data-pp-shape="pill"] :is([data-slot="select-tag"], [data-slot="select-tag-overflow"]) {
-  border-radius: 9999px;
+  border-radius: var(--pp-radius-full);
 }

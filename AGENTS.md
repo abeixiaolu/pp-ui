@@ -25,6 +25,37 @@
 - 品牌主题预设以 `packages/ui/src/config/theme.ts` 为唯一数据源，禁止在 CSS 中手写 `[data-pp-theme="..."]`。
 - 样式变体统一收口在 `cva` 内，使用 `data-*` / `not-data-*` 表达状态，避免在 `cva` 外拆散平行样式对象。
 
+## 全局圆角体系
+
+三种 `shape`（`ConfigProvider` → `data-pp-shape`）切换语义半径，组件只写 `rounded-pp-*` / `shapeMap` role，禁止散落 `rounded-[Npx]`。
+
+| 模式 | 性格 | Token（xs→xl） | 红线 |
+| ---- | ---- | -------------- | ---- |
+| `sharp` | 硬朗工具感 | 全 `0` | 除几何圆外无圆角 |
+| `default` | 基准均衡 | `4 / 6 / 6 / 10 / 12` | 控件以 6px 为基准 |
+| `pill` | 亲和圆润 | `12 / 20 / 20 / 24 / 28` | **禁止**大容器 `full` |
+
+**三角色（Pill 要害）**
+
+- **Capsule**（单行固定高）：Button / Tag / Badge → `full`；`sharp` 时归零
+- **Control**（单行复杂控件）：Input / Select trigger → 用 `sm/md` 阶梯，**不用** `full`
+- **Surface**（多行/可滚动/可变高）：Card / Modal / Drawer / Popover / Toast → 只用 `lg/xl` 上限
+
+**永远 `full` 的几何圆**：Avatar、Switch、Badge dot、滚动条拇指——三模式不变。
+
+**Role 映射**（见 `packages/ui/src/lib/shape.ts`）：`chip`→xs、`item`→xs、`input`→sm、`container`→lg、`surface`→xl、`capsule`→full。约束：`containerRadius = inputRadius + 4`。
+
+**内外同心**
+
+```
+R_inner = nestedRadius(R_outer, padding, borderWidth)  // <2px 视为脏圆角，snap 为 0
+```
+
+- 贴边嵌套（Flush）：用公式；外层 `overflow-hidden`，可贴边子级 `rounded-[inherit]`
+- 悬浮嵌套（Floating）：用 role token，不强制同心
+- 深度 ≥2：回落 `item` / `merged`，禁止连续减法出洋葱角
+- **浮层封印**：`pill` 下 Dialog / Select popup / Command Menu / Tooltip / Toast 半径回落 `default`（`resolvePopupShape`）
+
 ## 交互与微动效规范
 
 - **动效分级与慢进快出**：统一使用 `--pp-duration-enter-*` / `--pp-duration-exit-*` 与 `--pp-ease-spring-fast` / `--pp-ease-spring-moderate` / `--pp-ease-spring-slow`（CSS `linear()` 弹簧曲线，对应 `ease-pp-spring-*`），严格遵循退场快于入场。

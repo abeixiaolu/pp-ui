@@ -2,7 +2,8 @@ import { forwardRef, type ReactNode } from "react";
 import { Button as BaseButton } from "@base-ui/react/button";
 import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "../../lib/cn";
-import { useDensity } from "../../config/config-provider";
+import { useDensity, useShape } from "../../config/config-provider";
+import { getShapeRoles } from "../../lib/shape";
 import { IconSwap } from "../icon-swap";
 import { KbdGroup, formatShortcutKeys } from "../kbd";
 
@@ -191,11 +192,13 @@ const Button = forwardRef<HTMLButtonElement, ButtonProps>(
     ref
   ) => {
     const density = useDensity();
+    const shape = useShape();
     const resolvedSize: ButtonSize = size ?? (density === "compact" ? "sm" : "md");
     const isIconOnly = resolvedSize.startsWith("icon");
     const iconSize = resolvedSize === "sm" || resolvedSize === "icon-sm" ? 12 : 16;
     const resolvedAriaKeyShortcuts =
       ariaKeyShortcuts ?? (shortcut !== undefined ? formatAriaKeyShortcuts(shortcut) : undefined);
+    const capsuleClass = shape === "pill" ? getShapeRoles(shape).capsuleClass : undefined;
 
     const expanded = (rest as { "aria-expanded"?: boolean | "true" | "false" })["aria-expanded"];
     const haspopup = (rest as { "aria-haspopup"?: unknown })["aria-haspopup"];
@@ -209,6 +212,7 @@ const Button = forwardRef<HTMLButtonElement, ButtonProps>(
         focusableWhenDisabled={loading}
         aria-busy={loading || undefined}
         aria-keyshortcuts={resolvedAriaKeyShortcuts}
+        data-slot="button"
         data-variant={variant}
         data-size={resolvedSize}
         data-active={held ? "" : undefined}
@@ -220,6 +224,7 @@ const Button = forwardRef<HTMLButtonElement, ButtonProps>(
             iconLeft: !isIconOnly && (loading || !!leadingIcon),
             iconRight: !isIconOnly && (!!trailingIcon || !!shortcut),
           }),
+          capsuleClass,
           className
         )}
         {...rest}

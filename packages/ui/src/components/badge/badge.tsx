@@ -1,10 +1,11 @@
 import { forwardRef, type HTMLAttributes, type ReactNode } from "react";
 import { cva, type VariantProps } from "class-variance-authority";
-import { useDensity, type ComponentDensity } from "../../config/config-provider";
+import { useDensity, useShape, type ComponentDensity } from "../../config/config-provider";
 import { cn } from "../../lib/cn";
+import { getShapeRoles } from "../../lib/shape";
 
 const badgeVariants = cva(
-  "inline-flex shrink-0 items-center justify-center rounded-pp-full font-medium whitespace-nowrap select-none align-middle tabular-nums",
+  "inline-flex shrink-0 items-center justify-center font-medium whitespace-nowrap select-none align-middle tabular-nums",
   {
     variants: {
       variant: {
@@ -111,6 +112,7 @@ function resolveBadgeSize(size: BadgeSize | undefined, density: ComponentDensity
 const Badge = forwardRef<HTMLSpanElement, BadgeProps>(
   ({ className, variant = "subtle", tone = "neutral", size, icon, children, ...rest }, ref) => {
     const density = useDensity();
+    const shape = useShape();
     const resolvedSize = resolveBadgeSize(size, density);
 
     return (
@@ -120,7 +122,11 @@ const Badge = forwardRef<HTMLSpanElement, BadgeProps>(
         data-variant={variant}
         data-tone={tone}
         data-size={resolvedSize}
-        className={cn(badgeVariants({ variant, tone, size: resolvedSize }), className)}
+        className={cn(
+          badgeVariants({ variant, tone, size: resolvedSize }),
+          getShapeRoles(shape).capsuleClass,
+          className
+        )}
         {...rest}
       >
         {variant === "dot" ? (
