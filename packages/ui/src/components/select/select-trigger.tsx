@@ -4,7 +4,7 @@ import type { ReactNode, Ref } from "react";
 import { Combobox } from "@base-ui/react/combobox";
 import type { Locale } from "../../config/locales";
 import { cn } from "../../lib/cn";
-import type { SelectOption, SelectSize } from "./types";
+import type { SelectOption, SelectSize, SelectVariant } from "./types";
 import { selectTagVariants, selectTriggerVariants } from "./variants";
 
 function ChevronIcon({ open }: { open: boolean }) {
@@ -71,6 +71,7 @@ export interface SelectTriggerProps {
   triggerRef: Ref<HTMLButtonElement>;
   className?: string;
   size: SelectSize;
+  variant: SelectVariant;
   open: boolean;
   multiple: boolean;
   disabled: boolean;
@@ -98,6 +99,7 @@ export function SelectTrigger({
   triggerRef,
   className,
   size,
+  variant,
   open,
   multiple,
   disabled,
@@ -137,12 +139,14 @@ export function SelectTrigger({
       ref={anchorRef}
       data-slot="select"
       data-size={size}
+      data-variant={variant}
       data-state={open ? "open" : "closed"}
       data-open={open ? "" : undefined}
+      data-popup-open={open ? "" : undefined}
       data-disabled={disabled ? "" : undefined}
       data-invalid={invalid ? "" : undefined}
       data-loading={loading ? "" : undefined}
-      className={cn(selectTriggerVariants({ size }), className)}
+      className={cn(selectTriggerVariants({ variant, size }), className)}
     >
       {leadingIcon ? (
         <span

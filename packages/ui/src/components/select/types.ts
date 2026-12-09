@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 
 export type SelectSize = "lg" | "md" | "sm";
+export type SelectVariant = "outline" | "borderless";
 export type SelectValue = string | string[] | null;
 
 export interface SelectOption {
@@ -122,6 +123,12 @@ export interface SelectProps {
    * @default "md"
    */
   size?: SelectSize;
+  /**
+   * Visual style variant of the trigger surface.
+   * @zh 选择器触发器的视觉变体；`borderless` 适用于工具栏或嵌入式行级布局。
+   * @default "outline"
+   */
+  variant?: SelectVariant;
   /**
    * Disables interaction and applies disabled styling.
    * @zh 是否禁用选择器。

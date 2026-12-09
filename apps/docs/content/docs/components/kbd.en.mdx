@@ -1,0 +1,38 @@
+---
+title: Kbd
+description: Semantic keyboard keycap and shortcut group with automatic cross-platform modifier mapping.
+---
+
+## Basic
+
+Use `Kbd` for a single `<kbd>` keycap and `KbdGroup` to split combined strings (`"⌘K"`, `"Mod+Shift+P"`) or key arrays. In `"auto"` platform mode, Mac symbols are kept during SSR and mapped to `Ctrl`/`Alt` on non-Mac clients after mount:
+
+<KbdBasicDemo />
+
+## Variants
+
+Choose from `default` (standalone keycap), `subtle` (inline toolbar/menu hint), and `inverse` (for dark surfaces such as primary buttons or tooltips):
+
+<KbdVariantsDemo />
+
+## Sizes
+
+Available in `sm` (default, 20px height) and `md` (24px height):
+
+<KbdSizesDemo />
+
+## With Button
+
+Pass `shortcut` to `Button` to render a trailing shortcut hint and automatically forward `aria-keyshortcuts`:
+
+<KbdButtonDemo />
+
+## API Reference
+
+### Kbd
+
+<AutoTypeTable path="../../packages/ui/src/components/kbd/kbd.tsx" name="KbdProps" />
+
+### KbdGroup
+
+<AutoTypeTable path="../../packages/ui/src/components/kbd/kbd.tsx" name="KbdGroupProps" />

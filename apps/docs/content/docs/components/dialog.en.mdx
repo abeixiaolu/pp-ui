@@ -1,0 +1,35 @@
+---
+title: Dialog
+description: A modal dialog overlay for forms, confirmations, and focused contextual details.
+---
+
+## Basic Usage
+
+Built on `@base-ui/react/dialog` with built-in focus trapping, `Escape` dismissal, and backdrop management. The dialog body is wrapped in `<Elevated>` so nested `Select` and `Popover` surfaces automatically elevate above it:
+
+<DialogBasicDemo />
+
+## Sizes
+
+Use the `size` prop on `DialogContent` to pick from `sm`, `md`, `lg`, and `xl` maximum widths while staying responsive inside small viewports:
+
+<DialogSizesDemo />
+
+## Controlled Mode
+
+Control visibility with `open` and `onOpenChange`. Set `showClose={false}` when actions should be confirmed explicitly via the footer buttons:
+
+<DialogControlledDemo />
+
+## API Reference
+
+### Dialog
+
+<AutoTypeTable path="../../packages/ui/src/components/dialog/dialog.tsx" name="DialogProps" />
+
+### DialogContent
+
+<AutoTypeTable
+  path="../../packages/ui/src/components/dialog/dialog.tsx"
+  name="DialogContentProps"
+/>

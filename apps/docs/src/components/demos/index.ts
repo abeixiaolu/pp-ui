@@ -7,3 +7,7 @@ export * from "./theme-demos";
 export { IconGallery } from "./icon-gallery";
 export { TokenSwatches } from "./token-swatches";
 export * from "./select-demos";
+export * from "./kbd-demos";
+export * from "./tooltip-demos";
+export * from "./tabs-demos";
+export * from "./dialog-demos";

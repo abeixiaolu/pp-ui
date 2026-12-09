@@ -1,0 +1,15 @@
+export {
+  Tabs,
+  TabsList,
+  TabsTrigger,
+  TabsPanel,
+  tabsListVariants,
+  tabsTriggerVariants,
+  type TabsProps,
+  type TabsListProps,
+  type TabsTriggerProps,
+  type TabsPanelProps,
+  type TabsVariant,
+  type TabsSize,
+  type TabsOrientation,
+} from "./tabs";

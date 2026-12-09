@@ -6,6 +6,7 @@ import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "../../lib/cn";
 import { useDensity } from "../../config/config-provider";
 import { IconSwap } from "../icon-swap";
+import { KbdGroup, formatShortcutKeys } from "../kbd";
 
 const buttonVariants = cva(
   [
@@ -43,6 +44,11 @@ const buttonVariants = cva(
         ],
         text: [
           "bg-transparent text-main not-data-active:hover:bg-fill-hover active:bg-fill-active data-active:bg-fill-active aria-busy:text-primary",
+          "disabled:not-aria-busy:text-disable",
+        ],
+        ghost: [
+          "bg-transparent text-assist not-data-active:hover:bg-fill-hover not-data-active:hover:text-main",
+          "active:bg-fill-active active:text-main data-active:bg-fill-active data-active:text-main",
           "disabled:not-aria-busy:text-disable",
         ],
         link: [
@@ -130,6 +136,22 @@ export interface ButtonProps extends Omit<BaseButton.Props, "className"> {
    * @default false
    */
   active?: boolean;
+  /**
+   * Keyboard shortcut hint rendered on the right side of non-icon buttons and forwarded to `aria-keyshortcuts`.
+   * @zh 显示在非图标按钮右侧的快捷键提示，未显式传入 `aria-keyshortcuts` 时自动透传。
+   */
+  shortcut?: string | readonly string[];
+}
+
+function formatAriaKeyShortcuts(shortcut: string | readonly string[]): string | undefined {
+  const keys = formatShortcutKeys(shortcut, "mac").map((token) => {
+    if (token === "⌘") return "Meta";
+    if (token === "⌃") return "Control";
+    if (token === "⌥") return "Alt";
+    if (token === "⇧") return "Shift";
+    return token;
+  });
+  return keys.length > 0 ? keys.join("+") : undefined;
 }
 
 function ButtonSpinner({ size }: { size: number }) {
@@ -162,6 +184,8 @@ const Button = forwardRef<HTMLButtonElement, ButtonProps>(
       leadingIcon,
       trailingIcon,
       active = false,
+      shortcut,
+      "aria-keyshortcuts": ariaKeyShortcuts,
       disabled,
       children,
       ...rest
@@ -172,6 +196,8 @@ const Button = forwardRef<HTMLButtonElement, ButtonProps>(
     const resolvedSize: ButtonSize = size ?? (density === "compact" ? "sm" : "md");
     const isIconOnly = resolvedSize.startsWith("icon");
     const iconSize = resolvedSize === "sm" || resolvedSize === "icon-sm" ? 12 : 16;
+    const resolvedAriaKeyShortcuts =
+      ariaKeyShortcuts ?? (shortcut !== undefined ? formatAriaKeyShortcuts(shortcut) : undefined);
 
     const expanded = (rest as { "aria-expanded"?: boolean | "true" | "false" })["aria-expanded"];
     const haspopup = (rest as { "aria-haspopup"?: unknown })["aria-haspopup"];
@@ -184,6 +210,7 @@ const Button = forwardRef<HTMLButtonElement, ButtonProps>(
         disabled={disabled || loading}
         focusableWhenDisabled={loading}
         aria-busy={loading || undefined}
+        aria-keyshortcuts={resolvedAriaKeyShortcuts}
         data-variant={variant}
         data-size={resolvedSize}
         data-active={held ? "" : undefined}
@@ -193,7 +220,7 @@ const Button = forwardRef<HTMLButtonElement, ButtonProps>(
             variant,
             size: resolvedSize,
             iconLeft: !isIconOnly && (loading || !!leadingIcon),
-            iconRight: !isIconOnly && !!trailingIcon,
+            iconRight: !isIconOnly && (!!trailingIcon || !!shortcut),
           }),
           className
         )}
@@ -218,6 +245,15 @@ const Button = forwardRef<HTMLButtonElement, ButtonProps>(
               <span className="inline-flex shrink-0 items-center justify-center">
                 {trailingIcon}
               </span>
+            ) : null}
+            {shortcut ? (
+              <KbdGroup
+                keys={shortcut}
+                size="sm"
+                variant={variant === "primary" || variant === "destructive" ? "inverse" : "subtle"}
+                aria-hidden="true"
+                className="shrink-0"
+              />
             ) : null}
           </>
         )}

@@ -19,6 +19,7 @@ describe("Input", () => {
     expect(input.getAttribute("placeholder")).toBe("Please enter");
     expect(root?.className).toContain("custom-class");
     expect(root?.getAttribute("data-size")).toBe("md");
+    expect(root?.getAttribute("data-variant")).toBe("outline");
   });
 
   it("inherits compact density from ConfigProvider", () => {
@@ -81,11 +82,32 @@ describe("Input", () => {
     expect(screen.queryByRole("button", { name: "清空" })).toBeNull();
   });
 
+  it("supports filled and borderless variants with data-variant", () => {
+    render(
+      <div>
+        <Input aria-label="Filled field" variant="filled" />
+        <Input aria-label="Borderless field" variant="borderless" />
+      </div>
+    );
+
+    const filledRoot = screen.getByRole("textbox", { name: "Filled field" }).parentElement
+      ?.parentElement;
+    expect(filledRoot?.getAttribute("data-variant")).toBe("filled");
+    expect(filledRoot?.className).toContain("bg-fill-normal");
+
+    const borderlessRoot = screen.getByRole("textbox", { name: "Borderless field" }).parentElement
+      ?.parentElement;
+    expect(borderlessRoot?.getAttribute("data-variant")).toBe("borderless");
+    expect(borderlessRoot?.className).toContain("bg-transparent");
+    expect(borderlessRoot?.className).toContain("border-transparent");
+  });
+
   it("has no accessibility violations", async () => {
     const { container } = render(
       <div>
         <Input aria-label="Name" placeholder="Please enter" />
-        <Input aria-label="Filled" defaultValue="Text" />
+        <Input aria-label="Filled" variant="filled" defaultValue="Text" />
+        <Input aria-label="Borderless" variant="borderless" defaultValue="Text" />
         <Input aria-label="Disabled" defaultValue="Text" disabled />
       </div>
     );

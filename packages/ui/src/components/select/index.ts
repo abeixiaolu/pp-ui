@@ -10,4 +10,5 @@ export {
   type SelectOptionRenderState,
   type SelectSize,
   type SelectValue,
+  type SelectVariant,
 } from "./select";

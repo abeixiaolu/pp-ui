@@ -60,6 +60,7 @@ const Select = forwardRef<HTMLButtonElement, SelectProps>(
       onOpenChange,
       placeholder,
       size,
+      variant = "outline",
       disabled = false,
       invalid = false,
       allowClear = true,
@@ -247,6 +248,7 @@ const Select = forwardRef<HTMLButtonElement, SelectProps>(
           triggerRef={ref}
           className={className}
           size={resolvedSize}
+          variant={variant}
           open={currentOpen}
           multiple={multiple}
           disabled={disabled}
@@ -312,4 +314,5 @@ export type {
   SelectProps,
   SelectSize,
   SelectValue,
+  SelectVariant,
 } from "./types";

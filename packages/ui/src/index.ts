@@ -6,7 +6,13 @@ export {
   type ButtonVariant,
 } from "./components/button";
 
-export { Input, inputVariants, type InputProps, type InputSize } from "./components/input";
+export {
+  Input,
+  inputVariants,
+  type InputProps,
+  type InputSize,
+  type InputVariant,
+} from "./components/input";
 
 export { Switch, switchVariants, type SwitchProps, type SwitchSize } from "./components/switch";
 
@@ -119,4 +125,67 @@ export {
   type SelectOptionRenderState,
   type SelectSize,
   type SelectValue,
+  type SelectVariant,
 } from "./components/select";
+
+export {
+  Kbd,
+  KbdGroup,
+  kbdVariants,
+  formatShortcutKeys,
+  type KbdProps,
+  type KbdGroupProps,
+  type KbdSize,
+  type KbdVariant,
+} from "./components/kbd";
+
+export {
+  Tooltip,
+  TooltipProvider,
+  TooltipRoot,
+  TooltipTrigger,
+  TooltipPopup,
+  type TooltipProps,
+  type TooltipProviderProps,
+  type TooltipSide,
+  type TooltipAlign,
+} from "./components/tooltip";
+
+export {
+  Tabs,
+  TabsList,
+  TabsTrigger,
+  TabsPanel,
+  tabsListVariants,
+  tabsTriggerVariants,
+  type TabsProps,
+  type TabsListProps,
+  type TabsTriggerProps,
+  type TabsPanelProps,
+  type TabsVariant,
+  type TabsSize,
+  type TabsOrientation,
+} from "./components/tabs";
+
+export {
+  Dialog,
+  DialogBody,
+  DialogClose,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+  dialogContentVariants,
+  type DialogBodyProps,
+  type DialogCloseProps,
+  type DialogContentProps,
+  type DialogDescriptionProps,
+  type DialogFooterProps,
+  type DialogHeaderProps,
+  type DialogProps,
+  type DialogSize,
+  type DialogTitleProps,
+  type DialogTriggerProps,
+} from "./components/dialog";

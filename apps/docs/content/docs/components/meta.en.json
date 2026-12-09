@@ -1,4 +1,15 @@
 {
   "title": "Components",
-  "pages": ["button", "input", "switch", "radio", "scroll-area", "select"]
+  "pages": [
+    "button",
+    "input",
+    "switch",
+    "radio",
+    "scroll-area",
+    "select",
+    "kbd",
+    "tooltip",
+    "tabs",
+    "dialog"
+  ]
 }

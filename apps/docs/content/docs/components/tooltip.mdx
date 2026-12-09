@@ -1,0 +1,37 @@
+---
+title: Tooltip 文字提示
+description: 悬停或聚焦在触发元素上时弹出的轻量说明气泡，支持快捷键提示与分组零延迟切换。
+---
+
+## 基础用法
+
+将任意交互元素包裹在 `Tooltip` 中，通过 `content` 传入提示文案，触发器不会额外嵌套多余 DOM：
+
+<TooltipBasicDemo />
+
+## 四个方向
+
+通过 `side` 指定首选弹出方向（`top` / `right` / `bottom` / `left`），入场位移方向会自动跟随 `data-side` 自适应：
+
+<TooltipSidesDemo />
+
+## 带快捷键提示
+
+传入 `shortcut`（字符串或字符串数组）可在文案右侧以紧凑 `<kbd>` 键帽形式展示快捷键：
+
+<TooltipShortcutDemo />
+
+## 连续按钮组（TooltipProvider）
+
+使用 `TooltipProvider` 包裹一组工具栏按钮后，首个按钮悬停等待 `300ms` 弹出，随后在相邻按钮间滑行切换会跳过延迟即时展示：
+
+<TooltipGroupDemo />
+
+## API 参考
+
+<AutoTypeTable path="../../packages/ui/src/components/tooltip/tooltip.tsx" name="TooltipProps" />
+
+<AutoTypeTable
+  path="../../packages/ui/src/components/tooltip/tooltip.tsx"
+  name="TooltipProviderProps"
+/>

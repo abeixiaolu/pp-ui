@@ -1,0 +1,46 @@
+---
+title: Tabs 标签页
+description: 在同一视图内分组切换相关内容面板，支持胶囊与下划线两种指示器样式。
+---
+
+## 变体
+
+提供 `pill`（默认胶囊块）与 `line`（底部指示条）两种变体。非选中标签间支持流畅的悬停高亮滑行，选中项加粗切换时无横向抖动：
+
+<TabsVariantsDemo />
+
+## 尺寸
+
+支持 `lg`、`md`（默认）与 `sm` 三档尺寸：
+
+<TabsSizesDemo />
+
+## 纵向排列
+
+设置 `orientation="vertical"` 可切换为左侧导航式纵向标签页，支持上下方向键导航：
+
+<TabsOrientationDemo />
+
+## 响应全局紧凑密度
+
+未显式指定 `size` 时，会自动响应外层 `ConfigProvider` 的 `density` 设置：
+
+<TabsDensityDemo />
+
+## API 参考
+
+### Tabs
+
+<AutoTypeTable path="../../packages/ui/src/components/tabs/tabs.tsx" name="TabsProps" />
+
+### TabsList
+
+<AutoTypeTable path="../../packages/ui/src/components/tabs/tabs.tsx" name="TabsListProps" />
+
+### TabsTrigger
+
+<AutoTypeTable path="../../packages/ui/src/components/tabs/tabs.tsx" name="TabsTriggerProps" />
+
+### TabsPanel
+
+<AutoTypeTable path="../../packages/ui/src/components/tabs/tabs.tsx" name="TabsPanelProps" />

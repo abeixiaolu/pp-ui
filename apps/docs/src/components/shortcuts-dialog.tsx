@@ -1,51 +1,33 @@
-import { useEffect } from "react";
-import { ScrollArea } from "@palmpay/ui";
-import { Keyboard, X } from "lucide-react";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  Kbd,
+  KbdGroup,
+  ScrollArea,
+} from "@palmpay/ui";
+import { Keyboard } from "lucide-react";
 import { useDocsSettings } from "@/lib/docs-settings";
 import type { DocLocale } from "@/lib/docs-source";
-import { formatModKey, useIsMac } from "@/lib/platform";
-import { useAnimatedPresence } from "@/lib/use-animated-presence";
 
 interface ShortcutGroup {
   title: string;
   items: Array<{ keys: string[]; desc: string }>;
 }
 
-function ShortcutsDialogContent({
-  locale,
-  stateClass,
-  onClose,
-}: {
-  locale: DocLocale;
-  stateClass: string;
-  onClose: () => void;
-}) {
-  const isMac = useIsMac();
+export function ShortcutsDialog({ locale }: { locale: DocLocale }) {
+  const { shortcutsOpen, setShortcutsOpen } = useDocsSettings();
   const isZh = locale === "zh";
-
-  useEffect(() => {
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") {
-        e.preventDefault();
-        onClose();
-      }
-    };
-    window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
-  }, [onClose]);
-
-  const modK = formatModKey(isMac, "K");
-  const modZ = formatModKey(isMac, "Z");
-  const altKey = isMac ? "⌥" : "Alt";
 
   const groups: ShortcutGroup[] = isZh
     ? [
         {
           title: "指令与导航",
           items: [
-            { keys: [modK, "/"], desc: "打开搜索与指令面板" },
+            { keys: ["Mod+K", "/"], desc: "打开搜索与指令面板" },
             { keys: [">"], desc: "在指令面板中仅筛选可执行指令" },
-            { keys: [`${altKey}←`, `${altKey}→`], desc: "上一篇 / 下一篇文档" },
+            { keys: ["Alt+←", "Alt+→"], desc: "上一篇 / 下一篇文档" },
             { keys: ["?"], desc: "打开 / 关闭此快捷键说明" },
           ],
         },
@@ -63,7 +45,7 @@ function ShortcutsDialogContent({
           items: [
             { keys: ["["], desc: "收起 / 展开左侧导航栏" },
             { keys: ["]"], desc: "收起 / 展开右侧设置与目录" },
-            { keys: [modZ], desc: "当撤销提示出现时，一键恢复之前的状态" },
+            { keys: ["Mod+Z"], desc: "当撤销提示出现时，一键恢复之前的状态" },
           ],
         },
       ]
@@ -71,9 +53,9 @@ function ShortcutsDialogContent({
         {
           title: "Commands & Navigation",
           items: [
-            { keys: [modK, "/"], desc: "Open Command Palette & search" },
+            { keys: ["Mod+K", "/"], desc: "Open Command Palette & search" },
             { keys: [">"], desc: "Filter executable commands inside palette" },
-            { keys: [`${altKey}←`, `${altKey}→`], desc: "Previous / Next documentation page" },
+            { keys: ["Alt+←", "Alt+→"], desc: "Previous / Next documentation page" },
             { keys: ["?"], desc: "Toggle this keyboard shortcuts sheet" },
           ],
         },
@@ -91,62 +73,39 @@ function ShortcutsDialogContent({
           items: [
             { keys: ["["], desc: "Toggle left navigation sidebar" },
             { keys: ["]"], desc: "Toggle right settings & outline panel" },
-            { keys: [modZ], desc: "Undo last reset or layout change while toast is active" },
+            { keys: ["Mod+Z"], desc: "Undo last reset or layout change while toast is active" },
           ],
         },
       ];
 
   return (
-    <dialog
-      open
-      aria-modal="true"
-      aria-label={isZh ? "键盘快捷键" : "Keyboard shortcuts"}
-      className="fixed inset-0 z-50 m-0 flex h-dvh w-full max-w-none items-center justify-center border-0 bg-transparent px-4 p-0"
-    >
-      <div
-        aria-hidden="true"
-        onClick={onClose}
-        className={`ff-backdrop fixed inset-0 bg-black/45 backdrop-blur-[3px] ${stateClass}`}
-      />
-      <div
-        className={`t-modal relative z-10 w-full max-w-[480px] overflow-hidden rounded-[min(var(--ff-radius),16px)] border border-[var(--ff-hairline-strong)] bg-[var(--ff-surface-2)] shadow-[var(--ff-shadow-popover)] ${stateClass}`}
-      >
-        <div className="flex h-11 items-center justify-between border-b border-[var(--ff-hairline)] px-4">
-          <div className="flex items-center gap-2 text-[13px] font-medium text-[var(--ff-fg)]">
-            <Keyboard className="size-4 text-[var(--ff-subtle)]" />
+    <Dialog open={shortcutsOpen} onOpenChange={setShortcutsOpen}>
+      <DialogContent size="md" className="p-0 overflow-hidden">
+        <DialogHeader className="border-b border-(--ff-hairline) px-4 py-4 pr-12">
+          <DialogTitle className="flex items-center gap-2 text-pp-md font-medium">
+            <Keyboard className="size-4 text-(--ff-subtle)" />
             <span>{isZh ? "键盘快捷键" : "Keyboard shortcuts"}</span>
-          </div>
-          <button
-            type="button"
-            onClick={onClose}
-            aria-label="Close"
-            className="ff-btn ff-btn-ghost size-6 p-0"
-          >
-            <span aria-hidden="true" className="ff-btn-bg" />
-            <X className="size-3.5" />
-          </button>
-        </div>
+          </DialogTitle>
+        </DialogHeader>
 
         <ScrollArea
           className="max-h-[70vh]"
-          viewportClassName="scroll-fade !h-auto max-h-[70vh] p-4"
+          viewportClassName="scroll-fade h-auto! max-h-[70vh] p-4"
         >
           <div className="space-y-5">
             {groups.map((group) => (
               <section key={group.title} className="space-y-2">
-                <h3 className="text-[11px] font-medium text-[var(--ff-subtle)]">{group.title}</h3>
-                <ul className="divide-y divide-[var(--ff-hairline)] rounded-[min(var(--ff-radius),10px)] border border-[var(--ff-hairline)] bg-[var(--ff-surface-1)]">
+                <h3 className="text-[11px] font-medium text-(--ff-subtle)">{group.title}</h3>
+                <ul className="divide-y divide-(--ff-hairline) rounded-[min(var(--ff-radius),10px)] border border-(--ff-hairline) bg-(--ff-surface-1)">
                   {group.items.map((item) => (
                     <li
                       key={item.desc}
                       className="flex items-center justify-between gap-3 px-3 py-2 text-[12.5px]"
                     >
-                      <span className="text-[var(--ff-muted)]">{item.desc}</span>
-                      <span className="flex shrink-0 items-center gap-1">
+                      <span className="text-(--ff-muted)">{item.desc}</span>
+                      <span className="flex shrink-0 items-center gap-2">
                         {item.keys.map((k, idx) => (
-                          <kbd key={`${k}-${idx}`} className="ff-kbd">
-                            {k}
-                          </kbd>
+                          <KbdGroup key={`${k}-${idx}`} keys={k} size="sm" />
                         ))}
                       </span>
                     </li>
@@ -157,27 +116,13 @@ function ShortcutsDialogContent({
           </div>
         </ScrollArea>
 
-        <div className="flex items-center justify-between border-t border-[var(--ff-hairline)] bg-[var(--ff-surface-1)] px-4 py-2 text-[11px] text-[var(--ff-subtle)]">
+        <div className="flex items-center justify-between border-t border-(--ff-hairline) bg-(--ff-surface-1) px-4 py-2 text-[11px] text-(--ff-subtle)">
           <span>
             {isZh ? "单键快捷键在输入框聚焦时自动暂停" : "Single-key shortcuts pause while typing"}
           </span>
-          <kbd className="ff-kbd">ESC</kbd>
+          <Kbd size="sm">ESC</Kbd>
         </div>
-      </div>
-    </dialog>
-  );
-}
-
-export function ShortcutsDialog({ locale }: { locale: DocLocale }) {
-  const { shortcutsOpen, setShortcutsOpen } = useDocsSettings();
-  const { mounted, stateClass } = useAnimatedPresence(shortcutsOpen, 150);
-
-  if (!mounted) return null;
-  return (
-    <ShortcutsDialogContent
-      locale={locale}
-      stateClass={stateClass}
-      onClose={() => setShortcutsOpen(false)}
-    />
+      </DialogContent>
+    </Dialog>
   );
 }

@@ -71,6 +71,46 @@ describe("Button", () => {
     expect(btn.hasAttribute("data-active")).toBe(true);
   });
 
+  it("supports ghost variant", () => {
+    render(<Button variant="ghost">More</Button>);
+
+    const btn = screen.getByRole("button", { name: "More" });
+    expect(btn.dataset.variant).toBe("ghost");
+    expect(btn.className).toContain("bg-transparent");
+  });
+
+  it("renders shortcut keycaps on non-icon buttons and forwards aria-keyshortcuts", () => {
+    const { rerender } = render(
+      <Button variant="primary" shortcut="⌘K">
+        Search
+      </Button>
+    );
+
+    const primaryBtn = screen.getByRole("button", { name: "Search" });
+    expect(primaryBtn.getAttribute("aria-keyshortcuts")).toBe("Meta+K");
+    const primaryKbds = primaryBtn.querySelectorAll("kbd");
+    expect(primaryKbds).toHaveLength(2);
+    expect(primaryKbds[0]?.dataset.variant).toBe("inverse");
+
+    rerender(
+      <Button variant="ghost" shortcut={["Mod", "S"]} aria-keyshortcuts="Control+S">
+        Save
+      </Button>
+    );
+    const ghostBtn = screen.getByRole("button", { name: "Save" });
+    expect(ghostBtn.getAttribute("aria-keyshortcuts")).toBe("Control+S");
+    expect(ghostBtn.querySelector("kbd")?.dataset.variant).toBe("subtle");
+
+    rerender(
+      <Button size="icon-md" aria-label="Command palette" shortcut="⌘K">
+        <svg viewBox="0 0 16 16" aria-hidden="true" />
+      </Button>
+    );
+    const iconBtn = screen.getByRole("button", { name: "Command palette" });
+    expect(iconBtn.getAttribute("aria-keyshortcuts")).toBe("Meta+K");
+    expect(iconBtn.querySelector("kbd")).toBeNull();
+  });
+
   describe("accessibility (axe)", () => {
     const variants: ButtonVariant[] = [
       "primary",
@@ -78,6 +118,7 @@ describe("Button", () => {
       "dashed",
       "filled",
       "text",
+      "ghost",
       "link",
       "destructive",
     ];

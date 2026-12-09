@@ -1,6 +1,17 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useLocation, useNavigate } from "@tanstack/react-router";
-import { ScrollArea, THEME_PRESETS, THEME_PRESET_ORDER, resolveThemeCss } from "@palmpay/ui";
+import {
+  Button,
+  Dialog,
+  DialogContent,
+  Input,
+  Kbd,
+  KbdGroup,
+  ScrollArea,
+  THEME_PRESETS,
+  THEME_PRESET_ORDER,
+  resolveThemeCss,
+} from "@palmpay/ui";
 import {
   Clock,
   Code2,
@@ -35,7 +46,6 @@ import {
 } from "@/lib/install-prompt";
 import { getRecentDocs } from "@/lib/platform";
 import { useDocTheme } from "@/lib/theme-store";
-import { useAnimatedPresence } from "@/lib/use-animated-presence";
 
 interface PaletteItem {
   id: string;
@@ -110,7 +120,7 @@ function HighlightMatch({ text, query }: { text: string; query: string }) {
   return (
     <>
       {text.slice(0, idx)}
-      <mark className="rounded-[2px] bg-primary/15 px-0.5 text-[var(--ff-fg)]">
+      <mark className="rounded-[2px] bg-primary/15 px-0.5 text-(--ff-fg)">
         {text.slice(idx, idx + q.length)}
       </mark>
       {text.slice(idx + q.length)}
@@ -118,15 +128,7 @@ function HighlightMatch({ text, query }: { text: string; query: string }) {
   );
 }
 
-function CommandPaletteContent({
-  locale,
-  stateClass,
-  onClose,
-}: {
-  locale: DocLocale;
-  stateClass: string;
-  onClose: () => void;
-}) {
+function CommandPaletteContent({ locale, onClose }: { locale: DocLocale; onClose: () => void }) {
   const navigate = useNavigate();
   const location = useLocation();
   const pathname = location.pathname;
@@ -157,7 +159,6 @@ function CommandPaletteContent({
   const isCommandOnly = query.trimStart().startsWith(">");
   const normalizedQuery = (isCommandOnly ? query.trimStart().slice(1) : query).trim().toLowerCase();
 
-  // Derive current page context (component name + page TOC)
   const currentDocSlug = useMemo(() => {
     const match = pathname.match(/^\/(?:zh|en)\/docs(?:\/(.*))?$/);
     if (!match) return null;
@@ -201,7 +202,6 @@ function CommandPaletteContent({
     [navigate, onClose]
   );
 
-  // Build intent-driven commands
   const allCommands = useMemo<PaletteItem[]>(() => {
     const commands: PaletteItem[] = [
       {
@@ -232,7 +232,7 @@ function CommandPaletteContent({
         title: isZh ? "复制当前 <ConfigProvider> 代码" : "Copy <ConfigProvider> snippet",
         subtitle: isZh ? "将当前实时预览的主题色导出为 JSX" : "Export current live accent as JSX",
         keywords: "configprovider jsx code export theme 配置 代码 复制",
-        icon: <Code2 className="size-3.5 text-[var(--ff-subtle)]" />,
+        icon: <Code2 className="size-3.5 text-(--ff-subtle)" />,
         onSelect: () => {
           void runCopy(buildConfigProviderSnippet(settings, themeState), t.copiedConfig);
         },
@@ -244,7 +244,7 @@ function CommandPaletteContent({
         keywords: "theme light mode bright 浅色 亮色 主题",
         shortcut: "T",
         active: settings.appearance === "light",
-        icon: <Sun className="size-3.5 text-[var(--ff-subtle)]" />,
+        icon: <Sun className="size-3.5 text-(--ff-subtle)" />,
         onSelect: () => {
           onClose();
           setAppearance("light", true);
@@ -257,7 +257,7 @@ function CommandPaletteContent({
         keywords: "theme dark mode night 深色 暗黑 主题",
         shortcut: "T",
         active: settings.appearance === "dark",
-        icon: <Moon className="size-3.5 text-[var(--ff-subtle)]" />,
+        icon: <Moon className="size-3.5 text-(--ff-subtle)" />,
         onSelect: () => {
           onClose();
           setAppearance("dark", true);
@@ -270,7 +270,7 @@ function CommandPaletteContent({
         keywords: "theme system auto os 跟随系统 主题",
         shortcut: "T",
         active: settings.appearance === "system",
-        icon: <Monitor className="size-3.5 text-[var(--ff-subtle)]" />,
+        icon: <Monitor className="size-3.5 text-(--ff-subtle)" />,
         onSelect: () => {
           onClose();
           setAppearance("system", true);
@@ -282,7 +282,7 @@ function CommandPaletteContent({
         title: isZh ? "Switch to English (切换英文)" : "切换到中文 (Chinese)",
         keywords: "language locale zh en chinese english 语言 切换 中英",
         shortcut: "L",
-        icon: <Languages className="size-3.5 text-[var(--ff-subtle)]" />,
+        icon: <Languages className="size-3.5 text-(--ff-subtle)" />,
         onSelect: () => {
           onClose();
           const nextLang: DocLocale = isZh ? "en" : "zh";
@@ -303,9 +303,9 @@ function CommandPaletteContent({
         subtitle: isZh ? "一键收起或恢复左右侧边栏" : "Collapse or restore both side rails at once",
         keywords: "focus zen reading fullscreen sidebar 专注 阅读 全屏 收起",
         icon: isFocusMode ? (
-          <Minimize2 className="size-3.5 text-[var(--ff-subtle)]" />
+          <Minimize2 className="size-3.5 text-(--ff-subtle)" />
         ) : (
-          <Maximize2 className="size-3.5 text-[var(--ff-subtle)]" />
+          <Maximize2 className="size-3.5 text-(--ff-subtle)" />
         ),
         onSelect: () => {
           onClose();
@@ -324,7 +324,7 @@ function CommandPaletteContent({
             : "Expand left sidebar",
         keywords: "sidebar left nav collapse expand 左侧 导航 收起 展开",
         shortcut: "[",
-        icon: <PanelLeft className="size-3.5 text-[var(--ff-subtle)]" />,
+        icon: <PanelLeft className="size-3.5 text-(--ff-subtle)" />,
         onSelect: () => {
           onClose();
           toggleLeftRail(true);
@@ -342,7 +342,7 @@ function CommandPaletteContent({
             : "Expand right settings panel",
         keywords: "panel right settings toc collapse expand 右侧 设置 目录 收起 展开",
         shortcut: "]",
-        icon: <PanelRight className="size-3.5 text-[var(--ff-subtle)]" />,
+        icon: <PanelRight className="size-3.5 text-(--ff-subtle)" />,
         onSelect: () => {
           onClose();
           toggleRightRail(true);
@@ -353,7 +353,7 @@ function CommandPaletteContent({
         group: "commands",
         title: isZh ? "复制当前页面链接" : "Copy current page link",
         keywords: "copy link url share 复制 链接 分享",
-        icon: <Link2 className="size-3.5 text-[var(--ff-subtle)]" />,
+        icon: <Link2 className="size-3.5 text-(--ff-subtle)" />,
         onSelect: () => {
           if (typeof window !== "undefined") {
             void runCopy(window.location.href, t.copiedUrl);
@@ -368,7 +368,7 @@ function CommandPaletteContent({
           ? "面向 AI 编程助手的结构化文档清单"
           : "Machine-readable docs index for AI agents",
         keywords: "llms txt ai agent markdown 索引",
-        icon: <Globe className="size-3.5 text-[var(--ff-subtle)]" />,
+        icon: <Globe className="size-3.5 text-(--ff-subtle)" />,
         onSelect: () => {
           onClose();
           window.open("/llms.txt", "_blank", "noopener,noreferrer");
@@ -380,7 +380,7 @@ function CommandPaletteContent({
         title: isZh ? "查看全部快捷键" : "View keyboard shortcuts",
         keywords: "keyboard shortcuts help cheat sheet 快捷键 帮助",
         shortcut: "?",
-        icon: <Keyboard className="size-3.5 text-[var(--ff-subtle)]" />,
+        icon: <Keyboard className="size-3.5 text-(--ff-subtle)" />,
         onSelect: () => {
           onClose();
           setShortcutsOpen(true);
@@ -395,7 +395,7 @@ function CommandPaletteContent({
         title: isZh ? "重置全部自定义设置" : "Reset all settings to defaults",
         subtitle: isZh ? "支持撤销恢复" : "Instant with Undo",
         keywords: "reset default restore clear 重置 默认 恢复",
-        icon: <RotateCcw className="size-3.5 text-[var(--ff-subtle)]" />,
+        icon: <RotateCcw className="size-3.5 text-(--ff-subtle)" />,
         onSelect: () => {
           onClose();
           resetAll();
@@ -403,7 +403,6 @@ function CommandPaletteContent({
       });
     }
 
-    // Accent presets as instant commands
     for (const preset of THEME_PRESET_ORDER) {
       const cfg = THEME_PRESETS[preset];
       commands.push({
@@ -428,7 +427,6 @@ function CommandPaletteContent({
       });
     }
 
-    // Shape & surface style commands
     const shapeOptions = [
       { value: "sharp" as const, zh: "圆角：直角", en: "Radius: Sharp" },
       { value: "default" as const, zh: "圆角：标准", en: "Radius: Default" },
@@ -442,7 +440,7 @@ function CommandPaletteContent({
         title: isZh ? opt.zh : opt.en,
         keywords: `radius shape ${opt.value} 圆角 形状`,
         active: settings.shape === opt.value,
-        icon: <Command className="size-3.5 text-[var(--ff-subtle)]" />,
+        icon: <Command className="size-3.5 text-(--ff-subtle)" />,
         onSelect: () => {
           onClose();
           setShape(opt.value, true);
@@ -478,12 +476,10 @@ function CommandPaletteContent({
     toggleRightRail,
   ]);
 
-  // Build final visible items (context-aware when empty, scored when searching)
   const items = useMemo<PaletteItem[]>(() => {
     if (!normalizedQuery && !isCommandOnly) {
       const result: PaletteItem[] = [];
 
-      // 1. Context-aware items based on current route
       if (currentComponentName) {
         result.push({
           id: "ctx-copy-import",
@@ -509,13 +505,12 @@ function CommandPaletteContent({
               ? `跳转至本页章节 · ${currentDocPage.frontmatter.title}`
               : `Jump to section · ${currentDocPage.frontmatter.title}`,
             badge: "§",
-            icon: <Hash className="size-3.5 text-[var(--ff-subtle)]" />,
+            icon: <Hash className="size-3.5 text-(--ff-subtle)" />,
             onSelect: () => goToUrl(`${currentDocPage.url}#${heading.id}`),
           });
         }
       }
 
-      // 2. Recently visited pages (excluding current page)
       const recent = getRecentDocs(locale)
         .filter((entry) => entry.url !== pathname)
         .slice(0, 3);
@@ -526,12 +521,11 @@ function CommandPaletteContent({
           title: entry.title,
           subtitle: entry.url,
           badge: "↵",
-          icon: <Clock className="size-3.5 text-[var(--ff-subtle)]" />,
+          icon: <Clock className="size-3.5 text-(--ff-subtle)" />,
           onSelect: () => goToUrl(entry.url),
         });
       }
 
-      // 3. Top high-intent commands
       const featuredCommandIds = new Set([
         "cmd-copy-prompt",
         "cmd-copy-config",
@@ -545,7 +539,6 @@ function CommandPaletteContent({
         }
       }
 
-      // 4. All documentation pages
       const recentUrls = new Set(recent.map((r) => r.url));
       for (const page of getOrderedPages(locale)) {
         if (recentUrls.has(page.url)) continue;
@@ -556,7 +549,7 @@ function CommandPaletteContent({
           subtitle: page.frontmatter.description,
           badge: page.url === pathname ? (isZh ? "当前" : "Current") : "↵",
           active: page.url === pathname,
-          icon: <FileText className="size-3.5 text-[var(--ff-subtle)]" />,
+          icon: <FileText className="size-3.5 text-(--ff-subtle)" />,
           onSelect: () => goToUrl(page.url),
         });
       }
@@ -564,7 +557,6 @@ function CommandPaletteContent({
       return result;
     }
 
-    // Command-only mode (`>` prefix)
     if (isCommandOnly) {
       if (!normalizedQuery) return allCommands;
       return allCommands.filter((cmd) => {
@@ -573,7 +565,6 @@ function CommandPaletteContent({
       });
     }
 
-    // Unified query search: Docs + Sections + Matching Commands
     const docHits = searchDocs(normalizedQuery, locale);
     const pageItems: PaletteItem[] = [];
     const sectionItems: PaletteItem[] = [];
@@ -586,9 +577,9 @@ function CommandPaletteContent({
         subtitle: hit.description,
         badge: hit.section ? "§" : "↵",
         icon: hit.section ? (
-          <Hash className="size-3.5 text-[var(--ff-subtle)]" />
+          <Hash className="size-3.5 text-(--ff-subtle)" />
         ) : (
-          <FileText className="size-3.5 text-[var(--ff-subtle)]" />
+          <FileText className="size-3.5 text-(--ff-subtle)" />
         ),
         onSelect: () => goToUrl(hit.url),
       };
@@ -622,7 +613,6 @@ function CommandPaletteContent({
     t.copiedImport,
   ]);
 
-  // Group consecutive items by group for clean headers while preserving flat index
   const groupedSections = useMemo(() => {
     const groups: Array<{
       group: PaletteItem["group"];
@@ -644,34 +634,18 @@ function CommandPaletteContent({
     return groups;
   }, [items, locale]);
 
-  // Clamp activeIndex when list shrinks
   const clampedActiveIndex = items.length > 0 ? Math.min(activeIndex, items.length - 1) : 0;
 
-  // Focus input on mount & restore focus on unmount
   useEffect(() => {
-    const previousFocus = document.activeElement as HTMLElement | null;
     const raf = window.requestAnimationFrame(() => {
       inputRef.current?.focus();
     });
 
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") {
-        e.preventDefault();
-        onClose();
-      }
-    };
-    window.addEventListener("keydown", onKeyDown);
-
     return () => {
       window.cancelAnimationFrame(raf);
-      window.removeEventListener("keydown", onKeyDown);
-      if (previousFocus && typeof previousFocus.focus === "function") {
-        previousFocus.focus();
-      }
     };
-  }, [onClose]);
+  }, []);
 
-  // Keep keyboard-selected item smoothly visible inside scroll viewport
   useEffect(() => {
     const activeBtn = itemRefs.current[clampedActiveIndex];
     activeBtn?.scrollIntoView({ block: "nearest" });
@@ -697,230 +671,217 @@ function CommandPaletteContent({
   };
 
   return (
-    <dialog
-      open
-      aria-modal="true"
-      aria-label={t.dialogLabel}
-      className="fixed inset-0 z-50 m-0 flex h-dvh w-full max-w-none items-start justify-center border-0 bg-transparent px-4 pt-[12vh] p-0"
-    >
-      <div
-        aria-hidden="true"
-        onClick={onClose}
-        className={`ff-backdrop fixed inset-0 bg-black/45 backdrop-blur-[3px] ${stateClass}`}
-      />
-      <div
-        className={`t-modal relative z-10 w-full max-w-[560px] overflow-hidden rounded-[min(var(--ff-radius),16px)] border border-[var(--ff-hairline-strong)] bg-[var(--ff-surface-2)] shadow-[var(--ff-shadow-popover)] ${stateClass}`}
-      >
-        {/* Search / Command Input Row */}
-        <div className="flex h-11 items-center gap-2.5 border-b border-[var(--ff-hairline)] px-3.5">
-          {isCommandOnly ? (
-            <Terminal className="size-4 shrink-0 text-primary" />
-          ) : (
-            <Search className="size-4 shrink-0 text-[var(--ff-subtle)]" />
-          )}
-          <input
-            ref={inputRef}
-            type="text"
-            aria-label={t.dialogLabel}
-            value={query}
-            onKeyDown={handleInputKeyDown}
-            onChange={(e) => {
-              setQuery(e.target.value);
+    <>
+      <div className="flex h-11 items-center gap-2 border-b border-(--ff-hairline) px-3.5">
+        <Input
+          ref={inputRef}
+          type="text"
+          variant="borderless"
+          size="md"
+          allowClear={false}
+          aria-label={t.dialogLabel}
+          value={query}
+          onKeyDown={handleInputKeyDown}
+          onValueChange={(next) => {
+            setQuery(next);
+            setActiveIndex(0);
+          }}
+          placeholder={t.placeholder}
+          leadingIcon={
+            isCommandOnly ? (
+              <Terminal className="size-4 text-primary" />
+            ) : (
+              <Search className="size-4 text-(--ff-subtle)" />
+            )
+          }
+          className="h-full flex-1 rounded-none px-0 text-[13px] hover:bg-transparent"
+        />
+        {isCommandOnly && (
+          <span className="shrink-0 rounded-[4px] bg-primary/12 px-1.5 py-0.5 font-mono text-[10px] text-primary">
+            {t.commandModeHint}
+          </span>
+        )}
+        {query && (
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={() => {
+              setQuery("");
               setActiveIndex(0);
+              inputRef.current?.focus();
             }}
-            placeholder={t.placeholder}
-            className="h-full min-w-0 flex-1 bg-transparent text-[13px] text-[var(--ff-fg)] placeholder:text-[var(--ff-subtle)] outline-none"
-          />
-          {isCommandOnly && (
-            <span className="shrink-0 rounded-[4px] bg-primary/12 px-1.5 py-0.5 font-mono text-[10px] text-primary">
-              {t.commandModeHint}
-            </span>
-          )}
-          {query && (
-            <button
-              type="button"
-              onClick={() => {
-                setQuery("");
-                setActiveIndex(0);
-                inputRef.current?.focus();
-              }}
-              aria-label={t.clearQuery}
-              className="ff-btn ff-btn-ghost h-6 px-1.5 text-[11px]"
-            >
-              <span aria-hidden="true" className="ff-btn-bg" />
-              <span>{t.clearQuery}</span>
-            </button>
-          )}
-          <button
-            type="button"
-            onClick={onClose}
-            aria-label="Close"
-            className="ff-btn ff-btn-ghost size-6 p-0"
+            aria-label={t.clearQuery}
+            className="px-1.5 text-[11px]"
           >
-            <span aria-hidden="true" className="ff-btn-bg" />
-            <X className="size-3.5" />
-          </button>
-        </div>
+            {t.clearQuery}
+          </Button>
+        )}
+        <Button variant="ghost" size="icon-sm" onClick={onClose} aria-label="Close">
+          <X className="size-3.5" />
+        </Button>
+      </div>
 
-        {/* Result List or Polished Empty State */}
-        <ScrollArea
-          className="max-h-[380px]"
-          viewportClassName="scroll-fade !h-auto max-h-[380px] p-1.5"
-        >
-          {items.length === 0 ? (
-            <div className="flex flex-col items-center px-4 py-8 text-center">
-              <div className="text-[13px] font-medium text-[var(--ff-fg)]">
-                {t.emptyTitle.replace("{q}", query.trim())}
-              </div>
-              <p className="mt-1 text-[12px] text-[var(--ff-subtle)]">{t.emptyHint}</p>
-              <div className="mt-4 flex flex-wrap items-center justify-center gap-1.5">
-                <button
-                  type="button"
-                  onClick={() => {
-                    setQuery("");
-                    setActiveIndex(0);
-                    inputRef.current?.focus();
-                  }}
-                  className="ff-btn ff-btn-tint h-7 px-2.5 text-[11.5px]"
-                >
-                  <span aria-hidden="true" className="ff-btn-bg" />
-                  <span>{t.clearQuery}</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setQuery("> ");
-                    setActiveIndex(0);
-                    inputRef.current?.focus();
-                  }}
-                  className="ff-btn ff-btn-ghost h-7 px-2.5 text-[11.5px]"
-                >
-                  <span aria-hidden="true" className="ff-btn-bg" />
-                  <Terminal className="size-3" />
-                  <span>{isZh ? "浏览所有指令" : "Browse commands"}</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => goToUrl(`/${locale}/docs/components/button`)}
-                  className="ff-btn ff-btn-ghost h-7 px-2.5 text-[11.5px]"
-                >
-                  <span aria-hidden="true" className="ff-btn-bg" />
-                  <span>Button</span>
-                </button>
-              </div>
+      <ScrollArea
+        className="max-h-[380px]"
+        viewportClassName="scroll-fade h-auto! max-h-[380px] p-1.5"
+      >
+        {items.length === 0 ? (
+          <div className="flex flex-col items-center px-4 py-8 text-center">
+            <div className="text-[13px] font-medium text-(--ff-fg)">
+              {t.emptyTitle.replace("{q}", query.trim())}
             </div>
-          ) : (
-            <div className="flex flex-col gap-2 py-0.5">
-              {groupedSections.map((section) => (
-                <div key={section.group} className="flex flex-col gap-0.5">
-                  <div className="flex items-center justify-between px-2.5 pt-1 pb-0.5 text-[10.5px] font-medium text-[var(--ff-subtle)] select-none">
-                    <span>{section.label}</span>
-                    <span className="pp-tabular-nums font-mono text-[10px]">
-                      {section.entries.length}
-                    </span>
-                  </div>
-                  <ul className="flex flex-col gap-0.5">
-                    {section.entries.map(({ item, flatIndex }) => {
-                      const isActive = flatIndex === clampedActiveIndex;
-                      return (
-                        <li key={item.id}>
-                          <button
-                            id={`ff-cmd-${item.id}`}
-                            ref={(el) => {
-                              itemRefs.current[flatIndex] = el;
-                            }}
-                            type="button"
-                            aria-current={isActive ? "true" : undefined}
-                            onMouseEnter={() => setActiveIndex(flatIndex)}
-                            onClick={item.onSelect}
-                            className={`relative flex w-full cursor-pointer items-center justify-between gap-3 rounded-[min(var(--ff-radius),8px)] px-2.5 py-2 text-left transition-colors duration-75 ${
-                              isActive
-                                ? "bg-[var(--ff-active)] text-[var(--ff-fg)]"
-                                : "text-[var(--ff-muted)]"
-                            }`}
-                          >
-                            {isActive && (
-                              <span
-                                aria-hidden="true"
-                                className="absolute top-2 bottom-2 left-0 w-[2.5px] rounded-full bg-primary"
-                              />
-                            )}
-                            <div className="flex min-w-0 items-center gap-2.5">
-                              <span className="flex size-4 shrink-0 items-center justify-center">
-                                {item.icon}
-                              </span>
-                              <div className="min-w-0">
-                                <div className="flex items-center gap-1.5 truncate text-[13px] text-[var(--ff-fg)]">
-                                  <span className="truncate">
-                                    <HighlightMatch text={item.title} query={normalizedQuery} />
-                                  </span>
-                                  {item.active && (
-                                    <span
-                                      aria-hidden="true"
-                                      className="size-1.5 shrink-0 rounded-full bg-primary"
-                                    />
-                                  )}
-                                </div>
-                                {item.subtitle && (
-                                  <div className="truncate text-[11.5px] text-[var(--ff-subtle)]">
-                                    <HighlightMatch text={item.subtitle} query={normalizedQuery} />
-                                  </div>
+            <p className="mt-1 text-[12px] text-(--ff-subtle)">{t.emptyHint}</p>
+            <div className="mt-4 flex flex-wrap items-center justify-center gap-1.5">
+              <Button
+                variant="filled"
+                size="sm"
+                onClick={() => {
+                  setQuery("");
+                  setActiveIndex(0);
+                  inputRef.current?.focus();
+                }}
+              >
+                {t.clearQuery}
+              </Button>
+              <Button
+                variant="ghost"
+                size="sm"
+                leadingIcon={<Terminal className="size-3" />}
+                onClick={() => {
+                  setQuery("> ");
+                  setActiveIndex(0);
+                  inputRef.current?.focus();
+                }}
+              >
+                {isZh ? "浏览所有指令" : "Browse commands"}
+              </Button>
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={() => goToUrl(`/${locale}/docs/components/button`)}
+              >
+                Button
+              </Button>
+            </div>
+          </div>
+        ) : (
+          <div className="flex flex-col gap-2 py-0.5">
+            {groupedSections.map((section) => (
+              <div key={section.group} className="flex flex-col gap-0.5">
+                <div className="flex items-center justify-between px-2.5 pt-1 pb-0.5 text-[10.5px] font-medium text-(--ff-subtle) select-none">
+                  <span>{section.label}</span>
+                  <span className="pp-tabular-nums font-mono text-[10px]">
+                    {section.entries.length}
+                  </span>
+                </div>
+                <ul className="flex flex-col gap-0.5">
+                  {section.entries.map(({ item, flatIndex }) => {
+                    const isActive = flatIndex === clampedActiveIndex;
+                    return (
+                      <li key={item.id}>
+                        <button
+                          id={`ff-cmd-${item.id}`}
+                          ref={(el) => {
+                            itemRefs.current[flatIndex] = el;
+                          }}
+                          type="button"
+                          aria-current={isActive ? "true" : undefined}
+                          onMouseEnter={() => setActiveIndex(flatIndex)}
+                          onClick={item.onSelect}
+                          className={`relative flex w-full cursor-pointer items-center justify-between gap-3 rounded-[min(var(--ff-radius),8px)] px-2.5 py-2 text-left transition-colors duration-75 ${
+                            isActive ? "bg-(--ff-active) text-(--ff-fg)" : "text-(--ff-muted)"
+                          }`}
+                        >
+                          {isActive && (
+                            <span
+                              aria-hidden="true"
+                              className="absolute top-2 bottom-2 left-0 w-[2.5px] rounded-full bg-primary"
+                            />
+                          )}
+                          <div className="flex min-w-0 items-center gap-2.5">
+                            <span className="flex size-4 shrink-0 items-center justify-center">
+                              {item.icon}
+                            </span>
+                            <div className="min-w-0">
+                              <div className="flex items-center gap-1.5 truncate text-[13px] text-(--ff-fg)">
+                                <span className="truncate">
+                                  <HighlightMatch text={item.title} query={normalizedQuery} />
+                                </span>
+                                {item.active && (
+                                  <span
+                                    aria-hidden="true"
+                                    className="size-1.5 shrink-0 rounded-full bg-primary"
+                                  />
                                 )}
                               </div>
-                            </div>
-                            <div className="flex shrink-0 items-center gap-1.5">
-                              {item.shortcut && <kbd className="ff-kbd">{item.shortcut}</kbd>}
-                              {item.badge && (
-                                <span className="font-mono text-[10px] text-[var(--ff-subtle)]">
-                                  {item.badge}
-                                </span>
+                              {item.subtitle && (
+                                <div className="truncate text-[11.5px] text-(--ff-subtle)">
+                                  <HighlightMatch text={item.subtitle} query={normalizedQuery} />
+                                </div>
                               )}
                             </div>
-                          </button>
-                        </li>
-                      );
-                    })}
-                  </ul>
-                </div>
-              ))}
-            </div>
-          )}
-        </ScrollArea>
-
-        {/* Footer Legend */}
-        <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[var(--ff-hairline)] bg-[var(--ff-surface-1)] px-3.5 py-2 text-[11px] text-[var(--ff-subtle)]">
-          <div className="flex items-center gap-3">
-            <span>↑↓ {t.navigate}</span>
-            <span>↵ {t.run}</span>
-            <button
-              type="button"
-              onClick={() => {
-                setQuery(isCommandOnly ? "" : "> ");
-                setActiveIndex(0);
-                inputRef.current?.focus();
-              }}
-              className="cursor-pointer font-mono text-[10.5px] text-[var(--ff-subtle)] transition-colors hover:text-[var(--ff-fg)]"
-            >
-              {t.commandsTip}
-            </button>
+                          </div>
+                          <div className="flex shrink-0 items-center gap-1.5">
+                            {item.shortcut && <KbdGroup keys={item.shortcut} size="sm" />}
+                            {item.badge && (
+                              <span className="font-mono text-[10px] text-(--ff-subtle)">
+                                {item.badge}
+                              </span>
+                            )}
+                          </div>
+                        </button>
+                      </li>
+                    );
+                  })}
+                </ul>
+              </div>
+            ))}
           </div>
-          <kbd className="ff-kbd">ESC</kbd>
+        )}
+      </ScrollArea>
+
+      <div className="flex flex-wrap items-center justify-between gap-2 border-t border-(--ff-hairline) bg-(--ff-surface-1) px-3.5 py-2 text-[11px] text-(--ff-subtle)">
+        <div className="flex items-center gap-3">
+          <span className="inline-flex items-center gap-1.5">
+            <KbdGroup keys={["↑", "↓"]} size="sm" />
+            <span>{t.navigate}</span>
+          </span>
+          <span className="inline-flex items-center gap-1.5">
+            <Kbd size="sm">↵</Kbd>
+            <span>{t.run}</span>
+          </span>
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={() => {
+              setQuery(isCommandOnly ? "" : "> ");
+              setActiveIndex(0);
+              inputRef.current?.focus();
+            }}
+            className="h-5 min-h-5 px-1.5 font-mono text-[10.5px]"
+          >
+            {t.commandsTip}
+          </Button>
         </div>
+        <Kbd size="sm">ESC</Kbd>
       </div>
-    </dialog>
+    </>
   );
 }
 
 export function SearchDialog({ locale }: { locale: DocLocale }) {
   const { searchOpen, setSearchOpen } = useDocsSettings();
-  const { mounted, stateClass } = useAnimatedPresence(searchOpen, 150);
 
-  if (!mounted) return null;
   return (
-    <CommandPaletteContent
-      locale={locale}
-      stateClass={stateClass}
-      onClose={() => setSearchOpen(false)}
-    />
+    <Dialog open={searchOpen} onOpenChange={setSearchOpen}>
+      <DialogContent
+        size="lg"
+        showClose={false}
+        aria-label={COPY[locale].dialogLabel}
+        className="p-0 overflow-hidden"
+      >
+        <CommandPaletteContent locale={locale} onClose={() => setSearchOpen(false)} />
+      </DialogContent>
+    </Dialog>
   );
 }

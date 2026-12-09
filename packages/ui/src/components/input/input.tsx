@@ -8,15 +8,30 @@ import { cn } from "../../lib/cn";
 
 const inputVariants = cva(
   [
-    "flex w-full min-w-0 cursor-text items-center border border-solid bg-container font-normal text-main outline-none",
+    "flex w-full min-w-0 cursor-text items-center border border-solid font-normal text-main outline-none",
     "transition-colors duration-100 ease-pp-standard",
-    "border-edge-normal hover:border-primary-hover",
-    "focus-within:border-primary focus-within:hover:border-primary",
     "has-aria-invalid:border-error has-aria-invalid:hover:border-error has-aria-invalid:focus-within:border-error",
-    "has-disabled:cursor-not-allowed has-disabled:border-edge-normal has-disabled:bg-fill-disable has-disabled:text-disable has-disabled:hover:border-edge-normal",
+    "has-disabled:cursor-not-allowed has-disabled:text-disable",
   ],
   {
     variants: {
+      variant: {
+        outline: [
+          "border-edge-normal bg-container hover:border-primary-hover",
+          "focus-within:border-primary focus-within:hover:border-primary",
+          "has-disabled:border-edge-normal has-disabled:bg-fill-disable has-disabled:hover:border-edge-normal",
+        ],
+        filled: [
+          "border-transparent bg-fill-normal hover:bg-fill-hover",
+          "focus-within:border-primary focus-within:bg-container focus-within:hover:bg-container",
+          "has-disabled:border-transparent has-disabled:bg-fill-disable has-disabled:hover:bg-fill-disable",
+        ],
+        borderless: [
+          "border-transparent bg-transparent hover:bg-fill-hover/60",
+          "focus-within:border-transparent focus-within:bg-transparent focus-within:hover:bg-transparent",
+          "has-disabled:border-transparent has-disabled:bg-transparent has-disabled:hover:bg-transparent",
+        ],
+      },
       size: {
         lg: "h-12 gap-3 rounded-pp-md px-4 text-pp-lg",
         md: "h-10 gap-3 rounded-pp-sm px-3 text-pp-md",
@@ -24,12 +39,15 @@ const inputVariants = cva(
       },
     },
     defaultVariants: {
+      variant: "outline",
       size: "md",
     },
   }
 );
 
 export type InputSize = "lg" | "md" | "sm";
+
+export type InputVariant = "outline" | "filled" | "borderless";
 
 export interface InputProps extends Omit<BaseInput.Props, "className" | "size" | "children"> {
   /**
@@ -43,6 +61,12 @@ export interface InputProps extends Omit<BaseInput.Props, "className" | "size" |
    * @default "md"
    */
   size?: InputSize;
+  /**
+   * Visual surface style of the input container.
+   * @zh 输入框的视觉变体（描边、填充或无边框）。
+   * @default "outline"
+   */
+  variant?: InputVariant;
   /**
    * Icon rendered before the text.
    * @zh 输入内容左侧的前缀图标。
@@ -96,6 +120,7 @@ const Input = forwardRef<HTMLInputElement, InputProps>(
     {
       className,
       size,
+      variant = "outline",
       leadingIcon,
       trailingIcon,
       allowClear = true,
@@ -153,8 +178,9 @@ const Input = forwardRef<HTMLInputElement, InputProps>(
       <div
         ref={rootRef}
         data-size={resolvedSize}
+        data-variant={variant}
         data-disabled={disabled ? "" : undefined}
-        className={cn(inputVariants({ size: resolvedSize }), className)}
+        className={cn(inputVariants({ variant, size: resolvedSize }), className)}
       >
         <div className="flex min-w-0 flex-1 items-center gap-2">
           {leadingIcon ? (

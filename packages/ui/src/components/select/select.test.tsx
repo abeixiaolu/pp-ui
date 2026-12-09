@@ -51,6 +51,7 @@ describe("Select", () => {
     const root = trigger.closest("[data-slot='select']");
     expect(ref.current).toBe(trigger);
     expect(root?.getAttribute("data-size")).toBe("md");
+    expect(root?.getAttribute("data-variant")).toBe("outline");
     expect(root?.className).toContain("custom-select");
     expect(trigger.textContent).toBe("请选择");
   });
@@ -223,6 +224,16 @@ describe("Select", () => {
 
     fireEvent.keyDown(document.activeElement ?? trigger, { key: "Escape" });
     expect(screen.queryByRole("listbox")).toBeNull();
+  });
+
+  it("supports borderless variant with data-variant attribute", () => {
+    render(<Select aria-label="Currency" options={CURRENCIES} variant="borderless" />);
+
+    const trigger = screen.getByRole("combobox", { name: "Currency" });
+    const root = trigger.closest("[data-slot='select']");
+    expect(root?.getAttribute("data-variant")).toBe("borderless");
+    expect(root?.className).toContain("border-transparent");
+    expect(root?.className).toContain("bg-transparent");
   });
 
   it("has no accessibility violations in closed, open, and multiple states", async () => {

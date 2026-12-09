@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link, useNavigate } from "@tanstack/react-router";
-import { Button } from "@palmpay/ui";
+import { Button, IconSwap, Tooltip, TooltipProvider } from "@palmpay/ui";
 import { ArrowLeft, ArrowRight, Check, Copy, FileText, Search } from "lucide-react";
 import { FluidDocsShell } from "@/components/fluid-docs-shell";
 import { copyToClipboard } from "@/lib/clipboard";
@@ -13,7 +13,7 @@ import {
   type DocLocale,
 } from "@/lib/docs-source";
 import { buildInstallPrompt, extractComponentNameFromPath } from "@/lib/install-prompt";
-import { formatModKey, recordRecentDoc, useIsMac } from "@/lib/platform";
+import { recordRecentDoc, useIsMac } from "@/lib/platform";
 import { useDocTheme } from "@/lib/theme-store";
 import { createMdxComponents } from "@/mdx/mdx-components";
 
@@ -106,39 +106,42 @@ export function DocPageView({ locale, slug }: { locale: DocLocale; slug: string 
     return (
       <FluidDocsShell locale={locale} groups={groups}>
         <div className="relative z-10 mx-auto flex w-full max-w-[680px] flex-1 flex-col items-center justify-center px-6 py-24 text-center">
-          <span className="text-site-micro text-[var(--ff-subtle)]">404 · {attemptedPath}</span>
+          <span className="text-site-micro text-(--ff-subtle)">404 · {attemptedPath}</span>
           <h1
-            className="text-site-display mt-3 leading-none text-[var(--ff-fg)]"
+            className="text-site-display mt-3 leading-none text-(--ff-fg)"
             style={{ fontVariationSettings: FONT_BOLD }}
           >
             {isZh ? "未找到该文档页面" : "Documentation page not found"}
           </h1>
-          <p className="text-site-body mt-2 text-[var(--ff-muted)]">
+          <p className="text-site-body mt-2 text-(--ff-muted)">
             {isZh
               ? "该路径可能已移动或拼写有误。你可以直接跳转下方推荐页面，或按下快捷键搜索。"
               : "This path may have moved or been mistyped. Jump to a suggested page below or open search."}
           </p>
 
           <div className="mt-6 flex flex-wrap items-center justify-center gap-2">
-            <Link to="/$lang/docs" params={{ lang: locale }} className="ff-btn ff-btn-primary">
-              <span aria-hidden="true" className="ff-btn-bg" />
-              <span>{isZh ? "返回文档首页" : "Back to Docs"}</span>
-            </Link>
-            <button
-              type="button"
-              onClick={() => setSearchOpen(true)}
-              className="ff-btn ff-btn-tint"
+            <Button
+              variant="primary"
+              size="md"
+              nativeButton={false}
+              render={<Link to="/$lang/docs" params={{ lang: locale }} />}
             >
-              <span aria-hidden="true" className="ff-btn-bg" />
-              <Search className="size-3.5" />
-              <span>{isZh ? "搜索文档" : "Search docs"}</span>
-              <kbd className="ff-kbd">{formatModKey(isMac, "K")}</kbd>
-            </button>
+              {isZh ? "返回文档首页" : "Back to Docs"}
+            </Button>
+            <Button
+              variant="filled"
+              size="md"
+              leadingIcon={<Search className="size-3.5" />}
+              shortcut="Mod+K"
+              onClick={() => setSearchOpen(true)}
+            >
+              {isZh ? "搜索文档" : "Search docs"}
+            </Button>
           </div>
 
           {suggestedPages.length > 0 && (
             <div className="mt-8 w-full text-left">
-              <div className="text-site-caption mb-2 text-[var(--ff-subtle)]">
+              <div className="text-site-caption mb-2 text-(--ff-subtle)">
                 {isZh ? "你可能在找" : "Suggested pages"}
               </div>
               <div className="flex flex-col gap-0.5">
@@ -146,12 +149,10 @@ export function DocPageView({ locale, slug }: { locale: DocLocale; slug: string 
                   <Link
                     key={item.url}
                     to={item.url as never}
-                    className="group flex items-center gap-2 rounded-[min(var(--ff-radius),8px)] px-2 py-1.5 transition-colors hover:bg-[var(--ff-hover)]"
+                    className="group flex items-center gap-2 rounded-[min(var(--ff-radius),8px)] px-2 py-1.5 transition-colors hover:bg-(--ff-hover)"
                   >
-                    <FileText className="size-3.5 shrink-0 text-[var(--ff-subtle)]" />
-                    <span className="text-site-body text-[var(--ff-fg)]">
-                      {item.frontmatter.title}
-                    </span>
+                    <FileText className="size-3.5 shrink-0 text-(--ff-subtle)" />
+                    <span className="text-site-body text-(--ff-fg)">{item.frontmatter.title}</span>
                   </Link>
                 ))}
               </div>
@@ -188,92 +189,96 @@ export function DocPageView({ locale, slug }: { locale: DocLocale; slug: string 
         data-fluid-doc-article=""
         className="relative z-10 mx-auto w-full max-w-[680px] flex-1 py-20 sm:py-28 lg:mt-0 mt-12"
       >
-        {/* 对齐 FF DocPage：gap-8 + px-6 */}
         <div className="flex flex-col gap-8 px-6">
           <div>
             <div className="flex items-center justify-between gap-4">
               <h1
-                className="text-site-display leading-none text-[var(--ff-fg)]"
+                className="text-site-display leading-none text-(--ff-fg)"
                 style={{ fontVariationSettings: FONT_BOLD }}
               >
                 {page.frontmatter.title}
               </h1>
-              <div className="-my-2 flex shrink-0 items-center gap-1">
-                {prev ? (
-                  <Button
-                    variant="text"
-                    size={iconSize}
-                    nativeButton={false}
-                    render={
-                      <Link
-                        to={prev.url as never}
-                        aria-label={
-                          isZh
-                            ? `上一篇：${prev.frontmatter.title}`
-                            : `Previous: ${prev.frontmatter.title}`
+              <TooltipProvider>
+                <div className="-my-2 flex shrink-0 items-center gap-1">
+                  {prev ? (
+                    <Tooltip content={prev.frontmatter.title} shortcut={isMac ? "⌥←" : "Alt+←"}>
+                      <Button
+                        variant="ghost"
+                        size={iconSize}
+                        nativeButton={false}
+                        render={
+                          <Link
+                            to={prev.url as never}
+                            aria-label={
+                              isZh
+                                ? `上一篇：${prev.frontmatter.title}`
+                                : `Previous: ${prev.frontmatter.title}`
+                            }
+                          />
                         }
-                      />
-                    }
-                  >
-                    <ArrowLeft />
-                  </Button>
-                ) : (
-                  <Button
-                    variant="text"
-                    size={iconSize}
-                    disabled
-                    aria-label={isZh ? "没有上一篇" : "No previous page"}
-                  >
-                    <ArrowLeft />
-                  </Button>
-                )}
-                {next ? (
-                  <Button
-                    variant="text"
-                    size={iconSize}
-                    nativeButton={false}
-                    render={
-                      <Link
-                        to={next.url as never}
-                        aria-label={
-                          isZh
-                            ? `下一篇：${next.frontmatter.title}`
-                            : `Next: ${next.frontmatter.title}`
+                      >
+                        <ArrowLeft />
+                      </Button>
+                    </Tooltip>
+                  ) : (
+                    <Button
+                      variant="ghost"
+                      size={iconSize}
+                      disabled
+                      aria-label={isZh ? "没有上一篇" : "No previous page"}
+                    >
+                      <ArrowLeft />
+                    </Button>
+                  )}
+                  {next ? (
+                    <Tooltip content={next.frontmatter.title} shortcut={isMac ? "⌥→" : "Alt+→"}>
+                      <Button
+                        variant="ghost"
+                        size={iconSize}
+                        nativeButton={false}
+                        render={
+                          <Link
+                            to={next.url as never}
+                            aria-label={
+                              isZh
+                                ? `下一篇：${next.frontmatter.title}`
+                                : `Next: ${next.frontmatter.title}`
+                            }
+                          />
                         }
-                      />
-                    }
-                  >
-                    <ArrowRight />
-                  </Button>
-                ) : (
-                  <Button
-                    variant="text"
-                    size={iconSize}
-                    disabled
-                    aria-label={isZh ? "没有下一篇" : "No next page"}
-                  >
-                    <ArrowRight />
-                  </Button>
-                )}
-              </div>
+                      >
+                        <ArrowRight />
+                      </Button>
+                    </Tooltip>
+                  ) : (
+                    <Button
+                      variant="ghost"
+                      size={iconSize}
+                      disabled
+                      aria-label={isZh ? "没有下一篇" : "No next page"}
+                    >
+                      <ArrowRight />
+                    </Button>
+                  )}
+                </div>
+              </TooltipProvider>
             </div>
             {page.frontmatter.description && (
-              <p className="text-site-body mt-2 text-[var(--ff-muted)]">
+              <p className="text-site-body mt-2 text-(--ff-muted)">
                 {page.frontmatter.description}
               </p>
             )}
           </div>
 
-          {/* Installation — 对齐 FF Copy prompt 区块 */}
           <div className="flex items-center justify-between gap-4">
             <div className="flex min-w-0 flex-col gap-2">
               <h2
-                className="text-site-title leading-none text-[var(--ff-fg)]"
+                className="text-site-title leading-none text-(--ff-fg)"
                 style={{ fontVariationSettings: FONT_SEMIBOLD }}
               >
                 Installation
               </h2>
-              <p className="text-site-body text-[var(--ff-muted)]">
+              <p className="text-site-body text-(--ff-muted)">
                 {componentName
                   ? isZh
                     ? `一条提示词：安装、用法与 ${componentName} 相关说明。`
@@ -289,7 +294,11 @@ export function DocPageView({ locale, slug }: { locale: DocLocale; slug: string 
               className="w-fit shrink-0"
               onClick={() => void handleCopyInstall()}
             >
-              {copiedInstall ? <Check className="size-3.5" /> : <Copy className="size-3.5" />}
+              <IconSwap
+                swapped={copiedInstall}
+                from={<Copy className="size-3.5" />}
+                to={<Check className="size-3.5" />}
+              />
               {copiedInstall ? (isZh ? "已复制" : "Copied") : isZh ? "复制提示词" : "Copy prompt"}
             </Button>
           </div>

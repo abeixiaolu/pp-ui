@@ -1,6 +1,15 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { useLocation } from "@tanstack/react-router";
-import { ScrollArea } from "@palmpay/ui";
+import {
+  Button,
+  IconSwap,
+  ScrollArea,
+  Tabs,
+  TabsList,
+  TabsTrigger,
+  Tooltip,
+  TooltipProvider,
+} from "@palmpay/ui";
 import { Check, Copy, ScanSearch } from "lucide-react";
 import { InspectOverlay } from "@/components/inspect-overlay";
 import { copyToClipboard } from "@/lib/clipboard";
@@ -106,34 +115,6 @@ function ShikiCodeView({
   );
 }
 
-function PreviewTab({
-  selected,
-  onClick,
-  children,
-}: {
-  selected: boolean;
-  onClick: () => void;
-  children: string;
-}) {
-  return (
-    <button
-      type="button"
-      role="tab"
-      aria-selected={selected}
-      onClick={onClick}
-      className={`relative z-10 inline-flex h-9 cursor-pointer items-center rounded-(--ff-radius-control) border-none px-3 text-site-body outline-none transition-colors duration-100 focus-visible:ring-1 focus-visible:ring-primary ${
-        selected ? "text-(--ff-fg)" : "text-(--ff-muted) hover:bg-(--ff-hover) hover:text-(--ff-fg)"
-      }`}
-      style={{
-        fontVariationSettings: selected ? "'wght' 550, 'opsz' 18" : "'wght' 400, 'opsz' 14",
-        backgroundColor: selected ? "var(--ff-active)" : undefined,
-      }}
-    >
-      {children}
-    </button>
-  );
-}
-
 export function DemoBox({
   children,
   code,
@@ -222,38 +203,53 @@ export function DemoBox({
         className="relative z-1 flex min-h-13 items-center gap-0 border-b border-(--ff-hairline)/60 bg-(--ff-bg) px-3 py-3"
         style={{ borderTopLeftRadius: "inherit", borderTopRightRadius: "inherit" }}
       >
-        <div role="tablist" className="inline-flex items-center gap-0.5">
-          <PreviewTab selected={tab === "preview"} onClick={() => handleSelectTab("preview")}>
-            {t.preview}
-          </PreviewTab>
-          <PreviewTab selected={tab === "code"} onClick={() => handleSelectTab("code")}>
-            {t.code}
-          </PreviewTab>
-        </div>
-        <div className="ml-auto inline-flex items-center gap-1">
-          <button
-            type="button"
-            onClick={handleToggleInspect}
-            aria-label={t.inspect}
-            title={t.inspect}
-            aria-pressed={inspecting}
-            className="inline-flex size-10 cursor-pointer items-center justify-center rounded-(--ff-radius-control) text-(--ff-muted) transition-colors duration-100 hover:bg-(--ff-hover) hover:text-(--ff-fg) aria-pressed:bg-(--ff-active) aria-pressed:text-primary"
-          >
-            <ScanSearch className="size-4" strokeWidth={1.5} />
-          </button>
-          <button
-            type="button"
-            onClick={() => void handleCopy()}
-            aria-label={copied ? t.copied : t.copyAria}
-            className="inline-flex size-10 cursor-pointer items-center justify-center rounded-(--ff-radius-control) text-(--ff-muted) transition-colors duration-100 hover:bg-(--ff-hover) hover:text-(--ff-fg)"
-          >
-            {copied ? (
-              <Check className="size-4" strokeWidth={1.5} />
-            ) : (
-              <Copy className="size-4" strokeWidth={1.5} />
-            )}
-          </button>
-        </div>
+        <Tabs
+          variant="pill"
+          size="sm"
+          value={tab}
+          onValueChange={(nextValue) => {
+            if (nextValue === "preview" || nextValue === "code") {
+              handleSelectTab(nextValue);
+            }
+          }}
+        >
+          <TabsList>
+            <TabsTrigger value="preview">{t.preview}</TabsTrigger>
+            <TabsTrigger value="code">{t.code}</TabsTrigger>
+          </TabsList>
+        </Tabs>
+        <TooltipProvider>
+          <div className="ml-auto inline-flex items-center gap-1">
+            <Tooltip content={t.inspect}>
+              <Button
+                type="button"
+                variant="ghost"
+                size="icon-sm"
+                active={inspecting}
+                aria-label={t.inspect}
+                aria-pressed={inspecting}
+                onClick={handleToggleInspect}
+              >
+                <ScanSearch className="size-4" strokeWidth={1.5} />
+              </Button>
+            </Tooltip>
+            <Tooltip content={copied ? t.copied : t.copyAria}>
+              <Button
+                type="button"
+                variant="ghost"
+                size="icon-sm"
+                aria-label={copied ? t.copied : t.copyAria}
+                onClick={() => void handleCopy()}
+              >
+                <IconSwap
+                  swapped={copied}
+                  from={<Copy className="size-4" strokeWidth={1.5} />}
+                  to={<Check className="size-4" strokeWidth={1.5} />}
+                />
+              </Button>
+            </Tooltip>
+          </div>
+        </TooltipProvider>
       </div>
 
       <div

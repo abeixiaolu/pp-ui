@@ -7,6 +7,7 @@ export interface Locale {
     searchPlaceholder: string;
     empty: string;
     clear: string;
+    close: string;
   };
   select: {
     placeholder: string;
@@ -25,6 +26,7 @@ export const zhCN: Locale = {
     searchPlaceholder: "搜索…",
     empty: "暂无数据",
     clear: "清空",
+    close: "关闭",
   },
   select: {
     placeholder: "请选择",
@@ -43,6 +45,7 @@ export const enUS: Locale = {
     searchPlaceholder: "Search…",
     empty: "No data",
     clear: "Clear",
+    close: "Close",
   },
   select: {
     placeholder: "Please select",
