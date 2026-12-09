@@ -7,6 +7,12 @@ export {
 } from "./components/button";
 
 export {
+  ScrollArea,
+  ScrollBar,
+  type ScrollAreaProps,
+} from "./components/scroll-area";
+
+export {
   ConfigProvider,
   useConfig,
   useDensity,
@@ -30,5 +36,7 @@ export {
   type ThemePreset,
   type ThemePresetConfig,
 } from "./config/theme";
+
+export { useTouchPrimary } from "./hooks/use-touch-primary";
 
 export { cn } from "./lib/cn";

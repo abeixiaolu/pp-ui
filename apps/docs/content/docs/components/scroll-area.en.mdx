@@ -1,0 +1,32 @@
+---
+title: ScrollArea
+description: System scrollbar and scroll container. Thin low-contrast thumb that widens on hover; native momentum scrolling on touch-primary devices.
+---
+
+## Basic
+
+Scroll long content inside a fixed-height box. The scrollbar only appears on hover or while scrolling:
+
+<ScrollAreaBasicDemo />
+
+## Horizontal
+
+Set `orientation="horizontal"` for a horizontal-only scrollbar:
+
+<ScrollAreaHorizontalDemo />
+
+## Both Axes
+
+`orientation="both"` mounts vertical and horizontal scrollbars:
+
+<ScrollAreaBothDemo />
+
+## Edge Fade
+
+Add `scroll-fade` (vertical) or `scroll-fade-x` (horizontal) via `viewportClassName` to dissolve edges that still have more content:
+
+<ScrollAreaFadeDemo />
+
+## API Reference
+
+<AutoTypeTable path="../../packages/ui/src/components/scroll-area/scroll-area.tsx" name="ScrollAreaProps" />
