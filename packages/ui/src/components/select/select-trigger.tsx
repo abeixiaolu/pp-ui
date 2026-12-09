@@ -8,18 +8,27 @@ import type { SelectOption, SelectSize, SelectVariant } from "./types";
 import { useChipRowHeight } from "./use-chip-row-height";
 import { selectTriggerVariants } from "./variants";
 
-const CHIP_PAD_Y = 8;
 const CHIP_BORDER_Y = 2;
 
+const CHIP_PAD_Y: Record<SelectSize, number> = {
+  lg: 12,
+  md: 12,
+  sm: 8,
+};
+
 const CHIP_ROW_H: Record<SelectSize, string> = {
-  lg: "h-10",
-  md: "h-8",
-  sm: "h-6",
+  lg: "h-7",
+  md: "h-6",
+  sm: "h-5",
 };
 
 const MULTI_GAP = "gap-1";
 
-const MULTI_INSET = "gap-1 px-1 py-1";
+const MULTI_FIELD: Record<SelectSize, string> = {
+  lg: "min-h-11 items-start! gap-1.5 px-2.5 py-1.5",
+  md: "min-h-9 items-start! gap-1 px-2.5 py-1.5",
+  sm: "min-h-7 items-start! gap-1 px-2 py-1",
+};
 
 function assignRef<T>(ref: Ref<T> | undefined, value: T | null) {
   if (typeof ref === "function") {
@@ -140,7 +149,7 @@ export function SelectTrigger({
   const showClear = allowClear && hasValue && !disabled && !loading;
   const singleOption = !multiple ? selectedOptions[0] : undefined;
   const { measure: measureChipRows, height: chipRowsHeight } = useChipRowHeight(
-    CHIP_PAD_Y + CHIP_BORDER_Y
+    CHIP_PAD_Y[size] + CHIP_BORDER_Y
   );
 
   const visibleTags =
@@ -175,7 +184,7 @@ export function SelectTrigger({
       style={multiple ? { height: chipRowsHeight } : undefined}
       className={cn(
         selectTriggerVariants({ variant, size }),
-        multiple && ["items-start!", MULTI_INSET],
+        multiple && MULTI_FIELD[size],
         className
       )}
       onClick={handleRootClick}
@@ -198,7 +207,8 @@ export function SelectTrigger({
             ref={measureChipRows}
             className={cn(
               "flex min-w-0 flex-1 flex-wrap items-center",
-              MULTI_GAP
+              MULTI_GAP,
+              !leadingIcon && "-ml-1"
             )}
           >
             <SelectTags

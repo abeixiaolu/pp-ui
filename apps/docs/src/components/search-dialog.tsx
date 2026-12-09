@@ -429,10 +429,9 @@ function CommandPaletteContent({ locale, onClose }: { locale: DocLocale; onClose
     }
 
     const shapeOptions = [
-      { value: "sharp" as const, zh: "圆角：直角", en: "Radius: Sharp" },
-      { value: "default" as const, zh: "圆角：标准", en: "Radius: Default" },
-      { value: "rounded" as const, zh: "圆角：圆润", en: "Radius: Rounded" },
-      { value: "pill" as const, zh: "圆角：胶囊", en: "Radius: Pill" },
+      { value: "sharp" as const, zh: "圆角：0", en: "Radius: 0" },
+      { value: "default" as const, zh: "圆角：6px", en: "Radius: 6px" },
+      { value: "pill" as const, zh: "圆角：全圆角", en: "Radius: Pill" },
     ];
     for (const opt of shapeOptions) {
       commands.push({

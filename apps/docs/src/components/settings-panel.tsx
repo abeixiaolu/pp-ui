@@ -51,10 +51,9 @@ const COPY = {
     dualMode: "分别设置 Light / Dark",
     hexError: "请输入有效十六进制色值，如 #6A35FF",
     shape: "圆角",
-    shapeSharp: "直角",
-    shapeDefault: "标准",
-    shapeRounded: "圆润",
-    shapePill: "胶囊",
+    shapeSharp: "0",
+    shapeDefault: "6px",
+    shapePill: "全圆角",
     font: "全局字体",
     fontWeight: "字重",
     copyPrompt: "复制 AI 安装提示词",
@@ -81,9 +80,8 @@ const COPY = {
     dualMode: "Separate Light / Dark",
     hexError: "Use a valid hex color like #6A35FF",
     shape: "Radius",
-    shapeSharp: "Sharp",
-    shapeDefault: "Default",
-    shapeRounded: "Round",
+    shapeSharp: "0",
+    shapeDefault: "6px",
     shapePill: "Pill",
     font: "Font",
     fontWeight: "Weight",
@@ -100,10 +98,10 @@ const COPY = {
 } as const;
 
 const APPEARANCE_ORDER: AppearanceMode[] = ["system", "light", "dark"];
-const SHAPE_ORDER: ShapePreset[] = ["sharp", "default", "rounded", "pill"];
+const SHAPE_ORDER: ShapePreset[] = ["sharp", "default", "pill"];
 
 function CornerGlyph({ kind }: { kind: ShapePreset }) {
-  const r = kind === "sharp" ? 0 : kind === "default" ? 3 : kind === "rounded" ? 5.5 : 8;
+  const r = kind === "sharp" ? 0 : kind === "default" ? 3 : 8;
   return (
     <svg viewBox="0 0 14 14" fill="none" aria-hidden="true" className="size-3 shrink-0">
       <path
@@ -607,12 +605,11 @@ export function SettingsPanel({
                 R
               </Kbd>
             </div>
-            <div className="grid grid-cols-4 gap-0.5 rounded-[min(var(--ff-radius),8px)] bg-(--ff-surface-1) p-0.5">
+            <div className="grid grid-cols-3 gap-0.5 rounded-[min(var(--ff-radius),8px)] bg-(--ff-surface-1) p-0.5">
               {(
                 [
                   { value: "sharp", label: t.shapeSharp },
                   { value: "default", label: t.shapeDefault },
-                  { value: "rounded", label: t.shapeRounded },
                   { value: "pill", label: t.shapePill },
                 ] as const
               ).map(({ value, label }) => {

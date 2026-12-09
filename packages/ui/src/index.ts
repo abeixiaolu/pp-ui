@@ -114,6 +114,15 @@ export {
 } from "./lib/popup";
 
 export {
+  getPopupShapeRoles,
+  getShapeRoles,
+  nestedRadius,
+  resolvePopupShape,
+  shapeMap,
+  type ShapeRoles,
+} from "./lib/shape";
+
+export {
   Select,
   selectTriggerVariants,
   selectTagVariants,

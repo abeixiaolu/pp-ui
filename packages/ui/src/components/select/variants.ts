@@ -42,9 +42,9 @@ export const selectTagVariants = cva(
   {
     variants: {
       size: {
-        lg: "h-10 pl-2 pr-0.5 text-pp-sm",
-        md: "h-8 pl-2 pr-0.5 text-pp-sm",
-        sm: "h-6 pl-1.5 pr-0.5 text-pp-body-compact",
+        lg: "h-7 pl-2 pr-0.5 text-pp-sm",
+        md: "h-6 pl-2 pr-0.5 text-pp-sm",
+        sm: "h-5 pl-1.5 pr-0.5 text-pp-body-compact",
       },
     },
     defaultVariants: {
@@ -55,7 +55,7 @@ export const selectTagVariants = cva(
 
 export const selectTagRemoveVariants = cva(
   [
-    "relative inline-flex shrink-0 cursor-pointer items-center justify-center rounded-full text-assist outline-none",
+    "relative inline-flex shrink-0 cursor-pointer items-center justify-center rounded-pp-xs text-assist outline-none",
     "transition-colors duration-100 ease-pp-standard",
     "hover:bg-fill-active hover:text-main active:bg-fill-active",
     "focus-visible:ring-2 focus-visible:ring-focus",
@@ -64,9 +64,9 @@ export const selectTagRemoveVariants = cva(
   {
     variants: {
       size: {
-        lg: "size-9",
-        md: "size-7",
-        sm: "size-5",
+        lg: "size-6",
+        md: "size-5",
+        sm: "size-4",
       },
     },
     defaultVariants: {

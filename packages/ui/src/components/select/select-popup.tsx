@@ -233,7 +233,7 @@ export function SelectPopup({
           aria-labelledby={listLabelledBy}
           data-slot="select-popup"
           className={cn(
-            "flex max-h-80 flex-col overflow-hidden rounded-pp-md border border-solid border-edge-normal bg-elevated shadow-pp-lg outline-none",
+            "flex max-h-80 flex-col overflow-hidden rounded-pp-lg border border-solid border-edge-normal bg-elevated shadow-pp-lg outline-none",
             popupMotionClass,
             dropdownMatchTriggerWidth ? "w-(--anchor-width)" : "min-w-(--anchor-width)",
             popupClassName

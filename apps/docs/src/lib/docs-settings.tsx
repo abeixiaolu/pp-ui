@@ -33,7 +33,7 @@ import {
 } from "@/lib/docs-font";
 
 export type AppearanceMode = "system" | "light" | "dark";
-export type ShapePreset = "sharp" | "default" | "rounded" | "pill";
+export type ShapePreset = "sharp" | "default" | "pill";
 
 export interface DocsSettingsState {
   appearance: AppearanceMode;
@@ -92,7 +92,7 @@ const DocsSettingsContext = createContext<DocsSettingsContextValue | null>(null)
 const TOAST_LABELS = {
   zh: {
     theme: { system: "跟随系统", light: "浅色模式", dark: "深色模式" },
-    shape: { sharp: "直角", default: "标准圆角", rounded: "圆润圆角", pill: "胶囊圆角" },
+    shape: { sharp: "直角 0", default: "标准 6px", pill: "全圆角" },
     leftExpanded: "已展开左侧导航",
     leftCollapsed: "已收起左侧导航",
     rightExpanded: "已展开右侧设置",
@@ -106,10 +106,9 @@ const TOAST_LABELS = {
   en: {
     theme: { system: "System theme", light: "Light theme", dark: "Dark theme" },
     shape: {
-      sharp: "Sharp radius",
-      default: "Default radius",
-      rounded: "Rounded",
-      pill: "Pill radius",
+      sharp: "Sharp 0",
+      default: "Default 6px",
+      pill: "Pill",
     },
     leftExpanded: "Sidebar expanded",
     leftCollapsed: "Sidebar collapsed",
@@ -156,13 +155,12 @@ function parseStoredSettings(raw: string | null): DocsSettingsState {
         parsed.appearance === "system"
           ? parsed.appearance
           : DEFAULT_DOCS_SETTINGS.appearance,
-      shape:
-        parsed.shape === "sharp" ||
-        parsed.shape === "default" ||
-        parsed.shape === "rounded" ||
-        parsed.shape === "pill"
-          ? parsed.shape
-          : DEFAULT_DOCS_SETTINGS.shape,
+      shape: (() => {
+        const shape = parsed.shape as string | undefined;
+        if (shape === "sharp" || shape === "default" || shape === "pill") return shape;
+        if (shape === "rounded") return "default";
+        return DEFAULT_DOCS_SETTINGS.shape;
+      })(),
     };
   } catch {
     return DEFAULT_DOCS_SETTINGS;

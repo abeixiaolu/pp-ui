@@ -8,10 +8,10 @@
 :root,
 .light,
 .dark {
-  --ff-radius: 8px;
+  --ff-radius: 6px;
   /* 预览框用容器圆角（FF shape.container），页签用控件圆角（shape.bg） */
-  --ff-radius-frame: 12px;
-  --ff-radius-control: 8px;
+  --ff-radius-frame: 10px;
+  --ff-radius-control: 6px;
 
   /* Fluid Functionalism type scale（组件 / typeset 共用） */
   --fs-display: 28px;
@@ -126,46 +126,35 @@
    Real-Time Shape / Radius Presets (Right Settings Panel)
    ============================================================================ */
 [data-pp-shape="sharp"] {
-  --ff-radius: 2px;
-  --ff-radius-frame: 1px;
-  --ff-radius-control: 1px;
-  --pp-radius-xs: 1px;
-  --pp-radius-sm: 2px;
-  --pp-radius-md: 3px;
-  --pp-radius-lg: 4px;
-  --pp-radius-xl: 6px;
+  --ff-radius: 0;
+  --ff-radius-frame: 0;
+  --ff-radius-control: 0;
+  --pp-radius-xs: 0;
+  --pp-radius-sm: 0;
+  --pp-radius-md: 0;
+  --pp-radius-lg: 0;
+  --pp-radius-xl: 0;
 }
 
 [data-pp-shape="default"] {
-  --ff-radius: 8px;
-  --ff-radius-frame: 12px;
-  --ff-radius-control: 8px;
+  --ff-radius: 6px;
+  --ff-radius-frame: 10px;
+  --ff-radius-control: 6px;
   --pp-radius-xs: 4px;
   --pp-radius-sm: 6px;
-  --pp-radius-md: 8px;
-  --pp-radius-lg: 12px;
-  --pp-radius-xl: 16px;
-}
-
-[data-pp-shape="rounded"] {
-  --ff-radius: 12px;
-  --ff-radius-frame: 16px;
-  --ff-radius-control: 12px;
-  --pp-radius-xs: 7px;
-  --pp-radius-sm: 10px;
-  --pp-radius-md: 12px;
-  --pp-radius-lg: 16px;
-  --pp-radius-xl: 22px;
+  --pp-radius-md: 6px;
+  --pp-radius-lg: 10px;
+  --pp-radius-xl: 12px;
 }
 
 [data-pp-shape="pill"] {
-  --ff-radius: 9999px;
+  --ff-radius: 20px;
   --ff-radius-frame: 24px;
   --ff-radius-control: 20px;
-  --pp-radius-xs: 9999px;
-  --pp-radius-sm: 9999px;
-  --pp-radius-md: 9999px;
-  --pp-radius-lg: 22px;
+  --pp-radius-xs: 12px;
+  --pp-radius-sm: 20px;
+  --pp-radius-md: 20px;
+  --pp-radius-lg: 24px;
   --pp-radius-xl: 28px;
 }
 

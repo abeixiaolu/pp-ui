@@ -129,10 +129,9 @@ const MODE_TABS: readonly { id: SnippetMode; label: string; keyHint: string }[] 
 ];
 
 const SHAPE_CYCLE: readonly { id: ShapePreset; labelZh: string; labelEn: string }[] = [
-  { id: "sharp", labelZh: "直角", labelEn: "Sharp" },
-  { id: "default", labelZh: "标准", labelEn: "Default" },
-  { id: "rounded", labelZh: "圆润", labelEn: "Rounded" },
-  { id: "pill", labelZh: "胶囊", labelEn: "Pill" },
+  { id: "sharp", labelZh: "0", labelEn: "0" },
+  { id: "default", labelZh: "6px", labelEn: "6px" },
+  { id: "pill", labelZh: "全圆角", labelEn: "Pill" },
 ];
 
 const APPEARANCE_ORDER: AppearanceMode[] = ["system", "light", "dark"];
@@ -330,7 +329,7 @@ export function HomeHero({ lang = "zh" }: HomeHeroProps) {
         handleSelectAccent(THEME_PRESET_ORDER[nextIdx], true);
       } else if (key === "r") {
         event.preventDefault();
-        const order: ShapePreset[] = ["sharp", "default", "rounded", "pill"];
+        const order: ShapePreset[] = ["sharp", "default", "pill"];
         const nextIdx = (order.indexOf(settings.shape) + 1) % order.length;
         setShape(order[nextIdx], true);
       }
@@ -915,7 +914,7 @@ export function HomeHero({ lang = "zh" }: HomeHeroProps) {
                     <button
                       type="button"
                       onClick={() => {
-                        const order: ShapePreset[] = ["sharp", "default", "rounded", "pill"];
+                        const order: ShapePreset[] = ["sharp", "default", "pill"];
                         const next = order[(order.indexOf(settings.shape) + 1) % order.length];
                         setShape(next);
                       }}
