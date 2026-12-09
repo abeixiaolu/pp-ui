@@ -169,16 +169,52 @@
   --pp-radius-xl: 28px;
 }
 
+@font-face {
+  font-family: "Geist Serif";
+  src: url("/fonts/GeistSerif-Regular.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
 /* Smooth optical typography & stable scrollbar gutter */
 html {
   scrollbar-gutter: stable;
   scroll-behavior: smooth;
-  font-family: "Inter", -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif;
+  --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif;
+  font-family: var(--font-sans);
   background-color: var(--ff-bg);
   color: var(--ff-fg);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   text-rendering: optimizeLegibility;
+}
+
+html[data-font="geist-serif"] {
+  font-family: "Geist Serif", "Times New Roman", Times, serif;
+  font-synthesis-weight: none;
+}
+
+html[data-font="geist-serif"],
+html[data-font="geist-serif"] :where(:not(code, pre, kbd, .font-mono, [data-slot="kbd"])) {
+  font-variation-settings: normal !important;
+  font-weight: 400 !important;
+}
+
+html[data-font="custom"] {
+  font-family: var(--font-custom), var(--font-sans);
+  font-synthesis-weight: none;
+}
+
+html[data-font="custom"],
+html[data-font="custom"] :where(:not(code, pre, kbd, .font-mono, [data-slot="kbd"])) {
+  font-variation-settings: normal !important;
+}
+
+html[data-font="custom"][data-font-weight],
+html[data-font="custom"][data-font-weight]
+  :where(:not(code, pre, kbd, .font-mono, [data-slot="kbd"])) {
+  font-weight: var(--font-custom-weight) !important;
 }
 
 ::selection {

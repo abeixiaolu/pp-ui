@@ -1,10 +1,12 @@
 import { DEFAULT_THEME_PRESET, THEME_PRESETS } from "@palmpay/ui";
+import type { DocsFontState } from "@/lib/docs-font";
 import type { DocsSettingsState } from "@/lib/docs-settings";
 import type { StoredTheme } from "@/lib/theme-store";
 
 export interface PromptContext {
   settings?: DocsSettingsState;
   themeState?: StoredTheme;
+  fontState?: DocsFontState;
   componentName?: string;
 }
 
@@ -85,6 +87,17 @@ export function buildInstallPrompt(ctx?: PromptContext): string {
   }
   if (shape && shape !== "default") {
     extras.push(`preferred radius preset: ${shape}`);
+  }
+
+  const fontState = ctx?.fontState;
+  if (fontState?.font === "geist-serif") {
+    extras.push("global UI font: Geist Serif");
+  } else if (fontState?.font === "custom" && fontState.customFamily) {
+    extras.push(
+      fontState.customWeight
+        ? `global UI font: ${fontState.customFamily} (weight ${fontState.customWeight})`
+        : `global UI font: ${fontState.customFamily}`
+    );
   }
 
   if (extras.length > 0) {

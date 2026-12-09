@@ -20,6 +20,13 @@ import {
 import { Check, Code2, Copy, Monitor, Moon, Palette, RotateCcw, Sun } from "lucide-react";
 import { copyToClipboard } from "@/lib/clipboard";
 import { useDocsSettings, type AppearanceMode, type ShapePreset } from "@/lib/docs-settings";
+import {
+  DocsFontSelect,
+  DocsFontWeightSelect,
+  docsFontLabel,
+  getCurrentDocsFontState,
+  useDocsFont,
+} from "@/lib/docs-font";
 import type { DocLocale } from "@/lib/docs-source";
 import {
   buildConfigProviderSnippet,
@@ -48,6 +55,8 @@ const COPY = {
     shapeDefault: "标准",
     shapeRounded: "圆润",
     shapePill: "胶囊",
+    font: "全局字体",
+    fontWeight: "字重",
     copyPrompt: "复制 AI 安装提示词",
     copiedPrompt: "已复制安装提示词",
     promptCustomized: "已含配置",
@@ -76,6 +85,8 @@ const COPY = {
     shapeDefault: "Default",
     shapeRounded: "Round",
     shapePill: "Pill",
+    font: "Font",
+    fontWeight: "Weight",
     copyPrompt: "Copy install prompt",
     copiedPrompt: "Copied prompt",
     promptCustomized: "Tuned",
@@ -123,6 +134,7 @@ export function SettingsPanel({
     shortcutsOpen,
     showToast,
   } = useDocsSettings();
+  const { font, fonts, custom, setFont } = useDocsFont();
   const { themeState, commitTheme } = useDocTheme();
   const location = useLocation();
   const navigate = useNavigate();
@@ -147,13 +159,19 @@ export function SettingsPanel({
   const darkInputRef = useRef<HTMLInputElement>(null);
   const settingsRef = useRef(settings);
   const themeRef = useRef(themeState);
+  const fontRef = useRef(font);
+  const fontsRef = useRef(fonts);
+  const customRef = useRef(custom);
   const promptTimerRef = useRef<number | null>(null);
   const configTimerRef = useRef<number | null>(null);
 
   useEffect(() => {
     settingsRef.current = settings;
     themeRef.current = themeState;
-  }, [settings, themeState]);
+    fontRef.current = font;
+    fontsRef.current = fonts;
+    customRef.current = custom;
+  }, [settings, themeState, font, fonts, custom]);
 
   useEffect(() => {
     return () => {
@@ -210,6 +228,18 @@ export function SettingsPanel({
         e.preventDefault();
         const nextIdx = (SHAPE_ORDER.indexOf(settingsRef.current.shape) + 1) % SHAPE_ORDER.length;
         setShape(SHAPE_ORDER[nextIdx], true);
+      } else if (key === "f") {
+        e.preventDefault();
+        const available = fontsRef.current;
+        const next = available[(available.indexOf(fontRef.current) + 1) % available.length];
+        fontRef.current = next;
+        setFont(next);
+        showToast(
+          "F",
+          isZh
+            ? `字体：${docsFontLabel(next, customRef.current)}`
+            : `Font: ${docsFontLabel(next, customRef.current)}`
+        );
       } else if (key === "l") {
         e.preventDefault();
         const nextLang: DocLocale = locale === "zh" ? "en" : "zh";
@@ -220,7 +250,7 @@ export function SettingsPanel({
 
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  });
+  }, [isZh, locale, navigate, pathname, searchOpen, setAppearance, setFont, setShape, shortcutsOpen, showToast, commitTheme]);
 
   const handleSelectPreset = (preset: ThemePreset, withUndoFrom?: StoredTheme) => {
     setHexErrorChannel(null);
@@ -296,6 +326,7 @@ export function SettingsPanel({
     const promptText = buildInstallPrompt({
       settings,
       themeState,
+      fontState: getCurrentDocsFontState(),
       componentName: extractComponentNameFromPath(pathname),
     });
     const ok = await copyToClipboard(promptText);
@@ -603,6 +634,40 @@ export function SettingsPanel({
                   </button>
                 );
               })}
+            </div>
+          </div>
+
+          <div className="space-y-1.5">
+            <div className="flex items-center justify-between px-0.5">
+              <span className="inline-flex items-center gap-1.5 text-[11.5px] font-medium text-(--ff-subtle)">
+                <span>{t.font}</span>
+                <span className="text-[11px] font-normal text-(--ff-fg)">
+                  · {docsFontLabel(font, custom)}
+                </span>
+              </span>
+              <Kbd size="sm" variant="subtle" aria-hidden="true" className="hidden sm:inline-flex">
+                F
+              </Kbd>
+            </div>
+            <div className="flex items-center justify-end rounded-[min(var(--ff-radius),8px)] bg-(--ff-surface-1) px-1 py-0.5">
+              <DocsFontSelect className="min-w-0 w-full justify-end" aria-label={t.font} />
+            </div>
+            <div className="ff-collapse" data-open={font === "custom" && custom ? "true" : "false"}>
+              <div>
+                <div className="mt-1.5 space-y-1.5">
+                  <div className="flex items-center justify-between px-0.5">
+                    <span className="text-[11.5px] font-medium text-(--ff-subtle)">
+                      {t.fontWeight}
+                    </span>
+                  </div>
+                  <div className="flex items-center justify-end rounded-[min(var(--ff-radius),8px)] bg-(--ff-surface-1) px-1 py-0.5">
+                    <DocsFontWeightSelect
+                      className="min-w-0 w-full justify-end"
+                      aria-label={t.fontWeight}
+                    />
+                  </div>
+                </div>
+              </div>
             </div>
           </div>
 

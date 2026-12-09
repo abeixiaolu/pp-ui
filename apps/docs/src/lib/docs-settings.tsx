@@ -24,6 +24,13 @@ import {
   useDocTheme,
   type StoredTheme,
 } from "@/lib/theme-store";
+import {
+  DEFAULT_DOCS_FONT_STATE,
+  commitDocsFontState,
+  getCurrentDocsFontState,
+  useStoredDocsFontState,
+  type DocsFontState,
+} from "@/lib/docs-font";
 
 export type AppearanceMode = "system" | "light" | "dark";
 export type ShapePreset = "sharp" | "default" | "rounded" | "pill";
@@ -245,6 +252,7 @@ export function DocsSettingsProvider({
   const toastIdRef = useRef(0);
 
   const { themeState } = useDocTheme();
+  const fontState = useStoredDocsFontState();
   const copy = TOAST_LABELS[locale];
 
   useEffect(() => {
@@ -428,8 +436,10 @@ export function DocsSettingsProvider({
   const resetAll = useCallback(() => {
     const prevSettings: DocsSettingsState = parseStoredSettings(getSettingsSnapshot());
     const prevTheme: StoredTheme = getCurrentStoredTheme();
+    const prevFont: DocsFontState = getCurrentDocsFontState();
     commitSettings(DEFAULT_DOCS_SETTINGS);
     commitStoredTheme(DEFAULT_STORED_THEME);
+    commitDocsFontState(DEFAULT_DOCS_FONT_STATE);
     showToast({
       label: copy.resetDone,
       action: {
@@ -437,16 +447,23 @@ export function DocsSettingsProvider({
         onClick: () => {
           commitSettings(prevSettings);
           commitStoredTheme(prevTheme);
+          commitDocsFontState(prevFont);
           showToast({ label: copy.restored, tone: "success", durationMs: 1800 });
         },
       },
     });
   }, [copy, showToast]);
 
+  const fontModified =
+    fontState.font !== DEFAULT_DOCS_FONT_STATE.font ||
+    fontState.customFamily !== null ||
+    fontState.customWeight !== null;
+
   const modifiedCount =
     (settings.appearance !== DEFAULT_DOCS_SETTINGS.appearance ? 1 : 0) +
     (settings.shape !== DEFAULT_DOCS_SETTINGS.shape ? 1 : 0) +
-    (themeState.type !== "preset" || themeState.value !== DEFAULT_THEME_PRESET ? 1 : 0);
+    (themeState.type !== "preset" || themeState.value !== DEFAULT_THEME_PRESET ? 1 : 0) +
+    (fontModified ? 1 : 0);
 
   const isModified = modifiedCount > 0;
 

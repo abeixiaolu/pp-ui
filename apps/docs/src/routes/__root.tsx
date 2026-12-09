@@ -1,6 +1,7 @@
 import { HeadContent, Outlet, Scripts, createRootRoute, useLocation } from "@tanstack/react-router";
 import { SearchDialog } from "@/components/search-dialog";
 import { ShortcutsDialog } from "@/components/shortcuts-dialog";
+import { DocsFontProvider } from "@/lib/docs-font";
 import { DocsSettingsProvider } from "@/lib/docs-settings";
 import type { DocLocale } from "@/lib/docs-source";
 import appCss from "@/styles/app.css?url";
@@ -17,6 +18,17 @@ if(s.shape)root.setAttribute("data-pp-shape",s.shape);
 var t=JSON.parse(localStorage.getItem("palm-ui-theme")||"null");
 if(t&&t.type==="preset"&&t.value){root.setAttribute("data-pp-theme",t.value);}
 else if(t&&t.type==="custom"&&t.light){root.style.setProperty("--pp-accent",t.dual&&t.dark?"light-dark("+t.light+","+t.dark+")":t.light);}
+var f=JSON.parse(localStorage.getItem("palm-ui-docs-font")||"null");
+if(f&&(f.font==="inter"||f.font==="geist-serif"||f.font==="custom")){
+root.dataset.font=f.font;
+if(f.font==="custom"&&f.customFamily){
+root.style.setProperty("--font-custom",'"'+String(f.customFamily).replace(/"/g,"")+'"');
+if(typeof f.customWeight==="number"){
+root.style.setProperty("--font-custom-weight",String(f.customWeight));
+root.dataset.fontWeight=String(f.customWeight);
+}
+}
+}
 }catch(e){}})();`;
 
 export const Route = createRootRoute({
@@ -60,9 +72,11 @@ function RootDocument() {
       </head>
       <body className="min-h-dvh bg-[var(--ff-bg)] text-[var(--ff-fg)] antialiased">
         <DocsSettingsProvider locale={locale}>
-          <Outlet />
-          <SearchDialog locale={locale} />
-          <ShortcutsDialog locale={locale} />
+          <DocsFontProvider>
+            <Outlet />
+            <SearchDialog locale={locale} />
+            <ShortcutsDialog locale={locale} />
+          </DocsFontProvider>
         </DocsSettingsProvider>
         <Scripts />
       </body>
