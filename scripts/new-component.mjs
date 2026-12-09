@@ -73,9 +73,7 @@ function relPath(absPath) {
 
 function buildComponentSource({ slug, pascal, camel, zhLabel }) {
   const variantsName = `${camel}Variants`;
-  return `"use client";
-
-import { forwardRef, type HTMLAttributes } from "react";
+  return `import { forwardRef, type HTMLAttributes } from "react";
 import { cva, type VariantProps } from "class-variance-authority";
 import { useDensity } from "../../config/config-provider";
 import { cn } from "../../lib/cn";

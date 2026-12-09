@@ -1,5 +1,3 @@
-"use client";
-
 import { useMemo, useRef, type ReactNode, type RefObject } from "react";
 import { Combobox } from "@base-ui/react/combobox";
 import { IconSlot } from "../../config/icon-context";

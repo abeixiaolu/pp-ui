@@ -1,5 +1,3 @@
-"use client";
-
 import { forwardRef, useMemo, useRef, useState } from "react";
 import { Combobox } from "@base-ui/react/combobox";
 import { useDensity, useLocale } from "../../config/config-provider";

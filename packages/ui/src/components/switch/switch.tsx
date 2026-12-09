@@ -1,5 +1,3 @@
-"use client";
-
 import { forwardRef } from "react";
 import { Switch as SwitchPrimitive } from "@base-ui/react/switch";
 import type { SwitchRootProps } from "@base-ui/react/switch";

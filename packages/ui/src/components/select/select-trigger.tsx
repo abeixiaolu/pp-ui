@@ -1,5 +1,3 @@
-"use client";
-
 import type { ReactNode, Ref } from "react";
 import { Combobox } from "@base-ui/react/combobox";
 import type { Locale } from "../../config/locales";

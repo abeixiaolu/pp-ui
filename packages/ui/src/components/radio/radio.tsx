@@ -1,5 +1,3 @@
-"use client";
-
 import { forwardRef, type ReactNode } from "react";
 import { Radio as RadioPrimitive } from "@base-ui/react/radio";
 import type { RadioRootProps } from "@base-ui/react/radio";

@@ -1,5 +1,3 @@
-"use client";
-
 import { useEffect, useState } from "react";
 import type { FluidHoverItemRect } from "../../hooks/use-fluid-hover";
 import { cn } from "../../lib/cn";

@@ -1,5 +1,3 @@
-"use client";
-
 import { forwardRef, type HTMLAttributes, type ReactNode } from "react";
 import { cva, type VariantProps } from "class-variance-authority";
 import { useDensity, type ComponentDensity } from "../../config/config-provider";

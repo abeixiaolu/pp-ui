@@ -19,7 +19,7 @@ pnpm new:component alert --zh "警告提示"
 脚手架会自动完成以下工作：
 
 - **组件包 (`packages/ui`)**：
-  - `packages/ui/src/components/<slug>/<slug>.tsx`：带 `"use client"`、`forwardRef`、`cva`、`useDensity` 与双语 JSDoc 的初始组件
+  - `packages/ui/src/components/<slug>/<slug>.tsx`：带 `forwardRef`、`cva`、`useDensity` 与双语 JSDoc 的初始组件（`"use client"` 由 `packages/ui/vite.config.ts` 的 pack `banner` 注入到构建产物，源码勿手写，避免 Rolldown `MODULE_LEVEL_DIRECTIVE` 警告）
   - `packages/ui/src/components/<slug>/index.ts`：组件、variants 与类型导出
   - `packages/ui/src/components/<slug>/<slug>.test.tsx`：基于 `vite-plus/test` 的单元测试模板
   - `packages/ui/src/index.ts`：自动追加对外导出

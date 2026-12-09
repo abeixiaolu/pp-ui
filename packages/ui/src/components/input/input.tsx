@@ -1,5 +1,3 @@
-"use client";
-
 import { forwardRef, useRef, useState, type MouseEvent, type ReactNode, type Ref } from "react";
 import { Input as BaseInput } from "@base-ui/react/input";
 import { cva } from "class-variance-authority";
