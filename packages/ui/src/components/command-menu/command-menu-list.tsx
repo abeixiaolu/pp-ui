@@ -12,8 +12,8 @@ import { useFluidHover } from "../../hooks/use-fluid-hover";
 import { cn } from "../../lib/cn";
 import { isDisabledRow } from "../../lib/popup";
 import { FluidHoverHighlight } from "../fluid-hover-highlight";
-import { KbdGroup } from "../kbd";
 import { ScrollArea } from "../scroll-area";
+import { CommandMenuShortcut } from "./command-menu-tabs";
 import { useCommandMenuContext } from "./context";
 import type {
   CommandMenuEmptyProps,
@@ -97,8 +97,15 @@ export const CommandMenuList = forwardRef<HTMLDivElement, CommandMenuListProps>(
       <ScrollArea
         ref={ref}
         data-slot="command-menu-list"
-        className={cn("max-h-80 w-full", className)}
-        viewportClassName={viewportClassName}
+        className={cn(
+          "scroll-divider flex min-h-0 w-full flex-1 flex-col border-t border-separate-line/60",
+          "[&::before]:-top-px! [&:last-child::after]:hidden!",
+          className
+        )}
+        viewportClassName={cn(
+          "min-h-0 flex-1 scroll-fade [&>div]:min-w-0! [&>div[style]]:block! [--scroll-fade-size:32px]",
+          viewportClassName
+        )}
         style={style}
         {...props}
       >
@@ -108,8 +115,9 @@ export const CommandMenuList = forwardRef<HTMLDivElement, CommandMenuListProps>(
           role={hasItems ? "listbox" : undefined}
           aria-label={hasItems ? (label ?? locale.common.searchPlaceholder) : undefined}
           data-slot="command-menu-list-content"
+          data-empty={hasItems ? undefined : ""}
           data-fluid-measured={isMeasured ? "" : undefined}
-          className="relative p-1.5"
+          className="relative flex flex-col gap-1 p-1 outline-none data-empty:justify-center data-empty:p-0"
           style={listStyle}
           {...hoverHandlers}
         >
@@ -118,7 +126,7 @@ export const CommandMenuList = forwardRef<HTMLDivElement, CommandMenuListProps>(
             itemRects={itemRects}
             isMeasured={isMeasured}
             session={session}
-            className="rounded-pp-sm bg-fill-hover"
+            className="rounded-pp-md bg-fill-hover"
           />
           {children}
         </div>
@@ -139,7 +147,7 @@ export const CommandMenuGroup = forwardRef<HTMLDivElement, CommandMenuGroupProps
         role={GROUP_ROLE}
         aria-labelledby={heading ? headingId : undefined}
         data-slot="command-menu-group"
-        className={cn("py-1 first:pt-0 last:pb-0", className)}
+        className={cn("flex flex-col gap-0.5", className)}
         {...props}
       >
         {heading ? (
@@ -147,7 +155,7 @@ export const CommandMenuGroup = forwardRef<HTMLDivElement, CommandMenuGroupProps
             id={headingId}
             role="presentation"
             data-slot="command-menu-group-heading"
-            className="px-2.5 py-1.5 text-pp-sm font-medium text-assist"
+            className="flex h-7 shrink-0 items-center px-2 text-pp-body-compact text-assist"
           >
             {heading}
           </div>
@@ -171,6 +179,8 @@ export const CommandMenuItem = forwardRef<HTMLButtonElement, CommandMenuItemProp
       badge,
       active,
       disabled = false,
+      destructive = false,
+      action,
       onSelect,
       onClick,
       onMouseDown,
@@ -186,6 +196,8 @@ export const CommandMenuItem = forwardRef<HTMLButtonElement, CommandMenuItemProp
     const itemRef = useRef<HTMLButtonElement>(null);
     const onSelectRef = useRef(onSelect);
     onSelectRef.current = onSelect;
+    const resolvedAction =
+      action ?? (typeof children === "string" || typeof children === "number" ? String(children) : undefined);
 
     useIsoLayoutEffect(() => {
       const el = itemRef.current;
@@ -194,10 +206,11 @@ export const CommandMenuItem = forwardRef<HTMLButtonElement, CommandMenuItemProp
         id: itemId,
         element: el,
         disabled,
+        action: resolvedAction,
         onSelectRef,
       });
       return () => unregisterItem(itemId);
-    }, [registerItem, unregisterItem, itemId, disabled]);
+    }, [registerItem, unregisterItem, itemId, disabled, resolvedAction]);
 
     const isActive = active ?? (activeId !== null && activeId === itemId);
 
@@ -216,11 +229,14 @@ export const CommandMenuItem = forwardRef<HTMLButtonElement, CommandMenuItemProp
         data-slot="command-menu-item"
         data-active={isActive ? "" : undefined}
         data-disabled={disabled ? "" : undefined}
+        data-destructive={destructive ? "" : undefined}
         className={cn(
-          "relative z-1 flex w-full cursor-pointer items-center justify-between gap-3 rounded-pp-sm border-0 bg-transparent px-2.5 py-2 text-left text-pp-md text-main outline-none select-none",
-          "transition-colors duration-(--pp-duration-enter-fast,120ms) ease-pp-standard",
-          "not-in-data-fluid-measured:data-active:bg-fill-hover",
-          "data-disabled:cursor-not-allowed data-disabled:text-disable",
+          "relative z-1 flex h-9 w-full shrink-0 cursor-pointer items-center gap-2 rounded-pp-md border-0 bg-transparent px-2 text-left text-pp-md outline-none select-none",
+          "transition-[color] duration-(--pp-duration-fast,80ms) ease-pp-standard",
+          destructive
+            ? "text-error/80 data-active:text-error"
+            : "text-assist data-active:text-main",
+          "data-disabled:pointer-events-none data-disabled:opacity-50",
           className
         )}
         onMouseDown={(event) => {
@@ -240,28 +256,26 @@ export const CommandMenuItem = forwardRef<HTMLButtonElement, CommandMenuItemProp
         }}
         {...props}
       >
-        <span className="flex min-w-0 flex-1 items-center gap-2.5">
-          {icon ? (
-            <span
-              aria-hidden="true"
-              className="inline-flex size-4 shrink-0 items-center justify-center text-icon in-data-active:text-main in-data-disabled:text-disable [&>svg]:size-4"
-            >
-              {icon}
+        {icon ? (
+          <span
+            aria-hidden="true"
+            className="inline-flex size-4 shrink-0 items-center justify-center transition-[color] duration-(--pp-duration-fast,80ms) [&>svg]:size-4"
+          >
+            {icon}
+          </span>
+        ) : null}
+        <span className="flex min-w-0 flex-1 items-baseline gap-2">
+          <span className="-my-1 truncate py-1 [text-box:trim-both_cap_alphabetic]">{children}</span>
+          {description ? (
+            <span className="-my-1 min-w-0 truncate py-1 text-assist [text-box:trim-both_cap_alphabetic]">
+              {description}
             </span>
           ) : null}
-          <span className="flex min-w-0 flex-1 flex-col">
-            <span className="truncate font-medium">{children}</span>
-            {description ? (
-              <span className="truncate text-pp-sm font-normal text-assist in-data-disabled:text-disable">
-                {description}
-              </span>
-            ) : null}
-          </span>
         </span>
         {badge || shortcut ? (
-          <span className="inline-flex shrink-0 items-center gap-2">
+          <span className="ml-auto inline-flex shrink-0 items-center gap-2 align-middle">
             {badge ? <span className="inline-flex shrink-0 items-center">{badge}</span> : null}
-            {shortcut ? <KbdGroup keys={shortcut} variant="subtle" size="sm" /> : null}
+            {shortcut ? <CommandMenuShortcut keys={shortcut} className="ml-0" /> : null}
           </span>
         ) : null}
       </button>
@@ -278,12 +292,10 @@ export const CommandMenuEmpty = forwardRef<HTMLDivElement, CommandMenuEmptyProps
     return (
       <div
         ref={ref}
-        role="presentation"
+        role="status"
+        aria-live="polite"
         data-slot="command-menu-empty"
-        className={cn(
-          "flex min-h-24 items-center justify-center px-4 py-8 text-center text-pp-sm text-assist",
-          className
-        )}
+        className={cn("px-3 py-6 text-center text-pp-md text-assist", className)}
         {...props}
       >
         {children ?? locale.common.empty}

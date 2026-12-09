@@ -1,7 +1,6 @@
 export {
   CommandMenu,
   CommandMenuDialog,
-  CommandMenuFooter,
   CommandMenuInput,
 } from "./command-menu";
 export {
@@ -10,11 +9,20 @@ export {
   CommandMenuItem,
   CommandMenuList,
 } from "./command-menu-list";
+export {
+  CommandMenuFooter,
+  CommandMenuShortcut,
+  CommandMenuTabs,
+  type CommandMenuShortcutProps,
+  type CommandMenuTab,
+  type CommandMenuTabsProps,
+} from "./command-menu-tabs";
 export type {
   CommandMenuDialogProps,
   CommandMenuEmptyProps,
   CommandMenuFooterProps,
   CommandMenuGroupProps,
+  CommandMenuHint,
   CommandMenuInputProps,
   CommandMenuItemProps,
   CommandMenuListProps,

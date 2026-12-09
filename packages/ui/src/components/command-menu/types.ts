@@ -92,8 +92,8 @@ export interface CommandMenuItemProps extends Omit<ComponentPropsWithoutRef<"but
    */
   icon?: ReactNode;
   /**
-   * Secondary description text displayed below the item label.
-   * @zh 显示在命令项主文案下方的辅助描述信息。
+   * Secondary description text displayed after the item label on the same baseline.
+   * @zh 与主文案同行展示的辅助描述信息。
    */
   description?: ReactNode;
   /**
@@ -118,20 +118,56 @@ export interface CommandMenuItemProps extends Omit<ComponentPropsWithoutRef<"but
    */
   disabled?: boolean;
   /**
+   * Renders the row in the destructive (error) color.
+   * @zh 是否以危险操作样式展示该命令项。
+   * @default false
+   */
+  destructive?: boolean;
+  /**
    * Callback fired when the item is clicked or confirmed via `Enter`.
    * @zh 点击命令项或按 `Enter` 确认时触发的回调函数。
    */
   onSelect?: () => void;
+  /**
+   * Footer action label while this item is highlighted. Defaults to the item children text.
+   * @zh 该项高亮时页脚展示的动作文案；默认回退为命令项主文案。
+   */
+  action?: string;
 }
 
 export interface CommandMenuEmptyProps extends ComponentPropsWithoutRef<"div"> {}
 
-export interface CommandMenuFooterProps extends ComponentPropsWithoutRef<"div"> {}
+export interface CommandMenuHint {
+  /**
+   * Visible label rendered before the keycaps.
+   * @zh 展示在按键帽前方的提示文案。
+   */
+  label: string;
+  /**
+   * Shortcut keys shown as compact keycaps.
+   * @zh 以紧凑键帽展示的快捷键。
+   */
+  keys: string | readonly string[];
+}
+
+export interface CommandMenuFooterProps extends ComponentPropsWithoutRef<"div"> {
+  /**
+   * Replaces the default navigation hints.
+   * @zh 覆盖底部默认导航提示项。
+   */
+  hints?: readonly CommandMenuHint[];
+  /**
+   * Trailing action label for the highlighted row (e.g. "打开日历"). Pass `null` to hide.
+   * @zh 当前高亮项的尾部动作文案（如「打开日历」）；传 `null` 可隐藏。
+   */
+  action?: string | null;
+}
 
 export interface CommandMenuItemRecord {
   id: string;
   element: HTMLElement;
   disabled: boolean;
+  action?: string;
   onSelectRef: MutableRefObject<(() => void) | undefined>;
 }
 
@@ -139,6 +175,7 @@ export interface CommandMenuContextValue {
   listId: string;
   activeId: string | null;
   activeIndex: number;
+  activeAction: string | null;
   items: readonly CommandMenuItemRecord[];
   lastListHeight: number | null;
   setLastListHeight: (height: number) => void;

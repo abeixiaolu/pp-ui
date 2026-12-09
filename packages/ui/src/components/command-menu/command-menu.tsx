@@ -15,7 +15,6 @@ import { Input } from "../input";
 import { CommandMenuContext, useCommandMenuContext } from "./context";
 import type {
   CommandMenuDialogProps,
-  CommandMenuFooterProps,
   CommandMenuInputProps,
   CommandMenuItemRecord,
   CommandMenuProps,
@@ -49,7 +48,11 @@ export function CommandMenuDialog({
         size={size}
         showClose={false}
         aria-label={label ?? locale.common.searchPlaceholder}
-        className={cn("overflow-hidden p-0", contentClassName)}
+        className={cn(
+          "top-[max(12dvh,calc(50dvh-220px))] max-h-[min(440px,76dvh)] translate-y-0 overflow-hidden p-0",
+          "[&_[data-slot=dialog-surface]]:max-h-[inherit] [&_[data-slot=dialog-surface]]:rounded-pp-lg",
+          contentClassName
+        )}
         backdropClassName={backdropClassName}
         container={container}
         keepMounted={keepMounted}
@@ -79,7 +82,12 @@ export const CommandMenu = forwardRef<HTMLDivElement, CommandMenuProps>(
       (record: CommandMenuItemRecord) => {
         const prev = registryRef.current.get(record.id);
         registryRef.current.set(record.id, record);
-        if (!prev || prev.element !== record.element || prev.disabled !== record.disabled) {
+        if (
+          !prev ||
+          prev.element !== record.element ||
+          prev.disabled !== record.disabled ||
+          prev.action !== record.action
+        ) {
           syncItems();
         }
       },
@@ -179,11 +187,18 @@ export const CommandMenu = forwardRef<HTMLDivElement, CommandMenuProps>(
       [items, loop, resolvedActiveId]
     );
 
+    const activeAction = useMemo(() => {
+      if (resolvedActiveId === null) return null;
+      const matched = items.find((item) => item.id === resolvedActiveId);
+      return matched?.action ?? null;
+    }, [items, resolvedActiveId]);
+
     const contextValue = useMemo(
       () => ({
         listId,
         activeId: resolvedActiveId,
         activeIndex,
+        activeAction,
         items,
         lastListHeight,
         setLastListHeight,
@@ -197,6 +212,7 @@ export const CommandMenu = forwardRef<HTMLDivElement, CommandMenuProps>(
         listId,
         resolvedActiveId,
         activeIndex,
+        activeAction,
         items,
         lastListHeight,
         setLastListHeight,
@@ -213,7 +229,7 @@ export const CommandMenu = forwardRef<HTMLDivElement, CommandMenuProps>(
           ref={ref}
           data-slot="command-menu"
           className={cn(
-            "flex w-full flex-col overflow-hidden rounded-pp-lg bg-container text-main",
+            "relative flex max-h-[inherit] min-h-0 w-full flex-col overflow-hidden text-main",
             className
           )}
           {...props}
@@ -248,15 +264,12 @@ export const CommandMenuInput = forwardRef<HTMLInputElement, CommandMenuInputPro
     return (
       <div
         data-slot="command-menu-input-wrapper"
-        className={cn(
-          "flex items-center gap-2 border-b border-solid border-separate-line px-3 py-1.5",
-          wrapperClassName
-        )}
+        className={cn("group/command-input flex shrink-0 items-center", wrapperClassName)}
       >
         <Input
           ref={ref}
           variant="borderless"
-          size="md"
+          size="lg"
           allowClear={false}
           role={COMBOBOX_ROLE}
           aria-expanded={true}
@@ -267,10 +280,19 @@ export const CommandMenuInput = forwardRef<HTMLInputElement, CommandMenuInputPro
           placeholder={resolvedPlaceholder}
           leadingIcon={
             leadingIcon ?? (
-              <IconSlot name="search" size={16} className="text-assist" aria-hidden="true" />
+              <IconSlot
+                name="search"
+                size={16}
+                className="text-assist transition-[color] duration-(--pp-duration-fast,80ms) group-focus-within/command-input:text-main"
+                aria-hidden="true"
+              />
             )
           }
-          className={cn("flex-1 px-0 hover:bg-transparent", className)}
+          className={cn(
+            "min-w-0 flex-1 gap-2.5 rounded-none text-pp-subtitle hover:bg-transparent",
+            trailing ? "pr-2" : undefined,
+            className
+          )}
           onKeyDown={(event) => {
             onKeyDown?.(event);
             if (!event.defaultPrevented) {
@@ -282,7 +304,7 @@ export const CommandMenuInput = forwardRef<HTMLInputElement, CommandMenuInputPro
         {trailing ? (
           <div
             data-slot="command-menu-input-trailing"
-            className="inline-flex shrink-0 items-center gap-1.5"
+            className="inline-flex shrink-0 items-center gap-1.5 pr-4"
           >
             {trailing}
           </div>
@@ -293,19 +315,3 @@ export const CommandMenuInput = forwardRef<HTMLInputElement, CommandMenuInputPro
 );
 
 CommandMenuInput.displayName = "CommandMenuInput";
-
-export const CommandMenuFooter = forwardRef<HTMLDivElement, CommandMenuFooterProps>(
-  ({ className, ...props }, ref) => (
-    <div
-      ref={ref}
-      data-slot="command-menu-footer"
-      className={cn(
-        "flex flex-wrap items-center justify-between gap-2 border-t border-solid border-separate-line bg-fill-normal/40 px-3 py-2 text-pp-sm text-assist",
-        className
-      )}
-      {...props}
-    />
-  )
-);
-
-CommandMenuFooter.displayName = "CommandMenuFooter";
