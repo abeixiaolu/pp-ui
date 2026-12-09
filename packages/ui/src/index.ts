@@ -25,11 +25,7 @@ export {
   type RadioCardTone,
 } from "./components/radio";
 
-export {
-  ScrollArea,
-  ScrollBar,
-  type ScrollAreaProps,
-} from "./components/scroll-area";
+export { ScrollArea, ScrollBar, type ScrollAreaProps } from "./components/scroll-area";
 
 export {
   ConfigProvider,

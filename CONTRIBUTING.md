@@ -64,15 +64,28 @@ pnpm new:component alert --zh "警告提示"
 
 组件的状态与变体必须通过标准 `data-*` 属性暴露在 DOM 上，严禁要求业务方依赖内部 Tailwind 类名进行样式覆盖或测试断言：
 
-- `data-variant` / `data-size`：当前解析后的变体与尺寸
+- `data-variant` / `data-size` / `data-orientation`：当前解析后的变体、尺寸与方向
 - `data-state`：复合状态（如 `"open"` / `"closed"` / `"checked"` / `"unchecked"`）
 - `data-disabled` / `data-loading` / `data-active`：布尔状态（生效时设为 `""`，否则 `undefined`）
+- `data-slot`：多部件复合组件的子区域标识（如 `scroll-area` / `scroll-area-viewport`）
 
-### 3.2 严禁硬编码颜色，严格消费语义 Token
+### 3.2 严禁硬编码颜色与字号，严格消费语义 Token
 
-- **禁止**在组件样式中硬编码 `#hex`、`rgb()`、`oklch()` 或 Tailwind 默认色板（如 `bg-purple-600`、`text-gray-500`）。
-- 必须统一消费 `packages/ui/src/styles/tokens.css` 中定义的 `--pp-*` 语义变量及其 `@theme inline` 映射类（如 `bg-container`、`text-main`、`text-assist`、`border-edge-normal`、`bg-fill-normal`、`text-on-primary`），确保亮暗色模式与品牌主题切换零适配成本。
+- **禁止**在组件样式中硬编码 `#hex`、`rgb()`、`oklch()`、Tailwind 默认色板（如 `bg-purple-600`、`text-gray-500`）或字号行高任意值（如 `text-[14px] leading-[22px]`）。
+- 样式源码按职责拆分为三份，构建时自动聚合为 `@palmpay/ui/tokens.css`：
+  - `packages/ui/src/styles/tokens.css`：`--pp-*` 语义变量
+  - `packages/ui/src/styles/theme.css`：Tailwind v4 `@theme inline` 映射（含颜色、焦点环 `ring-focus`、字阶 `text-pp-lg / text-pp-md / text-pp-sm`、圆角 `rounded-pp-*`、阴影 `shadow-pp-*`、缓动 `ease-pp-*`）
+  - `packages/ui/src/styles/utilities.css`：动画与滚动工具类
+- 在 `theme.css` 中新增自定义 `--text-pp-*`、`--radius-pp-*`、`--shadow-pp-*` 时，必须同步注册到 `packages/ui/src/lib/cn.ts` 的 `extendTailwindMerge` 配置中，避免 `cn()` 合并冲突。
+- 品牌主题预设以 `packages/ui/src/config/theme.ts` 为唯一数据源，构建时自动生成 `[data-pp-theme="..."]` CSS 规则，禁止在 CSS 中重复手写。
 - 涉及金额、费率、余额、统计数字等**金融数据展示**时，统一添加 `tabular-nums`（等宽数字），避免数值跳动导致列错位。
+
+### 3.3 统一使用 Tailwind CSS v4 语法
+
+- CSS 变量使用 `h-(--var)` 而非 `h-[var(--var)]`，优先消费 `theme.css` 映射的语义类；
+- Important 修饰符写在末尾：`active:bg-primary!` 而非 `active:!bg-primary`；
+- 状态变体使用无括号写法：`data-checked:`、`data-hovering:`、`has-disabled:`、`has-focus-visible:`、`has-aria-invalid:`、`has-aria-disabled:`；
+- 变体样式优先统一写在 `cva` 内，配合 `data-*` / `not-data-*` 控制状态切换。
 
 ---
 

@@ -1,0 +1,71 @@
+@theme inline {
+  --color-primary: var(--pp-primary);
+  --color-primary-hover: var(--pp-primary-hover);
+  --color-primary-active: var(--pp-primary-active);
+  --color-primary-bg: var(--pp-primary-bg);
+  --color-on-primary: var(--pp-text-on-primary);
+  --color-focus: var(--pp-focus-ring);
+
+  --color-main: var(--pp-text-main);
+  --color-normal: var(--pp-text-normal);
+  --color-assist: var(--pp-text-assist);
+  --color-disable: var(--pp-text-disable);
+  --color-inverse: var(--pp-text-white);
+
+  --color-edge: var(--pp-border-main);
+  --color-edge-normal: var(--pp-border-normal);
+  --color-edge-disable: var(--pp-border-disable);
+
+  --color-fill-active: var(--pp-fill-active);
+  --color-fill-hover: var(--pp-fill-hover);
+  --color-fill-normal: var(--pp-fill-normal);
+  --color-fill-disable: var(--pp-fill-disable);
+
+  --color-layout: var(--pp-bg-layout);
+  --color-container: var(--pp-bg-container);
+  --color-elevated: var(--pp-bg-elevated);
+
+  --color-success: var(--pp-success);
+  --color-success-bg: var(--pp-success-bg);
+  --color-warning: var(--pp-warning);
+  --color-warning-bg: var(--pp-warning-bg);
+  --color-error: var(--pp-error);
+  --color-error-bg: var(--pp-error-bg);
+  --color-info: var(--pp-info);
+  --color-info-bg: var(--pp-info-bg);
+
+  --color-link: var(--pp-link);
+  --color-link-hover: var(--pp-link-hover);
+  --color-link-active: var(--pp-link-active);
+  --color-separate-line: var(--pp-separate-line);
+  --color-icon: var(--pp-icon);
+
+  --text-pp-lg: var(--pp-fs-lg);
+  --text-pp-lg--line-height: var(--pp-lh-lg);
+  --text-pp-md: var(--pp-fs-md);
+  --text-pp-md--line-height: var(--pp-lh-md);
+  --text-pp-sm: var(--pp-fs-sm);
+  --text-pp-sm--line-height: var(--pp-lh-sm);
+
+  --text-pp-title: var(--pp-fs-title);
+  --text-pp-title--line-height: var(--pp-lh-title);
+  --text-pp-subtitle: var(--pp-fs-subtitle);
+  --text-pp-subtitle--line-height: var(--pp-lh-subtitle);
+  --text-pp-body-compact: var(--pp-fs-body-compact);
+  --text-pp-body-compact--line-height: var(--pp-lh-body-compact);
+
+  --radius-pp-xs: var(--pp-radius-xs);
+  --radius-pp-sm: var(--pp-radius-sm);
+  --radius-pp-md: var(--pp-radius-md);
+  --radius-pp-lg: var(--pp-radius-lg);
+  --radius-pp-xl: var(--pp-radius-xl);
+  --radius-pp-full: var(--pp-radius-full);
+
+  --shadow-pp-xs: var(--pp-shadow-xs);
+  --shadow-pp-sm: var(--pp-shadow-sm);
+  --shadow-pp-md: var(--pp-shadow-md);
+  --shadow-pp-lg: var(--pp-shadow-lg);
+
+  --ease-pp-standard: var(--pp-ease-standard);
+  --ease-pp-emphasized: var(--pp-ease-emphasized);
+}

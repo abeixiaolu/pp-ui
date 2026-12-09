@@ -11,24 +11,50 @@ const buttonVariants = cva(
     "inline-flex items-center justify-center outline-none cursor-pointer select-none whitespace-nowrap font-normal",
     "transition-colors duration-100 ease-pp-standard",
     "disabled:pointer-events-none",
-    "focus-visible:ring-2 focus-visible:ring-[color:var(--pp-focus-ring,#6a35ff)] focus-visible:ring-offset-2 focus-visible:ring-offset-container",
+    "focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2 focus-visible:ring-offset-container",
   ],
   {
     variants: {
       variant: {
-        primary: "",
-        secondary: "",
-        dashed: "",
-        filled: "",
-        text: "",
-        link: "",
-        destructive: "",
+        primary: [
+          "bg-primary text-on-primary not-data-active:hover:bg-primary-hover active:bg-primary-active data-active:bg-primary-active",
+          "disabled:not-aria-busy:bg-primary-bg",
+        ],
+        secondary: [
+          "border border-solid border-edge bg-container text-main",
+          "not-data-active:hover:border-primary-hover not-data-active:hover:text-primary-hover",
+          "active:border-primary-active active:text-primary-active data-active:border-primary-active data-active:text-primary-active",
+          "disabled:not-aria-busy:border-edge-normal disabled:not-aria-busy:bg-fill-normal disabled:not-aria-busy:text-disable",
+        ],
+        dashed: [
+          "border border-dashed border-edge bg-fill-normal text-main",
+          "not-data-active:hover:border-primary-hover not-data-active:hover:text-primary-hover",
+          "active:border-primary-active active:text-primary-active data-active:border-primary-active data-active:text-primary-active",
+          "disabled:not-aria-busy:border-edge-normal disabled:not-aria-busy:text-disable",
+        ],
+        filled: [
+          "bg-fill-normal text-main not-data-active:hover:bg-fill-hover active:bg-fill-active data-active:bg-fill-active",
+          "disabled:not-aria-busy:text-disable",
+        ],
+        text: [
+          "bg-transparent text-main not-data-active:hover:bg-fill-hover active:bg-fill-active data-active:bg-fill-active aria-busy:text-primary",
+          "disabled:not-aria-busy:text-disable",
+        ],
+        link: [
+          "bg-transparent text-primary not-data-active:hover:text-primary-hover active:text-primary-active data-active:text-primary-active",
+          "disabled:not-aria-busy:text-disable",
+        ],
+        destructive: [
+          "bg-error text-on-primary not-data-active:hover:bg-[color-mix(in_oklab,var(--pp-error)_88%,black)]",
+          "active:bg-[color-mix(in_oklab,var(--pp-error)_76%,black)] data-active:bg-[color-mix(in_oklab,var(--pp-error)_76%,black)]",
+          "disabled:not-aria-busy:bg-error-bg",
+        ],
       },
       size: {
-        xl: "h-12 min-h-12 px-6 text-[16px] leading-6 gap-2 rounded-pp-lg [&_svg]:size-4",
-        lg: "h-10 min-h-10 px-6 text-[14px] leading-[22px] gap-2 rounded-pp-md [&_svg]:size-4",
-        md: "h-[34px] min-h-[34px] px-6 text-[14px] leading-[22px] gap-2 rounded-pp-sm [&_svg]:size-4",
-        sm: "h-6 min-h-6 px-3 text-[12px] leading-5 gap-1 rounded-pp-xs [&_svg]:size-3",
+        xl: "h-12 min-h-12 px-6 text-pp-lg gap-2 rounded-pp-lg [&_svg]:size-4",
+        lg: "h-10 min-h-10 px-6 text-pp-md gap-2 rounded-pp-md [&_svg]:size-4",
+        md: "h-[34px] min-h-[34px] px-6 text-pp-md gap-2 rounded-pp-sm [&_svg]:size-4",
+        sm: "h-6 min-h-6 px-3 text-pp-sm gap-1 rounded-pp-xs [&_svg]:size-3",
         "icon-xl": "size-12 min-h-12 p-0 rounded-pp-lg [&_svg]:size-4",
         "icon-lg": "size-10 min-h-10 p-0 rounded-pp-md [&_svg]:size-4",
         "icon-md": "size-[34px] min-h-[34px] p-0 rounded-pp-sm [&_svg]:size-4",
@@ -100,41 +126,6 @@ export interface ButtonProps extends Omit<BaseButton.Props, "className"> {
   active?: boolean;
 }
 
-/** 静止态含 Hover / Pressed；`held` 为外部强制按下。禁用色单独叠加，加载中（aria-busy）不套用。 */
-const idleStyles: Record<ButtonVariant, string> = {
-  primary: "bg-primary text-on-primary hover:bg-primary-hover active:bg-primary-active",
-  secondary:
-    "border border-solid border-edge bg-container text-main hover:border-primary-hover hover:text-primary-hover active:border-primary-active active:text-primary-active",
-  dashed:
-    "border border-dashed border-edge bg-fill-normal text-main hover:border-primary-hover hover:text-primary-hover active:border-primary-active active:text-primary-active",
-  filled: "bg-fill-normal text-main hover:bg-fill-hover active:bg-fill-active",
-  text: "bg-transparent text-main hover:bg-fill-hover active:bg-fill-active aria-busy:text-primary",
-  link: "bg-transparent text-primary hover:text-primary-hover active:text-primary-active",
-  destructive:
-    "bg-error text-on-primary hover:bg-[color-mix(in_oklab,var(--pp-error)_88%,black)] active:bg-[color-mix(in_oklab,var(--pp-error)_76%,black)]",
-};
-
-const heldStyles: Record<ButtonVariant, string> = {
-  primary: "bg-primary-active text-on-primary",
-  secondary: "border border-solid border-primary-active bg-container text-primary-active",
-  dashed: "border border-dashed border-primary-active bg-fill-normal text-primary-active",
-  filled: "bg-fill-active text-main",
-  text: "bg-fill-active text-main",
-  link: "bg-transparent text-primary-active",
-  destructive: "bg-[color-mix(in_oklab,var(--pp-error)_76%,black)] text-on-primary",
-};
-
-const disabledStyles: Record<ButtonVariant, string> = {
-  primary: "disabled:not-aria-busy:bg-primary-bg",
-  secondary:
-    "disabled:not-aria-busy:border-edge-normal disabled:not-aria-busy:bg-fill-normal disabled:not-aria-busy:text-disable",
-  dashed: "disabled:not-aria-busy:border-edge-normal disabled:not-aria-busy:text-disable",
-  filled: "disabled:not-aria-busy:text-disable",
-  text: "disabled:not-aria-busy:text-disable",
-  link: "disabled:not-aria-busy:text-disable",
-  destructive: "disabled:not-aria-busy:bg-error-bg",
-};
-
 function ButtonSpinner({ size }: { size: number }) {
   return (
     <svg width={size} height={size} viewBox="0 0 16 16" fill="none" aria-hidden="true">
@@ -198,8 +189,6 @@ const Button = forwardRef<HTMLButtonElement, ButtonProps>(
             iconLeft: !isIconOnly && (loading || !!leadingIcon),
             iconRight: !isIconOnly && !!trailingIcon,
           }),
-          held ? heldStyles[variant] : idleStyles[variant],
-          disabledStyles[variant],
           className
         )}
         {...rest}

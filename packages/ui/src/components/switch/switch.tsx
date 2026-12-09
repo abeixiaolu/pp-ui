@@ -1,8 +1,5 @@
 "use client";
 
-// 开关。默认尺寸对齐设计稿「大」：轨道 44×22，滑块 18，四周留 2。
-// 开启走主色，关闭走填充色；禁用分别换成主色浅底和普通填充，滑块去掉投影。
-
 import { forwardRef } from "react";
 import { Switch as SwitchPrimitive } from "@base-ui/react/switch";
 import type { SwitchRootProps } from "@base-ui/react/switch";
@@ -18,7 +15,7 @@ const switchVariants = cva(
     "data-checked:bg-primary data-checked:hover:bg-primary-hover",
     "data-disabled:cursor-not-allowed data-disabled:bg-fill-normal data-disabled:hover:bg-fill-normal",
     "data-disabled:data-checked:bg-primary-bg data-disabled:data-checked:hover:bg-primary-bg",
-    "focus-visible:ring-2 focus-visible:ring-[color:var(--pp-focus-ring)] focus-visible:ring-offset-2 focus-visible:ring-offset-container",
+    "focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2 focus-visible:ring-offset-container",
   ],
   {
     variants: {

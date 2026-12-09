@@ -1,9 +1,5 @@
 "use client";
 
-// 单选。控件占位 20，圆环外径 16、描边 1，选中圆心 8。文字 14/22，与圆环间距 4。
-// 未选中描边走普通描边，悬停改主色；选中圆环和圆心都走主色。
-// 禁用未选中换成普通填充，选中禁用换成主色浅底。
-
 import { forwardRef, type ReactNode } from "react";
 import { Radio as RadioPrimitive } from "@base-ui/react/radio";
 import type { RadioRootProps } from "@base-ui/react/radio";
@@ -25,7 +21,7 @@ const radioControlVariants = cva(
   {
     variants: {
       focusRing: {
-        true: "focus-visible:ring-2 focus-visible:ring-[color:var(--pp-focus-ring)] focus-visible:ring-offset-2 focus-visible:ring-offset-container",
+        true: "focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2 focus-visible:ring-offset-container",
         false: "",
       },
     },
@@ -59,11 +55,11 @@ const radioGroupVariants = cva("flex", {
 
 const radioCardVariants = cva(
   [
-    "flex w-full cursor-pointer items-center gap-3 rounded-pp-md border border-solid border-edge-normal bg-container px-4 py-3 text-left text-[14px] leading-[22px] font-normal text-main outline-none",
+    "flex w-full cursor-pointer items-center gap-3 rounded-pp-md border border-solid border-edge-normal bg-container px-4 py-3 text-left text-pp-md font-normal text-main outline-none",
     "transition-colors duration-100 ease-pp-standard",
     "hover:border-primary",
-    "has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-[color:var(--pp-focus-ring)] has-[:focus-visible]:ring-offset-2 has-[:focus-visible]:ring-offset-container",
-    "has-[[aria-disabled=true]]:cursor-not-allowed has-[[aria-disabled=true]]:border-edge-normal has-[[aria-disabled=true]]:bg-fill-disable has-[[aria-disabled=true]]:text-disable has-[[aria-disabled=true]]:hover:border-edge-normal",
+    "has-focus-visible:ring-2 has-focus-visible:ring-focus has-focus-visible:ring-offset-2 has-focus-visible:ring-offset-container",
+    "has-aria-disabled:cursor-not-allowed has-aria-disabled:border-edge-normal has-aria-disabled:bg-fill-disable has-aria-disabled:text-disable has-aria-disabled:hover:border-edge-normal",
   ],
   {
     variants: {
@@ -99,8 +95,6 @@ const RadioControl = forwardRef<HTMLElement, RadioControlProps>(
       className={cn(radioControlVariants({ focusRing }), className)}
       onFocus={(event) => {
         onFocus?.(event);
-        // 方向键会同步移动焦点，而 Base UI 的 touched 要等下一次渲染才生效。
-        // 延后到本轮事件结束再点击，避免被同一次按键处理盖掉。
         if (event.defaultPrevented) return;
         const target = event.currentTarget;
         if (!(target instanceof HTMLElement)) return;
@@ -115,8 +109,7 @@ const RadioControl = forwardRef<HTMLElement, RadioControlProps>(
       }}
       {...rest}
     >
-      {/* 圆环是绝对定位的 ::before，会盖住文档流里的圆心，所以把圆心抬到上面 */}
-      <RadioPrimitive.Indicator className="relative z-[1] size-2 rounded-full bg-primary group-aria-disabled:bg-primary-bg" />
+      <RadioPrimitive.Indicator className="relative z-1 size-2 rounded-full bg-primary group-aria-disabled:bg-primary-bg" />
     </RadioPrimitive.Root>
   )
 );
@@ -149,8 +142,8 @@ const Radio = forwardRef<HTMLElement, RadioProps>(({ className, children, ...res
   return (
     <label
       className={cn(
-        "inline-flex cursor-pointer items-center gap-1 text-[14px] leading-[22px] font-normal text-main",
-        "has-[[aria-disabled=true]]:cursor-not-allowed has-[[aria-disabled=true]]:text-disable",
+        "inline-flex cursor-pointer items-center gap-1 text-pp-md font-normal text-main",
+        "has-aria-disabled:cursor-not-allowed has-aria-disabled:text-disable",
         className
       )}
     >

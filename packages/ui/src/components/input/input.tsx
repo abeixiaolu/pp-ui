@@ -1,8 +1,5 @@
 "use client";
 
-// 单行输入框。尺寸 md 对齐设计稿：高 40、左右 12、圆角 6、14/22。
-// 边框：默认描边、悬停主色悬停、聚焦主色；有内容且聚焦时显示清空。禁用换填充色。
-
 import { forwardRef, useRef, useState, type MouseEvent, type ReactNode, type Ref } from "react";
 import { Input as BaseInput } from "@base-ui/react/input";
 import { cva } from "class-variance-authority";
@@ -15,15 +12,15 @@ const inputVariants = cva(
     "transition-colors duration-100 ease-pp-standard",
     "border-edge-normal hover:border-primary-hover",
     "focus-within:border-primary focus-within:hover:border-primary",
-    "has-[[aria-invalid=true]]:border-error has-[[aria-invalid=true]]:hover:border-error has-[[aria-invalid=true]]:focus-within:border-error",
-    "has-[:disabled]:cursor-not-allowed has-[:disabled]:border-edge-normal has-[:disabled]:bg-fill-disable has-[:disabled]:text-disable has-[:disabled]:hover:border-edge-normal",
+    "has-aria-invalid:border-error has-aria-invalid:hover:border-error has-aria-invalid:focus-within:border-error",
+    "has-disabled:cursor-not-allowed has-disabled:border-edge-normal has-disabled:bg-fill-disable has-disabled:text-disable has-disabled:hover:border-edge-normal",
   ],
   {
     variants: {
       size: {
-        lg: "h-12 gap-3 rounded-pp-md px-4 text-[16px] leading-6",
-        md: "h-10 gap-3 rounded-pp-sm px-3 text-[14px] leading-[22px]",
-        sm: "h-8 gap-2 rounded-pp-xs px-2 text-[12px] leading-5",
+        lg: "h-12 gap-3 rounded-pp-md px-4 text-pp-lg",
+        md: "h-10 gap-3 rounded-pp-sm px-3 text-pp-md",
+        sm: "h-8 gap-2 rounded-pp-xs px-2 text-pp-sm",
       },
     },
     defaultVariants: {
@@ -77,7 +74,6 @@ function assignRef<T>(ref: Ref<T> | undefined, value: T | null) {
   }
 }
 
-/** 设计稿清空图标，颜色走 `--pp-icon`。 */
 function ClearIcon() {
   return (
     <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">

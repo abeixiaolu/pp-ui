@@ -82,8 +82,8 @@ import { cn } from "../../lib/cn";
 
 const ${variantsName} = cva(
   [
-    "inline-flex items-center rounded-[8px] border transition-colors duration-80",
-    "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--pp-focus-ring,#6a35ff)] focus-visible:ring-offset-1",
+    "inline-flex items-center rounded-pp-md border border-solid transition-colors duration-100 ease-pp-standard outline-none",
+    "focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2 focus-visible:ring-offset-container",
   ],
   {
     variants: {
@@ -92,9 +92,9 @@ const ${variantsName} = cva(
         subtle: "border-transparent bg-fill-normal text-main",
       },
       size: {
-        lg: "px-4 py-2.5 text-[length:var(--pp-fs-subtitle,14px)] leading-[var(--pp-lh-subtitle,20px)] gap-2",
-        md: "px-3.5 py-2 text-[length:var(--pp-fs-subtitle,14px)] leading-[var(--pp-lh-subtitle,20px)] gap-2",
-        sm: "px-2.5 py-1 text-[length:var(--pp-fs-body-compact,12px)] leading-[var(--pp-lh-body-compact,18px)] gap-1.5",
+        lg: "px-4 py-2.5 text-pp-lg gap-2",
+        md: "px-3.5 py-2 text-pp-md gap-2",
+        sm: "px-2.5 py-1 text-pp-sm gap-1.5",
       },
     },
     defaultVariants: {
