@@ -8,6 +8,12 @@ export interface Locale {
     empty: string;
     clear: string;
   };
+  select: {
+    placeholder: string;
+    selectAll: string;
+    clearAll: string;
+    remove: string;
+  };
 }
 
 export const zhCN: Locale = {
@@ -20,6 +26,12 @@ export const zhCN: Locale = {
     empty: "暂无数据",
     clear: "清空",
   },
+  select: {
+    placeholder: "请选择",
+    selectAll: "全选",
+    clearAll: "清空已选",
+    remove: "移除",
+  },
 };
 
 export const enUS: Locale = {
@@ -31,5 +43,11 @@ export const enUS: Locale = {
     searchPlaceholder: "Search…",
     empty: "No data",
     clear: "Clear",
+  },
+  select: {
+    placeholder: "Please select",
+    selectAll: "Select all",
+    clearAll: "Clear all",
+    remove: "Remove",
   },
 };

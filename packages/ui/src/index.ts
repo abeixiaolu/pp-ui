@@ -55,3 +55,17 @@ export {
 export { useTouchPrimary } from "./hooks/use-touch-primary";
 
 export { cn } from "./lib/cn";
+
+export {
+  Select,
+  selectTriggerVariants,
+  selectTagVariants,
+  selectOptionVariants,
+  type SelectProps,
+  type SelectOption,
+  type SelectOptionGroup,
+  type SelectOptionItem,
+  type SelectOptionRenderState,
+  type SelectSize,
+  type SelectValue,
+} from "./components/select";
