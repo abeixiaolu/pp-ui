@@ -1,4 +1,5 @@
 import { useEffect } from "react";
+import { ScrollArea } from "@palmpay/ui";
 import { Keyboard, X } from "lucide-react";
 import { useDocsSettings } from "@/lib/docs-settings";
 import type { DocLocale } from "@/lib/docs-source";
@@ -130,30 +131,35 @@ function ShortcutsDialogContent({
           </button>
         </div>
 
-        <div className="max-h-[70vh] space-y-5 overflow-y-auto p-4">
-          {groups.map((group) => (
-            <section key={group.title} className="space-y-2">
-              <h3 className="text-[11px] font-medium text-[var(--ff-subtle)]">{group.title}</h3>
-              <ul className="divide-y divide-[var(--ff-hairline)] rounded-[min(var(--ff-radius),10px)] border border-[var(--ff-hairline)] bg-[var(--ff-surface-1)]">
-                {group.items.map((item) => (
-                  <li
-                    key={item.desc}
-                    className="flex items-center justify-between gap-3 px-3 py-2 text-[12.5px]"
-                  >
-                    <span className="text-[var(--ff-muted)]">{item.desc}</span>
-                    <span className="flex shrink-0 items-center gap-1">
-                      {item.keys.map((k, idx) => (
-                        <kbd key={`${k}-${idx}`} className="ff-kbd">
-                          {k}
-                        </kbd>
-                      ))}
-                    </span>
-                  </li>
-                ))}
-              </ul>
-            </section>
-          ))}
-        </div>
+        <ScrollArea
+          className="max-h-[70vh]"
+          viewportClassName="scroll-fade !h-auto max-h-[70vh] p-4"
+        >
+          <div className="space-y-5">
+            {groups.map((group) => (
+              <section key={group.title} className="space-y-2">
+                <h3 className="text-[11px] font-medium text-[var(--ff-subtle)]">{group.title}</h3>
+                <ul className="divide-y divide-[var(--ff-hairline)] rounded-[min(var(--ff-radius),10px)] border border-[var(--ff-hairline)] bg-[var(--ff-surface-1)]">
+                  {group.items.map((item) => (
+                    <li
+                      key={item.desc}
+                      className="flex items-center justify-between gap-3 px-3 py-2 text-[12.5px]"
+                    >
+                      <span className="text-[var(--ff-muted)]">{item.desc}</span>
+                      <span className="flex shrink-0 items-center gap-1">
+                        {item.keys.map((k, idx) => (
+                          <kbd key={`${k}-${idx}`} className="ff-kbd">
+                            {k}
+                          </kbd>
+                        ))}
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            ))}
+          </div>
+        </ScrollArea>
 
         <div className="flex items-center justify-between border-t border-[var(--ff-hairline)] bg-[var(--ff-surface-1)] px-4 py-2 text-[11px] text-[var(--ff-subtle)]">
           <span>

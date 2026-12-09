@@ -1,5 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { useLocation } from "@tanstack/react-router";
+import { ScrollArea } from "@palmpay/ui";
 import { Check, Code2, Copy, Eye } from "lucide-react";
 import { copyToClipboard } from "@/lib/clipboard";
 import { useDocsSettings } from "@/lib/docs-settings";
@@ -49,17 +50,29 @@ function ShikiCodeView({ code, lang }: { code: string; lang: string }) {
 
   if (!html) {
     return (
-      <pre className="m-0 overflow-x-auto bg-transparent px-5 py-4 font-mono text-[12.5px] leading-relaxed text-[var(--ff-fg)]">
-        <code>{code}</code>
-      </pre>
+      <ScrollArea
+        orientation="horizontal"
+        className="w-full min-w-0"
+        viewportClassName="scroll-fade-x"
+      >
+        <pre className="m-0 w-max min-w-full bg-transparent px-5 py-4 font-mono text-[12.5px] leading-relaxed text-[var(--ff-fg)]">
+          <code>{code}</code>
+        </pre>
+      </ScrollArea>
     );
   }
 
   return (
-    <div
-      className="ff-demo-shiki overflow-x-auto [&_pre]:m-0 [&_pre]:bg-transparent! [&_pre]:px-5 [&_pre]:py-4 [&_pre]:font-mono [&_pre]:text-[12.5px] [&_pre]:leading-relaxed"
-      dangerouslySetInnerHTML={{ __html: html }}
-    />
+    <ScrollArea
+      orientation="horizontal"
+      className="w-full min-w-0"
+      viewportClassName="scroll-fade-x"
+    >
+      <div
+        className="ff-demo-shiki w-max min-w-full [&_pre]:m-0 [&_pre]:bg-transparent! [&_pre]:px-5 [&_pre]:py-4 [&_pre]:font-mono [&_pre]:text-[12.5px] [&_pre]:leading-relaxed"
+        dangerouslySetInnerHTML={{ __html: html }}
+      />
+    </ScrollArea>
   );
 }
 

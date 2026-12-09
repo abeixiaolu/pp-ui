@@ -1,4 +1,5 @@
 import { useState, type ReactNode } from "react";
+import { ScrollArea } from "@palmpay/ui";
 import { Check, ChevronDown, Copy } from "lucide-react";
 import { API_TYPE_TABLES } from "virtual:palm-api-types";
 import {
@@ -115,7 +116,11 @@ export function ApiTable({ path, name, lang = "zh" }: ApiTableProps) {
         )}
       </div>
 
-      <div className="overflow-x-auto">
+      <ScrollArea
+        orientation="horizontal"
+        className="w-full min-w-0"
+        viewportClassName="scroll-fade-x"
+      >
         <table className="w-full min-w-[600px] table-fixed border-collapse text-left">
           <thead>
             <tr className="border-b border-[var(--ff-hairline)] bg-[var(--ff-surface-1)]/45 text-[11px] text-[var(--ff-subtle)]">
@@ -242,7 +247,7 @@ export function ApiTable({ path, name, lang = "zh" }: ApiTableProps) {
             })}
           </tbody>
         </table>
-      </div>
+      </ScrollArea>
     </div>
   );
 }

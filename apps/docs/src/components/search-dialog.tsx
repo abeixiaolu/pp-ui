@@ -1,6 +1,11 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useLocation, useNavigate } from "@tanstack/react-router";
-import { THEME_PRESETS, THEME_PRESET_ORDER, resolveThemeCss } from "@palmpay/ui";
+import {
+  ScrollArea,
+  THEME_PRESETS,
+  THEME_PRESET_ORDER,
+  resolveThemeCss,
+} from "@palmpay/ui";
 import {
   Clock,
   Code2,
@@ -809,7 +814,10 @@ function CommandPaletteContent({
         </div>
 
         {/* Result List or Polished Empty State */}
-        <div className="max-h-[380px] overflow-y-auto p-1.5">
+        <ScrollArea
+          className="max-h-[380px]"
+          viewportClassName="scroll-fade !h-auto max-h-[380px] p-1.5"
+        >
           {items.length === 0 ? (
             <div className="flex flex-col items-center px-4 py-8 text-center">
               <div className="text-[13px] font-medium text-[var(--ff-fg)]">
@@ -928,7 +936,7 @@ function CommandPaletteContent({
               ))}
             </div>
           )}
-        </div>
+        </ScrollArea>
 
         {/* Footer Legend */}
         <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[var(--ff-hairline)] bg-[var(--ff-surface-1)] px-3.5 py-2 text-[11px] text-[var(--ff-subtle)]">

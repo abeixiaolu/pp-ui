@@ -1,5 +1,6 @@
 import type { ComponentPropsWithoutRef, ComponentType } from "react";
 import { Link } from "@tanstack/react-router";
+import { ScrollArea } from "@palmpay/ui";
 import { ApiTable, type ApiTableProps } from "@/components/api-table";
 import { DemoBox } from "@/components/demo-box";
 import {
@@ -94,11 +95,15 @@ function MdxLink({ href = "", children, ...props }: ComponentPropsWithoutRef<"a"
 
 function MdxTable({ children, ...props }: ComponentPropsWithoutRef<"table">) {
   return (
-    <div className="my-5 overflow-x-auto rounded-[min(var(--ff-radius),12px)] border border-[var(--ff-hairline)] bg-[var(--ff-surface-2)] shadow-[var(--ff-shadow-surface-2)]">
-      <table {...props} className="m-0 border-0">
+    <ScrollArea
+      orientation="horizontal"
+      className="my-5 w-full min-w-0 rounded-[min(var(--ff-radius),12px)] border border-[var(--ff-hairline)] bg-[var(--ff-surface-2)] shadow-[var(--ff-shadow-surface-2)]"
+      viewportClassName="scroll-fade-x"
+    >
+      <table {...props} className="m-0 min-w-[520px] border-0">
         {children}
       </table>
-    </div>
+    </ScrollArea>
   );
 }
 

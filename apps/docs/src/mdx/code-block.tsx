@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type ComponentPropsWithoutRef } from "react";
+import { ScrollArea } from "@palmpay/ui";
 import { Check, Copy } from "lucide-react";
 import { copyToClipboard } from "@/lib/clipboard";
 import { useDocsSettings } from "@/lib/docs-settings";
@@ -105,12 +106,18 @@ export function CodeBlock({
           )}
         </div>
       )}
-      <pre
-        {...props}
-        className={`m-0 overflow-x-auto bg-[var(--ff-surface-1)]/35 px-4.5 py-4 font-mono text-[12.5px] leading-[20px] ${className}`}
+      <ScrollArea
+        orientation="horizontal"
+        className="w-full min-w-0"
+        viewportClassName="scroll-fade-x"
       >
-        {children}
-      </pre>
+        <pre
+          {...props}
+          className={`m-0 w-max min-w-full bg-[var(--ff-surface-1)]/35 px-4.5 py-4 font-mono text-[12.5px] leading-[20px] ${className}`}
+        >
+          {children}
+        </pre>
+      </ScrollArea>
     </figure>
   );
 }

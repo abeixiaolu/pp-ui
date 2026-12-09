@@ -1,5 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { Link, useLocation } from "@tanstack/react-router";
+import { ScrollArea } from "@palmpay/ui";
 import { ArrowUp, Keyboard, Menu, PanelLeft, PanelRight, Search, X } from "lucide-react";
 import { PalmLogoMark } from "@/components/palm-logo";
 import { SettingsPanel } from "@/components/settings-panel";
@@ -464,102 +465,113 @@ export function FluidDocsShell({ locale, groups, toc = [], children }: FluidDocs
       <aside
         aria-label="Documentation navigation"
         aria-hidden={!leftRailOpen}
-        className={`ff-rail sticky top-0 hidden h-dvh shrink-0 self-start flex-col justify-between border-r border-[var(--ff-hairline)] bg-[var(--ff-tray)]/55 backdrop-blur-sm lg:flex ${
+        className={`ff-rail sticky top-0 hidden h-dvh shrink-0 self-start flex-col border-r border-[var(--ff-hairline)] bg-[var(--ff-tray)]/55 backdrop-blur-sm lg:flex ${
           leftRailOpen
-            ? "w-[252px] translate-x-0 overflow-y-auto px-3.5 py-4 opacity-100"
-            : "pointer-events-none w-0 -translate-x-3 overflow-hidden border-r-0 px-0 py-4 opacity-0"
+            ? "w-[252px] translate-x-0 opacity-100"
+            : "pointer-events-none w-0 -translate-x-3 overflow-hidden border-r-0 opacity-0"
         }`}
       >
-        <div className="flex w-[224px] flex-col gap-4">
-          {/* Brand Header */}
-          <div className="flex h-8 items-center justify-between px-1.5">
-            <Link
-              to="/$lang"
-              params={{ lang: locale }}
-              tabIndex={leftRailOpen ? 0 : -1}
-              className="group inline-flex items-center gap-2.5 outline-none focus-visible:ring-1 focus-visible:ring-primary"
-            >
-              <PalmLogoMark className="size-6 transition-transform duration-150 group-hover:scale-105" />
-              <div className="flex items-center gap-1.5">
-                <span
-                  className="text-[13.5px] tracking-[-0.015em] text-[var(--ff-fg)]"
-                  style={{ fontVariationSettings: "'wght' 640, 'opsz' 16" }}
+        <ScrollArea
+          className="h-full"
+          viewportClassName="scroll-fade px-3.5 py-4 [&>div]:!block [&>div]:!min-w-0"
+        >
+          <div className="flex min-h-full w-[224px] flex-col justify-between">
+            <div className="flex flex-col gap-4">
+              {/* Brand Header */}
+              <div className="flex h-8 items-center justify-between px-1.5">
+                <Link
+                  to="/$lang"
+                  params={{ lang: locale }}
+                  tabIndex={leftRailOpen ? 0 : -1}
+                  className="group inline-flex items-center gap-2.5 outline-none focus-visible:ring-1 focus-visible:ring-primary"
                 >
-                  Palm UI
-                </span>
-                <span className="rounded-full border border-[var(--ff-hairline)] bg-[var(--ff-surface-2)] px-1.5 py-0.2 font-mono text-[9.5px] text-[var(--ff-subtle)]">
-                  v0.1
-                </span>
+                  <PalmLogoMark className="size-6 transition-transform duration-150 group-hover:scale-105" />
+                  <div className="flex items-center gap-1.5">
+                    <span
+                      className="text-[13.5px] tracking-[-0.015em] text-[var(--ff-fg)]"
+                      style={{ fontVariationSettings: "'wght' 640, 'opsz' 16" }}
+                    >
+                      Palm UI
+                    </span>
+                    <span className="rounded-full border border-[var(--ff-hairline)] bg-[var(--ff-surface-2)] px-1.5 py-0.2 font-mono text-[9.5px] text-[var(--ff-subtle)]">
+                      v0.1
+                    </span>
+                  </div>
+                </Link>
+                <button
+                  type="button"
+                  onClick={() => setLeftRailOpen(false)}
+                  title={t.collapseLeft}
+                  aria-label={t.collapseLeft}
+                  tabIndex={leftRailOpen ? 0 : -1}
+                  className="ff-btn ff-btn-ghost size-6 p-0"
+                >
+                  <span aria-hidden="true" className="ff-btn-bg" />
+                  <PanelLeft className="size-3.5" />
+                </button>
               </div>
-            </Link>
-            <button
-              type="button"
-              onClick={() => setLeftRailOpen(false)}
-              title={t.collapseLeft}
-              aria-label={t.collapseLeft}
-              tabIndex={leftRailOpen ? 0 : -1}
-              className="ff-btn ff-btn-ghost size-6 p-0"
-            >
-              <span aria-hidden="true" className="ff-btn-bg" />
-              <PanelLeft className="size-3.5" />
-            </button>
-          </div>
 
-          {/* Tactile Recessed Search / Command Trigger (⌘K) */}
-          <button
-            type="button"
-            onClick={() => setSearchOpen(true)}
-            tabIndex={leftRailOpen ? 0 : -1}
-            className="group flex h-8.5 w-full cursor-pointer items-center justify-between rounded-[min(var(--ff-radius),8px)] bg-[var(--ff-surface-2)] px-2.5 text-[12.5px] text-[var(--ff-subtle)] shadow-[var(--ff-shadow-surface-2)] outline-none transition-all duration-100 hover:text-[var(--ff-fg)] focus-visible:ring-2 focus-visible:ring-primary"
-          >
-            <span className="inline-flex min-w-0 items-center gap-2 truncate">
-              <Search className="size-3.5 shrink-0 stroke-[1.6] text-[var(--ff-subtle)] transition-colors group-hover:text-primary" />
-              <span className="truncate">{t.search}</span>
-            </span>
-            <kbd className="ff-kbd shrink-0">{formatModKey(isMac, "K")}</kbd>
-          </button>
+              {/* Tactile Recessed Search / Command Trigger (⌘K) */}
+              <button
+                type="button"
+                onClick={() => setSearchOpen(true)}
+                tabIndex={leftRailOpen ? 0 : -1}
+                className="group flex h-8.5 w-full cursor-pointer items-center justify-between rounded-[min(var(--ff-radius),8px)] bg-[var(--ff-surface-2)] px-2.5 text-[12.5px] text-[var(--ff-subtle)] shadow-[var(--ff-shadow-surface-2)] outline-none transition-all duration-100 hover:text-[var(--ff-fg)] focus-visible:ring-2 focus-visible:ring-primary"
+              >
+                <span className="inline-flex min-w-0 items-center gap-2 truncate">
+                  <Search className="size-3.5 shrink-0 stroke-[1.6] text-[var(--ff-subtle)] transition-colors group-hover:text-primary" />
+                  <span className="truncate">{t.search}</span>
+                </span>
+                <kbd className="ff-kbd shrink-0">{formatModKey(isMac, "K")}</kbd>
+              </button>
 
-          {/* Nav Groups */}
-          <div className="flex flex-col gap-4 pt-1">
-            {groups.map((group, idx) => (
-              <ProximityNavGroup key={`${group.label}-${idx}`} group={group} pathname={pathname} />
-            ))}
-          </div>
-        </div>
+              {/* Nav Groups */}
+              <div className="flex flex-col gap-4 pt-1">
+                {groups.map((group, idx) => (
+                  <ProximityNavGroup
+                    key={`${group.label}-${idx}`}
+                    group={group}
+                    pathname={pathname}
+                  />
+                ))}
+              </div>
+            </div>
 
-        {/* Left Footer with ? Shortcuts trigger */}
-        <div className="mt-8 flex w-[224px] items-center justify-between border-t border-[var(--ff-hairline)] px-1.5 pt-3 text-[11.5px] text-[var(--ff-subtle)]">
-          <Link
-            to="/$lang"
-            params={{ lang: locale }}
-            tabIndex={leftRailOpen ? 0 : -1}
-            className="transition-colors duration-75 hover:text-[var(--ff-fg)]"
-          >
-            ← {t.home}
-          </Link>
-          <div className="flex items-center gap-2">
-            <button
-              type="button"
-              onClick={() => setShortcutsOpen(true)}
-              title={t.shortcuts}
-              aria-label={t.shortcuts}
-              tabIndex={leftRailOpen ? 0 : -1}
-              className="inline-flex cursor-pointer items-center gap-1 rounded-[4px] px-1.5 py-0.5 font-mono text-[11px] text-[var(--ff-subtle)] transition-colors duration-75 hover:bg-[var(--ff-hover)] hover:text-[var(--ff-fg)]"
-            >
-              <Keyboard className="size-3" />
-              <span>?</span>
-            </button>
-            <a
-              href="/llms.txt"
-              target="_blank"
-              rel="noreferrer"
-              tabIndex={leftRailOpen ? 0 : -1}
-              className="font-mono text-[11px] transition-colors duration-75 hover:text-[var(--ff-fg)]"
-            >
-              llms.txt ↗
-            </a>
+            {/* Left Footer with ? Shortcuts trigger */}
+            <div className="mt-8 flex items-center justify-between border-t border-[var(--ff-hairline)] px-1.5 pt-3 text-[11.5px] text-[var(--ff-subtle)]">
+              <Link
+                to="/$lang"
+                params={{ lang: locale }}
+                tabIndex={leftRailOpen ? 0 : -1}
+                className="transition-colors duration-75 hover:text-[var(--ff-fg)]"
+              >
+                ← {t.home}
+              </Link>
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => setShortcutsOpen(true)}
+                  title={t.shortcuts}
+                  aria-label={t.shortcuts}
+                  tabIndex={leftRailOpen ? 0 : -1}
+                  className="inline-flex cursor-pointer items-center gap-1 rounded-[4px] px-1.5 py-0.5 font-mono text-[11px] text-[var(--ff-subtle)] transition-colors duration-75 hover:bg-[var(--ff-hover)] hover:text-[var(--ff-fg)]"
+                >
+                  <Keyboard className="size-3" />
+                  <span>?</span>
+                </button>
+                <a
+                  href="/llms.txt"
+                  target="_blank"
+                  rel="noreferrer"
+                  tabIndex={leftRailOpen ? 0 : -1}
+                  className="font-mono text-[11px] transition-colors duration-75 hover:text-[var(--ff-fg)]"
+                >
+                  llms.txt ↗
+                </a>
+              </div>
+            </div>
           </div>
-        </div>
+        </ScrollArea>
       </aside>
 
       {/* ====================================================================
@@ -584,24 +596,24 @@ export function FluidDocsShell({ locale, groups, toc = [], children }: FluidDocs
             </span>
           </Link>
 
-          <div className="flex items-center gap-1">
+          <div className="flex items-center gap-0.5">
             <button
               type="button"
               onClick={() => setSearchOpen(true)}
               aria-label={t.search}
-              className="ff-btn ff-btn-ghost size-8 p-0"
+              className="ff-btn ff-btn-ghost size-10 p-0"
             >
               <span aria-hidden="true" className="ff-btn-bg" />
-              <Search className="size-4" />
+              <Search className="size-5 stroke-[1.6]" />
             </button>
             <button
               type="button"
               onClick={() => setMobileOpen(true)}
               aria-label={t.menu}
-              className="ff-btn ff-btn-ghost size-8 p-0"
+              className="ff-btn ff-btn-ghost size-10 p-0"
             >
               <span aria-hidden="true" className="ff-btn-bg" />
-              <Menu className="size-4" />
+              <Menu className="size-5 stroke-[1.6]" />
             </button>
           </div>
         </header>
@@ -618,34 +630,39 @@ export function FluidDocsShell({ locale, groups, toc = [], children }: FluidDocs
         aria-hidden={!rightRailOpen}
         className={`ff-rail sticky top-0 hidden h-dvh shrink-0 self-start flex-col xl:flex ${
           rightRailOpen
-            ? "mr-4 w-[280px] translate-x-0 overflow-y-auto px-1.5 py-4 opacity-100"
-            : "pointer-events-none mr-0 w-0 translate-x-3 overflow-hidden px-0 py-4 opacity-0"
+            ? "mr-4 w-[280px] translate-x-0 opacity-100"
+            : "pointer-events-none mr-0 w-0 translate-x-3 overflow-hidden opacity-0"
         }`}
       >
-        <div className="flex w-[268px] flex-col">
-          <SettingsPanel
-            locale={locale}
-            headerAction={
-              <button
-                type="button"
-                onClick={() => setRightRailOpen(false)}
-                title={t.collapseRight}
-                aria-label={t.collapseRight}
-                tabIndex={rightRailOpen ? 0 : -1}
-                className="ff-btn ff-btn-ghost size-6 p-0"
-              >
-                <span aria-hidden="true" className="ff-btn-bg" />
-                <PanelRight className="size-3.5" />
-              </button>
-            }
-          />
-          <RightTocPanel
-            key={pathname}
-            label={t.onThisPage}
-            backToTopLabel={t.backToTop}
-            toc={toc}
-          />
-        </div>
+        <ScrollArea
+          className="h-full"
+          viewportClassName="scroll-fade px-1.5 py-4 [&>div]:!block [&>div]:!min-w-0"
+        >
+          <div className="flex w-[268px] flex-col">
+            <SettingsPanel
+              locale={locale}
+              headerAction={
+                <button
+                  type="button"
+                  onClick={() => setRightRailOpen(false)}
+                  title={t.collapseRight}
+                  aria-label={t.collapseRight}
+                  tabIndex={rightRailOpen ? 0 : -1}
+                  className="ff-btn ff-btn-ghost size-6 p-0"
+                >
+                  <span aria-hidden="true" className="ff-btn-bg" />
+                  <PanelRight className="size-3.5" />
+                </button>
+              }
+            />
+            <RightTocPanel
+              key={pathname}
+              label={t.onThisPage}
+              backToTopLabel={t.backToTop}
+              toc={toc}
+            />
+          </div>
+        </ScrollArea>
       </aside>
 
       {/* ====================================================================
@@ -662,9 +679,9 @@ export function FluidDocsShell({ locale, groups, toc = [], children }: FluidDocs
             open
             aria-modal="true"
             aria-label={t.menu}
-            className={`ff-drawer relative z-10 m-0 flex h-full w-[306px] max-w-[88vw] flex-col gap-5 overflow-y-auto border-0 bg-[var(--ff-bg)] p-4 text-[var(--ff-fg)] shadow-2xl ${mobilePresence.stateClass}`}
+            className={`ff-drawer relative z-10 m-0 flex h-full w-[306px] max-w-[88vw] flex-col overflow-hidden border-0 bg-[var(--ff-bg)] p-0 text-[var(--ff-fg)] shadow-2xl ${mobilePresence.stateClass}`}
           >
-            <div className="flex items-center justify-between px-1">
+            <div className="flex shrink-0 items-center justify-between px-4 pt-4 pb-2">
               <Link
                 to="/$lang"
                 params={{ lang: locale }}
@@ -685,30 +702,37 @@ export function FluidDocsShell({ locale, groups, toc = [], children }: FluidDocs
               </button>
             </div>
 
-            <SettingsPanel locale={locale} />
+            <ScrollArea
+              className="min-h-0 flex-1"
+              viewportClassName="scroll-fade px-4 pb-4 [&>div]:!block [&>div]:!min-w-0"
+            >
+              <div className="flex flex-col gap-5">
+                <SettingsPanel locale={locale} />
 
-            <div className="flex flex-col gap-4">
-              {groups.map((group, idx) => (
-                <ProximityNavGroup
-                  key={`m-${group.label}-${idx}`}
-                  group={group}
-                  pathname={pathname}
-                  onNavigate={() => setMobileOpen(false)}
-                />
-              ))}
-            </div>
+                <div className="flex flex-col gap-4">
+                  {groups.map((group, idx) => (
+                    <ProximityNavGroup
+                      key={`m-${group.label}-${idx}`}
+                      group={group}
+                      pathname={pathname}
+                      onNavigate={() => setMobileOpen(false)}
+                    />
+                  ))}
+                </div>
 
-            {toc.length > 0 && (
-              <div className="border-t border-[var(--ff-hairline)] pt-2">
-                <RightTocPanel
-                  key={`m-toc-${pathname}`}
-                  label={t.onThisPage}
-                  backToTopLabel={t.backToTop}
-                  toc={toc}
-                  onNavigate={() => setMobileOpen(false)}
-                />
+                {toc.length > 0 && (
+                  <div className="border-t border-[var(--ff-hairline)] pt-2">
+                    <RightTocPanel
+                      key={`m-toc-${pathname}`}
+                      label={t.onThisPage}
+                      backToTopLabel={t.backToTop}
+                      toc={toc}
+                      onNavigate={() => setMobileOpen(false)}
+                    />
+                  </div>
+                )}
               </div>
-            )}
+            </ScrollArea>
           </dialog>
         </div>
       )}
