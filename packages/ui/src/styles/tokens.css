@@ -41,6 +41,12 @@
   --pp-bg-spotlight: light-dark(#1d2129f0, #2c2c34);
   --pp-bg-mask: #00000099;
 
+  --pp-surface-0: var(--pp-bg-layout);
+  --pp-surface-1: var(--pp-bg-container);
+  --pp-surface-2: var(--pp-bg-elevated);
+  --pp-surface-3: light-dark(#ffffff, #272730);
+  --pp-surface-4: light-dark(#ffffff, #30303b);
+
   --pp-success: light-dark(#1bc286, #18cc8d);
   --pp-success-bg: light-dark(#e4f7f0, #183b31);
   --pp-warning: light-dark(#ff8107, #e69500);
@@ -86,6 +92,10 @@
   --pp-duration-fast: 80ms;
   --pp-duration-normal: 180ms;
   --pp-duration-slow: 280ms;
+  --pp-duration-enter-fast: 120ms;
+  --pp-duration-enter-normal: 160ms;
+  --pp-duration-exit-fast: 80ms;
+  --pp-duration-exit-normal: 120ms;
   --pp-ease-standard: cubic-bezier(0.2, 0, 0, 1);
   --pp-ease-emphasized: cubic-bezier(0.23, 1, 0.32, 1);
 
@@ -133,4 +143,20 @@
   --pp-shadow-lg:
     0 18px 44px -8px rgba(0, 0, 0, 0.72), 0 8px 18px -4px rgba(0, 0, 0, 0.5),
     inset 0 1px 0 0 rgba(255, 255, 255, 0.09);
+}
+
+[data-pp-shape="sharp"] {
+  --pp-radius-xs: 1px;
+  --pp-radius-sm: 2px;
+  --pp-radius-md: 2px;
+  --pp-radius-lg: 4px;
+  --pp-radius-xl: 4px;
+}
+
+[data-pp-shape="pill"] {
+  --pp-radius-xs: 9999px;
+  --pp-radius-sm: 9999px;
+  --pp-radius-md: 9999px;
+  --pp-radius-lg: 20px;
+  --pp-radius-xl: 24px;
 }

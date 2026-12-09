@@ -4,6 +4,7 @@ import type { ReactNode, RefObject } from "react";
 import { Combobox } from "@base-ui/react/combobox";
 import type { Locale } from "../../config/locales";
 import { cn } from "../../lib/cn";
+import { popupMotionClass, popupPositionerClass } from "../../lib/popup";
 import {
   isOptionGroup,
   type SelectOption,
@@ -178,7 +179,7 @@ export function SelectPopup({
         side="bottom"
         align="start"
         sideOffset={4}
-        className="z-50 outline-none"
+        className={popupPositionerClass}
       >
         <Combobox.Popup
           aria-label={listLabelledBy ? undefined : (listLabel ?? locale.select.placeholder)}
@@ -186,9 +187,7 @@ export function SelectPopup({
           data-slot="select-popup"
           className={cn(
             "flex max-h-80 flex-col overflow-hidden rounded-pp-md border border-solid border-edge-normal bg-elevated shadow-pp-lg outline-none",
-            "origin-(--transform-origin) transition-[opacity,transform] duration-160 ease-pp-standard",
-            "data-starting-style:scale-98 data-starting-style:opacity-0",
-            "data-ending-style:scale-98 data-ending-style:opacity-0",
+            popupMotionClass,
             dropdownMatchTriggerWidth ? "w-(--anchor-width)" : "min-w-(--anchor-width)",
             popupClassName
           )}
@@ -211,7 +210,7 @@ export function SelectPopup({
               <Combobox.Input
                 placeholder={searchPlaceholder}
                 aria-label={searchPlaceholder}
-                className="w-full min-w-0 bg-transparent text-pp-md text-main outline-none placeholder:text-assist"
+                className="w-full min-w-0 bg-transparent text-pp-md text-main outline-none placeholder:text-assist pointer-coarse:text-[16px]"
               />
             </div>
           ) : null}

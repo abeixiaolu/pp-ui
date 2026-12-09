@@ -25,6 +25,12 @@
   --color-container: var(--pp-bg-container);
   --color-elevated: var(--pp-bg-elevated);
 
+  --color-surface-0: var(--pp-surface-0);
+  --color-surface-1: var(--pp-surface-1);
+  --color-surface-2: var(--pp-surface-2);
+  --color-surface-3: var(--pp-surface-3);
+  --color-surface-4: var(--pp-surface-4);
+
   --color-success: var(--pp-success);
   --color-success-bg: var(--pp-success-bg);
   --color-warning: var(--pp-warning);

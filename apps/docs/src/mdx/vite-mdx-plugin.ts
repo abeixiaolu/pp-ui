@@ -204,6 +204,7 @@ export function palmMdxPlugin(): Plugin {
         `export const frontmatter = ${JSON.stringify(frontmatter)};`,
         `export const toc = ${JSON.stringify(toc)};`,
         `export const rawText = ${JSON.stringify(rawText)};`,
+        `export const rawMarkdown = ${JSON.stringify(content)};`,
         String(compiled.value),
       ].join("\n\n");
 

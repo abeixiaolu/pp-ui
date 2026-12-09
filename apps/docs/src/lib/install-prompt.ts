@@ -28,6 +28,14 @@ export function buildConfigProviderSnippet(
   return `import { ConfigProvider } from "@palmpay/ui";\n\n<ConfigProvider${propStr}>\n  <App />\n</ConfigProvider>`;
 }
 
+function toComponentSlug(componentName: string): string {
+  return componentName
+    .trim()
+    .replace(/([a-z0-9])([A-Z])/g, "$1-$2")
+    .replace(/\s+/g, "-")
+    .toLowerCase();
+}
+
 export function buildInstallPrompt(ctx?: PromptContext): string {
   const lines = [
     "Install and configure Palm UI (@palmpay/ui) in this project:",
@@ -53,12 +61,22 @@ export function buildInstallPrompt(ctx?: PromptContext): string {
 
   if (providerProps.length > 0) {
     lines.push(
-      `3. Wrap the app root with \`<ConfigProvider ${providerProps.join(" ")}>\` from \`@palmpay/ui\` and read \`/llms.txt\` for available components and \`--pp-*\` semantic tokens.`
+      `3. Wrap the app root with \`<ConfigProvider ${providerProps.join(" ")}>\` from \`@palmpay/ui\` and read \`/llms.txt\` (or \`/llms-full.txt\`) for available components and \`--pp-*\` semantic tokens.`
     );
   } else {
     lines.push(
-      "3. Wrap the app root with `<ConfigProvider>` from `@palmpay/ui` and read `/llms.txt` for available components and `--pp-*` semantic tokens."
+      "3. Wrap the app root with `<ConfigProvider>` from `@palmpay/ui` and read `/llms.txt` (or `/llms-full.txt`) for available components and `--pp-*` semantic tokens."
     );
+  }
+
+  let nextStep = 4;
+
+  if (ctx?.componentName) {
+    const slug = toComponentSlug(ctx.componentName);
+    lines.push(
+      `${nextStep}. Read \`/llms/components/${slug}.md\` (or \`/llms/en/components/${slug}.md\`) for full \`${ctx.componentName}\` usage and props. Import \`${ctx.componentName}\` directly from \`@palmpay/ui\`, prefer built-in semantic variants and \`<ConfigProvider>\` (\`theme\`, \`density\`, \`locale\`), and do not override internal DOM styles.`
+    );
+    nextStep += 1;
   }
 
   const extras: string[] = [];
@@ -68,12 +86,9 @@ export function buildInstallPrompt(ctx?: PromptContext): string {
   if (shape && shape !== "default") {
     extras.push(`preferred radius preset: ${shape}`);
   }
-  if (ctx?.componentName) {
-    extras.push(`start by using \`<${ctx.componentName}>\` from \`@palmpay/ui\``);
-  }
 
   if (extras.length > 0) {
-    lines.push(`4. Context preferences: ${extras.join("; ")}.`);
+    lines.push(`${nextStep}. Context preferences: ${extras.join("; ")}.`);
   }
 
   return lines.join("\n");

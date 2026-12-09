@@ -32,11 +32,39 @@ export {
   useConfig,
   useDensity,
   useLocale,
+  useShape,
   useTheme,
   type ComponentDensity,
+  type ComponentShape,
   type ConfigContextValue,
   type ConfigProviderProps,
 } from "./config/config-provider";
+
+export {
+  Elevated,
+  MAX_SURFACE_LEVEL,
+  SurfaceProvider,
+  elevatedVariants,
+  useSurface,
+  type ElevatedProps,
+  type SurfaceLevel,
+  type SurfaceProviderProps,
+  type SurfaceShadowLevel,
+} from "./config/surface";
+
+export {
+  IconProvider,
+  IconSlot,
+  defaultIcons,
+  useIcon,
+  useIcons,
+  type IconComponent,
+  type IconComponentProps,
+  type IconName,
+  type IconProviderProps,
+  type IconSlotMap,
+  type IconSlotProps,
+} from "./config/icon-context";
 
 export { enUS, zhCN, type Locale } from "./config/locales";
 
@@ -55,6 +83,14 @@ export {
 export { useTouchPrimary } from "./hooks/use-touch-primary";
 
 export { cn } from "./lib/cn";
+
+export {
+  PopupShield,
+  isDisabledRow,
+  popupMotionClass,
+  popupPositionerClass,
+  type PopupShieldProps,
+} from "./lib/popup";
 
 export {
   Select,

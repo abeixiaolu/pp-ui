@@ -21,6 +21,7 @@ export interface CompiledMdxModule {
   frontmatter: DocFrontmatter;
   toc: TocItem[];
   rawText: string;
+  rawMarkdown: string;
 }
 
 export interface ApiPropTag {

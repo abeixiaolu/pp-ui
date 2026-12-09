@@ -173,7 +173,7 @@ const Input = forwardRef<HTMLInputElement, InputProps>(
             disabled={disabled}
             readOnly={readOnly}
             {...rest}
-            className="min-w-0 flex-1 bg-transparent text-inherit outline-none caret-primary placeholder:text-assist disabled:cursor-not-allowed disabled:placeholder:text-disable"
+            className="min-w-0 flex-1 bg-transparent text-inherit outline-none caret-primary placeholder:text-assist disabled:cursor-not-allowed disabled:placeholder:text-disable pointer-coarse:text-[16px]"
             onFocus={(event) => {
               setFocused(true);
               onFocus?.(event);

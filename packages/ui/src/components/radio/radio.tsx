@@ -65,8 +65,8 @@ const radioCardVariants = cva(
     variants: {
       tone: {
         neutral:
-          "has-[[data-checked]:not([aria-disabled=true])]:border-primary has-[[data-checked]:not([aria-disabled=true])]:bg-fill-normal",
-        tint: "has-[[data-checked]:not([aria-disabled=true])]:border-primary has-[[data-checked]:not([aria-disabled=true])]:bg-primary-bg",
+          "has-data-checked:not-has-aria-disabled:border-primary has-data-checked:not-has-aria-disabled:bg-fill-normal",
+        tint: "has-data-checked:not-has-aria-disabled:border-primary has-data-checked:not-has-aria-disabled:bg-primary-bg",
       },
     },
     defaultVariants: {

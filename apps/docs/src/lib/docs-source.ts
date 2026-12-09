@@ -10,6 +10,7 @@ export interface DocPage {
   frontmatter: DocFrontmatter;
   toc: TocItem[];
   rawText: string;
+  rawMarkdown: string;
   Component: ComponentType<MdxComponentProps>;
 }
 
@@ -70,6 +71,7 @@ for (const [filePath, mod] of Object.entries(mdxModules)) {
     frontmatter: mod.frontmatter ?? { title: parsed.slug || "Docs" },
     toc: mod.toc ?? [],
     rawText: mod.rawText ?? "",
+    rawMarkdown: mod.rawMarkdown ?? "",
     Component: mod.default,
   };
   pageMap[parsed.locale].set(parsed.slug, page);
@@ -260,6 +262,11 @@ export function searchDocs(query: string, locale: DocLocale): SearchHit[] {
   return hits.slice(0, 12).map((item) => item.hit);
 }
 
+function buildMarkdownUrl(locale: DocLocale, slug: string): string {
+  const target = slug || "index";
+  return locale === "en" ? `/llms/en/${target}.md` : `/llms/${target}.md`;
+}
+
 export function generateLlmsTxt(): string {
   const zhPages = getOrderedPages("zh");
   const enPages = getOrderedPages("en");
@@ -280,18 +287,26 @@ export function generateLlmsTxt(): string {
     '@import "@palmpay/ui/tokens.css";',
     "```",
     "",
+    "## Machine-Readable Markdown",
+    "",
+    "- [Full Docs (中文)](/llms-full.txt): All documentation pages concatenated as plain Markdown.",
+    "- [Full Docs (English)](/llms-full.txt?lang=en): All English documentation pages concatenated as plain Markdown.",
+    "- Single-page Markdown pattern: `/llms/<slug>.md` (中文) or `/llms/en/<slug>.md` (English), e.g. `/llms/components/button.md`.",
+    "",
     "## Docs (中文)",
     "",
     ...zhPages.map((page) => {
       const desc = page.frontmatter.description ? `: ${page.frontmatter.description}` : "";
-      return `- [${page.frontmatter.title}](${page.url})${desc}`;
+      const mdUrl = buildMarkdownUrl("zh", page.slug);
+      return `- [${page.frontmatter.title}](${page.url}) ([Markdown](${mdUrl}))${desc}`;
     }),
     "",
     "## Docs (English)",
     "",
     ...enPages.map((page) => {
       const desc = page.frontmatter.description ? `: ${page.frontmatter.description}` : "";
-      return `- [${page.frontmatter.title}](${page.url})${desc}`;
+      const mdUrl = buildMarkdownUrl("en", page.slug);
+      return `- [${page.frontmatter.title}](${page.url}) ([Markdown](${mdUrl}))${desc}`;
     }),
     "",
   ];

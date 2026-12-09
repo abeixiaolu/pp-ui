@@ -8,14 +8,19 @@ import {
   type CSSProperties,
   type ReactNode,
 } from "react";
+import { IconProvider, type IconSlotMap } from "./icon-context";
 import { zhCN, type Locale } from "./locales";
 import { DEFAULT_THEME_PRESET, isThemePreset, resolveThemeCss, type ThemeColor } from "./theme";
 
 export type ComponentDensity = "default" | "compact";
 
+export type ComponentShape = "default" | "sharp" | "pill";
+
 export interface ConfigContextValue {
   /** Global density: "compact" maps default component sizes down one step (e.g. Button md → sm). */
   density: ComponentDensity;
+  /** Corner radius preset applied across components. */
+  shape: ComponentShape;
   /** Locale dictionary used by built-in component copy and aria-labels. */
   locale: Locale;
   /** Active brand accent theme (preset name, single CSS color, or light/dark pair). */
@@ -24,16 +29,21 @@ export interface ConfigContextValue {
 
 const ConfigContext = createContext<ConfigContextValue>({
   density: "default",
+  shape: "default",
   locale: zhCN,
   theme: DEFAULT_THEME_PRESET,
 });
 
 export interface ConfigProviderProps {
   density?: ComponentDensity;
+  /** Corner radius preset applied globally or to the scoped container. */
+  shape?: ComponentShape;
+  /** Partial icon overrides merged onto the inherited icon set. */
+  icons?: Partial<IconSlotMap>;
   locale?: Locale;
   /** Brand accent theme preset, custom single color, or `{ light, dark }` pair. */
   theme?: ThemeColor;
-  /** When true, applies `theme` only to a local wrapper element instead of `document.documentElement`. */
+  /** When true, applies `theme` and `shape` only to a local wrapper element instead of `document.documentElement`. */
   scoped?: boolean;
   /** Optional className applied to the wrapper element when `scoped` is true. */
   className?: string;
@@ -42,6 +52,8 @@ export interface ConfigProviderProps {
 
 export function ConfigProvider({
   density,
+  shape,
+  icons,
   locale,
   theme,
   scoped = false,
@@ -51,6 +63,7 @@ export function ConfigProvider({
   const parent = useContext(ConfigContext);
 
   const hasTheme = theme !== undefined;
+  const hasShape = shape !== undefined;
   const presetName = hasTheme && isThemePreset(theme) ? theme : undefined;
   const resolvedCss = hasTheme && !presetName ? resolveThemeCss(theme) : undefined;
   const themeLight = hasTheme && typeof theme === "object" ? theme.light : undefined;
@@ -70,10 +83,11 @@ export function ConfigProvider({
   const value = useMemo<ConfigContextValue>(
     () => ({
       density: density ?? parent.density,
+      shape: shape ?? parent.shape,
       locale: locale ?? parent.locale,
       theme: normalizedTheme,
     }),
-    [density, locale, normalizedTheme, parent.density, parent.locale]
+    [density, shape, locale, normalizedTheme, parent.density, parent.shape, parent.locale]
   );
 
   useEffect(() => {
@@ -108,9 +122,34 @@ export function ConfigProvider({
     };
   }, [hasTheme, scoped, presetName, resolvedCss]);
 
-  if (hasTheme && scoped) {
+  useEffect(() => {
+    if (!hasShape || scoped || typeof document === "undefined") {
+      return;
+    }
+
+    const root = document.documentElement;
+    const prevShape = root.getAttribute("data-pp-shape");
+
+    if (shape === "default") {
+      root.removeAttribute("data-pp-shape");
+    } else {
+      root.setAttribute("data-pp-shape", shape);
+    }
+
+    return () => {
+      if (prevShape === null) {
+        root.removeAttribute("data-pp-shape");
+      } else {
+        root.setAttribute("data-pp-shape", prevShape);
+      }
+    };
+  }, [hasShape, scoped, shape]);
+
+  const content = icons ? <IconProvider icons={icons}>{children}</IconProvider> : children;
+
+  if (scoped && (hasTheme || hasShape)) {
     const scopeStyle =
-      !presetName && resolvedCss !== undefined
+      hasTheme && !presetName && resolvedCss !== undefined
         ? ({ "--pp-accent": resolvedCss } as CSSProperties)
         : undefined;
 
@@ -118,17 +157,18 @@ export function ConfigProvider({
       <ConfigContext.Provider value={value}>
         <div
           data-pp-theme={presetName}
-          data-pp-theme-scope=""
+          data-pp-theme-scope={hasTheme ? "" : undefined}
+          data-pp-shape={hasShape && shape !== "default" ? shape : undefined}
           style={scopeStyle}
           className={className}
         >
-          {children}
+          {content}
         </div>
       </ConfigContext.Provider>
     );
   }
 
-  return <ConfigContext.Provider value={value}>{children}</ConfigContext.Provider>;
+  return <ConfigContext.Provider value={value}>{content}</ConfigContext.Provider>;
 }
 
 export function useConfig(): ConfigContextValue {
@@ -141,6 +181,10 @@ export function useLocale(): Locale {
 
 export function useDensity(): ComponentDensity {
   return useContext(ConfigContext).density;
+}
+
+export function useShape(): ComponentShape {
+  return useContext(ConfigContext).shape;
 }
 
 export function useTheme(): ThemeColor {

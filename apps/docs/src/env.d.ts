@@ -7,6 +7,7 @@ declare module "*.mdx" {
   export const frontmatter: DocFrontmatter;
   export const toc: TocItem[];
   export const rawText: string;
+  export const rawMarkdown: string;
   const MDXContent: ComponentType<MdxComponentProps>;
   export default MDXContent;
 }
