@@ -13,7 +13,6 @@ import {
   ArrowUpRight,
   Check,
   Copy,
-  Layers,
   Moon,
   Plus,
   RefreshCw,
@@ -63,8 +62,6 @@ interface CopyText {
   auditBtn: string;
   themeEngineTitle: string;
   themeEngineSub: string;
-  densityDefault: string;
-  densityCompact: string;
 }
 
 const COPY: Record<"zh" | "en", CopyText> = {
@@ -94,8 +91,6 @@ const COPY: Record<"zh" | "en", CopyText> = {
     auditBtn: "风控校验",
     themeEngineTitle: "oklab 实时感知色彩矩阵",
     themeEngineSub: "点击切换业务线品牌色，全站组件、阴影高光与背景晶格同步响应",
-    densityDefault: "标准",
-    densityCompact: "紧凑",
   },
   en: {
     eyebrow: "AI-Ready Design System · Base UI + Tailwind v4",
@@ -124,8 +119,6 @@ const COPY: Record<"zh" | "en", CopyText> = {
     themeEngineTitle: "oklab Perceptual Accent Matrix",
     themeEngineSub:
       "Switch business accents live — components, specular shadows, and lattice adapt",
-    densityDefault: "Default",
-    densityCompact: "Compact",
   },
 };
 
@@ -161,16 +154,8 @@ export function HomeHero({ lang = "zh" }: HomeHeroProps) {
   const locale = lang === "en" ? "en" : "zh";
   const isZh = locale === "zh";
   const t = COPY[locale];
-  const {
-    settings,
-    setAppearance,
-    setShape,
-    setDensity,
-    searchOpen,
-    shortcutsOpen,
-    setSearchOpen,
-    showToast,
-  } = useDocsSettings();
+  const { settings, setAppearance, setShape, searchOpen, shortcutsOpen, setSearchOpen, showToast } =
+    useDocsSettings();
   const { themeState, commitTheme } = useDocTheme();
   const isMac = useIsMac();
 
@@ -348,9 +333,6 @@ export function HomeHero({ lang = "zh" }: HomeHeroProps) {
         const order: ShapePreset[] = ["sharp", "default", "rounded", "pill"];
         const nextIdx = (order.indexOf(settings.shape) + 1) % order.length;
         setShape(order[nextIdx], true);
-      } else if (key === "s") {
-        event.preventDefault();
-        setDensity(settings.density === "default" ? "compact" : "default", true);
       }
     };
 
@@ -363,10 +345,8 @@ export function HomeHero({ lang = "zh" }: HomeHeroProps) {
     handleSelectAccent,
     searchOpen,
     setAppearance,
-    setDensity,
     setShape,
     settings.appearance,
-    settings.density,
     settings.shape,
     shortcutsOpen,
     themeState,
@@ -751,8 +731,6 @@ export function HomeHero({ lang = "zh" }: HomeHeroProps) {
                     <span className="hidden items-center gap-1.5 rounded-full border border-[var(--ff-hairline)] bg-[var(--ff-surface-2)]/80 px-2 py-0.5 font-mono text-[10px] text-[var(--ff-subtle)] sm:inline-flex">
                       <span className="size-1.5 rounded-full bg-primary" />
                       <span>{activePresetKey}</span>
-                      <span className="opacity-40">·</span>
-                      <span>{settings.density}</span>
                     </span>
 
                     <button
@@ -819,8 +797,7 @@ export function HomeHero({ lang = "zh" }: HomeHeroProps) {
                         <span>
                           3. Wrap root with{" "}
                           <span className="font-medium text-[var(--ff-fg)]">
-                            &lt;ConfigProvider theme=&quot;{activePresetKey}&quot; density=&quot;
-                            {settings.density}&quot;&gt;
+                            &lt;ConfigProvider theme=&quot;{activePresetKey}&quot;&gt;
                           </span>
                         </span>
                       </div>
@@ -934,22 +911,7 @@ export function HomeHero({ lang = "zh" }: HomeHeroProps) {
                     </span>
                   </div>
 
-                  {/* Instant Density & Radius Micro-Toggles */}
                   <div className="flex items-center gap-1">
-                    <button
-                      type="button"
-                      onClick={() =>
-                        setDensity(settings.density === "default" ? "compact" : "default")
-                      }
-                      title={isZh ? "切换组件密度 (S)" : "Toggle component density (S)"}
-                      className="inline-flex h-6 cursor-pointer items-center gap-1 rounded-[min(var(--ff-radius),6px)] border border-[var(--ff-hairline)] bg-[var(--ff-surface-2)] px-2 text-[11px] text-[var(--ff-muted)] transition-colors hover:border-[var(--ff-hairline-strong)] hover:text-[var(--ff-fg)]"
-                    >
-                      <Layers className="size-3 text-primary" />
-                      <span>
-                        {settings.density === "compact" ? t.densityCompact : t.densityDefault}
-                      </span>
-                    </button>
-
                     <button
                       type="button"
                       onClick={() => {
@@ -1036,7 +998,7 @@ export function HomeHero({ lang = "zh" }: HomeHeroProps) {
 
                     <Button
                       variant="filled"
-                      size={settings.density === "compact" ? "icon-sm" : "icon-md"}
+                      size="icon-md"
                       aria-label="Refresh ledger"
                       onClick={() => {
                         setLedgerStep((s) => (s + 1) % LEDGER_AMOUNTS.length);

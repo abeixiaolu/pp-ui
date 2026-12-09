@@ -5,26 +5,11 @@ import {
   THEME_PRESETS,
   THEME_PRESET_ORDER,
   resolveThemeCss,
-  type ComponentDensity,
   type ThemePreset,
 } from "@palmpay/ui";
-import {
-  Check,
-  Code2,
-  Copy,
-  Monitor,
-  Moon,
-  Palette,
-  RotateCcw,
-  Sun,
-} from "lucide-react";
+import { Check, Code2, Copy, Monitor, Moon, Palette, RotateCcw, Sun } from "lucide-react";
 import { copyToClipboard } from "@/lib/clipboard";
-import {
-  useDocsSettings,
-  type AppearanceMode,
-  type ShapePreset,
-  type SurfaceStyle,
-} from "@/lib/docs-settings";
+import { useDocsSettings, type AppearanceMode, type ShapePreset } from "@/lib/docs-settings";
 import type { DocLocale } from "@/lib/docs-source";
 import {
   buildConfigProviderSnippet,
@@ -53,13 +38,6 @@ const COPY = {
     shapeDefault: "标准",
     shapeRounded: "圆润",
     shapePill: "胶囊",
-    density: "密度",
-    densityDefault: "标准",
-    densityCompact: "紧凑",
-    style: "材质",
-    styleFluid: "悬浮",
-    styleFlat: "平面",
-    styleBordered: "描边",
     copyPrompt: "复制 AI 安装提示词",
     copiedPrompt: "已复制安装提示词",
     promptCustomized: "已含配置",
@@ -88,13 +66,6 @@ const COPY = {
     shapeDefault: "Default",
     shapeRounded: "Round",
     shapePill: "Pill",
-    density: "Size",
-    densityDefault: "Default",
-    densityCompact: "Compact",
-    style: "Surface",
-    styleFluid: "Fluid",
-    styleFlat: "Flat",
-    styleBordered: "Border",
     copyPrompt: "Copy install prompt",
     copiedPrompt: "Copied prompt",
     promptCustomized: "Tuned",
@@ -109,7 +80,6 @@ const COPY = {
 
 const APPEARANCE_ORDER: AppearanceMode[] = ["system", "light", "dark"];
 const SHAPE_ORDER: ShapePreset[] = ["sharp", "default", "rounded", "pill"];
-const STYLE_ORDER: SurfaceStyle[] = ["fluid", "flat", "bordered"];
 
 function KeyCap({ children }: { children: string }) {
   return (
@@ -144,8 +114,6 @@ export function SettingsPanel({
     settings,
     setAppearance,
     setShape,
-    setDensity,
-    setSurfaceStyle,
     resetAll,
     isModified,
     modifiedCount,
@@ -241,14 +209,6 @@ export function SettingsPanel({
         e.preventDefault();
         const nextIdx = (SHAPE_ORDER.indexOf(settingsRef.current.shape) + 1) % SHAPE_ORDER.length;
         setShape(SHAPE_ORDER[nextIdx], true);
-      } else if (key === "s") {
-        e.preventDefault();
-        setDensity(settingsRef.current.density === "default" ? "compact" : "default", true);
-      } else if (key === "v") {
-        e.preventDefault();
-        const nextIdx =
-          (STYLE_ORDER.indexOf(settingsRef.current.surfaceStyle) + 1) % STYLE_ORDER.length;
-        setSurfaceStyle(STYLE_ORDER[nextIdx], true);
       } else if (key === "l") {
         e.preventDefault();
         const nextLang: DocLocale = locale === "zh" ? "en" : "zh";
@@ -495,98 +455,98 @@ export function SettingsPanel({
             <div className="ff-collapse" data-open={customExpanded ? "true" : "false"}>
               <div>
                 <div className="mt-1 rounded-[min(var(--ff-radius),8px)] border border-[var(--ff-hairline)] bg-[var(--ff-surface-1)]/75 p-2">
-                <label className="mb-2 flex cursor-pointer items-center justify-between gap-2 text-[11px] text-[var(--ff-muted)]">
-                  <span>{t.dualMode}</span>
-                  <input
-                    type="checkbox"
-                    checked={dualMode}
-                    onChange={() => {
-                      const nextDual = !dualMode;
-                      setDualMode(nextDual);
-                      const validLight = HEX_COLOR_RE.test(lightInput)
-                        ? expandHex(lightInput)
-                        : "#6A35FF";
-                      const validDark = nextDual
-                        ? HEX_COLOR_RE.test(darkInput)
-                          ? expandHex(darkInput)
-                          : validLight
-                        : validLight;
-                      if (!nextDual) setDarkInput(validLight);
-                      commitTheme({
-                        type: "custom",
-                        light: validLight,
-                        dark: validDark,
-                        dual: nextDual,
-                      });
-                    }}
-                    className="size-3.5 cursor-pointer accent-primary"
-                  />
-                </label>
-
-                <div className={`t-input-wrap space-y-1.5 ${hexErrorChannel ? "is-error" : ""}`}>
-                  <div className="flex items-center gap-1.5">
-                    {dualMode && <Sun className="size-3.5 shrink-0 text-[var(--ff-subtle)]" />}
+                  <label className="mb-2 flex cursor-pointer items-center justify-between gap-2 text-[11px] text-[var(--ff-muted)]">
+                    <span>{t.dualMode}</span>
                     <input
-                      type="color"
-                      aria-label="Light accent color"
-                      value={pickerLight}
-                      onChange={(e) => handleCustomColorChange("light", e.target.value)}
-                      className="size-6 shrink-0 cursor-pointer rounded-[4px] border border-[var(--ff-hairline)] bg-transparent p-0.5"
-                    />
-                    <input
-                      ref={lightInputRef}
-                      type="text"
-                      aria-label="Light accent hex"
-                      aria-invalid={hexErrorChannel === "light" || undefined}
-                      value={lightInput}
-                      onChange={(e) => handleCustomColorChange("light", e.target.value)}
-                      onBlur={() => handleHexBlurOrEnter("light")}
-                      onKeyDown={(e) => {
-                        if (e.key === "Enter") handleHexBlurOrEnter("light");
+                      type="checkbox"
+                      checked={dualMode}
+                      onChange={() => {
+                        const nextDual = !dualMode;
+                        setDualMode(nextDual);
+                        const validLight = HEX_COLOR_RE.test(lightInput)
+                          ? expandHex(lightInput)
+                          : "#6A35FF";
+                        const validDark = nextDual
+                          ? HEX_COLOR_RE.test(darkInput)
+                            ? expandHex(darkInput)
+                            : validLight
+                          : validLight;
+                        if (!nextDual) setDarkInput(validLight);
+                        commitTheme({
+                          type: "custom",
+                          light: validLight,
+                          dark: validDark,
+                          dual: nextDual,
+                        });
                       }}
-                      placeholder="#6A35FF"
-                      className={`t-input pp-tabular-nums h-6 min-w-0 flex-1 rounded-[4px] border border-[var(--ff-hairline)] bg-[var(--ff-surface-2)] px-2 font-mono text-[11px] text-[var(--ff-fg)] outline-none focus:border-primary ${
-                        hexErrorChannel === "light" ? "is-error" : ""
-                      }`}
+                      className="size-3.5 cursor-pointer accent-primary"
                     />
-                  </div>
+                  </label>
 
-                  {dualMode && (
+                  <div className={`t-input-wrap space-y-1.5 ${hexErrorChannel ? "is-error" : ""}`}>
                     <div className="flex items-center gap-1.5">
-                      <Moon className="size-3.5 shrink-0 text-[var(--ff-subtle)]" />
+                      {dualMode && <Sun className="size-3.5 shrink-0 text-[var(--ff-subtle)]" />}
                       <input
                         type="color"
-                        aria-label="Dark accent color"
-                        value={pickerDark}
-                        onChange={(e) => handleCustomColorChange("dark", e.target.value)}
+                        aria-label="Light accent color"
+                        value={pickerLight}
+                        onChange={(e) => handleCustomColorChange("light", e.target.value)}
                         className="size-6 shrink-0 cursor-pointer rounded-[4px] border border-[var(--ff-hairline)] bg-transparent p-0.5"
                       />
                       <input
-                        ref={darkInputRef}
+                        ref={lightInputRef}
                         type="text"
-                        aria-label="Dark accent hex"
-                        aria-invalid={hexErrorChannel === "dark" || undefined}
-                        value={darkInput}
-                        onChange={(e) => handleCustomColorChange("dark", e.target.value)}
-                        onBlur={() => handleHexBlurOrEnter("dark")}
+                        aria-label="Light accent hex"
+                        aria-invalid={hexErrorChannel === "light" || undefined}
+                        value={lightInput}
+                        onChange={(e) => handleCustomColorChange("light", e.target.value)}
+                        onBlur={() => handleHexBlurOrEnter("light")}
                         onKeyDown={(e) => {
-                          if (e.key === "Enter") handleHexBlurOrEnter("dark");
+                          if (e.key === "Enter") handleHexBlurOrEnter("light");
                         }}
-                        placeholder="#8B5CF6"
+                        placeholder="#6A35FF"
                         className={`t-input pp-tabular-nums h-6 min-w-0 flex-1 rounded-[4px] border border-[var(--ff-hairline)] bg-[var(--ff-surface-2)] px-2 font-mono text-[11px] text-[var(--ff-fg)] outline-none focus:border-primary ${
-                          hexErrorChannel === "dark" ? "is-error" : ""
+                          hexErrorChannel === "light" ? "is-error" : ""
                         }`}
                       />
                     </div>
-                  )}
 
-                  <p role="alert" className="t-error-msg text-[10.5px] leading-[14px] text-error">
-                    {t.hexError}
-                  </p>
+                    {dualMode && (
+                      <div className="flex items-center gap-1.5">
+                        <Moon className="size-3.5 shrink-0 text-[var(--ff-subtle)]" />
+                        <input
+                          type="color"
+                          aria-label="Dark accent color"
+                          value={pickerDark}
+                          onChange={(e) => handleCustomColorChange("dark", e.target.value)}
+                          className="size-6 shrink-0 cursor-pointer rounded-[4px] border border-[var(--ff-hairline)] bg-transparent p-0.5"
+                        />
+                        <input
+                          ref={darkInputRef}
+                          type="text"
+                          aria-label="Dark accent hex"
+                          aria-invalid={hexErrorChannel === "dark" || undefined}
+                          value={darkInput}
+                          onChange={(e) => handleCustomColorChange("dark", e.target.value)}
+                          onBlur={() => handleHexBlurOrEnter("dark")}
+                          onKeyDown={(e) => {
+                            if (e.key === "Enter") handleHexBlurOrEnter("dark");
+                          }}
+                          placeholder="#8B5CF6"
+                          className={`t-input pp-tabular-nums h-6 min-w-0 flex-1 rounded-[4px] border border-[var(--ff-hairline)] bg-[var(--ff-surface-2)] px-2 font-mono text-[11px] text-[var(--ff-fg)] outline-none focus:border-primary ${
+                            hexErrorChannel === "dark" ? "is-error" : ""
+                          }`}
+                        />
+                      </div>
+                    )}
+
+                    <p role="alert" className="t-error-msg text-[10.5px] leading-[14px] text-error">
+                      {t.hexError}
+                    </p>
+                  </div>
                 </div>
               </div>
             </div>
-          </div>
           )}
         </div>
 
@@ -626,100 +586,29 @@ export function SettingsPanel({
           </div>
         </div>
 
-        {/* 4. Density & Language (Compact 2-Column Split Row) */}
-        <div className="grid grid-cols-2 gap-2">
-          <div className="space-y-1.5">
-            <div className="flex items-center justify-between px-0.5">
-              <span className="text-[11.5px] font-medium text-[var(--ff-subtle)]">{t.density}</span>
-              <KeyCap>S</KeyCap>
-            </div>
-            <div className="grid grid-cols-2 gap-0.5 rounded-[min(var(--ff-radius),8px)] bg-[var(--ff-surface-1)] p-0.5">
-              {(
-                [
-                  { value: "default" as ComponentDensity, label: t.densityDefault },
-                  { value: "compact" as ComponentDensity, label: t.densityCompact },
-                ] as const
-              ).map(({ value, label }) => {
-                const active = settings.density === value;
-                return (
-                  <button
-                    key={value}
-                    type="button"
-                    aria-pressed={active}
-                    onClick={() => setDensity(value)}
-                    className={`inline-flex h-6.5 cursor-pointer items-center justify-center rounded-[min(var(--ff-radius),6px)] px-1 text-[11px] transition-all duration-150 ${
-                      active
-                        ? "bg-[var(--ff-surface-2)] font-medium text-[var(--ff-fg)] shadow-[var(--ff-shadow-surface-2)]"
-                        : "text-[var(--ff-muted)] hover:text-[var(--ff-fg)]"
-                    }`}
-                  >
-                    {label}
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-
-          <div className="space-y-1.5">
-            <div className="flex items-center justify-between px-0.5">
-              <span className="text-[11.5px] font-medium text-[var(--ff-subtle)]">
-                {t.language}
-              </span>
-              <KeyCap>L</KeyCap>
-            </div>
-            <div className="grid grid-cols-2 gap-0.5 rounded-[min(var(--ff-radius),8px)] bg-[var(--ff-surface-1)] p-0.5">
-              {(
-                [
-                  { value: "zh" as DocLocale, label: "中文" },
-                  { value: "en" as DocLocale, label: "EN" },
-                ] as const
-              ).map(({ value, label }) => {
-                const active = locale === value;
-                return (
-                  <button
-                    key={value}
-                    type="button"
-                    aria-pressed={active}
-                    onClick={() => {
-                      if (value !== locale) {
-                        void navigate({ to: switchLangPath(value) as never });
-                      }
-                    }}
-                    className={`inline-flex h-6.5 cursor-pointer items-center justify-center rounded-[min(var(--ff-radius),6px)] px-1 text-[11px] transition-all duration-150 ${
-                      active
-                        ? "bg-[var(--ff-surface-2)] font-medium text-[var(--ff-fg)] shadow-[var(--ff-shadow-surface-2)]"
-                        : "text-[var(--ff-muted)] hover:text-[var(--ff-fg)]"
-                    }`}
-                  >
-                    {label}
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-        </div>
-
-        {/* 5. Surface Material (3-way Segmented Pill) */}
         <div className="space-y-1.5">
           <div className="flex items-center justify-between px-0.5">
-            <span className="text-[11.5px] font-medium text-[var(--ff-subtle)]">{t.style}</span>
-            <KeyCap>V</KeyCap>
+            <span className="text-[11.5px] font-medium text-[var(--ff-subtle)]">{t.language}</span>
+            <KeyCap>L</KeyCap>
           </div>
-          <div className="grid grid-cols-3 gap-0.5 rounded-[min(var(--ff-radius),8px)] bg-[var(--ff-surface-1)] p-0.5">
+          <div className="grid grid-cols-2 gap-0.5 rounded-[min(var(--ff-radius),8px)] bg-[var(--ff-surface-1)] p-0.5">
             {(
               [
-                { value: "fluid" as SurfaceStyle, label: t.styleFluid },
-                { value: "flat" as SurfaceStyle, label: t.styleFlat },
-                { value: "bordered" as SurfaceStyle, label: t.styleBordered },
+                { value: "zh" as DocLocale, label: "中文" },
+                { value: "en" as DocLocale, label: "EN" },
               ] as const
             ).map(({ value, label }) => {
-              const active = settings.surfaceStyle === value;
+              const active = locale === value;
               return (
                 <button
                   key={value}
                   type="button"
                   aria-pressed={active}
-                  onClick={() => setSurfaceStyle(value)}
+                  onClick={() => {
+                    if (value !== locale) {
+                      void navigate({ to: switchLangPath(value) as never });
+                    }
+                  }}
                   className={`inline-flex h-6.5 cursor-pointer items-center justify-center rounded-[min(var(--ff-radius),6px)] px-1 text-[11px] transition-all duration-150 ${
                     active
                       ? "bg-[var(--ff-surface-2)] font-medium text-[var(--ff-fg)] shadow-[var(--ff-shadow-surface-2)]"

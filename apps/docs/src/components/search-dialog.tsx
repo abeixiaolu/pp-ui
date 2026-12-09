@@ -1,11 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useLocation, useNavigate } from "@tanstack/react-router";
-import {
-  ScrollArea,
-  THEME_PRESETS,
-  THEME_PRESET_ORDER,
-  resolveThemeCss,
-} from "@palmpay/ui";
+import { ScrollArea, THEME_PRESETS, THEME_PRESET_ORDER, resolveThemeCss } from "@palmpay/ui";
 import {
   Clock,
   Code2,
@@ -16,7 +11,6 @@ import {
   Hash,
   Keyboard,
   Languages,
-  Layers,
   Link2,
   Maximize2,
   Minimize2,
@@ -140,8 +134,6 @@ function CommandPaletteContent({
     settings,
     setAppearance,
     setShape,
-    setDensity,
-    setSurfaceStyle,
     resetAll,
     isModified,
     leftRailOpen,
@@ -218,8 +210,8 @@ function CommandPaletteContent({
         title: isZh ? "复制 AI 安装提示词" : "Copy AI install prompt",
         subtitle: isModified
           ? isZh
-            ? "已包含当前自定义主题与尺寸配置"
-            : "Includes your current theme & density settings"
+            ? "已包含当前自定义主题配置"
+            : "Includes your current theme settings"
           : isZh
             ? "一步交给 AI 助手完成 Palm UI 接入"
             : "Paste directly into your AI coding assistant",
@@ -238,10 +230,8 @@ function CommandPaletteContent({
         id: "cmd-copy-config",
         group: "commands",
         title: isZh ? "复制当前 <ConfigProvider> 代码" : "Copy <ConfigProvider> snippet",
-        subtitle: isZh
-          ? "将当前实时预览的主题色与密度导出为 JSX"
-          : "Export current live accent & density as JSX",
-        keywords: "configprovider jsx code export theme density 配置 代码 复制",
+        subtitle: isZh ? "将当前实时预览的主题色导出为 JSX" : "Export current live accent as JSX",
+        keywords: "configprovider jsx code export theme 配置 代码 复制",
         icon: <Code2 className="size-3.5 text-[var(--ff-subtle)]" />,
         onSelect: () => {
           void runCopy(buildConfigProviderSnippet(settings, themeState), t.copiedConfig);
@@ -284,25 +274,6 @@ function CommandPaletteContent({
         onSelect: () => {
           onClose();
           setAppearance("system", true);
-        },
-      },
-      {
-        id: "cmd-density-toggle",
-        group: "commands",
-        title:
-          settings.density === "compact"
-            ? isZh
-              ? "切换到标准尺寸（Default）"
-              : "Switch to Default density"
-            : isZh
-              ? "切换到紧凑尺寸（Compact）"
-              : "Switch to Compact density",
-        keywords: "size density compact default 尺寸 密度 紧凑 标准",
-        shortcut: "S",
-        icon: <Layers className="size-3.5 text-[var(--ff-subtle)]" />,
-        onSelect: () => {
-          onClose();
-          setDensity(settings.density === "compact" ? "default" : "compact", true);
         },
       },
       {
@@ -479,26 +450,6 @@ function CommandPaletteContent({
       });
     }
 
-    const styleOptions = [
-      { value: "fluid" as const, zh: "风格：悬浮", en: "Style: Fluid" },
-      { value: "flat" as const, zh: "风格：平面", en: "Style: Flat" },
-      { value: "bordered" as const, zh: "风格：描边", en: "Style: Bordered" },
-    ];
-    for (const opt of styleOptions) {
-      commands.push({
-        id: `cmd-style-${opt.value}`,
-        group: "commands",
-        title: isZh ? opt.zh : opt.en,
-        keywords: `style surface ${opt.value} 风格 材质`,
-        active: settings.surfaceStyle === opt.value,
-        icon: <Layers className="size-3.5 text-[var(--ff-subtle)]" />,
-        onSelect: () => {
-          onClose();
-          setSurfaceStyle(opt.value, true);
-        },
-      });
-    }
-
     return commands;
   }, [
     commitTheme,
@@ -513,10 +464,8 @@ function CommandPaletteContent({
     rightRailOpen,
     runCopy,
     setAppearance,
-    setDensity,
     setShape,
     setShortcutsOpen,
-    setSurfaceStyle,
     settings,
     showToast,
     switchLangPath,

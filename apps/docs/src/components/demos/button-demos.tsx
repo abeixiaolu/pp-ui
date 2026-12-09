@@ -254,13 +254,25 @@ export function ButtonPlaygroundDemo() {
         </PlayField>
         <div className="mx-2 my-2 h-px bg-[var(--ff-hairline)]" />
         <PlayField label="loading">
-          <PlaySwitch checked={loading} label="loading" onToggle={() => setLoading((value) => !value)} />
+          <PlaySwitch
+            checked={loading}
+            label="loading"
+            onToggle={() => setLoading((value) => !value)}
+          />
         </PlayField>
         <PlayField label="active">
-          <PlaySwitch checked={active} label="active" onToggle={() => setActive((value) => !value)} />
+          <PlaySwitch
+            checked={active}
+            label="active"
+            onToggle={() => setActive((value) => !value)}
+          />
         </PlayField>
         <PlayField label="disabled">
-          <PlaySwitch checked={disabled} label="disabled" onToggle={() => setDisabled((value) => !value)} />
+          <PlaySwitch
+            checked={disabled}
+            label="disabled"
+            onToggle={() => setDisabled((value) => !value)}
+          />
         </PlayField>
       </div>
     </div>

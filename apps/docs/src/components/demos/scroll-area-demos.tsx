@@ -152,9 +152,7 @@ export function ScrollAreaFadeDemo() {
         <div className="space-y-2 p-4">
           {Array.from({ length: 24 }, (_, i) => (
             <p key={i} className="text-sm text-normal">
-              {locale === "zh"
-                ? `带边缘淡出的内容行 ${i + 1}`
-                : `Faded-edge content row ${i + 1}`}
+              {locale === "zh" ? `带边缘淡出的内容行 ${i + 1}` : `Faded-edge content row ${i + 1}`}
             </p>
           ))}
         </div>

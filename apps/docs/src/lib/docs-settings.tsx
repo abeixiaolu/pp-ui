@@ -9,13 +9,7 @@ import {
   useSyncExternalStore,
   type ReactNode,
 } from "react";
-import {
-  ConfigProvider,
-  DEFAULT_THEME_PRESET,
-  enUS,
-  zhCN,
-  type ComponentDensity,
-} from "@palmpay/ui";
+import { ConfigProvider, DEFAULT_THEME_PRESET, enUS, zhCN } from "@palmpay/ui";
 import { RotateCcw } from "lucide-react";
 import {
   DEFAULT_STORED_THEME,
@@ -28,20 +22,15 @@ import { formatModKey, useIsMac } from "@/lib/platform";
 
 export type AppearanceMode = "system" | "light" | "dark";
 export type ShapePreset = "sharp" | "default" | "rounded" | "pill";
-export type SurfaceStyle = "fluid" | "flat" | "bordered";
 
 export interface DocsSettingsState {
   appearance: AppearanceMode;
   shape: ShapePreset;
-  density: ComponentDensity;
-  surfaceStyle: SurfaceStyle;
 }
 
 export const DEFAULT_DOCS_SETTINGS: DocsSettingsState = {
   appearance: "system",
   shape: "default",
-  density: "default",
-  surfaceStyle: "fluid",
 };
 
 const STORAGE_KEY = "palm-ui-docs-settings";
@@ -72,8 +61,6 @@ interface DocsSettingsContextValue {
   settings: DocsSettingsState;
   setAppearance: (mode: AppearanceMode, viaShortcut?: boolean) => void;
   setShape: (shape: ShapePreset, viaShortcut?: boolean) => void;
-  setDensity: (density: ComponentDensity, viaShortcut?: boolean) => void;
-  setSurfaceStyle: (style: SurfaceStyle, viaShortcut?: boolean) => void;
   resetAll: () => void;
   isModified: boolean;
   modifiedCount: number;
@@ -99,8 +86,6 @@ const TOAST_LABELS = {
   zh: {
     theme: { system: "跟随系统", light: "浅色模式", dark: "深色模式" },
     shape: { sharp: "直角", default: "标准圆角", rounded: "圆润圆角", pill: "胶囊圆角" },
-    density: { default: "标准尺寸", compact: "紧凑尺寸" },
-    style: { fluid: "悬浮风格", flat: "平面风格", bordered: "描边风格" },
     leftExpanded: "已展开左侧导航",
     leftCollapsed: "已收起左侧导航",
     rightExpanded: "已展开右侧设置",
@@ -119,8 +104,6 @@ const TOAST_LABELS = {
       rounded: "Rounded",
       pill: "Pill radius",
     },
-    density: { default: "Default size", compact: "Compact size" },
-    style: { fluid: "Fluid surface", flat: "Flat surface", bordered: "Bordered surface" },
     leftExpanded: "Sidebar expanded",
     leftCollapsed: "Sidebar collapsed",
     rightExpanded: "Settings panel expanded",
@@ -153,9 +136,6 @@ function applySettingsToRoot(settings: DocsSettingsState) {
   const root = document.documentElement;
   applyAppearanceToRoot(settings.appearance);
   root.setAttribute("data-pp-shape", settings.shape);
-  root.setAttribute("data-ff-style", settings.surfaceStyle);
-  // 与 FF html[data-size] 对齐：驱动文档 chrome / .ff-prose compact 刻度
-  root.setAttribute("data-size", settings.density === "compact" ? "compact" : "default");
 }
 
 function parseStoredSettings(raw: string | null): DocsSettingsState {
@@ -176,16 +156,6 @@ function parseStoredSettings(raw: string | null): DocsSettingsState {
         parsed.shape === "pill"
           ? parsed.shape
           : DEFAULT_DOCS_SETTINGS.shape,
-      density:
-        parsed.density === "compact" || parsed.density === "default"
-          ? parsed.density
-          : DEFAULT_DOCS_SETTINGS.density,
-      surfaceStyle:
-        parsed.surfaceStyle === "fluid" ||
-        parsed.surfaceStyle === "flat" ||
-        parsed.surfaceStyle === "bordered"
-          ? parsed.surfaceStyle
-          : DEFAULT_DOCS_SETTINGS.surfaceStyle,
     };
   } catch {
     return DEFAULT_DOCS_SETTINGS;
@@ -421,28 +391,6 @@ export function DocsSettingsProvider({
     [copy, showToast]
   );
 
-  const setDensity = useCallback(
-    (density: ComponentDensity, viaShortcut = false) => {
-      const current = parseStoredSettings(getSettingsSnapshot());
-      commitSettings({ ...current, density });
-      if (viaShortcut) {
-        showToast("S", copy.density[density]);
-      }
-    },
-    [copy, showToast]
-  );
-
-  const setSurfaceStyle = useCallback(
-    (surfaceStyle: SurfaceStyle, viaShortcut = false) => {
-      const current = parseStoredSettings(getSettingsSnapshot());
-      commitSettings({ ...current, surfaceStyle });
-      if (viaShortcut) {
-        showToast("V", copy.style[surfaceStyle]);
-      }
-    },
-    [copy, showToast]
-  );
-
   const toggleLeftRail = useCallback(
     (viaShortcut = false) => {
       setLeftRailOpen((prev) => {
@@ -510,8 +458,6 @@ export function DocsSettingsProvider({
   const modifiedCount =
     (settings.appearance !== DEFAULT_DOCS_SETTINGS.appearance ? 1 : 0) +
     (settings.shape !== DEFAULT_DOCS_SETTINGS.shape ? 1 : 0) +
-    (settings.density !== DEFAULT_DOCS_SETTINGS.density ? 1 : 0) +
-    (settings.surfaceStyle !== DEFAULT_DOCS_SETTINGS.surfaceStyle ? 1 : 0) +
     (themeState.type !== "preset" || themeState.value !== DEFAULT_THEME_PRESET ? 1 : 0);
 
   const isModified = modifiedCount > 0;
@@ -522,8 +468,6 @@ export function DocsSettingsProvider({
       settings,
       setAppearance,
       setShape,
-      setDensity,
-      setSurfaceStyle,
       resetAll,
       isModified,
       modifiedCount,
@@ -547,8 +491,6 @@ export function DocsSettingsProvider({
       settings,
       setAppearance,
       setShape,
-      setDensity,
-      setSurfaceStyle,
       resetAll,
       isModified,
       modifiedCount,
@@ -567,7 +509,7 @@ export function DocsSettingsProvider({
 
   return (
     <DocsSettingsContext.Provider value={value}>
-      <ConfigProvider density={settings.density} locale={locale === "en" ? enUS : zhCN}>
+      <ConfigProvider locale={locale === "en" ? enUS : zhCN}>
         {children}
         {toast && (
           <output

@@ -63,28 +63,6 @@
   }
 }
 
-html[data-size="compact"] {
-  --fs-site-display: 20px;
-  --lh-site-display: 26px;
-  --fs-site-title: 15px;
-  --lh-site-title: 20px;
-  --fs-site-subtitle: 13px;
-  --lh-site-subtitle: 18px;
-  --fs-site-body: 12px;
-  --lh-site-body: 18px;
-  --fs-site-caption: 11px;
-  --lh-site-caption: 14px;
-  --fs-site-micro: 10px;
-  --lh-site-micro: 12px;
-}
-
-@media (min-width: 640px) {
-  html[data-size="compact"] {
-    --fs-site-display: 24px;
-    --lh-site-display: 30px;
-  }
-}
-
 :root,
 .light {
   /* Gallery Porcelain Canvas (#FAFAFC) so pure #FFFFFF cards lift optically */
@@ -189,19 +167,6 @@ html[data-size="compact"] {
   --pp-radius-md: 9999px;
   --pp-radius-lg: 22px;
   --pp-radius-xl: 28px;
-}
-
-/* ============================================================================
-   Real-Time Surface Style Presets (Fluid / Flat / Bordered)
-   ============================================================================ */
-[data-ff-style="flat"] {
-  --ff-shadow-surface-2: none;
-  --ff-shadow-card: none;
-}
-
-[data-ff-style="bordered"] {
-  --ff-shadow-surface-2: 0 0 0 1px var(--ff-hairline-strong);
-  --ff-shadow-card: 0 0 0 1px var(--ff-hairline-strong);
 }
 
 /* Smooth optical typography & stable scrollbar gutter */
@@ -645,27 +610,9 @@ kbd,
   color: var(--ff-muted);
   overflow-wrap: break-word;
   white-space: normal;
-  font-variation-settings: "wght" 400, "opsz" 14;
-}
-
-html[data-size="compact"] .ff-prose {
-  --typeset-display: var(--fs-display-compact, 24px);
-  --typeset-display-leading: var(--lh-display-compact, 30px);
-  --typeset-title: var(--fs-title-compact, 15px);
-  --typeset-title-leading: var(--lh-title-compact, 20px);
-  --typeset-subtitle: var(--fs-subtitle-compact, 13px);
-  --typeset-subtitle-leading: var(--lh-subtitle-compact, 18px);
-  --typeset-body: var(--fs-body-compact, 12px);
-  --typeset-body-leading: var(--lh-body-compact, 18px);
-  --typeset-caption: var(--fs-caption-compact, 11px);
-  --typeset-caption-leading: var(--lh-caption-compact, 14px);
-  --typeset-space-block: 8px;
-  --typeset-space-heading: 4px;
-  --typeset-space-section: 16px;
-  --typeset-space-subsection: 12px;
-  --typeset-space-rule: 16px;
-  --typeset-indent: 18px;
-  --typeset-sub-indent: 16px;
+  font-variation-settings:
+    "wght" 400,
+    "opsz" 14;
 }
 
 .ff-prose
@@ -697,7 +644,8 @@ html[data-size="compact"] .ff-prose {
 }
 
 .ff-prose
-  * + :is(p, ul, ol, pre, blockquote, figure, table, .typeset-scroll, .not-prose, img, video) {
+  *
+  + :is(p, ul, ol, pre, blockquote, figure, table, .typeset-scroll, .not-prose, img, video) {
   margin-top: var(--typeset-space-block);
 }
 
@@ -741,14 +689,18 @@ html[data-size="compact"] .ff-prose {
 .ff-prose h5,
 .ff-prose h6 {
   color: var(--ff-fg);
-  font-variation-settings: "wght" 550, "opsz" 18;
+  font-variation-settings:
+    "wght" 550,
+    "opsz" 18;
   scroll-margin-top: 2.5rem;
 }
 
 .ff-prose h1 {
   font-size: var(--typeset-display);
   line-height: var(--typeset-display-leading);
-  font-variation-settings: "wght" 700, "opsz" 25;
+  font-variation-settings:
+    "wght" 700,
+    "opsz" 25;
 }
 
 .ff-prose h2 {
@@ -773,7 +725,9 @@ html[data-size="compact"] .ff-prose {
 .ff-prose strong,
 .ff-prose b {
   color: var(--ff-fg);
-  font-variation-settings: "wght" 550, "opsz" 18;
+  font-variation-settings:
+    "wght" 550,
+    "opsz" 18;
   font-weight: 550;
 }
 
@@ -840,7 +794,28 @@ html[data-size="compact"] .ff-prose {
   margin-top: var(--typeset-space-rule);
 }
 
-.ff-prose hr + :is(p, ul, ol, pre, blockquote, figure, table, .typeset-scroll, .not-prose, h1, h2, h3, h4, h5, h6, hr, div, section) {
+.ff-prose
+  hr
+  + :is(
+    p,
+    ul,
+    ol,
+    pre,
+    blockquote,
+    figure,
+    table,
+    .typeset-scroll,
+    .not-prose,
+    h1,
+    h2,
+    h3,
+    h4,
+    h5,
+    h6,
+    hr,
+    div,
+    section
+  ) {
   margin-top: var(--typeset-space-rule);
 }
 
@@ -901,7 +876,9 @@ html[data-size="compact"] .ff-prose {
 
 .ff-prose th:not(.not-prose *) {
   color: var(--ff-fg);
-  font-variation-settings: "wght" 550, "opsz" 18;
+  font-variation-settings:
+    "wght" 550,
+    "opsz" 18;
 }
 
 .ff-prose .typeset-scroll {

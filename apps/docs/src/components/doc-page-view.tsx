@@ -39,7 +39,7 @@ export function DocPageView({ locale, slug }: { locale: DocLocale; slug: string 
     [page]
   );
 
-  const iconSize = settings.density === "compact" ? "icon-sm" : "icon-md";
+  const iconSize = "icon-md" as const;
 
   useEffect(() => {
     if (!page) return;
@@ -124,7 +124,11 @@ export function DocPageView({ locale, slug }: { locale: DocLocale; slug: string 
               <span aria-hidden="true" className="ff-btn-bg" />
               <span>{isZh ? "返回文档首页" : "Back to Docs"}</span>
             </Link>
-            <button type="button" onClick={() => setSearchOpen(true)} className="ff-btn ff-btn-tint">
+            <button
+              type="button"
+              onClick={() => setSearchOpen(true)}
+              className="ff-btn ff-btn-tint"
+            >
               <span aria-hidden="true" className="ff-btn-bg" />
               <Search className="size-3.5" />
               <span>{isZh ? "搜索文档" : "Search docs"}</span>
@@ -145,7 +149,9 @@ export function DocPageView({ locale, slug }: { locale: DocLocale; slug: string 
                     className="group flex items-center gap-2 rounded-[min(var(--ff-radius),8px)] px-2 py-1.5 transition-colors hover:bg-[var(--ff-hover)]"
                   >
                     <FileText className="size-3.5 shrink-0 text-[var(--ff-subtle)]" />
-                    <span className="text-site-body text-[var(--ff-fg)]">{item.frontmatter.title}</span>
+                    <span className="text-site-body text-[var(--ff-fg)]">
+                      {item.frontmatter.title}
+                    </span>
                   </Link>
                 ))}
               </div>
@@ -252,7 +258,9 @@ export function DocPageView({ locale, slug }: { locale: DocLocale; slug: string 
               </div>
             </div>
             {page.frontmatter.description && (
-              <p className="text-site-body mt-2 text-[var(--ff-muted)]">{page.frontmatter.description}</p>
+              <p className="text-site-body mt-2 text-[var(--ff-muted)]">
+                {page.frontmatter.description}
+              </p>
             )}
           </div>
 
@@ -277,18 +285,12 @@ export function DocPageView({ locale, slug }: { locale: DocLocale; slug: string 
             </div>
             <Button
               variant="primary"
-              size={settings.density === "compact" ? "sm" : "md"}
+              size="md"
               className="w-fit shrink-0"
               onClick={() => void handleCopyInstall()}
             >
               {copiedInstall ? <Check className="size-3.5" /> : <Copy className="size-3.5" />}
-              {copiedInstall
-                ? isZh
-                  ? "已复制"
-                  : "Copied"
-                : isZh
-                  ? "复制提示词"
-                  : "Copy prompt"}
+              {copiedInstall ? (isZh ? "已复制" : "Copied") : isZh ? "复制提示词" : "Copy prompt"}
             </Button>
           </div>
 

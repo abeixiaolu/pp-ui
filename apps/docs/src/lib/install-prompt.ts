@@ -1,4 +1,4 @@
-import { DEFAULT_THEME_PRESET, THEME_PRESETS, type ComponentDensity } from "@palmpay/ui";
+import { DEFAULT_THEME_PRESET, THEME_PRESETS } from "@palmpay/ui";
 import type { DocsSettingsState } from "@/lib/docs-settings";
 import type { StoredTheme } from "@/lib/theme-store";
 
@@ -9,7 +9,7 @@ export interface PromptContext {
 }
 
 export function buildConfigProviderSnippet(
-  settings: DocsSettingsState,
+  _settings: DocsSettingsState,
   themeState: StoredTheme
 ): string {
   const props: string[] = [];
@@ -24,10 +24,6 @@ export function buildConfigProviderSnippet(
     props.push(`theme="${themeState.light}"`);
   }
 
-  if (settings.density !== "default") {
-    props.push(`density="${settings.density}"`);
-  }
-
   const propStr = props.length > 0 ? ` ${props.join(" ")}` : "";
   return `import { ConfigProvider } from "@palmpay/ui";\n\n<ConfigProvider${propStr}>\n  <App />\n</ConfigProvider>`;
 }
@@ -40,7 +36,6 @@ export function buildInstallPrompt(ctx?: PromptContext): string {
   ];
 
   const themeState = ctx?.themeState;
-  const density: ComponentDensity | undefined = ctx?.settings?.density;
   const appearance = ctx?.settings?.appearance;
   const shape = ctx?.settings?.shape;
 
@@ -54,10 +49,6 @@ export function buildInstallPrompt(ctx?: PromptContext): string {
         ? `theme={{ light: "${themeState.light}", dark: "${themeState.dark}" }}`
         : `theme="${themeState.light}"`
     );
-  }
-
-  if (density && density !== "default") {
-    providerProps.push(`density="${density}"`);
   }
 
   if (providerProps.length > 0) {

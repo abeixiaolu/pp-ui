@@ -130,15 +130,8 @@ function ProximityNavGroup({
           <div aria-hidden className="mb-1 ml-2 mr-3 h-px shrink-0 bg-[var(--ff-hairline)]" />
         </>
       )}
-      <ul
-        ref={listRef}
-        className="relative flex flex-col gap-0.5 select-none"
-        {...hover.handlers}
-      >
-        <FluidHoverHighlight
-          hover={hover}
-          className="z-0 rounded-[min(var(--ff-radius),8px)]"
-        />
+      <ul ref={listRef} className="relative flex flex-col gap-0.5 select-none" {...hover.handlers}>
+        <FluidHoverHighlight hover={hover} className="z-0 rounded-[min(var(--ff-radius),8px)]" />
         {group.items.map((item, index) => (
           <FluidNavRow
             key={item.url}

@@ -172,7 +172,13 @@ export function RadioStatesDemo() {
   const zh = locale === "zh";
 
   return (
-    <DemoBox code={STATES_CODE[locale]} locale={locale} align="center" padding="compact" minHeightClass="min-h-0">
+    <DemoBox
+      code={STATES_CODE[locale]}
+      locale={locale}
+      align="center"
+      padding="compact"
+      minHeightClass="min-h-0"
+    >
       <RadioGroup aria-label={zh ? "通知方式" : "Notification method"} defaultValue="app">
         <Radio value="app">{zh ? "App 通知" : "App"}</Radio>
         <Radio value="sms">{zh ? "短信通知" : "SMS"}</Radio>
@@ -190,7 +196,13 @@ export function RadioGroupsDemo() {
   const zh = locale === "zh";
 
   return (
-    <DemoBox code={GROUPS_CODE[locale]} locale={locale} align="center" padding="compact" minHeightClass="min-h-0">
+    <DemoBox
+      code={GROUPS_CODE[locale]}
+      locale={locale}
+      align="center"
+      padding="compact"
+      minHeightClass="min-h-0"
+    >
       <Stack>
         <RadioGroup aria-label={zh ? "工作日" : "Weekday"} defaultValue="mon">
           <Radio value="mon">{zh ? "周一" : "Mon"}</Radio>
@@ -203,7 +215,11 @@ export function RadioGroupsDemo() {
           <Radio value="afternoon">{zh ? "下午" : "Afternoon"}</Radio>
           <Radio value="evening">{zh ? "晚上" : "Evening"}</Radio>
         </RadioGroup>
-        <RadioGroup aria-label={zh ? "配送方式" : "Delivery"} orientation="vertical" defaultValue="standard">
+        <RadioGroup
+          aria-label={zh ? "配送方式" : "Delivery"}
+          orientation="vertical"
+          defaultValue="standard"
+        >
           <Radio value="standard">{zh ? "标准配送" : "Standard"}</Radio>
           <Radio value="express">{zh ? "加急配送" : "Express"}</Radio>
           <Radio value="pickup">{zh ? "到店自提" : "Pickup"}</Radio>
@@ -217,7 +233,13 @@ export function RadioCardsDemo() {
   const locale = useDemoLocale();
 
   return (
-    <DemoBox code={CARDS_CODE[locale]} locale={locale} align="center" padding="compact" minHeightClass="min-h-0">
+    <DemoBox
+      code={CARDS_CODE[locale]}
+      locale={locale}
+      align="center"
+      padding="compact"
+      minHeightClass="min-h-0"
+    >
       <RadioGroup
         aria-label={locale === "zh" ? "最近收款人" : "Recent beneficiaries"}
         orientation="vertical"

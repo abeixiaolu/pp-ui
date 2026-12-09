@@ -189,12 +189,7 @@ export function pickNearest({
       const top = containerRect.top + (border.y + r.top - scroll.y) * scaleY;
       const width = r.width * scaleX;
       const height = r.height * scaleY;
-      if (
-        point.x >= left &&
-        point.x <= left + width &&
-        point.y >= top &&
-        point.y <= top + height
-      ) {
+      if (point.x >= left && point.x <= left + width && point.y >= top && point.y <= top + height) {
         containingIndex = index;
       }
       const distance = Math.hypot(point.x - (left + width / 2), point.y - (top + height / 2));
@@ -265,8 +260,7 @@ function resolveActivator(element: HTMLElement): HTMLElement {
   return element.querySelector<HTMLElement>(ACTIVATOR_SELECTOR) ?? element;
 }
 
-const useIsoLayoutEffect =
-  typeof window !== "undefined" ? useLayoutEffect : useEffect;
+const useIsoLayoutEffect = typeof window !== "undefined" ? useLayoutEffect : useEffect;
 
 /**
  * How many frames the coalesced remeasure retries while the registered items
@@ -292,7 +286,13 @@ export function useFluidHover<T extends HTMLElement>(
   containerRef: RefObject<T | null>,
   options: UseFluidHoverOptions = {}
 ): UseFluidHoverReturn {
-  const { axis = "y", isItemDisabled, gapClick = true, nearest = false, followScroll = false } = options;
+  const {
+    axis = "y",
+    isItemDisabled,
+    gapClick = true,
+    nearest = false,
+    followScroll = false,
+  } = options;
   const gapClickMaxDistance =
     typeof gapClick === "object" ? (gapClick.maxDistance ?? Infinity) : Infinity;
   const itemsRef = useRef(new Map<number, HTMLElement>());
@@ -372,9 +372,7 @@ export function useFluidHover<T extends HTMLElement>(
       // incomplete. A boxless element is the only case: `position: fixed`
       // items also have no offsetParent but do have a size.
       const hasLayoutBox =
-        element.offsetParent !== null ||
-        element.offsetWidth > 0 ||
-        element.offsetHeight > 0;
+        element.offsetParent !== null || element.offsetWidth > 0 || element.offsetHeight > 0;
       if (!hasLayoutBox) {
         everyItemHasLayout = false;
         return;
@@ -473,9 +471,7 @@ export function useFluidHover<T extends HTMLElement>(
   const itemRoRef = useRef<ResizeObserver | null>(null);
   const getItemRo = useCallback(() => {
     if (itemRoRef.current === null && typeof ResizeObserver !== "undefined") {
-      itemRoRef.current = new ResizeObserver(() =>
-        scheduleMeasurement(measurementAttempts)
-      );
+      itemRoRef.current = new ResizeObserver(() => scheduleMeasurement(measurementAttempts));
     }
     return itemRoRef.current;
   }, [scheduleMeasurement]);
@@ -679,10 +675,13 @@ export function useFluidHover<T extends HTMLElement>(
   // Set from outside (the keyboard, focus), the highlight is no longer the
   // pointer's: a scroll that follows (the focused row brought into view)
   // must not hand it back to the item under a pointer at rest.
-  const setActiveIndexFromOutside = useCallback<Dispatch<SetStateAction<number | null>>>((value) => {
-    pointRef.current = null;
-    setActiveIndex(value);
-  }, []);
+  const setActiveIndexFromOutside = useCallback<Dispatch<SetStateAction<number | null>>>(
+    (value) => {
+      pointRef.current = null;
+      setActiveIndex(value);
+    },
+    []
+  );
 
   const handleClick = useCallback(
     (e: React.MouseEvent) => {

@@ -29,10 +29,7 @@ function renderInlineMarkdown(text: string): ReactNode {
   return segments.map((segment, idx) => {
     if (segment.startsWith("`") && segment.endsWith("`") && segment.length > 2) {
       return (
-        <code
-          key={idx}
-          className="font-mono text-site-caption text-[var(--ff-fg)]"
-        >
+        <code key={idx} className="font-mono text-site-caption text-[var(--ff-fg)]">
           {segment.slice(1, -1)}
         </code>
       );
