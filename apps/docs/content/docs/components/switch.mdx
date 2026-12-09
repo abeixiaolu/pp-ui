@@ -1,0 +1,26 @@
+---
+title: Switch 开关
+description: 在两种状态之间切换的开关，用于设置、权限和布尔选项。
+---
+
+## 状态
+
+开启时轨道为主色，滑块靠右；关闭时轨道为填充色，滑块靠左。悬停分别加深为主色悬停色和填充按下色。禁用时开启换成主色浅底，关闭换成普通填充，滑块不再带投影：
+
+<SwitchStatesDemo />
+
+## 尺寸
+
+`md` 为设计稿的大尺寸（44×22）。`sm` 为小尺寸（32×16）：
+
+<SwitchSizesDemo />
+
+## 响应全局紧凑密度
+
+未显式指定 `size` 时，会自动响应外层 `ConfigProvider` 的 `density` 设置：
+
+<SwitchDensityDemo />
+
+## API 参考
+
+<AutoTypeTable path="../../packages/ui/src/components/switch/switch.tsx" name="SwitchProps" />

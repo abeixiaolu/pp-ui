@@ -8,6 +8,8 @@ export {
 
 export { Input, inputVariants, type InputProps, type InputSize } from "./components/input";
 
+export { Switch, switchVariants, type SwitchProps, type SwitchSize } from "./components/switch";
+
 export {
   ScrollArea,
   ScrollBar,
