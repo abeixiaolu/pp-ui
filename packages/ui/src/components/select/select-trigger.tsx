@@ -1,9 +1,17 @@
-import type { ReactNode, Ref } from "react";
+import { useRef, type MouseEvent, type ReactNode, type Ref } from "react";
 import { Combobox } from "@base-ui/react/combobox";
 import type { Locale } from "../../config/locales";
 import { cn } from "../../lib/cn";
 import type { SelectOption, SelectSize, SelectVariant } from "./types";
 import { selectTagVariants, selectTriggerVariants } from "./variants";
+
+function assignRef<T>(ref: Ref<T> | undefined, value: T | null) {
+  if (typeof ref === "function") {
+    ref(value);
+  } else if (ref) {
+    ref.current = value;
+  }
+}
 
 function ChevronIcon({ open }: { open: boolean }) {
   return (
@@ -119,6 +127,7 @@ export function SelectTrigger({
   onRemoveTag,
   onClear,
 }: SelectTriggerProps) {
+  const localTriggerRef = useRef<HTMLButtonElement>(null);
   const hasValue = selectedOptions.length > 0;
   const showClear = allowClear && hasValue && !disabled && !loading;
   const singleOption = !multiple ? selectedOptions[0] : undefined;
@@ -131,6 +140,14 @@ export function SelectTrigger({
     multiple && maxTagCount !== undefined && maxTagCount >= 0
       ? selectedOptions.slice(maxTagCount)
       : [];
+
+  const handleRootClick = (event: MouseEvent<HTMLDivElement>) => {
+    if (disabled) return;
+    const target = event.target;
+    if (!(target instanceof Element)) return;
+    if (target.closest("button")) return;
+    localTriggerRef.current?.click();
+  };
 
   return (
     <div
@@ -145,6 +162,7 @@ export function SelectTrigger({
       data-invalid={invalid ? "" : undefined}
       data-loading={loading ? "" : undefined}
       className={cn(selectTriggerVariants({ variant, size }), className)}
+      onClick={handleRootClick}
     >
       {leadingIcon ? (
         <span
@@ -193,7 +211,10 @@ export function SelectTrigger({
         ) : null}
 
         <Combobox.Trigger
-          ref={triggerRef}
+          ref={(node) => {
+            localTriggerRef.current = node;
+            assignRef(triggerRef, node);
+          }}
           id={id}
           disabled={disabled}
           aria-label={ariaLabel}

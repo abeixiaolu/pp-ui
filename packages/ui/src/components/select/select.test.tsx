@@ -91,6 +91,17 @@ describe("Select", () => {
     expect(screen.queryByRole("listbox")).toBeNull();
   });
 
+  it("opens when clicking trigger chrome near the border outside the combobox button", () => {
+    render(<Select aria-label="Currency" options={CURRENCIES} />);
+
+    const trigger = screen.getByRole("combobox", { name: "Currency" });
+    const root = trigger.closest("[data-slot='select']");
+    expect(root).toBeTruthy();
+    fireEvent.click(root as HTMLElement);
+
+    expect(screen.getByRole("listbox", { name: "Currency" })).toBeTruthy();
+  });
+
   it("supports controlled value updates", () => {
     render(<ControlledDemo />);
     const trigger = screen.getByRole("combobox", { name: "Currency" });
