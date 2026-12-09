@@ -28,8 +28,35 @@ function collectMdxFiles(dir: string): string[] {
   return results;
 }
 
+/** 去掉嵌套泛型参数：Foo<Bar<Baz>> → Foo */
+function stripGenerics(typeStr: string): string {
+  let result = "";
+  let depth = 0;
+
+  for (const char of typeStr) {
+    if (char === "<") {
+      depth += 1;
+      continue;
+    }
+    if (char === ">") {
+      depth = Math.max(0, depth - 1);
+      continue;
+    }
+    if (depth === 0) result += char;
+  }
+
+  return result.replace(/\s+/g, " ").trim();
+}
+
 function simplifyTypeString(typeStr: string): string {
-  const compact = typeStr.replace(/\s+/g, " ").trim();
+  // 去掉绝对路径 import(".../pkg").Type → Type，并隐藏泛型参数
+  let compact = typeStr
+    .replace(/\s+/g, " ")
+    .trim()
+    .replace(/import\("(?:[^"\\]|\\.)*"\)\./g, "");
+
+  compact = stripGenerics(compact);
+
   if (compact.length <= 80) return compact;
   return compact.slice(0, 77) + "...";
 }

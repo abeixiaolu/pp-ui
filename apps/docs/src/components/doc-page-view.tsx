@@ -1,16 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link, useNavigate } from "@tanstack/react-router";
-import {
-  ArrowLeft,
-  ArrowRight,
-  ArrowUpRight,
-  Check,
-  Copy,
-  FileText,
-  Search,
-  ShieldCheck,
-  Sparkles,
-} from "lucide-react";
+import { Button } from "@palmpay/ui";
+import { ArrowLeft, ArrowRight, Check, Copy, FileText, Search } from "lucide-react";
 import { FluidDocsShell } from "@/components/fluid-docs-shell";
 import { copyToClipboard } from "@/lib/clipboard";
 import { useDocsSettings } from "@/lib/docs-settings";
@@ -26,6 +17,9 @@ import { formatModKey, recordRecentDoc, useIsMac } from "@/lib/platform";
 import { useDocTheme } from "@/lib/theme-store";
 import { createMdxComponents } from "@/mdx/mdx-components";
 
+const FONT_BOLD = "'wght' 700, 'opsz' 25";
+const FONT_SEMIBOLD = "'wght' 550, 'opsz' 18";
+
 export function DocPageView({ locale, slug }: { locale: DocLocale; slug: string }) {
   const navigate = useNavigate();
   const { settings, setSearchOpen, searchOpen, shortcutsOpen, showToast } = useDocsSettings();
@@ -33,29 +27,20 @@ export function DocPageView({ locale, slug }: { locale: DocLocale; slug: string 
   const isMac = useIsMac();
   const isZh = locale === "zh";
 
-  const [copiedPageUrl, setCopiedPageUrl] = useState<string | null>(null);
+  const [copiedInstall, setCopiedInstall] = useState(false);
 
   const page = getDocPage(locale, slug);
   const groups = useMemo(() => getNavGroups(locale), [locale]);
   const { prev, next } = useMemo(() => getPrevNextPages(locale, slug), [locale, slug]);
   const mdxComponents = useMemo(() => createMdxComponents(locale), [locale]);
 
-  const categoryLabel = useMemo(() => {
-    if (!page) return "";
-    for (const g of groups) {
-      if (g.items.some((item) => item.url === page.url)) {
-        return g.label;
-      }
-    }
-    return isZh ? "文档" : "Docs";
-  }, [groups, isZh, page]);
-
   const componentName = useMemo(
     () => (page ? extractComponentNameFromPath(page.url) : undefined),
     [page]
   );
 
-  // Record visited doc for context-aware "Recently visited" in Command Palette
+  const iconSize = settings.density === "compact" ? "icon-sm" : "icon-md";
+
   useEffect(() => {
     if (!page) return;
     recordRecentDoc({
@@ -65,7 +50,6 @@ export function DocPageView({ locale, slug }: { locale: DocLocale; slug: string 
     });
   }, [locale, page]);
 
-  // Keyboard Prev/Next doc navigation (Alt+Left / Alt+Right)
   useEffect(() => {
     if (!page) return;
     const onKeyDown = (e: KeyboardEvent) => {
@@ -120,15 +104,16 @@ export function DocPageView({ locale, slug }: { locale: DocLocale; slug: string 
   if (!page) {
     const attemptedPath = `/${locale}/docs/${slug}`;
     return (
-      <FluidDocsShell locale={locale} groups={groups} toc={[]}>
-        <div className="relative z-10 mx-auto flex w-full max-w-[580px] flex-1 flex-col items-center justify-center px-6 py-24 text-center">
-          <span className="rounded-full border border-[var(--ff-hairline)] bg-[var(--ff-surface-2)] px-2.5 py-0.5 font-mono text-[11px] text-[var(--ff-subtle)] shadow-[var(--ff-shadow-surface-2)]">
-            404 · {attemptedPath}
-          </span>
-          <h1 className="text-site-display mt-3 text-[var(--ff-fg)]">
+      <FluidDocsShell locale={locale} groups={groups}>
+        <div className="relative z-10 mx-auto flex w-full max-w-[680px] flex-1 flex-col items-center justify-center px-6 py-24 text-center">
+          <span className="text-site-micro text-[var(--ff-subtle)]">404 · {attemptedPath}</span>
+          <h1
+            className="text-site-display mt-3 leading-none text-[var(--ff-fg)]"
+            style={{ fontVariationSettings: FONT_BOLD }}
+          >
             {isZh ? "未找到该文档页面" : "Documentation page not found"}
           </h1>
-          <p className="mt-2 text-[13.5px] text-[var(--ff-muted)]">
+          <p className="text-site-body mt-2 text-[var(--ff-muted)]">
             {isZh
               ? "该路径可能已移动或拼写有误。你可以直接跳转下方推荐页面，或按下快捷键搜索。"
               : "This path may have moved or been mistyped. Jump to a suggested page below or open search."}
@@ -139,11 +124,7 @@ export function DocPageView({ locale, slug }: { locale: DocLocale; slug: string 
               <span aria-hidden="true" className="ff-btn-bg" />
               <span>{isZh ? "返回文档首页" : "Back to Docs"}</span>
             </Link>
-            <button
-              type="button"
-              onClick={() => setSearchOpen(true)}
-              className="ff-btn ff-btn-tint"
-            >
+            <button type="button" onClick={() => setSearchOpen(true)} className="ff-btn ff-btn-tint">
               <span aria-hidden="true" className="ff-btn-bg" />
               <Search className="size-3.5" />
               <span>{isZh ? "搜索文档" : "Search docs"}</span>
@@ -153,27 +134,18 @@ export function DocPageView({ locale, slug }: { locale: DocLocale; slug: string 
 
           {suggestedPages.length > 0 && (
             <div className="mt-8 w-full text-left">
-              <div className="mb-2 text-[11.5px] font-medium text-[var(--ff-subtle)]">
+              <div className="text-site-caption mb-2 text-[var(--ff-subtle)]">
                 {isZh ? "你可能在找" : "Suggested pages"}
               </div>
-              <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+              <div className="flex flex-col gap-0.5">
                 {suggestedPages.map((item) => (
                   <Link
                     key={item.url}
                     to={item.url as never}
-                    className="group flex items-start gap-2.5 rounded-[var(--ff-radius)] border border-[var(--ff-hairline)] bg-[var(--ff-surface-2)] p-3 shadow-[var(--ff-shadow-surface-2)] transition-all duration-150 hover:border-[var(--ff-hairline-strong)] hover:-translate-y-0.5"
+                    className="group flex items-center gap-2 rounded-[min(var(--ff-radius),8px)] px-2 py-1.5 transition-colors hover:bg-[var(--ff-hover)]"
                   >
-                    <FileText className="mt-0.5 size-3.5 shrink-0 text-[var(--ff-subtle)] group-hover:text-primary" />
-                    <div className="min-w-0">
-                      <div className="truncate text-[13px] font-medium text-[var(--ff-fg)]">
-                        {item.frontmatter.title}
-                      </div>
-                      {item.frontmatter.description && (
-                        <div className="mt-0.5 truncate text-[11.5px] text-[var(--ff-subtle)]">
-                          {item.frontmatter.description}
-                        </div>
-                      )}
-                    </div>
+                    <FileText className="size-3.5 shrink-0 text-[var(--ff-subtle)]" />
+                    <span className="text-site-body text-[var(--ff-fg)]">{item.frontmatter.title}</span>
                   </Link>
                 ))}
               </div>
@@ -185,154 +157,145 @@ export function DocPageView({ locale, slug }: { locale: DocLocale; slug: string 
   }
 
   const Content = page.Component;
-  const altKey = isMac ? "⌥" : "Alt+";
-  const headerCopied = copiedPageUrl === page.url;
 
-  const handleHeaderActionCopy = async () => {
-    const payload = componentName
-      ? `import { ${componentName} } from "@palmpay/ui";`
-      : buildInstallPrompt({ settings, themeState });
-    const ok = await copyToClipboard(payload);
+  const handleCopyInstall = async () => {
+    const prompt = buildInstallPrompt({
+      settings,
+      themeState,
+      componentName,
+    });
+    const ok = await copyToClipboard(prompt);
     if (!ok) return;
-    const targetUrl = page.url;
-    setCopiedPageUrl(targetUrl);
+    setCopiedInstall(true);
     showToast({
-      label: componentName
-        ? isZh
-          ? `已复制 ${componentName} 导入语句`
-          : `Copied ${componentName} import`
-        : isZh
-          ? "已复制 AI 安装提示词"
-          : "Copied AI install prompt",
+      label: isZh ? "已复制安装提示词" : "Copied install prompt",
       tone: "success",
       durationMs: 1600,
     });
-    window.setTimeout(() => {
-      setCopiedPageUrl((prevUrl) => (prevUrl === targetUrl ? null : prevUrl));
-    }, 1800);
+    window.setTimeout(() => setCopiedInstall(false), 1800);
   };
 
   return (
-    <FluidDocsShell locale={locale} groups={groups} toc={page.toc}>
+    <FluidDocsShell locale={locale} groups={groups}>
       <article
         key={page.url}
         data-fluid-doc-article=""
-        className="ff-reveal relative z-10 mx-auto w-full max-w-[820px] flex-1 px-6 py-12 sm:px-10 sm:py-16"
+        className="relative z-10 mx-auto w-full max-w-[680px] flex-1 py-20 sm:py-28 lg:mt-0 mt-12"
       >
-        {/* Editorial Page Header */}
-        <header className="mb-10 border-b border-[var(--ff-hairline)] pb-7">
-          {categoryLabel && (
-            <div className="mb-2.5 inline-flex items-center gap-1.5 font-mono text-[11px] font-medium tracking-[0.03em] text-primary">
-              <span className="size-1.5 rounded-full bg-primary" />
-              <span>{categoryLabel}</span>
-            </div>
-          )}
-
-          <h1 className="text-site-display text-[var(--ff-fg)]">{page.frontmatter.title}</h1>
-
-          {page.frontmatter.description && (
-            <p className="mt-2.5 max-w-[680px] text-[15px] leading-[24px] text-[var(--ff-muted)]">
-              {page.frontmatter.description}
-            </p>
-          )}
-
-          {/* Contextual Developer Action Strip */}
-          <div className="mt-4 flex flex-wrap items-center gap-2">
-            <button
-              type="button"
-              onClick={() => void handleHeaderActionCopy()}
-              className="ff-btn ff-btn-tint h-7.5 px-2.5 font-mono text-[11.5px]"
-            >
-              <span aria-hidden="true" className="ff-btn-bg" />
-              <span className="t-icon-swap" data-state={headerCopied ? "b" : "a"}>
-                <span className="t-icon" data-icon="a">
-                  {componentName ? (
-                    <Copy className="size-3 text-[var(--ff-subtle)]" />
-                  ) : (
-                    <Sparkles className="size-3 text-primary" />
-                  )}
-                </span>
-                <span className="t-icon" data-icon="b">
-                  <Check className="size-3 text-primary" />
-                </span>
-              </span>
-              <span className="truncate">
-                {componentName
-                  ? `import { ${componentName} } from "@palmpay/ui"`
-                  : isZh
-                    ? "复制 AI 安装提示词"
-                    : "Copy AI install prompt"}
-              </span>
-            </button>
-
-            {componentName ? (
-              <span className="inline-flex h-7.5 items-center gap-1.5 rounded-[min(var(--ff-radius),9999px)] border border-[var(--ff-hairline)] bg-[var(--ff-surface-1)]/80 px-2.5 text-[11.5px] text-[var(--ff-subtle)]">
-                <ShieldCheck className="size-3.5 text-success" />
-                <span>Base UI · WAI-ARIA</span>
-              </span>
-            ) : (
-              <a
-                href="/llms.txt"
-                target="_blank"
-                rel="noreferrer"
-                className="ff-btn ff-btn-ghost h-7.5 px-2.5 font-mono text-[11.5px]"
+        {/* 对齐 FF DocPage：gap-8 + px-6 */}
+        <div className="flex flex-col gap-8 px-6">
+          <div>
+            <div className="flex items-center justify-between gap-4">
+              <h1
+                className="text-site-display leading-none text-[var(--ff-fg)]"
+                style={{ fontVariationSettings: FONT_BOLD }}
               >
-                <span aria-hidden="true" className="ff-btn-bg" />
-                <span>/llms.txt</span>
-                <ArrowUpRight className="size-3" />
-              </a>
+                {page.frontmatter.title}
+              </h1>
+              <div className="-my-2 flex shrink-0 items-center gap-1">
+                {prev ? (
+                  <Button
+                    variant="text"
+                    size={iconSize}
+                    nativeButton={false}
+                    render={
+                      <Link
+                        to={prev.url as never}
+                        aria-label={
+                          isZh
+                            ? `上一篇：${prev.frontmatter.title}`
+                            : `Previous: ${prev.frontmatter.title}`
+                        }
+                      />
+                    }
+                  >
+                    <ArrowLeft />
+                  </Button>
+                ) : (
+                  <Button
+                    variant="text"
+                    size={iconSize}
+                    disabled
+                    aria-label={isZh ? "没有上一篇" : "No previous page"}
+                  >
+                    <ArrowLeft />
+                  </Button>
+                )}
+                {next ? (
+                  <Button
+                    variant="text"
+                    size={iconSize}
+                    nativeButton={false}
+                    render={
+                      <Link
+                        to={next.url as never}
+                        aria-label={
+                          isZh
+                            ? `下一篇：${next.frontmatter.title}`
+                            : `Next: ${next.frontmatter.title}`
+                        }
+                      />
+                    }
+                  >
+                    <ArrowRight />
+                  </Button>
+                ) : (
+                  <Button
+                    variant="text"
+                    size={iconSize}
+                    disabled
+                    aria-label={isZh ? "没有下一篇" : "No next page"}
+                  >
+                    <ArrowRight />
+                  </Button>
+                )}
+              </div>
+            </div>
+            {page.frontmatter.description && (
+              <p className="text-site-body mt-2 text-[var(--ff-muted)]">{page.frontmatter.description}</p>
             )}
           </div>
-        </header>
 
-        {/* Compiled MDX Body */}
-        <div className="ff-prose">
-          <Content components={mdxComponents} />
+          {/* Installation — 对齐 FF Copy prompt 区块 */}
+          <div className="flex items-center justify-between gap-4">
+            <div className="flex min-w-0 flex-col gap-2">
+              <h2
+                className="text-site-title leading-none text-[var(--ff-fg)]"
+                style={{ fontVariationSettings: FONT_SEMIBOLD }}
+              >
+                Installation
+              </h2>
+              <p className="text-site-body text-[var(--ff-muted)]">
+                {componentName
+                  ? isZh
+                    ? `一条提示词：安装、用法与 ${componentName} 相关说明。`
+                    : `One prompt for your coding agent: install, usage, and ${componentName}.`
+                  : isZh
+                    ? "一条提示词：安装命令、用法与当前主题配置。"
+                    : "One prompt for your coding agent: install command, usage, settings."}
+              </p>
+            </div>
+            <Button
+              variant="primary"
+              size={settings.density === "compact" ? "sm" : "md"}
+              className="w-fit shrink-0"
+              onClick={() => void handleCopyInstall()}
+            >
+              {copiedInstall ? <Check className="size-3.5" /> : <Copy className="size-3.5" />}
+              {copiedInstall
+                ? isZh
+                  ? "已复制"
+                  : "Copied"
+                : isZh
+                  ? "复制提示词"
+                  : "Copy prompt"}
+            </Button>
+          </div>
+
+          <div className="ff-prose">
+            <Content components={mdxComponents} />
+          </div>
         </div>
-
-        {/* Elevated Prev / Next Footer Navigation Cards */}
-        {(prev || next) && (
-          <nav
-            aria-label={isZh ? "上下篇导航" : "Pagination"}
-            className="mt-16 grid grid-cols-1 gap-3 border-t border-[var(--ff-hairline)] pt-8 sm:grid-cols-2"
-          >
-            {prev ? (
-              <Link
-                to={prev.url as never}
-                className="group flex flex-col justify-between gap-2 rounded-[min(var(--ff-radius),12px)] bg-[var(--ff-surface-2)] p-4 shadow-[var(--ff-shadow-surface-2)] outline-none transition-all duration-150 hover:-translate-y-0.5 hover:shadow-[var(--ff-shadow-card)] focus-visible:ring-2 focus-visible:ring-primary"
-              >
-                <span className="inline-flex items-center gap-1.5 text-[11.5px] text-[var(--ff-subtle)]">
-                  <ArrowLeft className="size-3.5 transition-transform duration-150 group-hover:-translate-x-0.5 group-hover:text-primary" />
-                  <span>{isZh ? "上一篇" : "Previous"}</span>
-                  <kbd className="ff-kbd ml-0.5 hidden sm:inline-flex">{altKey}←</kbd>
-                </span>
-                <span className="text-[14px] font-semibold text-[var(--ff-fg)] transition-colors group-hover:text-primary">
-                  {prev.frontmatter.title}
-                </span>
-              </Link>
-            ) : (
-              <div />
-            )}
-
-            {next ? (
-              <Link
-                to={next.url as never}
-                className="group flex flex-col items-end justify-between gap-2 rounded-[min(var(--ff-radius),12px)] bg-[var(--ff-surface-2)] p-4 text-right shadow-[var(--ff-shadow-surface-2)] outline-none transition-all duration-150 hover:-translate-y-0.5 hover:shadow-[var(--ff-shadow-card)] focus-visible:ring-2 focus-visible:ring-primary"
-              >
-                <span className="inline-flex items-center gap-1.5 text-[11.5px] text-[var(--ff-subtle)]">
-                  <kbd className="ff-kbd mr-0.5 hidden sm:inline-flex">{altKey}→</kbd>
-                  <span>{isZh ? "下一篇" : "Next"}</span>
-                  <ArrowRight className="size-3.5 transition-transform duration-150 group-hover:translate-x-0.5 group-hover:text-primary" />
-                </span>
-                <span className="text-[14px] font-semibold text-[var(--ff-fg)] transition-colors group-hover:text-primary">
-                  {next.frontmatter.title}
-                </span>
-              </Link>
-            ) : (
-              <div />
-            )}
-          </nav>
-        )}
       </article>
     </FluidDocsShell>
   );

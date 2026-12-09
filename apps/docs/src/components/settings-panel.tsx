@@ -16,7 +16,6 @@ import {
   Moon,
   Palette,
   RotateCcw,
-  SlidersHorizontal,
   Sun,
 } from "lucide-react";
 import { copyToClipboard } from "@/lib/clipboard";
@@ -37,7 +36,7 @@ import { useAnimatedPresence } from "@/lib/use-animated-presence";
 
 const COPY = {
   zh: {
-    title: "实时主题工作台",
+    title: "自定义主题",
     reset: "重置默认",
     theme: "明暗",
     system: "系统",
@@ -72,7 +71,7 @@ const COPY = {
     undo: "撤销",
   },
   en: {
-    title: "Theme Studio",
+    title: "Make them yours",
     reset: "Reset defaults",
     theme: "Mode",
     system: "Auto",
@@ -366,14 +365,13 @@ export function SettingsPanel({
   const pickerDark = HEX_COLOR_RE.test(darkInput) ? expandHex(darkInput) : pickerLight;
 
   return (
-    <div className="flex flex-col rounded-[calc(min(var(--ff-radius),12px)+2px)] border border-[var(--ff-hairline)] bg-[var(--ff-surface-2)]/90 p-3 shadow-[var(--ff-shadow-card)] backdrop-blur-md">
-      {/* Studio Card Header */}
-      <div className="flex h-7 items-center justify-between px-0.5">
+    <div className="flex flex-col">
+      {/* 对齐 FF RightPanel「Make them yours」标题行 */}
+      <div className="flex h-8 items-center justify-between pl-2">
         <div className="flex items-center gap-1.5 select-none">
-          <SlidersHorizontal className="size-3.5 text-primary" />
           <h2
-            className="text-[12px] leading-[18px] text-[var(--ff-fg)]"
-            style={{ fontVariationSettings: "'wght' 600, 'opsz' 14" }}
+            className="text-site-caption text-[var(--ff-fg)]"
+            style={{ fontVariationSettings: "'wght' 550, 'opsz' 18" }}
           >
             {t.title}
           </h2>
@@ -393,9 +391,8 @@ export function SettingsPanel({
               onClick={resetAll}
               title={t.reset}
               aria-label={t.reset}
-              className="ff-btn ff-btn-ghost size-6 p-0"
+              className="inline-flex size-7 items-center justify-center rounded-[min(var(--ff-radius),8px)] text-[var(--ff-muted)] transition-colors hover:bg-[var(--ff-hover)] hover:text-[var(--ff-fg)]"
             >
-              <span aria-hidden="true" className="ff-btn-bg" />
               <RotateCcw className="size-3.5" />
             </button>
           )}
@@ -403,9 +400,9 @@ export function SettingsPanel({
         </div>
       </div>
 
-      <div aria-hidden="true" className="my-2 h-px w-full bg-[var(--ff-hairline)]" />
+      <div aria-hidden="true" className="mb-1 ml-2 mr-3 h-px shrink-0 bg-[var(--ff-hairline)]" />
 
-      <div className="flex flex-col gap-3 select-none">
+      <div className="flex flex-col gap-3 px-2 pt-1 select-none">
         {/* 1. Appearance Mode (3-way Segmented Pill) */}
         <div className="space-y-1.5">
           <div className="flex items-center justify-between px-0.5">

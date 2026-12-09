@@ -1,11 +1,9 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { useLocation } from "@tanstack/react-router";
 import { Button, ConfigProvider, type ButtonSize, type ButtonVariant } from "@palmpay/ui";
-import { ArrowRight, Check, Copy, Plus, Search, Sparkles, Trash2 } from "lucide-react";
-import { copyToClipboard } from "@/lib/clipboard";
-import { useDocsSettings } from "@/lib/docs-settings";
+import { ArrowRight, ChevronDown, Plus, Search, Sparkles, Trash2 } from "lucide-react";
 import { DemoBox } from "../demo-box";
 
 const VARIANTS_CODE = `import { Button } from "@palmpay/ui";
@@ -106,10 +104,84 @@ const VARIANT_OPTIONS: readonly ButtonVariant[] = [
 
 const SIZE_OPTIONS: readonly ButtonSize[] = ["xl", "lg", "md", "sm", "icon-md"];
 
+function PlayField({
+  label,
+  children,
+  disabled = false,
+}: {
+  label: string;
+  children: ReactNode;
+  disabled?: boolean;
+}) {
+  return (
+    <div
+      className={`flex min-h-9 items-center justify-between pl-2 ${disabled ? "pointer-events-none opacity-40" : ""}`}
+    >
+      <span className="text-site-body text-[var(--ff-muted)]">{label}</span>
+      {children}
+    </div>
+  );
+}
+
+function PlaySelect({
+  value,
+  options,
+  onChange,
+}: {
+  value: string;
+  options: readonly string[];
+  onChange: (value: string) => void;
+}) {
+  return (
+    <label className="relative inline-flex h-7 items-center">
+      <select
+        value={value}
+        onChange={(event) => onChange(event.target.value)}
+        className="h-7 cursor-pointer appearance-none rounded-[var(--ff-radius-control,8px)] bg-transparent pr-6 pl-2 text-right text-site-body text-[var(--ff-fg)] outline-none hover:bg-[var(--ff-hover)] focus-visible:ring-1 focus-visible:ring-primary"
+      >
+        {options.map((option) => (
+          <option key={option} value={option}>
+            {option}
+          </option>
+        ))}
+      </select>
+      <ChevronDown className="pointer-events-none absolute right-1.5 size-3.5 text-[var(--ff-muted)]" />
+    </label>
+  );
+}
+
+function PlaySwitch({
+  checked,
+  onToggle,
+  label,
+}: {
+  checked: boolean;
+  onToggle: () => void;
+  label: string;
+}) {
+  return (
+    <button
+      type="button"
+      role="switch"
+      aria-checked={checked}
+      aria-label={label}
+      onClick={onToggle}
+      className={`relative h-[18px] w-8 shrink-0 cursor-pointer rounded-full transition-colors duration-100 ${
+        checked ? "bg-primary" : "bg-[var(--ff-tint)]"
+      }`}
+    >
+      <span
+        className={`absolute top-[2px] size-3.5 rounded-full bg-white shadow-sm transition-transform duration-100 ${
+          checked ? "translate-x-4" : "translate-x-0.5"
+        }`}
+      />
+    </button>
+  );
+}
+
 export function ButtonPlaygroundDemo() {
   const location = useLocation();
   const isZh = !location.pathname.startsWith("/en");
-  const { showToast } = useDocsSettings();
 
   const [variant, setVariant] = useState<ButtonVariant>("primary");
   const [size, setSize] = useState<ButtonSize>("md");
@@ -117,7 +189,6 @@ export function ButtonPlaygroundDemo() {
   const [loading, setLoading] = useState(false);
   const [disabled, setDisabled] = useState(false);
   const [active, setActive] = useState(false);
-  const [copied, setCopied] = useState(false);
 
   const isIconOnly = size.startsWith("icon");
   const label = isZh ? "确认结算" : "Approve Payout";
@@ -138,172 +209,59 @@ export function ButtonPlaygroundDemo() {
       : `<Button${propStr}>${label}</Button>`;
   })();
 
-  const handleCopyJsx = async () => {
-    const ok = await copyToClipboard(jsxSnippet);
-    if (!ok) return;
-    setCopied(true);
-    showToast({
-      label: isZh ? "已复制 JSX 代码" : "Copied JSX snippet",
-      tone: "success",
-      durationMs: 1500,
-    });
-    window.setTimeout(() => setCopied(false), 1600);
-  };
-
   return (
-    <div className="not-prose ff-instrument my-6">
-      <div className="ff-instrument-inner overflow-hidden bg-[var(--ff-surface-2)]">
-        <div className="grid grid-cols-1 divide-y divide-[var(--ff-hairline)] md:grid-cols-12 md:divide-x md:divide-y-0">
-          {/* Live Stage */}
-          <div className="pp-demo-stage flex min-h-[210px] flex-col items-center justify-center justify-between p-6 md:col-span-7">
-            <div className="flex flex-1 items-center justify-center py-6">
-              <Button
-                variant={variant}
-                size={size}
-                loading={loading}
-                active={active}
-                disabled={disabled}
-                aria-label={isIconOnly ? label : undefined}
-                leadingIcon={!isIconOnly && iconSlot === "leading" ? <Sparkles /> : undefined}
-                trailingIcon={!isIconOnly && iconSlot === "trailing" ? <ArrowRight /> : undefined}
-              >
-                {isIconOnly ? <Sparkles /> : label}
-              </Button>
-            </div>
+    <div className="not-prose flex flex-col gap-4">
+      <DemoBox code={jsxSnippet} minHeightClass="min-h-[280px]">
+        <Button
+          variant={variant}
+          size={size}
+          loading={loading}
+          active={active}
+          disabled={disabled}
+          aria-label={isIconOnly ? label : undefined}
+          leadingIcon={!isIconOnly && iconSlot === "leading" ? <Sparkles /> : undefined}
+          trailingIcon={!isIconOnly && iconSlot === "trailing" ? <ArrowRight /> : undefined}
+        >
+          {isIconOnly ? <Sparkles /> : label}
+        </Button>
+      </DemoBox>
 
-            {/* Live JSX Output Pill */}
-            <div className="flex w-full items-center justify-between gap-2 rounded-[min(var(--ff-radius),8px)] border border-[var(--ff-hairline)] bg-[var(--ff-surface-2)]/90 px-3 py-2 shadow-[var(--ff-shadow-surface-2)] backdrop-blur-sm">
-              <code className="min-w-0 flex-1 font-mono text-[11px] leading-[17px] break-words text-[var(--ff-muted)]">
-                {jsxSnippet.replace(/\n\s*/g, " ")}
-              </code>
-              <button
-                type="button"
-                onClick={() => void handleCopyJsx()}
-                aria-label="Copy JSX"
-                className="ff-btn ff-btn-ghost size-6 shrink-0 p-0"
-              >
-                <span aria-hidden="true" className="ff-btn-bg" />
-                <span className="t-icon-swap" data-state={copied ? "b" : "a"}>
-                  <span className="t-icon" data-icon="a">
-                    <Copy className="size-3" />
-                  </span>
-                  <span className="t-icon" data-icon="b">
-                    <Check className="size-3 text-primary" />
-                  </span>
-                </span>
-              </button>
-            </div>
-          </div>
-
-          {/* Controls Panel */}
-          <div className="flex flex-col gap-3.5 bg-[var(--ff-surface-1)]/55 p-4 md:col-span-5">
-            {/* Variant */}
-            <div className="space-y-1.5">
-              <span className="font-mono text-[10.5px] font-medium text-[var(--ff-subtle)]">
-                variant
-              </span>
-              <div className="flex flex-wrap gap-1">
-                {VARIANT_OPTIONS.map((v) => (
-                  <button
-                    key={v}
-                    type="button"
-                    onClick={() => setVariant(v)}
-                    className={`cursor-pointer rounded-[min(var(--ff-radius),6px)] px-2 py-1 font-mono text-[11px] transition-all duration-100 ${
-                      variant === v
-                        ? "bg-[var(--ff-surface-2)] font-medium text-primary shadow-[var(--ff-shadow-surface-2)]"
-                        : "text-[var(--ff-muted)] hover:bg-[var(--ff-hover)] hover:text-[var(--ff-fg)]"
-                    }`}
-                  >
-                    {v}
-                  </button>
-                ))}
-              </div>
-            </div>
-
-            {/* Size */}
-            <div className="space-y-1.5">
-              <span className="font-mono text-[10.5px] font-medium text-[var(--ff-subtle)]">
-                size
-              </span>
-              <div className="flex flex-wrap gap-1">
-                {SIZE_OPTIONS.map((s) => (
-                  <button
-                    key={s}
-                    type="button"
-                    onClick={() => setSize(s)}
-                    className={`cursor-pointer rounded-[min(var(--ff-radius),6px)] px-2 py-1 font-mono text-[11px] transition-all duration-100 ${
-                      size === s
-                        ? "bg-[var(--ff-surface-2)] font-medium text-primary shadow-[var(--ff-shadow-surface-2)]"
-                        : "text-[var(--ff-muted)] hover:bg-[var(--ff-hover)] hover:text-[var(--ff-fg)]"
-                    }`}
-                  >
-                    {s}
-                  </button>
-                ))}
-              </div>
-            </div>
-
-            {/* Icon Slot */}
-            {!isIconOnly && (
-              <div className="space-y-1.5">
-                <span className="font-mono text-[10.5px] font-medium text-[var(--ff-subtle)]">
-                  icon
-                </span>
-                <div className="grid grid-cols-3 gap-1 rounded-[min(var(--ff-radius),8px)] bg-[var(--ff-surface-1)] p-0.5">
-                  {(["none", "leading", "trailing"] as const).map((slot) => (
-                    <button
-                      key={slot}
-                      type="button"
-                      onClick={() => setIconSlot(slot)}
-                      className={`cursor-pointer rounded-[min(var(--ff-radius),6px)] py-1 font-mono text-[11px] transition-all duration-100 ${
-                        iconSlot === slot
-                          ? "bg-[var(--ff-surface-2)] font-medium text-[var(--ff-fg)] shadow-[var(--ff-shadow-surface-2)]"
-                          : "text-[var(--ff-muted)] hover:text-[var(--ff-fg)]"
-                      }`}
-                    >
-                      {slot}
-                    </button>
-                  ))}
-                </div>
-              </div>
-            )}
-
-            {/* States */}
-            <div className="space-y-1.5">
-              <span className="font-mono text-[10.5px] font-medium text-[var(--ff-subtle)]">
-                state
-              </span>
-              <div className="flex flex-wrap gap-1">
-                {(
-                  [
-                    { key: "loading", active: loading, toggle: () => setLoading((v) => !v) },
-                    { key: "active", active, toggle: () => setActive((v) => !v) },
-                    { key: "disabled", active: disabled, toggle: () => setDisabled((v) => !v) },
-                  ] as const
-                ).map((st) => (
-                  <button
-                    key={st.key}
-                    type="button"
-                    aria-pressed={st.active}
-                    onClick={st.toggle}
-                    className={`inline-flex cursor-pointer items-center gap-1.5 rounded-[min(var(--ff-radius),6px)] border px-2 py-1 font-mono text-[11px] transition-all duration-100 ${
-                      st.active
-                        ? "border-primary/40 bg-primary/10 font-medium text-primary"
-                        : "border-[var(--ff-hairline)] bg-[var(--ff-surface-2)]/60 text-[var(--ff-muted)] hover:text-[var(--ff-fg)]"
-                    }`}
-                  >
-                    <span
-                      className={`size-1.5 rounded-full ${
-                        st.active ? "bg-primary" : "bg-[var(--ff-subtle)]/40"
-                      }`}
-                    />
-                    <span>{st.key}</span>
-                  </button>
-                ))}
-              </div>
-            </div>
-          </div>
+      <div>
+        <div className="flex h-8 items-center pl-2">
+          <span className="text-site-caption text-[var(--ff-fg)]">Playground</span>
         </div>
+        <div className="mx-2 h-px bg-[var(--ff-hairline)]" />
+        <PlayField label="variant">
+          <PlaySelect
+            value={variant}
+            options={VARIANT_OPTIONS}
+            onChange={(value) => setVariant(value as ButtonVariant)}
+          />
+        </PlayField>
+        <PlayField label="size">
+          <PlaySelect
+            value={size}
+            options={SIZE_OPTIONS}
+            onChange={(value) => setSize(value as ButtonSize)}
+          />
+        </PlayField>
+        <PlayField label="icon" disabled={isIconOnly}>
+          <PlaySelect
+            value={iconSlot}
+            options={["none", "leading", "trailing"]}
+            onChange={(value) => setIconSlot(value as "none" | "leading" | "trailing")}
+          />
+        </PlayField>
+        <div className="mx-2 my-2 h-px bg-[var(--ff-hairline)]" />
+        <PlayField label="loading">
+          <PlaySwitch checked={loading} label="loading" onToggle={() => setLoading((value) => !value)} />
+        </PlayField>
+        <PlayField label="active">
+          <PlaySwitch checked={active} label="active" onToggle={() => setActive((value) => !value)} />
+        </PlayField>
+        <PlayField label="disabled">
+          <PlaySwitch checked={disabled} label="disabled" onToggle={() => setDisabled((value) => !value)} />
+        </PlayField>
       </div>
     </div>
   );

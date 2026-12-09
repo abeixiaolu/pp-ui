@@ -56,7 +56,7 @@ function HeadingWithAnchor({
           {children}
           <span
             aria-hidden="true"
-            className="ml-1.5 font-mono text-[12px] text-primary opacity-0 transition-opacity duration-100 group-hover:opacity-100"
+            className="text-site-caption ml-1.5 font-mono text-primary opacity-0 transition-opacity duration-100 group-hover:opacity-100"
           >
             #
           </span>
@@ -97,10 +97,10 @@ function MdxTable({ children, ...props }: ComponentPropsWithoutRef<"table">) {
   return (
     <ScrollArea
       orientation="horizontal"
-      className="my-5 w-full min-w-0 rounded-[min(var(--ff-radius),12px)] border border-[var(--ff-hairline)] bg-[var(--ff-surface-2)] shadow-[var(--ff-shadow-surface-2)]"
+      className="typeset-scroll w-full min-w-0"
       viewportClassName="scroll-fade-x"
     >
-      <table {...props} className="m-0 min-w-[520px] border-0">
+      <table {...props} className="m-0 min-w-[520px]">
         {children}
       </table>
     </ScrollArea>

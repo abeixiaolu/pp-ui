@@ -9,20 +9,80 @@
 .light,
 .dark {
   --ff-radius: 8px;
+  /* 预览框用容器圆角（FF shape.container），页签用控件圆角（shape.bg） */
+  --ff-radius-frame: 12px;
+  --ff-radius-control: 8px;
 
-  /* Precision Editorial Type Scale */
-  --fs-display: 30px;
-  --lh-display: 36px;
-  --fs-title: 17px;
-  --lh-title: 24px;
+  /* Fluid Functionalism type scale（组件 / typeset 共用） */
+  --fs-display: 28px;
+  --lh-display: 34px;
+  --fs-display-compact: 24px;
+  --lh-display-compact: 30px;
+  --fs-title: 16px;
+  --lh-title: 22px;
+  --fs-title-compact: 15px;
+  --lh-title-compact: 20px;
   --fs-subtitle: 14px;
   --lh-subtitle: 20px;
-  --fs-body: 13.5px;
-  --lh-body: 21px;
+  --fs-subtitle-compact: 13px;
+  --lh-subtitle-compact: 18px;
+  --fs-body: 13px;
+  --lh-body: 20px;
+  --fs-body-compact: 12px;
+  --lh-body-compact: 18px;
   --fs-caption: 12px;
-  --lh-caption: 18px;
+  --lh-caption: 16px;
+  --fs-caption-compact: 11px;
+  --lh-caption-compact: 14px;
   --fs-micro: 11px;
   --lh-micro: 14px;
+  --fs-micro-compact: 10px;
+  --lh-micro-compact: 12px;
+}
+
+/* 站点 chrome：随 html[data-size] 与 sm 断点变化 */
+:root {
+  --fs-site-display: 22px;
+  --lh-site-display: 28px;
+  --fs-site-title: 16px;
+  --lh-site-title: 22px;
+  --fs-site-subtitle: 14px;
+  --lh-site-subtitle: 20px;
+  --fs-site-body: 13px;
+  --lh-site-body: 20px;
+  --fs-site-caption: 12px;
+  --lh-site-caption: 16px;
+  --fs-site-micro: 11px;
+  --lh-site-micro: 14px;
+}
+
+@media (min-width: 640px) {
+  :root {
+    --fs-site-display: 28px;
+    --lh-site-display: 34px;
+  }
+}
+
+html[data-size="compact"] {
+  --fs-site-display: 20px;
+  --lh-site-display: 26px;
+  --fs-site-title: 15px;
+  --lh-site-title: 20px;
+  --fs-site-subtitle: 13px;
+  --lh-site-subtitle: 18px;
+  --fs-site-body: 12px;
+  --lh-site-body: 18px;
+  --fs-site-caption: 11px;
+  --lh-site-caption: 14px;
+  --fs-site-micro: 10px;
+  --lh-site-micro: 12px;
+}
+
+@media (min-width: 640px) {
+  html[data-size="compact"] {
+    --fs-site-display: 24px;
+    --lh-site-display: 30px;
+  }
 }
 
 :root,
@@ -89,6 +149,8 @@
    ============================================================================ */
 [data-pp-shape="sharp"] {
   --ff-radius: 2px;
+  --ff-radius-frame: 1px;
+  --ff-radius-control: 1px;
   --pp-radius-xs: 1px;
   --pp-radius-sm: 2px;
   --pp-radius-md: 3px;
@@ -98,6 +160,8 @@
 
 [data-pp-shape="default"] {
   --ff-radius: 8px;
+  --ff-radius-frame: 12px;
+  --ff-radius-control: 8px;
   --pp-radius-xs: 4px;
   --pp-radius-sm: 6px;
   --pp-radius-md: 8px;
@@ -107,6 +171,8 @@
 
 [data-pp-shape="rounded"] {
   --ff-radius: 12px;
+  --ff-radius-frame: 16px;
+  --ff-radius-control: 12px;
   --pp-radius-xs: 7px;
   --pp-radius-sm: 10px;
   --pp-radius-md: 12px;
@@ -116,6 +182,8 @@
 
 [data-pp-shape="pill"] {
   --ff-radius: 9999px;
+  --ff-radius-frame: 24px;
+  --ff-radius-control: 20px;
   --pp-radius-xs: 9999px;
   --pp-radius-sm: 9999px;
   --pp-radius-md: 9999px;
@@ -234,50 +302,37 @@ kbd,
 }
 
 /* ============================================================================
-   Typography Utilities (Precision Editorial Scale)
+   Typography Utilities（站点 chrome，字重由使用处 / heading 规则控制）
+   leading-* 通过 --tw-leading 覆盖默认行高，与 FF @utility 一致
    ============================================================================ */
 .text-site-display {
-  font-size: var(--fs-display);
-  line-height: var(--lh-display);
-  letter-spacing: -0.03em;
-  font-variation-settings:
-    "wght" 700,
-    "opsz" 28;
+  font-size: var(--fs-site-display, 28px);
+  line-height: var(--tw-leading, var(--lh-site-display, 34px));
 }
 
 .text-site-title {
-  font-size: var(--fs-title);
-  line-height: var(--lh-title);
-  letter-spacing: -0.016em;
-  font-variation-settings:
-    "wght" 580,
-    "opsz" 18;
+  font-size: var(--fs-site-title, 16px);
+  line-height: var(--tw-leading, var(--lh-site-title, 22px));
 }
 
 .text-site-subtitle {
-  font-size: var(--fs-subtitle);
-  line-height: var(--lh-subtitle);
-  font-variation-settings:
-    "wght" 520,
-    "opsz" 16;
+  font-size: var(--fs-site-subtitle, 14px);
+  line-height: var(--tw-leading, var(--lh-site-subtitle, 20px));
 }
 
 .text-site-body {
-  font-size: var(--fs-body);
-  line-height: var(--lh-body);
-  font-variation-settings:
-    "wght" 400,
-    "opsz" 14;
+  font-size: var(--fs-site-body, 13px);
+  line-height: var(--tw-leading, var(--lh-site-body, 20px));
 }
 
 .text-site-caption {
-  font-size: var(--fs-caption);
-  line-height: var(--lh-caption);
+  font-size: var(--fs-site-caption, 12px);
+  line-height: var(--tw-leading, var(--lh-site-caption, 16px));
 }
 
 .text-site-micro {
-  font-size: var(--fs-micro);
-  line-height: var(--lh-micro);
+  font-size: var(--fs-site-micro, 11px);
+  line-height: var(--tw-leading, var(--lh-site-micro, 14px));
 }
 
 /* ============================================================================
@@ -563,51 +618,150 @@ kbd,
 }
 
 /* ============================================================================
-   Bespoke Fluid Editorial Prose (.ff-prose)
+   Fluid Functionalism typeset（保留 .ff-prose 类名供 MDX 使用）
+   节奏对齐 FF .typeset：仅 margin-top，颜色映射到 --ff-*
    ============================================================================ */
 .ff-prose {
+  --typeset-display: var(--fs-display, 28px);
+  --typeset-display-leading: var(--lh-display, 34px);
+  --typeset-title: var(--fs-title, 16px);
+  --typeset-title-leading: var(--lh-title, 22px);
+  --typeset-subtitle: var(--fs-subtitle, 14px);
+  --typeset-subtitle-leading: var(--lh-subtitle, 20px);
+  --typeset-body: var(--fs-body, 13px);
+  --typeset-body-leading: var(--lh-body, 20px);
+  --typeset-caption: var(--fs-caption, 12px);
+  --typeset-caption-leading: var(--lh-caption, 16px);
+  --typeset-space-block: 12px;
+  --typeset-space-heading: 8px;
+  --typeset-space-section: 24px;
+  --typeset-space-subsection: 20px;
+  --typeset-space-rule: 24px;
+  --typeset-space-item: 4px;
+  --typeset-indent: 24px;
+  --typeset-sub-indent: 20px;
+  font-size: var(--typeset-body);
+  line-height: var(--typeset-body-leading);
   color: var(--ff-muted);
-  font-size: 14.5px;
-  line-height: 24px;
-  font-variation-settings:
-    "wght" 400,
-    "opsz" 14;
+  overflow-wrap: break-word;
+  white-space: normal;
+  font-variation-settings: "wght" 400, "opsz" 14;
 }
 
-.ff-prose > * + * {
-  margin-top: 1.05rem;
+html[data-size="compact"] .ff-prose {
+  --typeset-display: var(--fs-display-compact, 24px);
+  --typeset-display-leading: var(--lh-display-compact, 30px);
+  --typeset-title: var(--fs-title-compact, 15px);
+  --typeset-title-leading: var(--lh-title-compact, 20px);
+  --typeset-subtitle: var(--fs-subtitle-compact, 13px);
+  --typeset-subtitle-leading: var(--lh-subtitle-compact, 18px);
+  --typeset-body: var(--fs-body-compact, 12px);
+  --typeset-body-leading: var(--lh-body-compact, 18px);
+  --typeset-caption: var(--fs-caption-compact, 11px);
+  --typeset-caption-leading: var(--lh-caption-compact, 14px);
+  --typeset-space-block: 8px;
+  --typeset-space-heading: 4px;
+  --typeset-space-section: 16px;
+  --typeset-space-subsection: 12px;
+  --typeset-space-rule: 16px;
+  --typeset-indent: 18px;
+  --typeset-sub-indent: 16px;
+}
+
+.ff-prose
+  :is(
+    p,
+    ul,
+    ol,
+    pre,
+    blockquote,
+    figure,
+    table,
+    .typeset-scroll,
+    .not-prose,
+    img,
+    video,
+    h1,
+    h2,
+    h3,
+    h4,
+    h5,
+    h6,
+    li
+  ) {
+  margin: 0;
+}
+
+.ff-prose :is(p, li, h1, h2, h3, h4, h5, h6) {
+  text-wrap-style: auto;
+}
+
+.ff-prose
+  * + :is(p, ul, ol, pre, blockquote, figure, table, .typeset-scroll, .not-prose, img, video) {
+  margin-top: var(--typeset-space-block);
+}
+
+.ff-prose * + :is(h1, h2) {
+  margin-top: var(--typeset-space-section);
+}
+
+.ff-prose * + :is(h3, h4, h5, h6) {
+  margin-top: var(--typeset-space-subsection);
+}
+
+.ff-prose
+  :is(h1, h2, h3, h4, h5, h6)
+  + :is(
+    p,
+    ul,
+    ol,
+    pre,
+    blockquote,
+    figure,
+    table,
+    .typeset-scroll,
+    .not-prose,
+    h1,
+    h2,
+    h3,
+    h4,
+    h5,
+    h6,
+    hr,
+    div,
+    section
+  ) {
+  margin-top: var(--typeset-space-heading);
+}
+
+.ff-prose h1,
+.ff-prose h2,
+.ff-prose h3,
+.ff-prose h4,
+.ff-prose h5,
+.ff-prose h6 {
+  color: var(--ff-fg);
+  font-variation-settings: "wght" 550, "opsz" 18;
+  scroll-margin-top: 2.5rem;
+}
+
+.ff-prose h1 {
+  font-size: var(--typeset-display);
+  line-height: var(--typeset-display-leading);
+  font-variation-settings: "wght" 700, "opsz" 25;
 }
 
 .ff-prose h2 {
-  margin-top: 2.85rem;
-  margin-bottom: 0.8rem;
-  padding-bottom: 0.45rem;
-  border-bottom: 1px solid var(--ff-hairline);
-  color: var(--ff-fg);
-  font-size: var(--fs-title);
-  line-height: var(--lh-title);
-  letter-spacing: -0.016em;
-  font-variation-settings:
-    "wght" 600,
-    "opsz" 18;
-  scroll-margin-top: 2.5rem;
+  font-size: var(--typeset-title);
+  line-height: var(--typeset-title-leading);
 }
 
-.ff-prose h2:first-child {
-  margin-top: 0;
-}
-
-.ff-prose h3 {
-  margin-top: 1.9rem;
-  margin-bottom: 0.55rem;
-  color: var(--ff-fg);
-  font-size: var(--fs-subtitle);
-  line-height: var(--lh-subtitle);
-  letter-spacing: -0.01em;
-  font-variation-settings:
-    "wght" 580,
-    "opsz" 16;
-  scroll-margin-top: 2.5rem;
+.ff-prose h3,
+.ff-prose h4,
+.ff-prose h5,
+.ff-prose h6 {
+  font-size: var(--typeset-subtitle);
+  line-height: var(--typeset-subtitle-leading);
 }
 
 .ff-prose h2 a,
@@ -616,27 +770,37 @@ kbd,
   text-decoration: none;
 }
 
-.ff-prose p {
-  margin-top: 0.65rem;
-  margin-bottom: 0.65rem;
+.ff-prose strong,
+.ff-prose b {
+  color: var(--ff-fg);
+  font-variation-settings: "wght" 550, "opsz" 18;
+  font-weight: 550;
 }
 
-.ff-prose strong {
+.ff-prose a:not([class]) {
   color: var(--ff-fg);
-  font-variation-settings:
-    "wght" 580,
-    "opsz" 14;
-  font-weight: 580;
+  text-decoration-line: underline;
+  text-decoration-color: color-mix(in oklab, currentColor 35%, transparent);
+  text-underline-offset: 0.2em;
+  transition: text-decoration-color 80ms ease-out;
+}
+
+.ff-prose a:not([class]):hover {
+  text-decoration-color: currentColor;
 }
 
 .ff-prose ul,
 .ff-prose ol {
-  margin-top: 0.7rem;
-  margin-bottom: 0.85rem;
-  padding-left: 1.25rem;
-  display: flex;
-  flex-direction: column;
-  gap: 0.45rem;
+  padding-left: calc(var(--typeset-indent) - 4px);
+}
+
+.ff-prose li ul,
+.ff-prose li ol {
+  padding-left: calc(var(--typeset-sub-indent) - 4px);
+}
+
+.ff-prose li {
+  padding-left: 4px;
 }
 
 .ff-prose ul {
@@ -647,74 +811,119 @@ kbd,
   list-style-type: decimal;
 }
 
+.ff-prose ol ol {
+  list-style-type: lower-alpha;
+}
+
+.ff-prose ol ol ol {
+  list-style-type: lower-roman;
+}
+
+.ff-prose ul ul {
+  list-style-type: circle;
+}
+
 .ff-prose li::marker {
-  color: color-mix(in oklab, var(--pp-primary) 55%, var(--ff-subtle));
-}
-
-.ff-prose hr {
-  margin: 2.25rem 0;
-  border: 0;
-  border-top: 1px solid var(--ff-hairline);
-}
-
-.ff-prose a:not([class]) {
-  color: var(--ff-fg);
-  font-weight: 500;
-  text-decoration: underline;
-  text-decoration-color: color-mix(in oklab, var(--pp-primary) 45%, var(--ff-hairline-strong));
-  text-underline-offset: 4px;
-  transition:
-    color 90ms ease,
-    text-decoration-color 90ms ease;
-}
-
-.ff-prose a:not([class]):hover {
-  color: var(--pp-primary);
-  text-decoration-color: var(--pp-primary);
-}
-
-.ff-prose :not(pre) > code {
-  border-radius: min(var(--ff-radius), 6px);
-  border: 1px solid var(--ff-hairline);
-  background-color: var(--ff-surface-1);
-  color: var(--ff-fg);
-  padding: 0.12rem 0.4rem;
-  font-size: 12px;
-  line-height: 18px;
-}
-
-.ff-prose blockquote {
-  border-left: 2px solid var(--pp-primary);
-  border-radius: 0 min(var(--ff-radius), 8px) min(var(--ff-radius), 8px) 0;
-  background-color: color-mix(in oklab, var(--pp-primary) 5%, var(--ff-surface-1));
-  padding: 0.65rem 1rem;
   color: var(--ff-muted);
 }
 
-/* Markdown Tables */
-.ff-prose table {
-  width: 100%;
-  border-collapse: collapse;
-  font-size: 13px;
-  line-height: 20px;
+.ff-prose li + li,
+.ff-prose li > ul,
+.ff-prose li > ol,
+.ff-prose li > p + p {
+  margin-top: var(--typeset-space-item);
 }
 
-.ff-prose thead {
-  background-color: var(--ff-surface-1);
+.ff-prose hr {
+  border: 0;
+  border-top: 1px solid var(--ff-hairline);
+  margin-top: var(--typeset-space-rule);
+}
+
+.ff-prose hr + :is(p, ul, ol, pre, blockquote, figure, table, .typeset-scroll, .not-prose, h1, h2, h3, h4, h5, h6, hr, div, section) {
+  margin-top: var(--typeset-space-rule);
+}
+
+.ff-prose blockquote {
+  padding-left: 1em;
+  border-left: 2px solid var(--ff-hairline);
+  color: var(--ff-muted);
+}
+
+.ff-prose code:not(.not-prose *) {
+  color: var(--ff-fg);
+  font-size: var(--typeset-caption);
+}
+
+.ff-prose :not(pre) > code:not(.not-prose *) {
+  background: color-mix(in oklab, currentColor 7%, transparent);
+  border-radius: 4px;
+  padding: 0.1em 0.3em;
+}
+
+.ff-prose pre:not(.not-prose *) {
+  font-size: var(--typeset-caption);
+  line-height: var(--typeset-caption-leading);
+  background-color: color-mix(in oklab, currentColor 7%, transparent);
+  border-radius: 8px;
+  padding: 0.75em 1em;
+  overflow-x: auto;
+}
+
+.ff-prose pre:not(.not-prose *) code {
+  font-size: 1em;
+  background: none;
+  padding: 0;
+}
+
+.ff-prose :is(h1, h2, h3, h4, h5, h6) :is(code, kbd) {
+  font-size: round(nearest, 0.875em, 1px);
+}
+
+.ff-prose table:not(.not-prose *) {
+  width: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+
+.ff-prose th:not(.not-prose *),
+.ff-prose td:not(.not-prose *) {
+  text-align: left;
+  vertical-align: top;
+  padding: 0.5em 0.75em;
   border-bottom: 1px solid var(--ff-hairline);
 }
 
-.ff-prose th {
-  padding: 0.65rem 0.85rem;
-  text-align: left;
-  font-size: 11.5px;
-  font-weight: 560;
-  color: var(--ff-subtle);
+.ff-prose th:first-child:not(.not-prose *),
+.ff-prose td:first-child:not(.not-prose *) {
+  padding-left: 0;
 }
 
-.ff-prose td {
-  padding: 0.65rem 0.85rem;
-  border-top: 1px solid var(--ff-hairline);
+.ff-prose th:not(.not-prose *) {
+  color: var(--ff-fg);
+  font-variation-settings: "wght" 550, "opsz" 18;
+}
+
+.ff-prose .typeset-scroll {
+  overflow-x: auto;
+}
+
+.ff-prose .typeset-scroll > table {
+  min-width: max-content;
+}
+
+.ff-prose img,
+.ff-prose video {
+  max-width: 100%;
+  height: auto;
+  border-radius: 8px;
+}
+
+.ff-prose figcaption {
+  margin-top: var(--typeset-space-heading);
+  font-size: var(--typeset-caption);
+  line-height: var(--typeset-caption-leading);
+  color: var(--ff-muted);
 }
 
 /* ============================================================================

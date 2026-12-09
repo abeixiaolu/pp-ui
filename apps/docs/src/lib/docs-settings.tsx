@@ -154,6 +154,8 @@ function applySettingsToRoot(settings: DocsSettingsState) {
   applyAppearanceToRoot(settings.appearance);
   root.setAttribute("data-pp-shape", settings.shape);
   root.setAttribute("data-ff-style", settings.surfaceStyle);
+  // 与 FF html[data-size] 对齐：驱动文档 chrome / .ff-prose compact 刻度
+  root.setAttribute("data-size", settings.density === "compact" ? "compact" : "default");
 }
 
 function parseStoredSettings(raw: string | null): DocsSettingsState {

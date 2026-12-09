@@ -15,6 +15,7 @@ root.classList.add(dark?"dark":"light");
 root.style.colorScheme=dark?"dark":"light";
 if(s.shape)root.setAttribute("data-pp-shape",s.shape);
 if(s.surfaceStyle)root.setAttribute("data-ff-style",s.surfaceStyle);
+root.setAttribute("data-size",s.density==="compact"?"compact":"default");
 var t=JSON.parse(localStorage.getItem("palm-ui-theme")||"null");
 if(t&&t.type==="preset"&&t.value){root.setAttribute("data-pp-theme",t.value);}
 else if(t&&t.type==="custom"&&t.light){root.style.setProperty("--pp-accent",t.dual&&t.dark?"light-dark("+t.light+","+t.dark+")":t.light);}
