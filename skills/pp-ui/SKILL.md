@@ -102,17 +102,46 @@ stack findings in project files.
    - Compose layout around components using standard flex/grid containers and
      semantic surface/spacing tokens.
 
-5. **Icons via `@palmpay/icons`**
+5. **Icons via `@palmpay/icons` & `<IconProvider>`**
    - Install `@palmpay/icons` for PalmPay outline (`AddIcon`), filled
      (`EmailFillIcon`), and colored (`FlagNgIcon`) icons. All icons are
      tree-shakeable (`"sideEffects": false`) and accept `size` and `className`.
+   - Use `<IconProvider>` to override built-in semantic icon slots globally, and
+     `<IconSlot>` when building custom components that respect global icon
+     overrides.
+
+6. **Interaction & Micro-Motion Discipline**
+   - **Asymmetric timing & spring curves**: Use `--pp-duration-enter-*` /
+     `--pp-duration-exit-*` and CSS `linear()` spring tokens
+     (`--pp-ease-spring-fast`, `--pp-ease-spring-moderate`,
+     `--pp-ease-spring-slow` / `ease-pp-spring-*`), always keeping exits faster
+     than enters. Never use `transition-all`.
+   - **No press distortion**: Never use `active:scale-*` on buttons or controls;
+     solid and outline buttons use 1px inset press shadow feedback instead.
+   - **Built-in system & motion primitives**:
+     - `<Elevated>`: nested surface elevation context for popups, cards, or
+       layered containers.
+     - `<IconProvider>` / `<IconSlot>`: global semantic icon slot registry and
+       consumer.
+     - `<IconSwap>`: smooth two-state icon transitions (e.g. copy/check,
+       expand/collapse, loading).
+     - `useFluidHover` / `<FluidHoverHighlight>`: shared sliding hover
+       highlight across list and menu items.
+     - `<PopupShield>` / `popupMotionClass` / `popupPositionerClass`: standard
+       popup enter/exit motion, positioning, and pointer-safety shield.
+   - **No bold-on-active layout shift**: Reserve bold width with a hidden
+     ghost-span whenever an active/selected item increases font weight.
+   - **Reduced motion**: Under `motion-reduce:`, preserve `opacity` and `color`
+     transitions while disabling translation, scaling, and blur.
 
 ## Component Catalog & Built-in Behaviors
 
 Read [references/components.md](references/components.md) before composing any
 component so you use exact prop names, variants, sizes, and built-in behaviors
 (`Button`, `Input`, `Switch`, `Radio` / `RadioGroup` / `RadioCard`,
-`ScrollArea`, `Select`, `ConfigProvider`, and `@palmpay/icons`).
+`ScrollArea`, `Select`, `ConfigProvider`, `Elevated`, `IconProvider` /
+`IconSlot`, `IconSwap`, `useFluidHover` / `FluidHoverHighlight`, `PopupShield` /
+`popupMotionClass`, and `@palmpay/icons`).
 
 ## Standard Delivery Checklist
 

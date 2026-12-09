@@ -145,6 +145,12 @@ export const ICONS_META: readonly IconMeta[] = [
     "viewBox": "0 0 24 24"
   },
   {
+    "name": "ErrorIcon",
+    "slug": "error",
+    "category": "outline",
+    "viewBox": "0 0 24 24"
+  },
+  {
     "name": "ExchangeIcon",
     "slug": "exchange",
     "category": "outline",
@@ -202,6 +208,12 @@ export const ICONS_META: readonly IconMeta[] = [
     "name": "IphoneFillIcon",
     "slug": "iphone",
     "category": "filled",
+    "viewBox": "0 0 24 24"
+  },
+  {
+    "name": "LoadingIcon",
+    "slug": "loading",
+    "category": "outline",
     "viewBox": "0 0 24 24"
   },
   {
@@ -283,6 +295,12 @@ export const ICONS_META: readonly IconMeta[] = [
     "viewBox": "0 0 24 24"
   },
   {
+    "name": "SearchIcon",
+    "slug": "search",
+    "category": "outline",
+    "viewBox": "0 0 24 24"
+  },
+  {
     "name": "SecurityFillIcon",
     "slug": "security",
     "category": "filled",
@@ -333,6 +351,12 @@ export const ICONS_META: readonly IconMeta[] = [
   {
     "name": "SignOutIcon",
     "slug": "sign-out",
+    "category": "outline",
+    "viewBox": "0 0 24 24"
+  },
+  {
+    "name": "SuccessIcon",
+    "slug": "success",
     "category": "outline",
     "viewBox": "0 0 24 24"
   },

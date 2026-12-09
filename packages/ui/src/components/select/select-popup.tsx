@@ -1,10 +1,13 @@
 "use client";
 
-import type { ReactNode, RefObject } from "react";
+import { useMemo, useRef, type ReactNode, type RefObject } from "react";
 import { Combobox } from "@base-ui/react/combobox";
+import { IconSlot } from "../../config/icon-context";
 import type { Locale } from "../../config/locales";
+import { useFluidHover, useRegisterFluidHoverItem } from "../../hooks/use-fluid-hover";
 import { cn } from "../../lib/cn";
-import { popupMotionClass, popupPositionerClass } from "../../lib/popup";
+import { isDisabledRow, popupMotionClass, popupPositionerClass } from "../../lib/popup";
+import { FluidHoverHighlight } from "../fluid-hover-highlight";
 import {
   isOptionGroup,
   type SelectOption,
@@ -13,22 +16,6 @@ import {
   type SelectSize,
 } from "./types";
 import { selectOptionVariants } from "./variants";
-
-function SearchIcon() {
-  return (
-    <svg
-      width="14"
-      height="14"
-      viewBox="0 0 16 16"
-      fill="none"
-      aria-hidden="true"
-      className="shrink-0 text-assist"
-    >
-      <circle cx="7.25" cy="7.25" r="4.75" stroke="currentColor" strokeWidth="1.5" />
-      <path d="M10.75 10.75L14 14" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
-    </svg>
-  );
-}
 
 function CheckIcon() {
   return (
@@ -42,28 +29,77 @@ function CheckIcon() {
     >
       <path
         d="M3.5 8.2L6.6 11.3L12.5 5"
+        pathLength={1}
         stroke="currentColor"
         strokeWidth="1.75"
         strokeLinecap="round"
         strokeLinejoin="round"
+        className="pp-check-draw"
       />
     </svg>
   );
 }
 
-function SpinnerIcon() {
+interface SelectOptionRowProps {
+  option: SelectOption;
+  index: number;
+  size: SelectSize;
+  selected: boolean;
+  disabled: boolean;
+  registerItem: (index: number, element: HTMLElement | null) => void;
+  renderOption?: (option: SelectOption, state: SelectOptionRenderState) => ReactNode;
+}
+
+function SelectOptionRow({
+  option,
+  index,
+  size,
+  selected,
+  disabled,
+  registerItem,
+  renderOption,
+}: SelectOptionRowProps) {
+  const itemRef = useRef<HTMLDivElement>(null);
+  useRegisterFluidHoverItem(registerItem, index, itemRef);
+
   return (
-    <svg
-      width="16"
-      height="16"
-      viewBox="0 0 16 16"
-      fill="none"
-      aria-hidden="true"
-      className="shrink-0 animate-spin text-primary"
+    <Combobox.Item
+      ref={itemRef}
+      value={option.value}
+      disabled={disabled}
+      data-slot="select-option"
+      className={selectOptionVariants({ size })}
     >
-      <circle cx="8" cy="8" r="6" stroke="currentColor" strokeOpacity="0.2" strokeWidth="1.5" />
-      <path d="M14 8a6 6 0 0 0-6-6" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
-    </svg>
+      {renderOption ? (
+        renderOption(option, { selected, highlighted: false, disabled })
+      ) : (
+        <>
+          <span className="flex min-w-0 flex-1 items-center gap-2">
+            {option.icon ? (
+              <span aria-hidden="true" className="inline-flex shrink-0 items-center [&>svg]:size-4">
+                {option.icon}
+              </span>
+            ) : null}
+            <span className="flex min-w-0 flex-1 flex-col">
+              <span className="truncate">{option.label}</span>
+              {option.description ? (
+                <span className="truncate text-pp-sm font-normal text-assist">
+                  {option.description}
+                </span>
+              ) : null}
+            </span>
+          </span>
+          <span className="inline-flex shrink-0 items-center gap-2">
+            {option.meta ? (
+              <span className="text-pp-sm font-normal text-assist tabular-nums">{option.meta}</span>
+            ) : null}
+            <Combobox.ItemIndicator className="inline-flex items-center">
+              <CheckIcon />
+            </Combobox.ItemIndicator>
+          </span>
+        </>
+      )}
+    </Combobox.Item>
   );
 }
 
@@ -122,53 +158,42 @@ export function SelectPopup({
   onSelectAll,
   onClearAll,
 }: SelectPopupProps) {
+  const listRef = useRef<HTMLDivElement>(null);
+  const hover = useFluidHover(listRef, { isItemDisabled: isDisabledRow });
+
+  const optionIndexMap = useMemo(() => {
+    const map = new Map<string, number>();
+    let idx = 0;
+    for (const item of filteredItems) {
+      if (isOptionGroup(item)) {
+        for (const opt of item.options) {
+          map.set(opt.value, idx);
+          idx += 1;
+        }
+      } else {
+        map.set(item.value, idx);
+        idx += 1;
+      }
+    }
+    return map;
+  }, [filteredItems]);
+
   const renderOptionRow = (option: SelectOption) => {
+    const index = optionIndexMap.get(option.value) ?? 0;
     const selected = selectedValueSet.has(option.value);
     const disabled = Boolean(option.disabled) || (multiple && maxReached && !selected);
 
     return (
-      <Combobox.Item
+      <SelectOptionRow
         key={option.value}
-        value={option.value}
+        option={option}
+        index={index}
+        size={size}
+        selected={selected}
         disabled={disabled}
-        data-slot="select-option"
-        className={selectOptionVariants({ size })}
-      >
-        {renderOption ? (
-          renderOption(option, { selected, highlighted: false, disabled })
-        ) : (
-          <>
-            <span className="flex min-w-0 flex-1 items-center gap-2">
-              {option.icon ? (
-                <span
-                  aria-hidden="true"
-                  className="inline-flex shrink-0 items-center [&>svg]:size-4"
-                >
-                  {option.icon}
-                </span>
-              ) : null}
-              <span className="flex min-w-0 flex-1 flex-col">
-                <span className="truncate">{option.label}</span>
-                {option.description ? (
-                  <span className="truncate text-pp-sm font-normal text-assist">
-                    {option.description}
-                  </span>
-                ) : null}
-              </span>
-            </span>
-            <span className="inline-flex shrink-0 items-center gap-2">
-              {option.meta ? (
-                <span className="text-pp-sm font-normal text-assist tabular-nums">
-                  {option.meta}
-                </span>
-              ) : null}
-              <Combobox.ItemIndicator className="inline-flex items-center">
-                <CheckIcon />
-              </Combobox.ItemIndicator>
-            </span>
-          </>
-        )}
-      </Combobox.Item>
+        registerItem={hover.registerItem}
+        renderOption={renderOption}
+      />
     );
   };
 
@@ -206,7 +231,7 @@ export function SelectPopup({
               data-slot="select-search"
               className="flex items-center gap-2 border-b border-solid border-separate-line px-3 py-2"
             >
-              <SearchIcon />
+              <IconSlot name="search" size={14} className="text-assist" />
               <Combobox.Input
                 placeholder={searchPlaceholder}
                 aria-label={searchPlaceholder}
@@ -240,16 +265,26 @@ export function SelectPopup({
           ) : null}
 
           <Combobox.List
+            ref={listRef}
             aria-label={listLabel}
             data-slot="select-list"
-            className="flex-1 overflow-y-auto p-1 outline-none"
+            data-pointer-hover={hover.activeIndex !== null ? "" : undefined}
+            className="group/select-list relative flex-1 overflow-y-auto p-1 outline-none"
+            {...hover.handlers}
           >
+            <FluidHoverHighlight
+              activeIndex={hover.activeIndex}
+              itemRects={hover.itemRects}
+              isMeasured={hover.isMeasured}
+              session={hover.session}
+              className="rounded-pp-sm bg-fill-hover"
+            />
             {loading && visibleOptionCount === 0 ? (
               <div
                 data-slot="select-loading"
                 className="flex items-center justify-center gap-2 px-3 py-6 text-pp-sm text-assist"
               >
-                <SpinnerIcon />
+                <IconSlot name="spinner" size={16} className="text-primary" />
                 <span>{locale.common.loading}</span>
               </div>
             ) : visibleOptionCount === 0 ? (

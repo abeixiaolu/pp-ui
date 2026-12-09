@@ -228,4 +228,32 @@ describe("UI architecture and polish guards", () => {
     }
     expect(violations).toEqual([]);
   });
+
+  it("forbids active:scale-* distortion in component source files", () => {
+    const violations: string[] = [];
+    for (const file of componentSourceFiles) {
+      const lines = getLines(readFileSync(file, "utf8"));
+      lines.forEach((line, index) => {
+        if (/\bactive:scale-/.test(line)) {
+          violations.push(`${toRelPath(file)}:${index + 1}: ${line.trim()}`);
+        }
+      });
+    }
+    expect(violations).toEqual([]);
+  });
+
+  it("defines spring easing and asymmetric enter/exit duration tokens in tokens.css", () => {
+    const css = readFileSync(TOKENS_CSS_PATH, "utf8");
+    const requiredTokens = [
+      "--pp-ease-spring-fast",
+      "--pp-ease-spring-moderate",
+      "--pp-duration-enter-fast",
+      "--pp-duration-enter-normal",
+      "--pp-duration-exit-fast",
+      "--pp-duration-exit-normal",
+    ] as const;
+
+    const missing = requiredTokens.filter((token) => !new RegExp(`${token}:\\s*[^;]+;`).test(css));
+    expect(missing).toEqual([]);
+  });
 });

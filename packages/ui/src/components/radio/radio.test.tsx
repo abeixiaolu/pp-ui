@@ -130,6 +130,32 @@ describe("Radio", () => {
     );
   });
 
+  it("keeps the indicator mounted and toggles data-checked and data-unchecked", () => {
+    render(
+      <RadioGroup aria-label="Fruit" defaultValue="apple">
+        <Radio value="apple">Apple</Radio>
+        <Radio value="pear">Pear</Radio>
+      </RadioGroup>
+    );
+
+    const apple = screen.getByRole("radio", { name: "Apple" });
+    const pear = screen.getByRole("radio", { name: "Pear" });
+    const appleIndicator = apple.firstElementChild as HTMLElement | null;
+    const pearIndicator = pear.firstElementChild as HTMLElement | null;
+
+    expect(appleIndicator).not.toBeNull();
+    expect(pearIndicator).not.toBeNull();
+    expect(appleIndicator?.hasAttribute("data-checked")).toBe(true);
+    expect(pearIndicator?.hasAttribute("data-unchecked")).toBe(true);
+    expect(pearIndicator?.className).toContain("data-unchecked:scale-0");
+    expect(pearIndicator?.className).toContain("data-unchecked:opacity-0");
+    expect(pearIndicator?.className).toContain("motion-reduce:data-unchecked:scale-100");
+
+    fireEvent.click(pear);
+    expect(pearIndicator?.hasAttribute("data-checked")).toBe(true);
+    expect(appleIndicator?.hasAttribute("data-unchecked")).toBe(true);
+  });
+
   it("has no accessibility violations", async () => {
     const { container } = render(
       <div>

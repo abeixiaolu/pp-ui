@@ -139,7 +139,7 @@ const Input = forwardRef<HTMLInputElement, InputProps>(
           <button
             type="button"
             aria-label={locale.common.clear}
-            className="inline-flex size-4 shrink-0 cursor-pointer items-center justify-center border-0 bg-transparent p-0 text-icon outline-none"
+            className="inline-flex size-4 shrink-0 cursor-pointer items-center justify-center border-0 bg-transparent p-0 text-icon outline-none transition-[opacity,transform,scale,color] duration-(--pp-duration-enter-fast,120ms) ease-pp-spring-fast hover:text-normal starting:opacity-0 starting:scale-75 motion-reduce:scale-100 motion-reduce:starting:scale-100"
             onMouseDown={(event) => event.preventDefault()}
             onClick={handleClear}
           >

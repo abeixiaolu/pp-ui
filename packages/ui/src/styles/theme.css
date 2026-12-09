@@ -74,4 +74,7 @@
 
   --ease-pp-standard: var(--pp-ease-standard);
   --ease-pp-emphasized: var(--pp-ease-emphasized);
+  --ease-pp-spring-fast: var(--pp-ease-spring-fast);
+  --ease-pp-spring-moderate: var(--pp-ease-spring-moderate);
+  --ease-pp-spring-slow: var(--pp-ease-spring-slow);
 }

@@ -5,11 +5,12 @@ import { Button as BaseButton } from "@base-ui/react/button";
 import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "../../lib/cn";
 import { useDensity } from "../../config/config-provider";
+import { IconSwap } from "../icon-swap";
 
 const buttonVariants = cva(
   [
     "inline-flex items-center justify-center outline-none cursor-pointer select-none whitespace-nowrap font-normal",
-    "transition-colors duration-100 ease-pp-standard",
+    "transition-[color,background-color,border-color,box-shadow] duration-100 ease-pp-standard",
     "disabled:pointer-events-none",
     "focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2 focus-visible:ring-offset-container",
   ],
@@ -18,23 +19,27 @@ const buttonVariants = cva(
       variant: {
         primary: [
           "bg-primary text-on-primary not-data-active:hover:bg-primary-hover active:bg-primary-active data-active:bg-primary-active",
-          "disabled:not-aria-busy:bg-primary-bg",
+          "shadow-[inset_0_0_0_0px_transparent] active:shadow-[inset_0_0_0_1px_var(--pp-bg-container)] data-active:shadow-[inset_0_0_0_1px_var(--pp-bg-container)]",
+          "disabled:not-aria-busy:bg-primary-bg disabled:not-aria-busy:shadow-none",
         ],
         secondary: [
           "border border-solid border-edge bg-container text-main",
           "not-data-active:hover:border-primary-hover not-data-active:hover:text-primary-hover",
           "active:border-primary-active active:text-primary-active data-active:border-primary-active data-active:text-primary-active",
-          "disabled:not-aria-busy:border-edge-normal disabled:not-aria-busy:bg-fill-normal disabled:not-aria-busy:text-disable",
+          "shadow-[inset_0_0_0_0px_transparent] active:shadow-[inset_0_0_0_1px_color-mix(in_oklab,var(--pp-primary-active)_22%,transparent)] data-active:shadow-[inset_0_0_0_1px_color-mix(in_oklab,var(--pp-primary-active)_22%,transparent)]",
+          "disabled:not-aria-busy:border-edge-normal disabled:not-aria-busy:bg-fill-normal disabled:not-aria-busy:text-disable disabled:not-aria-busy:shadow-none",
         ],
         dashed: [
           "border border-dashed border-edge bg-fill-normal text-main",
           "not-data-active:hover:border-primary-hover not-data-active:hover:text-primary-hover",
           "active:border-primary-active active:text-primary-active data-active:border-primary-active data-active:text-primary-active",
-          "disabled:not-aria-busy:border-edge-normal disabled:not-aria-busy:text-disable",
+          "shadow-[inset_0_0_0_0px_transparent] active:shadow-[inset_0_0_0_1px_color-mix(in_oklab,var(--pp-primary-active)_22%,transparent)] data-active:shadow-[inset_0_0_0_1px_color-mix(in_oklab,var(--pp-primary-active)_22%,transparent)]",
+          "disabled:not-aria-busy:border-edge-normal disabled:not-aria-busy:text-disable disabled:not-aria-busy:shadow-none",
         ],
         filled: [
           "bg-fill-normal text-main not-data-active:hover:bg-fill-hover active:bg-fill-active data-active:bg-fill-active",
-          "disabled:not-aria-busy:text-disable",
+          "shadow-[inset_0_0_0_0px_transparent] active:shadow-[inset_0_0_0_1px_var(--pp-bg-container)] data-active:shadow-[inset_0_0_0_1px_var(--pp-bg-container)]",
+          "disabled:not-aria-busy:text-disable disabled:not-aria-busy:shadow-none",
         ],
         text: [
           "bg-transparent text-main not-data-active:hover:bg-fill-hover active:bg-fill-active data-active:bg-fill-active aria-busy:text-primary",
@@ -47,7 +52,8 @@ const buttonVariants = cva(
         destructive: [
           "bg-error text-on-primary not-data-active:hover:bg-[color-mix(in_oklab,var(--pp-error)_88%,black)]",
           "active:bg-[color-mix(in_oklab,var(--pp-error)_76%,black)] data-active:bg-[color-mix(in_oklab,var(--pp-error)_76%,black)]",
-          "disabled:not-aria-busy:bg-error-bg",
+          "shadow-[inset_0_0_0_0px_transparent] active:shadow-[inset_0_0_0_1px_var(--pp-bg-container)] data-active:shadow-[inset_0_0_0_1px_var(--pp-bg-container)]",
+          "disabled:not-aria-busy:bg-error-bg disabled:not-aria-busy:shadow-none",
         ],
       },
       size: {
@@ -193,17 +199,19 @@ const Button = forwardRef<HTMLButtonElement, ButtonProps>(
         )}
         {...rest}
       >
-        {loading ? <ButtonSpinner size={iconSize} /> : null}
         {isIconOnly ? (
-          loading ? null : (
-            children
-          )
+          <IconSwap swapped={loading} from={children} to={<ButtonSpinner size={iconSize} />} />
         ) : (
           <>
-            {!loading && leadingIcon ? (
-              <span className="inline-flex shrink-0 items-center justify-center">
-                {leadingIcon}
-              </span>
+            {leadingIcon ? (
+              <IconSwap
+                swapped={loading}
+                from={leadingIcon}
+                to={<ButtonSpinner size={iconSize} />}
+                className="shrink-0"
+              />
+            ) : loading ? (
+              <ButtonSpinner size={iconSize} />
             ) : null}
             {children}
             {trailingIcon ? (

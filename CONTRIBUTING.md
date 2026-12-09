@@ -133,3 +133,27 @@ export interface AlertProps extends HTMLAttributes<HTMLDivElement> {
    pnpm changeset
    ```
    按提示选择 `@palmpay/ui` 与语义化版本级别（`patch` / `minor` / `major`），并填写清晰的变更说明。
+
+---
+
+## 6. 交互与微动效 Checklist
+
+所有新增或改造的交互组件在合入前，必须按以下标准配方与核对项逐条自查：
+
+### 6.1 按组件类型的标准配方
+
+| 组件类型                                                 | 必选交互与微动效配方                                                                                                                                                                             |
+| -------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| **按钮（Button / IconButton）**                          | 严禁 `active:scale-*`；实体与描边按钮统一使用 1px 等距阴影内缩反馈；图标双态切换（加载/复制/展开）使用 `<IconSwap>`，内置图标槽位使用 `<IconSlot>`                                               |
+| **开关（Switch）**                                       | 轨道颜色采用快速过渡，滑块位移使用 `--pp-ease-spring-fast`（`ease-pp-spring-fast`）弹簧曲线；`motion-reduce:` 下保留色彩渐变并关闭位移                                                           |
+| **勾选（Checkbox / Radio / RadioCard）**                 | 勾选标记入场使用 `--pp-duration-enter-fast` + `ease-pp-spring-fast`，退场使用 `--pp-duration-exit-fast`；选中态若切换字重，用 ghost-span 预占粗体宽度防抖动                                      |
+| **列表与菜单（Select / Menu / Tabs / Navigation）**      | 列表项共享悬停背景使用 `useFluidHover` + `<FluidHoverHighlight>`；选中加粗项用 ghost-span 预占宽度；图标切换用 `<IconSwap>`                                                                      |
+| **浮层（Popover / Select / Tooltip / Dialog / Drawer）** | 定位与入退场统一复用 `popupPositionerClass` / `popupMotionClass`（慢进快出：`--pp-duration-enter-*` 慢于 `--pp-duration-exit-*`），防误触护盾使用 `<PopupShield>`，嵌套浮层表面包裹 `<Elevated>` |
+
+### 6.2 合入前逐项核对清单
+
+- [ ] **慢进快出与弹簧曲线**：使用 `--pp-duration-enter-*` / `--pp-duration-exit-*` 与 `--pp-ease-spring-fast` / `--pp-ease-spring-moderate` / `--pp-ease-spring-slow`，不存在退场慢于入场或 `transition-all`。
+- [ ] **物理按压红线**：组件源码中无任何 `active:scale-*`，按压反馈使用 1px 等距阴影内缩或语义色彩反馈。
+- [ ] **复用原语到位**：未重复手写图标切换、悬停跟踪、浮层动效或嵌套背景，已按场景选用 `<IconSwap>`、`useFluidHover` / `<FluidHoverHighlight>`、`popupMotionClass` / `popupPositionerClass` / `PopupShield`、`<Elevated>`、`<IconSlot>`。
+- [ ] **字重切换不抖动**：所有选中态加粗的标签/选项均已通过 ghost-span 预占宽度。
+- [ ] **无障碍降级完整**：在 `motion-reduce:` 下仅关闭位移、缩放与模糊，保留 `opacity` 与 `color` 渐变以维持清晰状态反馈。

@@ -42,9 +42,9 @@ export const selectTagVariants = cva(
 
 export const selectOptionVariants = cva(
   [
-    "relative flex w-full cursor-pointer select-none items-center justify-between gap-2 rounded-pp-xs text-left font-normal text-main outline-none",
+    "relative z-1 flex w-full cursor-pointer select-none items-center justify-between gap-2 rounded-pp-xs text-left font-normal text-main outline-none",
     "transition-colors duration-100 ease-pp-standard",
-    "data-highlighted:bg-fill-normal",
+    "data-highlighted:bg-fill-normal group-data-pointer-hover/select-list:data-highlighted:not-data-selected:bg-transparent",
     "data-selected:bg-primary-bg data-selected:font-medium data-selected:text-primary",
     "data-disabled:cursor-not-allowed data-disabled:bg-transparent data-disabled:text-disable",
   ],

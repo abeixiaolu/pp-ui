@@ -27,6 +27,13 @@ export {
 
 export { ScrollArea, ScrollBar, type ScrollAreaProps } from "./components/scroll-area";
 
+export { IconSwap, type IconSwapProps } from "./components/icon-swap";
+
+export {
+  FluidHoverHighlight,
+  type FluidHoverHighlightProps,
+} from "./components/fluid-hover-highlight";
+
 export {
   ConfigProvider,
   useConfig,
@@ -81,6 +88,14 @@ export {
 } from "./config/theme";
 
 export { useTouchPrimary } from "./hooks/use-touch-primary";
+
+export {
+  useFluidHover,
+  useRegisterFluidHoverItem,
+  type FluidHoverItemRect,
+  type UseFluidHoverOptions,
+  type UseFluidHoverReturn,
+} from "./hooks/use-fluid-hover";
 
 export { cn } from "./lib/cn";
 

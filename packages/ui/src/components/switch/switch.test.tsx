@@ -66,6 +66,40 @@ describe("Switch", () => {
     expect(ref.current?.getAttribute("aria-label")).toBe("Ref");
   });
 
+  it("applies group and tactile thumb deformation classes for md and sm sizes", () => {
+    render(
+      <div>
+        <Switch aria-label="Medium" size="md" />
+        <Switch aria-label="Small" size="sm" />
+      </div>
+    );
+
+    const mdRoot = screen.getByRole("switch", { name: "Medium" });
+    const mdThumb = mdRoot.firstElementChild as HTMLElement | null;
+    expect(mdRoot.className).toContain("group");
+    expect(mdThumb?.className).toContain("motion-reduce:transition-none");
+    expect(mdThumb?.className).toContain("not-data-disabled:group-hover:w-[20px]");
+    expect(mdThumb?.className).toContain("not-data-disabled:group-active:w-[22px]");
+    expect(mdThumb?.className).toContain(
+      "not-data-disabled:data-checked:group-hover:translate-x-[20px]"
+    );
+    expect(mdThumb?.className).toContain(
+      "not-data-disabled:data-checked:group-active:translate-x-[18px]"
+    );
+
+    const smRoot = screen.getByRole("switch", { name: "Small" });
+    const smThumb = smRoot.firstElementChild as HTMLElement | null;
+    expect(smRoot.className).toContain("group");
+    expect(smThumb?.className).toContain("not-data-disabled:group-hover:w-[14.5px]");
+    expect(smThumb?.className).toContain("not-data-disabled:group-active:w-[16px]");
+    expect(smThumb?.className).toContain(
+      "not-data-disabled:data-checked:group-hover:translate-x-[14.5px]"
+    );
+    expect(smThumb?.className).toContain(
+      "not-data-disabled:data-checked:group-active:translate-x-[13px]"
+    );
+  });
+
   it("has no accessibility violations", async () => {
     const { container } = render(
       <div>

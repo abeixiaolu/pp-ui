@@ -109,7 +109,15 @@ const RadioControl = forwardRef<HTMLElement, RadioControlProps>(
       }}
       {...rest}
     >
-      <RadioPrimitive.Indicator className="relative z-1 size-2 rounded-full bg-primary group-aria-disabled:bg-primary-bg" />
+      <RadioPrimitive.Indicator
+        keepMounted
+        className={cn(
+          "relative z-1 size-2 rounded-full bg-primary group-aria-disabled:bg-primary-bg",
+          "scale-100 opacity-100 transition-[transform,scale,opacity] duration-(--pp-duration-enter-fast,120ms) ease-(--pp-ease-spring-fast,cubic-bezier(0.2,0,0,1))",
+          "data-unchecked:scale-0 data-unchecked:opacity-0 data-unchecked:duration-(--pp-duration-exit-fast,80ms)",
+          "motion-reduce:data-unchecked:scale-100"
+        )}
+      />
     </RadioPrimitive.Root>
   )
 );

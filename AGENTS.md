@@ -24,3 +24,16 @@
 - 在 `theme.css` 新增 `--text-pp-*`、`--radius-pp-*` 或 `--shadow-pp-*` 时，必须同步注册到 `packages/ui/src/lib/cn.ts` 的 `extendTailwindMerge` 配置中，避免与颜色类合并冲突。
 - 品牌主题预设以 `packages/ui/src/config/theme.ts` 为唯一数据源，禁止在 CSS 中手写 `[data-pp-theme="..."]`。
 - 样式变体统一收口在 `cva` 内，使用 `data-*` / `not-data-*` 表达状态，避免在 `cva` 外拆散平行样式对象。
+
+## 交互与微动效规范
+
+- **动效分级与慢进快出**：统一使用 `--pp-duration-enter-*` / `--pp-duration-exit-*` 与 `--pp-ease-spring-fast` / `--pp-ease-spring-moderate` / `--pp-ease-spring-slow`（CSS `linear()` 弹簧曲线，对应 `ease-pp-spring-*`），严格遵循退场快于入场。
+- **物理按压红线**：禁止使用 `active:scale-*`（宽按钮会产生视觉变形）；实体与描边按钮统一使用 1px 等距阴影内缩反馈。
+- **必用复用原语**：
+  - 图标双态切换：`<IconSwap>`
+  - 列表 / 菜单共享悬停：`useFluidHover` + `<FluidHoverHighlight>`
+  - 浮层动效与护盾：`popupMotionClass` / `popupPositionerClass` / `PopupShield`
+  - 嵌套浮层表面：`<Elevated>`
+  - 全局图标槽位：`<IconSlot>`（配合 `<IconProvider>`）
+- **选中加粗不抖动**：选中态需要切换字重的交互项，必须使用 ghost-span 预占粗体宽度，避免布局横向抖动。
+- **无障碍降级**：`motion-reduce:` 下保留 `opacity` / `color` 渐变，仅关闭位移、缩放与模糊效果。

@@ -96,8 +96,20 @@ describe("@palmpay/icons", () => {
   });
 
   it("exports metadata matching all generated icons", () => {
-    expect(ICONS_META.length).toBe(60);
+    expect(ICONS_META.length).toBe(64);
     expect(ICONS_META.every((item) => item.viewBox === "0 0 24 24")).toBe(true);
+    expect(
+      ICONS_META.some((item) => item.name === "SearchIcon" && item.category === "outline")
+    ).toBe(true);
+    expect(
+      ICONS_META.some((item) => item.name === "SuccessIcon" && item.category === "outline")
+    ).toBe(true);
+    expect(
+      ICONS_META.some((item) => item.name === "ErrorIcon" && item.category === "outline")
+    ).toBe(true);
+    expect(
+      ICONS_META.some((item) => item.name === "LoadingIcon" && item.category === "outline")
+    ).toBe(true);
     expect(ICONS_META.some((item) => item.name === "AddIcon" && item.category === "outline")).toBe(
       true
     );

@@ -82,7 +82,7 @@ import { cn } from "../../lib/cn";
 
 const ${variantsName} = cva(
   [
-    "inline-flex items-center rounded-pp-md border border-solid transition-colors duration-100 ease-pp-standard outline-none",
+    "inline-flex items-center rounded-pp-md border border-solid transition-colors duration-100 ease-pp-standard motion-reduce:transform-none outline-none",
     "focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2 focus-visible:ring-offset-container",
   ],
   {
@@ -459,6 +459,15 @@ function main() {
   console.log("  1. Implement the component, unit tests, and docs demos.");
   console.log("  2. Run `pnpm check` to verify lint, format, types, tests, and build.");
   console.log("  3. Run `pnpm dev:docs` to preview the component in the docs site.");
+  console.log(
+    "  4. Motion tokens: use --pp-duration-enter-*/exit-* & ease-pp-spring-* (exit faster than enter; keep color/opacity in motion-reduce:)."
+  );
+  console.log(
+    "  5. Interaction primitives: use IconSwap (icon toggle), useFluidHover/FluidHoverHighlight (lists), popupMotionClass/PopupShield/Elevated (popups)."
+  );
+  console.log(
+    "  6. Press & layout hygiene: avoid active:scale-* (use 1px inset press feedback) and use ghost-span for bold-on-active items."
+  );
 }
 
 main();
