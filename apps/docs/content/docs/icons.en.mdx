@@ -1,0 +1,46 @@
+---
+title: Icons
+description: "@palmpay/icons standalone icon package supporting outline, filled, and multi-color (e.g. flags) SVG icons with tree-shaking."
+---
+
+## Installation & Usage
+
+`@palmpay/icons` is a standalone, zero-runtime-dependency icon package built on a shared `createIcon` factory with `"sideEffects": false` for optimal tree-shaking.
+
+```bash
+pnpm add @palmpay/icons
+```
+
+```tsx
+import { AddIcon, EmailFillIcon } from "@palmpay/icons";
+
+export function Example() {
+  return (
+    <div className="flex items-center gap-3 text-main">
+      <AddIcon />
+      <AddIcon size={20} className="text-primary" />
+      <EmailFillIcon size={24} className="text-primary" />
+    </div>
+  );
+}
+```
+
+## Icon Gallery
+
+Click any card to copy the JSX snippet:
+
+<IconGallery locale="en" />
+
+## Adding New Icons
+
+Drop raw `.svg` files from design into the matching folder under `packages/icons/svg/` and run `pnpm icons:gen` at the repository root:
+
+| Directory                     | Category                   | Naming Convention                  | Color Handling                                                                        |
+| ----------------------------- | -------------------------- | ---------------------------------- | ------------------------------------------------------------------------------------- |
+| `packages/icons/svg/outline/` | Monochrome outline         | `arrow-down.svg` → `ArrowDownIcon` | Converted to `currentColor`                                                           |
+| `packages/icons/svg/filled/`  | Monochrome filled          | `close.svg` → `CloseFillIcon`      | Primary color converted to `currentColor`; white cutouts preserved as `#ffffff`       |
+| `packages/icons/svg/colored/` | Multi-color (flags, logos) | `flag-ng.svg` → `FlagNgIcon`       | Original palette preserved; internal `<clipPath>` / gradient IDs scoped via `useId()` |
+
+## Props
+
+<AutoTypeTable path="../../packages/icons/src/create-icon.tsx" name="IconProps" />

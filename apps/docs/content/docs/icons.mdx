@@ -1,0 +1,46 @@
+---
+title: 图标库 Icons
+description: "@palmpay/icons 独立图标包，支持线性、面性与多色（如国旗/品牌彩标）SVG 图标的自动化生成与按需 Tree-shaking。"
+---
+
+## 安装与使用
+
+`@palmpay/icons` 是独立于 `@palmpay/ui` 发布的零运行时依赖图标包，所有图标均基于统一的 `createIcon` 工厂构建并声明 `"sideEffects": false`，天然支持按需 Tree-shaking。
+
+```bash
+pnpm add @palmpay/icons
+```
+
+```tsx
+import { AddIcon, EmailFillIcon } from "@palmpay/icons";
+
+export function Example() {
+  return (
+    <div className="flex items-center gap-3 text-main">
+      <AddIcon />
+      <AddIcon size={20} className="text-primary" />
+      <EmailFillIcon size={24} className="text-primary" />
+    </div>
+  );
+}
+```
+
+## 图标总览
+
+点击任意图标卡片即可复制对应的 JSX 组件代码：
+
+<IconGallery locale="zh" />
+
+## 新增图标工作流
+
+将设计提供的原始 `.svg` 文件按视觉类型放入 `packages/icons/svg/` 对应目录后，在仓库根目录运行 `pnpm icons:gen` 即可自动完成 SVGO 清洗、组件生成与文档同步：
+
+| 目录                          | 类型                     | 命名规则                           | 颜色处理                                                       |
+| ----------------------------- | ------------------------ | ---------------------------------- | -------------------------------------------------------------- |
+| `packages/icons/svg/outline/` | 线性单色                 | `arrow-down.svg` → `ArrowDownIcon` | 自动转为 `currentColor`，随父级文字色变化                      |
+| `packages/icons/svg/filled/`  | 面性单色                 | `close.svg` → `CloseFillIcon`      | 主色转为 `currentColor`，双色反白层自动保留 `#ffffff`          |
+| `packages/icons/svg/colored/` | 多色图标（国旗、彩标等） | `flag-ng.svg` → `FlagNgIcon`       | 完整保留原色，并自动通过 `useId()` 隔离 `<clipPath>` / 渐变 ID |
+
+## Props
+
+<AutoTypeTable path="../../packages/icons/src/create-icon.tsx" name="IconProps" />

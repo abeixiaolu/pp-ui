@@ -2,12 +2,14 @@
   "name": "pp-ui-monorepo",
   "private": true,
   "scripts": {
-    "dev": "pnpm --filter @palmpay/ui dev & pnpm --filter docs dev",
+    "dev": "pnpm --filter @palmpay/icons dev & pnpm --filter @palmpay/ui dev & pnpm --filter docs dev",
     "dev:docs": "pnpm --filter docs dev",
-    "build": "pnpm --filter @palmpay/ui build && pnpm --filter docs build",
+    "icons:gen": "pnpm --filter @palmpay/icons generate",
+    "build": "pnpm --filter @palmpay/icons build && pnpm --filter @palmpay/ui build && pnpm --filter docs build",
+    "build:icons": "pnpm --filter @palmpay/icons build",
     "build:ui": "pnpm --filter @palmpay/ui build",
     "build:docs": "pnpm --filter docs build",
-    "test": "pnpm --filter @palmpay/ui test",
+    "test": "pnpm --filter @palmpay/icons test && pnpm --filter @palmpay/ui test",
     "typecheck": "pnpm -r typecheck",
     "lint": "vp lint",
     "lint:fix": "vp lint --fix",
@@ -17,7 +19,7 @@
     "new:component": "node scripts/new-component.mjs",
     "changeset": "changeset",
     "version-packages": "changeset version",
-    "release": "pnpm build:ui && changeset publish"
+    "release": "pnpm build:icons && pnpm build:ui && changeset publish"
   },
   "devDependencies": {
     "@changesets/cli": "^3.1.0",

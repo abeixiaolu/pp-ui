@@ -25,6 +25,7 @@ import {
   ScrollAreaBothDemo,
   ScrollAreaFadeDemo,
   ScrollAreaHorizontalDemo,
+  IconGallery,
   ThemeShowcase,
   TokenSwatches,
 } from "@/components/demos";
@@ -151,6 +152,7 @@ export function createMdxComponents(locale: "zh" | "en"): Record<string, Compone
     ScrollAreaHorizontalDemo,
     ScrollAreaBothDemo,
     ScrollAreaFadeDemo,
+    IconGallery,
     ThemeShowcase,
     TokenSwatches,
     AutoTypeTable: (props: ApiTableProps) => <ApiTable {...props} lang={locale} />,

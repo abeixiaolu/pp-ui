@@ -7,6 +7,8 @@ const ignorePatterns = [
   "**/.tanstack/**",
   "**/.nitro/**",
   "**/routeTree.gen.ts",
+  "packages/icons/src/icons/**",
+  "packages/icons/src/meta.ts",
   "**/out/**",
   "**/coverage/**",
   "pnpm-lock.yaml",

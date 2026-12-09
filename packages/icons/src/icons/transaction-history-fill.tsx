@@ -1,0 +1,3 @@
+import { createIcon } from "../create-icon";
+
+export const TransactionHistoryFillIcon = createIcon({"name":"TransactionHistoryFillIcon","viewBox":"0 0 24 24","category":"filled","nodes":[["path",{"d":"M15 2.685a.75.75 0 0 1 .746.672l.004.078v.664h1.35a3 3 0 0 1 3 3v8.035h-3.532a2.75 2.75 0 0 0-2.75 2.75v3.288l-6.917.007a3 3 0 0 1-3.003-3V7.099a3 3 0 0 1 3-3H8.25v-.664l.004-.078a.75.75 0 0 1 1.492 0l.004.078v.664h4.5v-.664l.004-.078A.75.75 0 0 1 15 2.685M8 13.25a.75.75 0 0 0 0 1.5h4a.75.75 0 0 0 0-1.5zm0-4a.75.75 0 0 0 0 1.5h7a.75.75 0 0 0 0-1.5z"}],["path",{"d":"m20.1 16.653-4.782 4.267v-3.036c0-.69.56-1.25 1.25-1.25h3.533v.02z"}]]});
