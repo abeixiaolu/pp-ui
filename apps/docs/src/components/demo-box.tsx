@@ -49,7 +49,7 @@ function ShikiCodeView({ code, lang }: { code: string; lang: string }) {
 
   if (!html) {
     return (
-      <pre className="m-0 overflow-x-auto bg-transparent px-4 py-4 font-mono text-[12.5px] leading-relaxed text-[var(--ff-fg)]">
+      <pre className="m-0 overflow-x-auto bg-transparent px-5 py-4 font-mono text-[12.5px] leading-relaxed text-[var(--ff-fg)]">
         <code>{code}</code>
       </pre>
     );
@@ -57,7 +57,7 @@ function ShikiCodeView({ code, lang }: { code: string; lang: string }) {
 
   return (
     <div
-      className="ff-demo-shiki overflow-x-auto [&_pre]:m-0 [&_pre]:bg-transparent! [&_pre]:px-4 [&_pre]:py-4 [&_pre]:font-mono [&_pre]:text-[12.5px] [&_pre]:leading-relaxed"
+      className="ff-demo-shiki overflow-x-auto [&_pre]:m-0 [&_pre]:bg-transparent! [&_pre]:px-5 [&_pre]:py-4 [&_pre]:font-mono [&_pre]:text-[12.5px] [&_pre]:leading-relaxed"
       dangerouslySetInnerHTML={{ __html: html }}
     />
   );
@@ -100,7 +100,6 @@ export function DemoBox({ children, code, lang = "tsx", locale, className = "" }
     };
   }, []);
 
-  // Spatial continuity: glide active pill between Preview and Code
   useLayoutEffect(() => {
     const group = tabGroupRef.current;
     const activePill = activePillRef.current;
@@ -175,7 +174,7 @@ export function DemoBox({ children, code, lang = "tsx", locale, className = "" }
   if (!trimmedCode) {
     return (
       <div
-        className={`not-prose pp-demo-stage my-5 flex min-h-[120px] flex-wrap items-center gap-3 rounded-[var(--ff-radius)] border border-[var(--ff-hairline)] p-6 shadow-[var(--ff-shadow-card)] ${className}`}
+        className={`not-prose pp-demo-stage my-5 flex min-h-[136px] flex-wrap items-center gap-3 rounded-[min(var(--ff-radius),14px)] border border-[var(--ff-hairline)] p-7 shadow-[var(--ff-shadow-card)] ${className}`}
       >
         {children}
       </div>
@@ -190,8 +189,8 @@ export function DemoBox({ children, code, lang = "tsx", locale, className = "" }
       onPointerLeave={handleFramePointerLeave}
       className="not-prose ff-instrument my-6"
     >
-      <div className="relative overflow-hidden rounded-[var(--ff-radius)] bg-[var(--ff-surface-2)]">
-        <div className="flex h-[38px] items-center justify-between border-b border-[var(--ff-hairline)] bg-[var(--ff-surface-1)] px-2">
+      <div className="ff-instrument-inner relative overflow-hidden bg-[var(--ff-surface-2)]">
+        <div className="flex h-10 items-center justify-between border-b border-[var(--ff-hairline)] bg-[var(--ff-surface-1)]/85 px-2.5">
           <div
             ref={tabGroupRef}
             role="tablist"
@@ -203,12 +202,12 @@ export function DemoBox({ children, code, lang = "tsx", locale, className = "" }
             <div
               ref={hoverPillRef}
               aria-hidden="true"
-              className="pointer-events-none absolute top-0 left-0 z-0 rounded-[var(--ff-radius)] bg-[var(--ff-hover)] opacity-0 transition-[transform,width,height,opacity] duration-180 ease-[cubic-bezier(0.23,1,0.32,1)]"
+              className="pointer-events-none absolute top-0 left-0 z-0 rounded-[min(var(--ff-radius),6px)] bg-[var(--ff-hover)] opacity-0 transition-[transform,width,height,opacity] duration-180 ease-[cubic-bezier(0.23,1,0.32,1)]"
             />
             <div
               ref={activePillRef}
               aria-hidden="true"
-              className="pointer-events-none absolute top-0 left-0 z-[1] rounded-[var(--ff-radius)] bg-[var(--ff-surface-2)] opacity-0 shadow-[0_0_0_1px_var(--ff-hairline)] transition-[transform,width,height,opacity] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)]"
+              className="pointer-events-none absolute top-0 left-0 z-[1] rounded-[min(var(--ff-radius),6px)] bg-[var(--ff-surface-2)] opacity-0 shadow-[var(--ff-shadow-surface-2)] transition-[transform,width,height,opacity] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)]"
             />
             <button
               ref={previewBtnRef}
@@ -218,12 +217,12 @@ export function DemoBox({ children, code, lang = "tsx", locale, className = "" }
               aria-selected={tab === "preview"}
               onPointerOver={handleTabPointerOver}
               onClick={() => setTab("preview")}
-              className={`relative z-10 inline-flex h-[26px] cursor-pointer items-center gap-1.5 rounded-[var(--ff-radius)] px-2.5 text-[11.5px] outline-none transition-colors duration-75 focus-visible:ring-1 focus-visible:ring-primary ${
+              className={`relative z-10 inline-flex h-[27px] cursor-pointer items-center gap-1.5 rounded-[min(var(--ff-radius),6px)] px-2.5 text-[11.5px] outline-none transition-colors duration-75 focus-visible:ring-1 focus-visible:ring-primary ${
                 tab === "preview" ? "text-[var(--ff-fg)]" : "text-assist hover:text-[var(--ff-fg)]"
               }`}
               style={{
                 fontVariationSettings:
-                  tab === "preview" ? "'wght' 580, 'opsz' 14" : "'wght' 440, 'opsz' 14",
+                  tab === "preview" ? "'wght' 580, 'opsz' 14" : "'wght' 450, 'opsz' 14",
               }}
             >
               <Eye className="size-3.5" />
@@ -237,12 +236,12 @@ export function DemoBox({ children, code, lang = "tsx", locale, className = "" }
               aria-selected={tab === "code"}
               onPointerOver={handleTabPointerOver}
               onClick={() => setTab("code")}
-              className={`relative z-10 inline-flex h-[26px] cursor-pointer items-center gap-1.5 rounded-[var(--ff-radius)] px-2.5 text-[11.5px] outline-none transition-colors duration-75 focus-visible:ring-1 focus-visible:ring-primary ${
+              className={`relative z-10 inline-flex h-[27px] cursor-pointer items-center gap-1.5 rounded-[min(var(--ff-radius),6px)] px-2.5 text-[11.5px] outline-none transition-colors duration-75 focus-visible:ring-1 focus-visible:ring-primary ${
                 tab === "code" ? "text-[var(--ff-fg)]" : "text-assist hover:text-[var(--ff-fg)]"
               }`}
               style={{
                 fontVariationSettings:
-                  tab === "code" ? "'wght' 580, 'opsz' 14" : "'wght' 440, 'opsz' 14",
+                  tab === "code" ? "'wght' 580, 'opsz' 14" : "'wght' 450, 'opsz' 14",
               }}
             >
               <Code2 className="size-3.5" />
@@ -250,52 +249,53 @@ export function DemoBox({ children, code, lang = "tsx", locale, className = "" }
             </button>
           </div>
 
-          <button
-            type="button"
-            onClick={() => void handleCopy()}
-            aria-label={copied ? t.copied : t.copyAria}
-            className="ff-btn ff-btn-ghost h-6 px-2 text-[11.5px]"
-          >
-            <span aria-hidden="true" className="ff-btn-bg" />
-            <span className="relative inline-grid size-3.5 place-items-center">
-              <Copy
-                className={`col-start-1 row-start-1 size-3.5 ${
-                  copied ? "scale-75 opacity-0" : "scale-100 opacity-100"
-                }`}
-              />
-              <Check
-                className={`col-start-1 row-start-1 size-3.5 text-primary ${
-                  copied ? "scale-100 opacity-100" : "scale-75 opacity-0"
-                }`}
-              />
+          <div className="flex items-center gap-1.5">
+            <span className="hidden rounded-[4px] bg-[var(--ff-surface-2)]/80 px-1.5 py-0.5 font-mono text-[10px] uppercase text-[var(--ff-subtle)] sm:inline-block">
+              {lang}
             </span>
-            <span className="inline-grid items-center justify-items-start">
-              <span
-                className={`col-start-1 row-start-1 transition-[opacity,transform] duration-150 ${
-                  copied ? "-translate-y-1 opacity-0" : "translate-y-0 opacity-100"
-                }`}
-              >
-                {t.copy}
+            <button
+              type="button"
+              onClick={() => void handleCopy()}
+              aria-label={copied ? t.copied : t.copyAria}
+              className="ff-btn ff-btn-ghost h-6.5 px-2 text-[11.5px]"
+            >
+              <span aria-hidden="true" className="ff-btn-bg" />
+              <span className="t-icon-swap" data-state={copied ? "b" : "a"}>
+                <span className="t-icon" data-icon="a">
+                  <Copy className="size-3.5" />
+                </span>
+                <span className="t-icon" data-icon="b">
+                  <Check className="size-3.5 text-primary" />
+                </span>
               </span>
-              <span
-                className={`col-start-1 row-start-1 text-primary transition-[opacity,transform] duration-150 ${
-                  copied ? "translate-y-0 opacity-100" : "translate-y-1 opacity-0"
-                }`}
-              >
-                {t.copied}
+              <span className="inline-grid items-center justify-items-start">
+                <span
+                  className={`col-start-1 row-start-1 transition-[opacity,transform] duration-150 ${
+                    copied ? "-translate-y-1 opacity-0" : "translate-y-0 opacity-100"
+                  }`}
+                >
+                  {t.copy}
+                </span>
+                <span
+                  className={`col-start-1 row-start-1 text-primary transition-[opacity,transform] duration-150 ${
+                    copied ? "translate-y-0 opacity-100" : "translate-y-1 opacity-0"
+                  }`}
+                >
+                  {t.copied}
+                </span>
               </span>
-            </span>
-          </button>
+            </button>
+          </div>
         </div>
 
         {tab === "preview" ? (
           <div
-            className={`pp-demo-stage flex min-h-[148px] flex-wrap items-center justify-center gap-3 px-6 py-10 ${className}`}
+            className={`pp-demo-stage flex min-h-[160px] flex-wrap items-center justify-center gap-3 px-6 py-11 ${className}`}
           >
             {children}
           </div>
         ) : (
-          <div className="bg-[var(--ff-surface-1)]">
+          <div className="bg-[var(--ff-surface-1)]/60">
             <ShikiCodeView code={trimmedCode} lang={lang} />
           </div>
         )}

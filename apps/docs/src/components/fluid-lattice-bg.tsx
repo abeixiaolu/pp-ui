@@ -40,7 +40,7 @@ export function FluidLatticeBg({ pulseCount, statusRight }: FluidLatticeBgProps)
     waveRef.current.alpha = 1;
 
     if (stateRef.current) {
-      stateRef.current.textContent = "COPIED · PULSE";
+      stateRef.current.textContent = "PULSE · ACTIVE";
     }
     if (pulseTimerRef.current !== null) {
       window.clearTimeout(pulseTimerRef.current);
@@ -65,6 +65,8 @@ export function FluidLatticeBg({ pulseCount, statusRight }: FluidLatticeBgProps)
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     let width = 0;
     let height = 0;
+    let gridCols = 0;
+    let gridRows = 0;
     let points: LatticePoint[] = [];
     const pointer = { x: -9999, y: -9999 };
     let rafId = 0;
@@ -77,7 +79,7 @@ export function FluidLatticeBg({ pulseCount, statusRight }: FluidLatticeBgProps)
         root.classList.contains("dark") ||
         (!root.classList.contains("light") &&
           window.matchMedia("(prefers-color-scheme: dark)").matches);
-      const baseColor = isDark ? "rgba(244, 244, 246, 0.17)" : "rgba(20, 20, 23, 0.15)";
+      const baseColor = isDark ? "rgba(244, 244, 248, 0.14)" : "rgba(15, 23, 42, 0.12)";
       return { accent, baseColor };
     };
 
@@ -92,14 +94,14 @@ export function FluidLatticeBg({ pulseCount, statusRight }: FluidLatticeBgProps)
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
       const gap = width < 640 ? 28 : 34;
-      const cols = Math.floor((width - 40) / gap);
-      const rows = Math.floor((height - 48) / gap);
-      const startX = (width - (cols - 1) * gap) / 2;
-      const startY = (height - (rows - 1) * gap) / 2;
+      gridCols = Math.max(2, Math.floor((width - 40) / gap));
+      gridRows = Math.max(2, Math.floor((height - 48) / gap));
+      const startX = (width - (gridCols - 1) * gap) / 2;
+      const startY = (height - (gridRows - 1) * gap) / 2;
 
       points = [];
-      for (let r = 0; r < rows; r++) {
-        for (let c = 0; c < cols; c++) {
+      for (let r = 0; r < gridRows; r++) {
+        for (let c = 0; c < gridCols; c++) {
           points.push({
             ox: startX + c * gap,
             oy: startY + r * gap,
@@ -122,13 +124,14 @@ export function FluidLatticeBg({ pulseCount, statusRight }: FluidLatticeBgProps)
       const wave = waveRef.current;
 
       if (wave.active) {
-        wave.radius += 14;
-        wave.alpha *= 0.945;
+        wave.radius += 15;
+        wave.alpha *= 0.948;
         if (wave.alpha < 0.02 || wave.radius > Math.hypot(width, height)) {
           wave.active = false;
         }
       }
 
+      // Update spring physics first so filament connections use current positions
       for (let i = 0; i < points.length; i++) {
         const pt = points[i];
         let tx = pt.ox;
@@ -139,7 +142,7 @@ export function FluidLatticeBg({ pulseCount, statusRight }: FluidLatticeBgProps)
           const dx = pt.ox - pointer.x;
           const dy = pt.oy - pointer.y;
           const dist = Math.hypot(dx, dy);
-          const radius = 128;
+          const radius = 148;
           if (dist < radius && dist > 0.1) {
             const f = (1 - dist / radius) ** 2;
             tx += (dx / dist) * f * 13;
@@ -153,28 +156,66 @@ export function FluidLatticeBg({ pulseCount, statusRight }: FluidLatticeBgProps)
           const dy = pt.oy - cy;
           const dist = Math.hypot(dx, dy);
           const band = Math.abs(dist - wave.radius);
-          if (band < 60 && dist > 0.1) {
-            const wf = (1 - band / 60) * wave.alpha;
+          if (band < 68 && dist > 0.1) {
+            const wf = (1 - band / 68) * wave.alpha;
             tx += (dx / dist) * wf * 15;
             ty += (dy / dist) * wf * 15;
             targetEnergy = Math.max(targetEnergy, wf);
           }
         }
 
-        // Critically damped spring integration
         pt.vx = (pt.vx + (tx - pt.x) * 0.22) * 0.72;
         pt.vy = (pt.vy + (ty - pt.y) * 0.22) * 0.72;
         pt.x += pt.vx;
         pt.y += pt.vy;
         pt.energy += (targetEnergy - pt.energy) * 0.2;
+      }
 
+      // Draw O(1) energized constellation filaments between neighboring nodes
+      ctx.strokeStyle = accent;
+      ctx.lineWidth = 0.85;
+      for (let r = 0; r < gridRows; r++) {
+        for (let c = 0; c < gridCols; c++) {
+          const idx = r * gridCols + c;
+          const pt = points[idx];
+          if (pt.energy < 0.08) continue;
+
+          if (c + 1 < gridCols) {
+            const right = points[idx + 1];
+            const pairEnergy = Math.min(pt.energy, right.energy);
+            if (pairEnergy > 0.06) {
+              ctx.globalAlpha = Math.min(0.38, pairEnergy * 0.45);
+              ctx.beginPath();
+              ctx.moveTo(pt.x, pt.y);
+              ctx.lineTo(right.x, right.y);
+              ctx.stroke();
+            }
+          }
+
+          if (r + 1 < gridRows) {
+            const down = points[idx + gridCols];
+            const pairEnergy = Math.min(pt.energy, down.energy);
+            if (pairEnergy > 0.06) {
+              ctx.globalAlpha = Math.min(0.38, pairEnergy * 0.45);
+              ctx.beginPath();
+              ctx.moveTo(pt.x, pt.y);
+              ctx.lineTo(down.x, down.y);
+              ctx.stroke();
+            }
+          }
+        }
+      }
+
+      // Draw lattice glyphs
+      for (let i = 0; i < points.length; i++) {
+        const pt = points[i];
         ctx.save();
         ctx.translate(pt.x, pt.y);
 
-        if (pt.energy > 0.07) {
+        if (pt.energy > 0.06) {
           ctx.fillStyle = accent;
           ctx.strokeStyle = accent;
-          ctx.globalAlpha = Math.min(1, 0.26 + pt.energy * 0.8);
+          ctx.globalAlpha = Math.min(1, 0.24 + pt.energy * 0.82);
         } else {
           ctx.fillStyle = baseColor;
           ctx.strokeStyle = baseColor;
@@ -182,8 +223,8 @@ export function FluidLatticeBg({ pulseCount, statusRight }: FluidLatticeBgProps)
         }
 
         if (pt.isCross) {
-          const arm = 2.6 + pt.energy * 2.5;
-          ctx.lineWidth = 1 + pt.energy * 0.6;
+          const arm = 2.5 + pt.energy * 2.6;
+          ctx.lineWidth = 1 + pt.energy * 0.65;
           ctx.beginPath();
           ctx.moveTo(-arm, 0);
           ctx.lineTo(arm, 0);
@@ -191,9 +232,9 @@ export function FluidLatticeBg({ pulseCount, statusRight }: FluidLatticeBgProps)
           ctx.lineTo(0, arm);
           ctx.stroke();
         } else {
-          const r = 1.15 + pt.energy * 1.5;
+          const rad = 1.1 + pt.energy * 1.55;
           ctx.beginPath();
-          ctx.arc(0, 0, r, 0, Math.PI * 2);
+          ctx.arc(0, 0, rad, 0, Math.PI * 2);
           ctx.fill();
         }
 
@@ -215,7 +256,7 @@ export function FluidLatticeBg({ pulseCount, statusRight }: FluidLatticeBgProps)
         const y = String(Math.max(0, Math.round(e.clientY))).padStart(4, "0");
         coordsRef.current.textContent = `X:${x}  Y:${y}`;
       }
-      if (stateRef.current && stateRef.current.textContent !== "COPIED · PULSE") {
+      if (stateRef.current && stateRef.current.textContent !== "PULSE · ACTIVE") {
         stateRef.current.textContent = "TRACKING";
       }
     };
@@ -227,7 +268,7 @@ export function FluidLatticeBg({ pulseCount, statusRight }: FluidLatticeBgProps)
       if (coordsRef.current) {
         coordsRef.current.textContent = "X:----  Y:----";
       }
-      if (stateRef.current && stateRef.current.textContent !== "COPIED · PULSE") {
+      if (stateRef.current && stateRef.current.textContent !== "PULSE · ACTIVE") {
         stateRef.current.textContent = "IDLE";
       }
     };
@@ -289,22 +330,26 @@ export function FluidLatticeBg({ pulseCount, statusRight }: FluidLatticeBgProps)
     <div aria-hidden="true" className="pointer-events-none fixed inset-0 z-0 overflow-hidden">
       <canvas ref={canvasRef} className="block h-full w-full" />
 
-      {/* Subtle central calm veil so hero typography stays razor-legible over the full-screen lattice */}
+      {/* Atmospheric brand aura + calm readability veil */}
       <div className="pp-hero-calm-veil absolute inset-0" />
 
-      {/* Four-corner precision telemetry */}
-      <div className="pp-tabular-nums absolute top-4 right-5 left-5 flex items-center justify-between font-mono text-[10px] tracking-[0.06em] text-assist/80 select-none sm:top-5 sm:right-6 sm:left-6">
-        <span>FLUID LATTICE · @PALMPAY/UI</span>
-        <span ref={coordsRef}>X:----&nbsp;&nbsp;Y:----</span>
-      </div>
-
-      <div className="pp-tabular-nums absolute right-5 bottom-4 left-5 flex items-center justify-between font-mono text-[10px] tracking-[0.06em] text-assist/80 select-none sm:right-6 sm:bottom-5 sm:left-6">
+      {/* Bottom precision telemetry bar */}
+      <div className="pp-tabular-nums absolute right-5 bottom-3.5 left-5 hidden items-center justify-between font-mono text-[10px] tracking-[0.06em] text-assist/75 select-none sm:right-7 sm:bottom-4 sm:left-7 md:flex">
         <span className="inline-flex items-center gap-2">
-          <span>SPRING 180MS</span>
+          <span className="size-1.5 rounded-full bg-primary/75" />
+          <span>FLUID LATTICE · SPRING 180MS</span>
           <span className="opacity-45">·</span>
           <span ref={stateRef}>IDLE</span>
         </span>
-        {statusRight ? <span className="uppercase">{statusRight}</span> : null}
+        <span className="inline-flex items-center gap-3">
+          <span ref={coordsRef}>X:----&nbsp;&nbsp;Y:----</span>
+          {statusRight ? (
+            <>
+              <span className="opacity-45">·</span>
+              <span className="uppercase">{statusRight}</span>
+            </>
+          ) : null}
+        </span>
       </div>
     </div>
   );

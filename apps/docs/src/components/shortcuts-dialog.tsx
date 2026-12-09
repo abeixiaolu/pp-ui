@@ -109,10 +109,10 @@ function ShortcutsDialogContent({
       <div
         aria-hidden="true"
         onClick={onClose}
-        className={`ff-backdrop fixed inset-0 bg-black/40 backdrop-blur-[2px] ${stateClass}`}
+        className={`ff-backdrop fixed inset-0 bg-black/45 backdrop-blur-[3px] ${stateClass}`}
       />
       <div
-        className={`t-modal relative z-10 w-full max-w-[480px] overflow-hidden rounded-[var(--ff-radius)] border border-[var(--ff-hairline-strong)] bg-[var(--ff-surface-2)] shadow-[var(--ff-shadow-popover)] ${stateClass}`}
+        className={`t-modal relative z-10 w-full max-w-[480px] overflow-hidden rounded-[min(var(--ff-radius),16px)] border border-[var(--ff-hairline-strong)] bg-[var(--ff-surface-2)] shadow-[var(--ff-shadow-popover)] ${stateClass}`}
       >
         <div className="flex h-11 items-center justify-between border-b border-[var(--ff-hairline)] px-4">
           <div className="flex items-center gap-2 text-[13px] font-medium text-[var(--ff-fg)]">
@@ -134,7 +134,7 @@ function ShortcutsDialogContent({
           {groups.map((group) => (
             <section key={group.title} className="space-y-2">
               <h3 className="text-[11px] font-medium text-[var(--ff-subtle)]">{group.title}</h3>
-              <ul className="divide-y divide-[var(--ff-hairline)] rounded-[var(--ff-radius)] border border-[var(--ff-hairline)] bg-[var(--ff-surface-1)]">
+              <ul className="divide-y divide-[var(--ff-hairline)] rounded-[min(var(--ff-radius),10px)] border border-[var(--ff-hairline)] bg-[var(--ff-surface-1)]">
                 {group.items.map((item) => (
                   <li
                     key={item.desc}
@@ -143,10 +143,7 @@ function ShortcutsDialogContent({
                     <span className="text-[var(--ff-muted)]">{item.desc}</span>
                     <span className="flex shrink-0 items-center gap-1">
                       {item.keys.map((k, idx) => (
-                        <kbd
-                          key={`${k}-${idx}`}
-                          className="inline-flex h-5 min-w-5 items-center justify-center rounded-[4px] border border-[var(--ff-hairline-strong)] bg-[var(--ff-surface-2)] px-1.5 font-mono text-[10.5px] text-[var(--ff-fg)]"
-                        >
+                        <kbd key={`${k}-${idx}`} className="ff-kbd">
                           {k}
                         </kbd>
                       ))}
@@ -162,7 +159,7 @@ function ShortcutsDialogContent({
           <span>
             {isZh ? "单键快捷键在输入框聚焦时自动暂停" : "Single-key shortcuts pause while typing"}
           </span>
-          <span className="font-mono text-[10.5px]">ESC</span>
+          <kbd className="ff-kbd">ESC</kbd>
         </div>
       </div>
     </dialog>

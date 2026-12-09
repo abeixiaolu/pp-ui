@@ -752,10 +752,10 @@ function CommandPaletteContent({
       <div
         aria-hidden="true"
         onClick={onClose}
-        className={`ff-backdrop fixed inset-0 bg-black/40 backdrop-blur-[2px] ${stateClass}`}
+        className={`ff-backdrop fixed inset-0 bg-black/45 backdrop-blur-[3px] ${stateClass}`}
       />
       <div
-        className={`t-modal relative z-10 w-full max-w-[560px] overflow-hidden rounded-[var(--ff-radius)] border border-[var(--ff-hairline-strong)] bg-[var(--ff-surface-2)] shadow-[var(--ff-shadow-popover)] ${stateClass}`}
+        className={`t-modal relative z-10 w-full max-w-[560px] overflow-hidden rounded-[min(var(--ff-radius),16px)] border border-[var(--ff-hairline-strong)] bg-[var(--ff-surface-2)] shadow-[var(--ff-shadow-popover)] ${stateClass}`}
       >
         {/* Search / Command Input Row */}
         <div className="flex h-11 items-center gap-2.5 border-b border-[var(--ff-hairline)] px-3.5">
@@ -876,12 +876,18 @@ function CommandPaletteContent({
                             aria-current={isActive ? "true" : undefined}
                             onMouseEnter={() => setActiveIndex(flatIndex)}
                             onClick={item.onSelect}
-                            className={`flex w-full cursor-pointer items-center justify-between gap-3 rounded-[var(--ff-radius)] px-2.5 py-2 text-left transition-colors duration-75 ${
+                            className={`relative flex w-full cursor-pointer items-center justify-between gap-3 rounded-[min(var(--ff-radius),8px)] px-2.5 py-2 text-left transition-colors duration-75 ${
                               isActive
-                                ? "bg-[var(--ff-hover)] text-[var(--ff-fg)]"
+                                ? "bg-[var(--ff-active)] text-[var(--ff-fg)]"
                                 : "text-[var(--ff-muted)]"
                             }`}
                           >
+                            {isActive && (
+                              <span
+                                aria-hidden="true"
+                                className="absolute top-2 bottom-2 left-0 w-[2.5px] rounded-full bg-primary"
+                              />
+                            )}
                             <div className="flex min-w-0 items-center gap-2.5">
                               <span className="flex size-4 shrink-0 items-center justify-center">
                                 {item.icon}
@@ -906,11 +912,7 @@ function CommandPaletteContent({
                               </div>
                             </div>
                             <div className="flex shrink-0 items-center gap-1.5">
-                              {item.shortcut && (
-                                <kbd className="inline-flex h-[18px] min-w-[18px] items-center justify-center rounded-[4px] border border-[var(--ff-hairline)] bg-[var(--ff-surface-1)] px-1 font-mono text-[10px] text-[var(--ff-subtle)]">
-                                  {item.shortcut}
-                                </kbd>
-                              )}
+                              {item.shortcut && <kbd className="ff-kbd">{item.shortcut}</kbd>}
                               {item.badge && (
                                 <span className="font-mono text-[10px] text-[var(--ff-subtle)]">
                                   {item.badge}
@@ -945,7 +947,7 @@ function CommandPaletteContent({
               {t.commandsTip}
             </button>
           </div>
-          <span className="font-mono text-[10.5px]">ESC</span>
+          <kbd className="ff-kbd">ESC</kbd>
         </div>
       </div>
     </dialog>

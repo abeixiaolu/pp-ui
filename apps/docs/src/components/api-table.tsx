@@ -1,5 +1,5 @@
 import { useState, type ReactNode } from "react";
-import { Check, ChevronDown } from "lucide-react";
+import { Check, ChevronDown, Copy } from "lucide-react";
 import { API_TYPE_TABLES } from "virtual:palm-api-types";
 import {
   API_TABLE_HEADERS,
@@ -20,14 +20,25 @@ function formatDisplayType(entry: ApiPropEntry): { text: string; fullType?: stri
   const full = entry.type.replace(/\s+/g, " ").trim();
   const simplified = entry.simplifiedType.replace(/\s+/g, " ").trim();
 
-  if (full.length > 0 && full.length <= 120) {
+  if (full.length > 0 && full.length <= 56) {
     return { text: full };
   }
 
-  return {
-    text: simplified || full,
-    fullType: full !== simplified ? full : undefined,
-  };
+  if (simplified && simplified.length <= 56 && simplified !== full) {
+    return {
+      text: simplified,
+      fullType: full,
+    };
+  }
+
+  if (full.length > 56) {
+    return {
+      text: `${full.slice(0, 50)}…`,
+      fullType: full,
+    };
+  }
+
+  return { text: simplified || full };
 }
 
 function renderInlineMarkdown(text: string): ReactNode {
@@ -39,7 +50,7 @@ function renderInlineMarkdown(text: string): ReactNode {
       return (
         <code
           key={idx}
-          className="mx-0.5 rounded-[var(--ff-radius)] border border-[var(--ff-hairline)] bg-[var(--ff-surface-1)] px-1.5 py-0.5 font-mono text-[11.5px] text-[var(--ff-fg)]"
+          className="mx-0.5 rounded-[min(var(--ff-radius),5px)] border border-[var(--ff-hairline)] bg-[var(--ff-surface-1)] px-1.5 py-0.5 font-mono text-[11.5px] text-[var(--ff-fg)]"
         >
           {segment.slice(1, -1)}
         </code>
@@ -68,7 +79,7 @@ export function ApiTable({ path, name, lang = "zh" }: ApiTableProps) {
 
   if (entries.length === 0) {
     return (
-      <div className="not-prose my-5 rounded-[var(--ff-radius)] border border-[var(--ff-hairline)] bg-[var(--ff-surface-1)] px-4 py-6 text-center text-[12.5px] text-[var(--ff-muted)]">
+      <div className="not-prose my-5 rounded-[min(var(--ff-radius),12px)] border border-[var(--ff-hairline)] bg-[var(--ff-surface-2)] px-4 py-6 text-center text-[12.5px] text-[var(--ff-muted)] shadow-[var(--ff-shadow-surface-2)]">
         {headers.empty}
       </div>
     );
@@ -87,27 +98,37 @@ export function ApiTable({ path, name, lang = "zh" }: ApiTableProps) {
   };
 
   return (
-    <div className="not-prose my-4 overflow-hidden rounded-[var(--ff-radius)] border border-[var(--ff-hairline)] bg-[var(--ff-surface-2)]">
-      {hasRequired && (
-        <div className="flex items-center justify-end gap-1.5 border-b border-[var(--ff-hairline)] bg-[var(--ff-surface-1)] px-3.5 py-1.5 text-[10.5px] text-[var(--ff-subtle)]">
-          <span aria-hidden="true" className="size-1.5 rounded-full bg-primary" />
-          <span>{headers.required}</span>
+    <div className="not-prose my-5 overflow-hidden rounded-[min(var(--ff-radius),12px)] border border-[var(--ff-hairline)] bg-[var(--ff-surface-2)] shadow-[var(--ff-shadow-card)]">
+      {/* Table Top Metadata Bar */}
+      <div className="flex items-center justify-between border-b border-[var(--ff-hairline)] bg-[var(--ff-surface-1)]/80 px-4 py-2 text-[11px] text-[var(--ff-subtle)]">
+        <div className="flex items-center gap-2 font-mono">
+          <span className="font-semibold text-[var(--ff-fg)]">{name ?? "Props"}</span>
+          <span className="pp-tabular-nums rounded-full bg-[var(--ff-surface-2)] px-1.5 py-0.2 text-[10px] shadow-[var(--ff-shadow-surface-2)]">
+            {entries.length}
+          </span>
         </div>
-      )}
+        {hasRequired && (
+          <div className="flex items-center gap-1.5">
+            <span aria-hidden="true" className="size-1.5 rounded-full bg-primary" />
+            <span>{headers.required}</span>
+          </div>
+        )}
+      </div>
+
       <div className="overflow-x-auto">
-        <table className="w-full border-collapse text-left">
+        <table className="w-full min-w-[600px] table-fixed border-collapse text-left">
           <thead>
-            <tr className="border-b border-[var(--ff-hairline)] bg-[var(--ff-surface-1)] text-[11px] text-[var(--ff-subtle)]">
-              <th scope="col" className="px-3.5 py-2 font-medium whitespace-nowrap">
+            <tr className="border-b border-[var(--ff-hairline)] bg-[var(--ff-surface-1)]/45 text-[11px] text-[var(--ff-subtle)]">
+              <th scope="col" className="w-[24%] px-4 py-2.5 font-semibold">
                 {headers.prop}
               </th>
-              <th scope="col" className="px-3.5 py-2 font-medium whitespace-nowrap">
+              <th scope="col" className="w-[25%] px-3 py-2.5 font-semibold">
                 {headers.type}
               </th>
-              <th scope="col" className="px-3.5 py-2 font-medium whitespace-nowrap">
+              <th scope="col" className="w-[12%] px-3 py-2.5 font-semibold">
                 {headers.defaultValue}
               </th>
-              <th scope="col" className="px-3.5 py-2 font-medium">
+              <th scope="col" className="w-[39%] px-4 py-2.5 font-semibold">
                 {headers.description}
               </th>
             </tr>
@@ -125,10 +146,10 @@ export function ApiTable({ path, name, lang = "zh" }: ApiTableProps) {
                 <tr
                   key={rowKey}
                   id={`api-${entry.name}`}
-                  className="align-top transition-colors duration-75 hover:bg-[var(--ff-hover)]"
+                  className="group/row align-top transition-colors duration-75 hover:bg-[var(--ff-hover)]/75"
                 >
-                  <td className="px-3.5 py-2.5 whitespace-nowrap">
-                    <div className="inline-flex items-center gap-1.5">
+                  <td className="px-4 py-3">
+                    <div className="inline-flex flex-wrap items-center gap-1.5">
                       <button
                         type="button"
                         onClick={() => void handleCopyProp(entry.name)}
@@ -137,17 +158,20 @@ export function ApiTable({ path, name, lang = "zh" }: ApiTableProps) {
                             ? `点击复制属性名 ${entry.name}`
                             : `Click to copy prop name "${entry.name}"`
                         }
-                        className="group/prop inline-flex cursor-pointer items-center gap-1 rounded-[4px] text-left outline-none focus-visible:ring-1 focus-visible:ring-primary"
+                        className="group/prop inline-flex cursor-pointer items-center gap-1.5 rounded-[min(var(--ff-radius),6px)] bg-primary/8 px-2 py-0.5 text-left outline-none transition-colors hover:bg-primary/15 focus-visible:ring-1 focus-visible:ring-primary"
                       >
                         <code
-                          className={`font-mono text-[12px] text-[var(--ff-fg)] transition-colors group-hover/prop:text-primary ${
+                          className={`font-mono text-[12px] font-medium text-primary ${
                             entry.deprecated ? "line-through opacity-50" : ""
                           }`}
-                          style={{ fontVariationSettings: "'wght' 500" }}
                         >
                           {entry.name}
                         </code>
-                        {isPropCopied && <Check className="size-3 text-primary" />}
+                        {isPropCopied ? (
+                          <Check className="size-3 shrink-0 text-primary" />
+                        ) : (
+                          <Copy className="size-2.5 shrink-0 text-primary/50 opacity-0 transition-opacity group-hover/prop:opacity-100" />
+                        )}
                       </button>
                       {entry.required && (
                         <span
@@ -157,14 +181,14 @@ export function ApiTable({ path, name, lang = "zh" }: ApiTableProps) {
                         />
                       )}
                       {entry.deprecated && (
-                        <span className="rounded-[var(--ff-radius)] bg-warning-bg px-1 py-0.5 font-mono text-[10px] text-warning">
+                        <span className="rounded-[min(var(--ff-radius),5px)] bg-warning-bg px-1.5 py-0.5 font-mono text-[10px] text-warning">
                           {headers.deprecated}
                         </span>
                       )}
                     </div>
                   </td>
 
-                  <td className="px-3.5 py-2.5">
+                  <td className="px-3.5 py-3">
                     {displayType.fullType ? (
                       <div className="flex flex-col items-start gap-1">
                         <button
@@ -173,33 +197,36 @@ export function ApiTable({ path, name, lang = "zh" }: ApiTableProps) {
                           onClick={() =>
                             setExpandedTypes((prev) => ({ ...prev, [rowKey]: !prev[rowKey] }))
                           }
-                          className="inline-flex max-w-[240px] cursor-pointer items-center gap-1 rounded-[4px] border border-[var(--ff-hairline)] bg-[var(--ff-surface-1)] px-1.5 py-0.5 text-left font-mono text-[11.5px] leading-[17px] text-[var(--ff-muted)] transition-colors hover:border-[var(--ff-hairline-strong)] hover:text-[var(--ff-fg)]"
+                          className="inline-flex max-w-full min-w-0 cursor-pointer items-center gap-1 rounded-[min(var(--ff-radius),5px)] border border-[var(--ff-hairline)] bg-[var(--ff-surface-1)] px-2 py-0.5 text-left font-mono text-[11px] leading-[17px] text-[var(--ff-muted)] transition-colors hover:border-[var(--ff-hairline-strong)] hover:text-[var(--ff-fg)]"
                         >
-                          <span className="truncate">{displayType.text}</span>
+                          <span className="min-w-0 truncate">{displayType.text}</span>
                           <ChevronDown
                             className={`size-3 shrink-0 text-[var(--ff-subtle)] transition-transform duration-150 ${
                               isExpanded ? "rotate-180" : ""
                             }`}
                           />
                         </button>
-                        <div className="ff-collapse" data-open={isExpanded ? "true" : "false"}>
+                        <div
+                          className="ff-collapse w-full"
+                          data-open={isExpanded ? "true" : "false"}
+                        >
                           <div>
-                            <code className="mt-1 inline-block max-w-[260px] rounded-[4px] bg-[var(--ff-surface-1)] px-2 py-1 font-mono text-[11px] leading-[17px] break-words text-[var(--ff-fg)]">
+                            <code className="mt-1 block rounded-[min(var(--ff-radius),6px)] border border-[var(--ff-hairline)] bg-[var(--ff-surface-1)] px-2.5 py-1.5 font-mono text-[11px] leading-[17px] break-words text-[var(--ff-fg)]">
                               {displayType.fullType}
                             </code>
                           </div>
                         </div>
                       </div>
                     ) : (
-                      <code className="inline-block max-w-[220px] font-mono text-[11.5px] leading-[18px] break-words text-[var(--ff-muted)]">
+                      <code className="block font-mono text-[11px] leading-[18px] break-words text-[var(--ff-muted)]">
                         {displayType.text}
                       </code>
                     )}
                   </td>
 
-                  <td className="px-3.5 py-2.5 whitespace-nowrap">
+                  <td className="px-3.5 py-3">
                     {defaultVal ? (
-                      <code className="pp-tabular-nums rounded-[var(--ff-radius)] bg-[var(--ff-surface-1)] px-1.5 py-0.5 font-mono text-[11px] text-[var(--ff-fg)]">
+                      <code className="pp-tabular-nums inline-block rounded-[min(var(--ff-radius),5px)] border border-[var(--ff-hairline)] bg-[var(--ff-surface-1)] px-1.5 py-0.5 font-mono text-[11px] text-[var(--ff-fg)]">
                         {defaultVal}
                       </code>
                     ) : (
@@ -207,7 +234,7 @@ export function ApiTable({ path, name, lang = "zh" }: ApiTableProps) {
                     )}
                   </td>
 
-                  <td className="px-3.5 py-2.5 text-[12.5px] leading-[19px] text-[var(--ff-muted)]">
+                  <td className="px-4 py-3 text-[13px] leading-[21px] text-[var(--ff-muted)]">
                     {renderInlineMarkdown(description)}
                   </td>
                 </tr>

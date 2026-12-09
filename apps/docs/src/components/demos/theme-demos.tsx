@@ -16,7 +16,7 @@ export function ThemeShowcase({ locale = "zh" }: { locale?: "zh" | "en" }) {
 
   return (
     <div className="not-prose my-6 space-y-6">
-      <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
         {THEME_PRESET_ORDER.map((preset) => {
           const config = THEME_PRESETS[preset];
           const isDual = config.light !== config.dark;
@@ -25,17 +25,17 @@ export function ThemeShowcase({ locale = "zh" }: { locale?: "zh" | "en" }) {
               key={preset}
               theme={preset}
               scoped
-              className="flex flex-col justify-between gap-3 rounded-[1px] border border-[var(--ff-hairline)] bg-[var(--ff-surface-1)] p-3.5"
+              className="flex flex-col justify-between gap-3.5 rounded-[min(var(--ff-radius),12px)] bg-[var(--ff-surface-2)] p-4 shadow-[var(--ff-shadow-card)] transition-transform duration-150 hover:-translate-y-0.5"
             >
               <div className="flex items-center justify-between gap-2">
-                <div className="flex items-center gap-2">
+                <div className="flex items-center gap-2.5">
                   <span
-                    className="size-3 shrink-0 rounded-[1px] shadow-[inset_0_0_0_1px_rgba(0,0,0,0.14)] dark:shadow-[inset_0_0_0_1px_rgba(255,255,255,0.16)]"
+                    className="size-3.5 shrink-0 rounded-full shadow-[inset_0_0_0_1px_rgba(0,0,0,0.14)] dark:shadow-[inset_0_0_0_1px_rgba(255,255,255,0.18)]"
                     style={{ backgroundColor: resolveThemeCss(preset) }}
                   />
-                  <span className="text-sm font-semibold text-main">{config.label}</span>
+                  <span className="text-[13.5px] font-semibold text-main">{config.label}</span>
                 </div>
-                <code className="rounded-[2px] border border-[var(--ff-hairline)] bg-[var(--ff-surface-1)] px-1.5 py-0.5 font-mono text-[10px] text-assist">
+                <code className="rounded-[min(var(--ff-radius),6px)] border border-[var(--ff-hairline)] bg-[var(--ff-surface-1)] px-2 py-0.5 font-mono text-[10.5px] text-assist">
                   {preset}
                 </code>
               </div>
@@ -51,6 +51,9 @@ export function ThemeShowcase({ locale = "zh" }: { locale?: "zh" | "en" }) {
                 <Button size="sm" variant="secondary">
                   {isZh ? "次按钮" : "Secondary"}
                 </Button>
+                <Button size="sm" variant="filled">
+                  {isZh ? "填充" : "Filled"}
+                </Button>
                 <Button size="sm" variant="text">
                   {isZh ? "文字" : "Text"}
                 </Button>
@@ -60,19 +63,19 @@ export function ThemeShowcase({ locale = "zh" }: { locale?: "zh" | "en" }) {
         })}
       </div>
 
-      <div className="rounded-[1px] border border-[var(--ff-hairline)] bg-[var(--ff-surface-1)] p-4">
-        <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+      <div className="rounded-[min(var(--ff-radius),14px)] bg-[var(--ff-surface-2)] p-5 shadow-[var(--ff-shadow-card)]">
+        <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
           <div>
-            <div className="text-sm font-semibold text-main">
+            <div className="text-[14px] font-semibold text-main">
               {isZh ? "亮暗双色对比预览（Scoped）" : "Light / Dark Dual-Color Preview (Scoped)"}
             </div>
-            <p className="text-xs text-assist">
+            <p className="mt-0.5 text-xs text-assist">
               {isZh
                 ? "切换下方局部明暗模式，观察双色主题如何通过 light-dark() 自动适配。"
                 : "Toggle the local mode below to see how a dual-color theme adapts via light-dark()."}
             </p>
           </div>
-          <div className="inline-flex items-center gap-0.5 rounded-[2px] border border-[var(--ff-hairline)] bg-[var(--ff-surface-1)] p-0.5">
+          <div className="inline-flex items-center gap-0.5 rounded-[min(var(--ff-radius),8px)] bg-[var(--ff-surface-1)] p-0.5">
             {(
               [
                 { key: "light", icon: Sun, zh: "浅色", en: "Light" },
@@ -83,9 +86,9 @@ export function ThemeShowcase({ locale = "zh" }: { locale?: "zh" | "en" }) {
                 key={key}
                 type="button"
                 onClick={() => setPreviewMode(key)}
-                className={`inline-flex h-[26px] cursor-pointer items-center gap-1.5 rounded-[1px] px-2.5 text-[11.5px] font-medium transition-colors duration-75 ${
+                className={`inline-flex h-7 cursor-pointer items-center gap-1.5 rounded-[min(var(--ff-radius),6px)] px-2.5 text-[11.5px] font-medium transition-all duration-100 ${
                   previewMode === key
-                    ? "bg-[var(--ff-surface-2)] text-[var(--ff-fg)] shadow-[0_0_0_1px_var(--ff-hairline)]"
+                    ? "bg-[var(--ff-surface-2)] text-[var(--ff-fg)] shadow-[var(--ff-shadow-surface-2)]"
                     : "text-assist hover:text-[var(--ff-fg)]"
                 }`}
               >
@@ -97,18 +100,18 @@ export function ThemeShowcase({ locale = "zh" }: { locale?: "zh" | "en" }) {
         </div>
 
         <div
-          className={`${previewMode} grid grid-cols-1 gap-3 rounded-[2px] border border-[var(--ff-hairline)] bg-layout p-4 sm:grid-cols-2`}
+          className={`${previewMode} grid grid-cols-1 gap-3 rounded-[min(var(--ff-radius),12px)] border border-[var(--ff-hairline)] bg-layout p-4 sm:grid-cols-2`}
         >
           <ConfigProvider
             theme={{ light: "#1ACB2D", dark: "#40E252" }}
             scoped
-            className="space-y-2.5 rounded-[2px] border border-edge-disable bg-container p-3"
+            className="space-y-3 rounded-[min(var(--ff-radius),10px)] border border-edge-disable bg-container p-3.5 shadow-pp-xs"
           >
             <div className="flex items-center justify-between">
               <span className="text-xs font-medium text-main">
                 {isZh ? "亮暗双色" : "Light / Dark Pair"}
               </span>
-              <code className="pp-tabular-nums font-mono text-[10px] text-assist">
+              <code className="pp-tabular-nums font-mono text-[10.5px] text-assist">
                 {previewMode === "light" ? "#1ACB2D" : "#40E252"}
               </code>
             </div>
@@ -125,13 +128,13 @@ export function ThemeShowcase({ locale = "zh" }: { locale?: "zh" | "en" }) {
           <ConfigProvider
             theme="#FF5A00"
             scoped
-            className="space-y-2.5 rounded-[2px] border border-edge-disable bg-container p-3"
+            className="space-y-3 rounded-[min(var(--ff-radius),10px)] border border-edge-disable bg-container p-3.5 shadow-pp-xs"
           >
             <div className="flex items-center justify-between">
               <span className="text-xs font-medium text-main">
                 {isZh ? "自定义单色" : "Custom Single Color"}
               </span>
-              <code className="pp-tabular-nums font-mono text-[10px] text-assist">#FF5A00</code>
+              <code className="pp-tabular-nums font-mono text-[10.5px] text-assist">#FF5A00</code>
             </div>
             <div className="flex flex-wrap gap-2">
               <Button size="sm" variant="primary">

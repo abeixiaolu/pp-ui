@@ -556,9 +556,9 @@ function ThemePreviewToolbar({
   onChange: (theme: PreviewTheme) => void;
 }) {
   return (
-    <div className="flex flex-wrap items-center justify-between gap-3 rounded-[1px] border border-[var(--ff-hairline)] bg-[var(--ff-surface-1)] px-3.5 py-2.5">
+    <div className="flex flex-wrap items-center justify-between gap-3 rounded-[min(var(--ff-radius),12px)] bg-[var(--ff-surface-2)] px-4 py-2.5 shadow-[var(--ff-shadow-surface-2)]">
       <div className="text-xs text-assist">{hint}</div>
-      <div className="inline-flex items-center gap-0.5 rounded-[2px] border border-[var(--ff-hairline)] bg-[var(--ff-surface-1)] p-0.5">
+      <div className="inline-flex items-center gap-0.5 rounded-[min(var(--ff-radius),8px)] bg-[var(--ff-surface-1)] p-0.5">
         {(
           [
             { key: "auto", icon: Monitor, zh: "跟随页面", en: "Auto" },
@@ -570,9 +570,9 @@ function ThemePreviewToolbar({
             key={key}
             type="button"
             onClick={() => onChange(key)}
-            className={`inline-flex h-[26px] cursor-pointer items-center gap-1.5 rounded-[1px] px-2.5 text-[11.5px] font-medium transition-colors duration-75 ${
+            className={`inline-flex h-7 cursor-pointer items-center gap-1.5 rounded-[min(var(--ff-radius),6px)] px-2.5 text-[11.5px] font-medium transition-all duration-100 ${
               previewTheme === key
-                ? "bg-[var(--ff-surface-2)] text-[var(--ff-fg)] shadow-[0_0_0_1px_var(--ff-hairline)]"
+                ? "bg-[var(--ff-surface-2)] text-[var(--ff-fg)] shadow-[var(--ff-shadow-surface-2)]"
                 : "text-assist hover:text-[var(--ff-fg)]"
             }`}
           >
@@ -629,7 +629,7 @@ export function FoundationTokens({ locale = "zh" }: { locale?: "zh" | "en" }) {
       />
 
       <div
-        className={`${themeClass} space-y-8 rounded-[2px] border border-[var(--ff-hairline)] bg-layout p-5 transition-colors`}
+        className={`${themeClass} space-y-8 rounded-[min(var(--ff-radius),14px)] border border-[var(--ff-hairline)] bg-layout p-5 shadow-[var(--ff-shadow-card)] transition-colors`}
       >
         {/* Radius Scale */}
         <section className="space-y-3">
@@ -652,7 +652,7 @@ export function FoundationTokens({ locale = "zh" }: { locale?: "zh" | "en" }) {
                   key={item.cssVar}
                   type="button"
                   onClick={() => handleCopy(copyPayload)}
-                  className="group flex cursor-pointer items-center gap-3.5 rounded-[2px] border border-edge-disable bg-container p-3.5 text-left transition-colors duration-75 hover:border-edge-normal"
+                  className="group flex cursor-pointer items-center gap-3.5 rounded-[min(var(--ff-radius),10px)] border border-edge-disable bg-container p-3.5 text-left shadow-pp-xs transition-all duration-100 hover:-translate-y-0.5 hover:border-edge-normal"
                 >
                   <div
                     className="flex size-12 shrink-0 items-center justify-center border-2 border-primary bg-primary-bg font-mono text-[11px] font-semibold text-primary"
@@ -708,10 +708,10 @@ export function FoundationTokens({ locale = "zh" }: { locale?: "zh" | "en" }) {
                   key={item.cssVar}
                   type="button"
                   onClick={() => handleCopy(copyPayload)}
-                  className="group flex cursor-pointer flex-col gap-3 rounded-[2px] border border-edge-disable bg-container p-4 text-left transition-colors duration-75 hover:border-edge-normal"
+                  className="group flex cursor-pointer flex-col gap-3 rounded-[min(var(--ff-radius),10px)] border border-edge-disable bg-container p-4 text-left shadow-pp-xs transition-all duration-100 hover:-translate-y-0.5 hover:border-edge-normal"
                 >
                   <div
-                    className="flex h-16 w-full items-center justify-center rounded-[2px] border border-edge-disable/60 bg-elevated font-mono text-xs font-semibold text-main"
+                    className="flex h-16 w-full items-center justify-center rounded-[min(var(--ff-radius),8px)] border border-edge-disable/60 bg-elevated font-mono text-xs font-semibold text-main"
                     style={{ boxShadow: `var(${item.cssVar})` }}
                   >
                     {item.level}
@@ -774,7 +774,7 @@ export function FoundationTokens({ locale = "zh" }: { locale?: "zh" | "en" }) {
                   key={item.cssVar}
                   type="button"
                   onClick={() => handleCopy(copyPayload)}
-                  className="group flex cursor-pointer flex-col gap-2.5 rounded-[2px] border border-edge-disable bg-container p-3.5 text-left transition-colors duration-75 hover:border-edge-normal"
+                  className="group flex cursor-pointer flex-col gap-2.5 rounded-[min(var(--ff-radius),10px)] border border-edge-disable bg-container p-3.5 text-left shadow-pp-xs transition-all duration-100 hover:-translate-y-0.5 hover:border-edge-normal"
                 >
                   <div className="flex items-center justify-between gap-2">
                     <div className="flex min-w-0 items-center gap-2">
@@ -793,9 +793,9 @@ export function FoundationTokens({ locale = "zh" }: { locale?: "zh" | "en" }) {
                       <Copy className="size-3.5 shrink-0 text-assist opacity-0 transition-opacity group-hover:opacity-100" />
                     )}
                   </div>
-                  <div className="relative h-6 w-full overflow-hidden rounded-[2px] bg-fill-normal p-1">
+                  <div className="relative h-6 w-full overflow-hidden rounded-full bg-fill-normal p-1">
                     <div
-                      className="size-4 rounded-[1px] bg-primary"
+                      className="size-4 rounded-full bg-primary shadow-pp-xs"
                       style={{
                         transform: motionMoved ? "translateX(calc(100% * 8))" : "translateX(0)",
                         transitionProperty: "transform",
@@ -842,7 +842,7 @@ export function FoundationTokens({ locale = "zh" }: { locale?: "zh" | "en" }) {
             </button>
           </div>
           <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
-            <div className="rounded-[2px] border border-edge-disable bg-container p-4">
+            <div className="rounded-[min(var(--ff-radius),10px)] border border-edge-disable bg-container p-4 shadow-pp-xs">
               <div className="mb-2.5 text-[11px] font-medium text-assist">
                 {isZh ? "默认比例数字（未启用）" : "Proportional numerals (default)"}
               </div>
@@ -856,7 +856,7 @@ export function FoundationTokens({ locale = "zh" }: { locale?: "zh" | "en" }) {
                 ))}
               </div>
             </div>
-            <div className="rounded-[2px] border border-primary/45 bg-container p-4">
+            <div className="rounded-[min(var(--ff-radius),10px)] border border-primary/45 bg-container p-4 shadow-pp-xs">
               <div className="mb-2.5 flex items-center justify-between text-[11px] font-medium text-primary">
                 <span>
                   {isZh ? "启用 .pp-tabular-nums（推荐）" : "With .pp-tabular-nums (recommended)"}
@@ -936,7 +936,7 @@ export function TokenSwatches({
       />
 
       <div
-        className={`${themeClass} space-y-8 rounded-[2px] border border-[var(--ff-hairline)] bg-layout p-5 transition-colors`}
+        className={`${themeClass} space-y-8 rounded-[min(var(--ff-radius),14px)] border border-[var(--ff-hairline)] bg-layout p-5 shadow-[var(--ff-shadow-card)] transition-colors`}
       >
         {TOKEN_GROUPS.map((group) => (
           <section key={group.id} className="space-y-3">
@@ -955,23 +955,23 @@ export function TokenSwatches({
                     key={item.cssVar}
                     type="button"
                     onClick={(e) => void handleCopy(item, e.shiftKey)}
-                    className="group flex cursor-pointer items-center gap-3 rounded-[2px] border border-edge-disable bg-container p-3 text-left transition-colors duration-75 hover:border-edge-normal"
+                    className="group flex cursor-pointer items-center gap-3 rounded-[min(var(--ff-radius),10px)] border border-edge-disable bg-container p-3 text-left shadow-pp-xs transition-all duration-100 hover:-translate-y-0.5 hover:border-edge-normal"
                   >
                     {item.previewType === "text" ? (
                       <div
-                        className="flex size-11 shrink-0 items-center justify-center rounded-[2px] border border-edge-disable bg-layout text-base font-bold"
+                        className="flex size-11 shrink-0 items-center justify-center rounded-[min(var(--ff-radius),8px)] border border-edge-disable bg-layout text-base font-bold"
                         style={{ color: `var(${item.cssVar})` }}
                       >
                         Aa
                       </div>
                     ) : item.previewType === "border" ? (
                       <div
-                        className="size-11 shrink-0 rounded-[2px] bg-container"
+                        className="size-11 shrink-0 rounded-[min(var(--ff-radius),8px)] bg-container"
                         style={{ border: `2px solid var(${item.cssVar})` }}
                       />
                     ) : (
                       <div
-                        className="size-11 shrink-0 rounded-[2px] border border-edge-disable"
+                        className="size-11 shrink-0 rounded-[min(var(--ff-radius),8px)] shadow-[inset_0_0_0_1px_rgba(0,0,0,0.08)] dark:shadow-[inset_0_0_0_1px_rgba(255,255,255,0.12)]"
                         style={{ backgroundColor: `var(${item.cssVar})` }}
                       />
                     )}

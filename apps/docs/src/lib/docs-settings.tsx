@@ -572,7 +572,7 @@ export function DocsSettingsProvider({
             ref={toastElRef}
             key={toast.id}
             aria-live="polite"
-            className={`ff-toast fixed bottom-5 left-1/2 z-50 flex -translate-x-1/2 items-center gap-2 rounded-[var(--ff-radius)] border bg-[var(--ff-surface-2)] px-3 py-1.5 text-[12px] text-[var(--ff-fg)] shadow-[var(--ff-shadow-popover)] ${
+            className={`ff-toast fixed bottom-5 left-1/2 z-50 flex -translate-x-1/2 items-center gap-2 rounded-full border bg-[var(--ff-surface-2)]/95 px-3.5 py-1.5 text-[12px] text-[var(--ff-fg)] shadow-[var(--ff-shadow-popover)] backdrop-blur-md ${
               toast.tone === "error"
                 ? "border-error/45"
                 : toast.tone === "success"
@@ -580,11 +580,7 @@ export function DocsSettingsProvider({
                   : "border-[var(--ff-hairline-strong)]"
             }`}
           >
-            {toast.key && (
-              <kbd className="inline-flex h-[18px] min-w-[18px] items-center justify-center rounded-[3px] border border-[var(--ff-hairline)] bg-[var(--ff-surface-1)] px-1 font-mono text-[10px] text-[var(--ff-muted)]">
-                {toast.key}
-              </kbd>
-            )}
+            {toast.key && <kbd className="ff-kbd">{toast.key}</kbd>}
             <span className={toast.tone === "error" ? "text-error" : undefined}>{toast.label}</span>
             {toast.action && (
               <>

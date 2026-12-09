@@ -62,31 +62,28 @@ export function CodeBlock({
   };
 
   return (
-    <figure className="not-prose ff-code-block group my-4 overflow-hidden rounded-[var(--ff-radius)] border border-[var(--ff-hairline)] bg-[var(--ff-surface-1)]">
+    <figure className="not-prose ff-code-block group my-5 overflow-hidden rounded-[min(var(--ff-radius),12px)] border border-[var(--ff-hairline)] bg-[var(--ff-surface-2)] shadow-[var(--ff-shadow-surface-2)]">
       {(langLabel || rawCode) && (
-        <div className="flex h-8 items-center justify-between border-b border-[var(--ff-hairline)] bg-[var(--ff-surface-1)] px-3">
-          <span className="font-mono text-[10.5px] tracking-[0.04em] text-[var(--ff-subtle)] select-none">
-            {langLabel ?? "CODE"}
+        <div className="flex h-9 items-center justify-between border-b border-[var(--ff-hairline)] bg-[var(--ff-surface-1)]/85 px-3.5">
+          <span className="inline-flex items-center gap-2 font-mono text-[10.5px] font-medium tracking-[0.04em] text-[var(--ff-subtle)] select-none">
+            <span className="size-1.5 rounded-full bg-primary/70" />
+            <span>{langLabel ?? "CODE"}</span>
           </span>
           {rawCode && (
             <button
               type="button"
               onClick={() => void handleCopy()}
               aria-label={copied ? (isZh ? "已复制" : "Copied") : isZh ? "复制代码" : "Copy code"}
-              className="ff-btn ff-btn-ghost h-6 px-1.5 text-[11px]"
+              className="ff-btn ff-btn-ghost h-6.5 px-2 text-[11px]"
             >
               <span aria-hidden="true" className="ff-btn-bg" />
-              <span className="relative inline-grid size-3 place-items-center">
-                <Copy
-                  className={`col-start-1 row-start-1 size-3 ${
-                    copied ? "scale-75 opacity-0" : "scale-100 opacity-100"
-                  }`}
-                />
-                <Check
-                  className={`col-start-1 row-start-1 size-3 text-primary ${
-                    copied ? "scale-100 opacity-100" : "scale-75 opacity-0"
-                  }`}
-                />
+              <span className="t-icon-swap" data-state={copied ? "b" : "a"}>
+                <span className="t-icon" data-icon="a">
+                  <Copy className="size-3" />
+                </span>
+                <span className="t-icon" data-icon="b">
+                  <Check className="size-3 text-primary" />
+                </span>
               </span>
               <span className="inline-grid items-center justify-items-start">
                 <span
@@ -110,7 +107,7 @@ export function CodeBlock({
       )}
       <pre
         {...props}
-        className={`m-0 overflow-x-auto bg-transparent px-4 py-3.5 font-mono text-[12px] leading-[19px] ${className}`}
+        className={`m-0 overflow-x-auto bg-[var(--ff-surface-1)]/35 px-4.5 py-4 font-mono text-[12.5px] leading-[20px] ${className}`}
       >
         {children}
       </pre>

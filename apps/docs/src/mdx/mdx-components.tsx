@@ -6,6 +6,7 @@ import {
   ButtonDensityDemo,
   ButtonIconsDemo,
   ButtonLoadingDemo,
+  ButtonPlaygroundDemo,
   ButtonSizesDemo,
   ButtonVariantsDemo,
   ThemeShowcase,
@@ -50,7 +51,7 @@ function HeadingWithAnchor({
           {children}
           <span
             aria-hidden="true"
-            className="ml-1.5 font-mono text-[12px] text-[var(--ff-subtle)] opacity-0 transition-opacity duration-100 group-hover:opacity-100"
+            className="ml-1.5 font-mono text-[12px] text-primary opacity-0 transition-opacity duration-100 group-hover:opacity-100"
           >
             #
           </span>
@@ -89,7 +90,7 @@ function MdxLink({ href = "", children, ...props }: ComponentPropsWithoutRef<"a"
 
 function MdxTable({ children, ...props }: ComponentPropsWithoutRef<"table">) {
   return (
-    <div className="my-4 overflow-x-auto rounded-[var(--ff-radius)] border border-[var(--ff-hairline)]">
+    <div className="my-5 overflow-x-auto rounded-[min(var(--ff-radius),12px)] border border-[var(--ff-hairline)] bg-[var(--ff-surface-2)] shadow-[var(--ff-shadow-surface-2)]">
       <table {...props} className="m-0 border-0">
         {children}
       </table>
@@ -109,6 +110,7 @@ export function createMdxComponents(locale: "zh" | "en"): Record<string, Compone
     pre: (props: ComponentPropsWithoutRef<"pre">) => <CodeBlock {...props} locale={locale} />,
     table: MdxTable,
     DemoBox,
+    ButtonPlaygroundDemo,
     ButtonVariantsDemo,
     ButtonSizesDemo,
     ButtonIconsDemo,

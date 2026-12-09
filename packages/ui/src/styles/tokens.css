@@ -73,10 +73,10 @@
   --pp-fill-disable: light-dark(#f7f8fa, #25252a);
 
   /* Background */
-  --pp-bg-layout: light-dark(#f6f6f9, #09090b);
-  --pp-bg-container: light-dark(#ffffff, #1c1c20);
-  --pp-bg-elevated: light-dark(#ffffff, #1c1c20);
-  --pp-bg-spotlight: light-dark(#1d2129e5, #2f2f2f);
+  --pp-bg-layout: light-dark(#f6f7fb, #09090b);
+  --pp-bg-container: light-dark(#ffffff, #16161a);
+  --pp-bg-elevated: light-dark(#ffffff, #1f1f25);
+  --pp-bg-spotlight: light-dark(#1d2129f0, #2c2c34);
   --pp-bg-mask: #00000099;
 
   /* Status */
@@ -127,27 +127,87 @@
   --pp-ease-emphasized: cubic-bezier(0.23, 1, 0.32, 1);
 }
 
-/* Elevation shadows (Light default) */
+/* Elevation shadows & tactile control materials (Light default) */
 :root,
 .light {
-  --pp-shadow-xs: 0 1px 2px 0 rgba(29, 33, 41, 0.05);
-  --pp-shadow-sm: 0 1px 3px 0 rgba(29, 33, 41, 0.08), 0 1px 2px -1px rgba(29, 33, 41, 0.06);
-  --pp-shadow-md: 0 4px 12px -2px rgba(29, 33, 41, 0.1), 0 2px 4px -2px rgba(29, 33, 41, 0.06);
-  --pp-shadow-lg: 0 12px 32px -4px rgba(29, 33, 41, 0.14), 0 4px 12px -2px rgba(29, 33, 41, 0.08);
+  --pp-shadow-xs: 0 1px 2px 0 rgba(16, 24, 40, 0.04), 0 1px 1px -0.5px rgba(16, 24, 40, 0.03);
+  --pp-shadow-sm: 0 1px 3px 0 rgba(16, 24, 40, 0.07), 0 2px 6px -1px rgba(16, 24, 40, 0.05);
+  --pp-shadow-md: 0 4px 14px -2px rgba(16, 24, 40, 0.1), 0 2px 5px -2px rgba(16, 24, 40, 0.06);
+  --pp-shadow-lg: 0 14px 36px -6px rgba(16, 24, 40, 0.15), 0 6px 14px -3px rgba(16, 24, 40, 0.08);
+
+  --pp-btn-specular: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.2) 0%,
+    rgba(255, 255, 255, 0.03) 55%,
+    rgba(0, 0, 0, 0.04) 100%
+  );
+  --pp-btn-primary-shadow:
+    0 0 0 1px color-mix(in oklab, var(--btn-bg, var(--pp-primary)) 84%, black),
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.32), 0 1px 2px 0 rgba(16, 24, 40, 0.12),
+    0 3px 8px -2px color-mix(in oklab, var(--btn-bg, var(--pp-primary)) 34%, transparent);
+  --pp-btn-primary-shadow-hover:
+    0 0 0 1px color-mix(in oklab, var(--btn-bg, var(--pp-primary)) 82%, black),
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.38), 0 2px 4px -1px rgba(16, 24, 40, 0.14),
+    0 6px 14px -3px color-mix(in oklab, var(--btn-bg, var(--pp-primary)) 44%, transparent);
+  --pp-btn-primary-shadow-active:
+    0 0 0 1px color-mix(in oklab, var(--btn-bg, var(--pp-primary)) 78%, black),
+    inset 0 1px 2px 0 rgba(0, 0, 0, 0.2);
+
+  --pp-btn-secondary-shadow:
+    0 0 0 1px var(--btn-border, var(--pp-border-normal)), inset 0 1px 0 0 rgba(255, 255, 255, 0.9),
+    inset 0 -1px 0 0 rgba(16, 24, 40, 0.03), 0 1px 2px 0 rgba(16, 24, 40, 0.05);
+  --pp-btn-secondary-shadow-hover:
+    0 0 0 1px var(--btn-border, var(--pp-primary-hover)), inset 0 1px 0 0 rgba(255, 255, 255, 0.95),
+    0 2px 6px -1px rgba(16, 24, 40, 0.08);
+  --pp-btn-secondary-shadow-active:
+    0 0 0 1px var(--btn-border, var(--pp-primary-active)), inset 0 1px 2px 0 rgba(16, 24, 40, 0.08);
+
+  --pp-btn-filled-shadow:
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.65), 0 0 0 1px rgba(16, 24, 40, 0.04);
 }
 
 @media (prefers-color-scheme: dark) {
   :root:not(.light) {
-    --pp-shadow-xs: 0 1px 2px 0 rgba(0, 0, 0, 0.36), inset 0 1px 0 0 rgba(255, 255, 255, 0.04);
+    --pp-shadow-xs: 0 1px 2px 0 rgba(0, 0, 0, 0.4), inset 0 1px 0 0 rgba(255, 255, 255, 0.045);
     --pp-shadow-sm:
-      0 2px 6px -1px rgba(0, 0, 0, 0.45), 0 1px 2px -1px rgba(0, 0, 0, 0.36),
-      inset 0 1px 0 0 rgba(255, 255, 255, 0.05);
+      0 2px 6px -1px rgba(0, 0, 0, 0.48), 0 1px 2px -1px rgba(0, 0, 0, 0.38),
+      inset 0 1px 0 0 rgba(255, 255, 255, 0.055);
     --pp-shadow-md:
-      0 6px 18px -3px rgba(0, 0, 0, 0.56), 0 2px 6px -2px rgba(0, 0, 0, 0.4),
-      inset 0 1px 0 0 rgba(255, 255, 255, 0.06);
+      0 8px 20px -4px rgba(0, 0, 0, 0.58), 0 3px 8px -2px rgba(0, 0, 0, 0.42),
+      inset 0 1px 0 0 rgba(255, 255, 255, 0.07);
     --pp-shadow-lg:
-      0 16px 40px -6px rgba(0, 0, 0, 0.68), 0 6px 16px -4px rgba(0, 0, 0, 0.48),
-      inset 0 1px 0 0 rgba(255, 255, 255, 0.08);
+      0 18px 44px -8px rgba(0, 0, 0, 0.72), 0 8px 18px -4px rgba(0, 0, 0, 0.5),
+      inset 0 1px 0 0 rgba(255, 255, 255, 0.09);
+
+    --pp-btn-specular: linear-gradient(
+      180deg,
+      rgba(255, 255, 255, 0.17) 0%,
+      rgba(255, 255, 255, 0.02) 55%,
+      rgba(0, 0, 0, 0.08) 100%
+    );
+    --pp-btn-primary-shadow:
+      0 0 0 1px color-mix(in oklab, var(--btn-bg, var(--pp-primary)) 86%, white),
+      inset 0 1px 0 0 rgba(255, 255, 255, 0.25), 0 2px 6px -1px rgba(0, 0, 0, 0.5),
+      0 4px 14px -2px color-mix(in oklab, var(--btn-bg, var(--pp-primary)) 42%, transparent);
+    --pp-btn-primary-shadow-hover:
+      0 0 0 1px color-mix(in oklab, var(--btn-bg, var(--pp-primary)) 80%, white),
+      inset 0 1px 0 0 rgba(255, 255, 255, 0.32), 0 3px 8px -1px rgba(0, 0, 0, 0.55),
+      0 6px 18px -2px color-mix(in oklab, var(--btn-bg, var(--pp-primary)) 52%, transparent);
+    --pp-btn-primary-shadow-active:
+      0 0 0 1px color-mix(in oklab, var(--btn-bg, var(--pp-primary)) 88%, black),
+      inset 0 1px 3px 0 rgba(0, 0, 0, 0.35);
+
+    --pp-btn-secondary-shadow:
+      0 0 0 1px var(--btn-border, var(--pp-border-normal)),
+      inset 0 1px 0 0 rgba(255, 255, 255, 0.07), 0 1px 2px 0 rgba(0, 0, 0, 0.38);
+    --pp-btn-secondary-shadow-hover:
+      0 0 0 1px var(--btn-border, var(--pp-primary-hover)),
+      inset 0 1px 0 0 rgba(255, 255, 255, 0.1), 0 3px 8px -2px rgba(0, 0, 0, 0.5);
+    --pp-btn-secondary-shadow-active:
+      0 0 0 1px var(--btn-border, var(--pp-primary-active)), inset 0 1px 2px 0 rgba(0, 0, 0, 0.45);
+
+    --pp-btn-filled-shadow:
+      inset 0 1px 0 0 rgba(255, 255, 255, 0.06), 0 0 0 1px rgba(255, 255, 255, 0.045);
   }
 }
 
@@ -157,16 +217,46 @@
 
 .dark {
   color-scheme: dark;
-  --pp-shadow-xs: 0 1px 2px 0 rgba(0, 0, 0, 0.36), inset 0 1px 0 0 rgba(255, 255, 255, 0.04);
+  --pp-shadow-xs: 0 1px 2px 0 rgba(0, 0, 0, 0.4), inset 0 1px 0 0 rgba(255, 255, 255, 0.045);
   --pp-shadow-sm:
-    0 2px 6px -1px rgba(0, 0, 0, 0.45), 0 1px 2px -1px rgba(0, 0, 0, 0.36),
-    inset 0 1px 0 0 rgba(255, 255, 255, 0.05);
+    0 2px 6px -1px rgba(0, 0, 0, 0.48), 0 1px 2px -1px rgba(0, 0, 0, 0.38),
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.055);
   --pp-shadow-md:
-    0 6px 18px -3px rgba(0, 0, 0, 0.56), 0 2px 6px -2px rgba(0, 0, 0, 0.4),
-    inset 0 1px 0 0 rgba(255, 255, 255, 0.06);
+    0 8px 20px -4px rgba(0, 0, 0, 0.58), 0 3px 8px -2px rgba(0, 0, 0, 0.42),
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.07);
   --pp-shadow-lg:
-    0 16px 40px -6px rgba(0, 0, 0, 0.68), 0 6px 16px -4px rgba(0, 0, 0, 0.48),
-    inset 0 1px 0 0 rgba(255, 255, 255, 0.08);
+    0 18px 44px -8px rgba(0, 0, 0, 0.72), 0 8px 18px -4px rgba(0, 0, 0, 0.5),
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.09);
+
+  --pp-btn-specular: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.17) 0%,
+    rgba(255, 255, 255, 0.02) 55%,
+    rgba(0, 0, 0, 0.08) 100%
+  );
+  --pp-btn-primary-shadow:
+    0 0 0 1px color-mix(in oklab, var(--btn-bg, var(--pp-primary)) 86%, white),
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.25), 0 2px 6px -1px rgba(0, 0, 0, 0.5),
+    0 4px 14px -2px color-mix(in oklab, var(--btn-bg, var(--pp-primary)) 42%, transparent);
+  --pp-btn-primary-shadow-hover:
+    0 0 0 1px color-mix(in oklab, var(--btn-bg, var(--pp-primary)) 80%, white),
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.32), 0 3px 8px -1px rgba(0, 0, 0, 0.55),
+    0 6px 18px -2px color-mix(in oklab, var(--btn-bg, var(--pp-primary)) 52%, transparent);
+  --pp-btn-primary-shadow-active:
+    0 0 0 1px color-mix(in oklab, var(--btn-bg, var(--pp-primary)) 88%, black),
+    inset 0 1px 3px 0 rgba(0, 0, 0, 0.35);
+
+  --pp-btn-secondary-shadow:
+    0 0 0 1px var(--btn-border, var(--pp-border-normal)), inset 0 1px 0 0 rgba(255, 255, 255, 0.07),
+    0 1px 2px 0 rgba(0, 0, 0, 0.38);
+  --pp-btn-secondary-shadow-hover:
+    0 0 0 1px var(--btn-border, var(--pp-primary-hover)), inset 0 1px 0 0 rgba(255, 255, 255, 0.1),
+    0 3px 8px -2px rgba(0, 0, 0, 0.5);
+  --pp-btn-secondary-shadow-active:
+    0 0 0 1px var(--btn-border, var(--pp-primary-active)), inset 0 1px 2px 0 rgba(0, 0, 0, 0.45);
+
+  --pp-btn-filled-shadow:
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.06), 0 0 0 1px rgba(255, 255, 255, 0.045);
 }
 
 @theme inline {
