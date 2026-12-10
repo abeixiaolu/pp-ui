@@ -996,7 +996,7 @@ export function HomeHero({ lang = "zh" }: HomeHeroProps) {
 
                     <Button
                       variant="secondary"
-                      size="icon"
+                      size="md"
                       aria-label="Refresh ledger"
                       onClick={() => {
                         setLedgerStep((s) => (s + 1) % LEDGER_AMOUNTS.length);

@@ -436,7 +436,7 @@ export function SettingsPanel({
                     <Button
                       type="button"
                       variant="ghost"
-                      size="icon-sm"
+                      size="sm"
                       onClick={resetAll}
                       aria-label={t.reset}
                     />
@@ -495,7 +495,7 @@ export function SettingsPanel({
                     render={
                       <Button
                         type="button"
-                        size="xs"
+                        size="sm"
                         variant={customExpanded || themeState.type === "custom" ? "secondary" : "outline"}
                         className="h-5 gap-1 px-1.5 font-mono text-[10px]"
                       />

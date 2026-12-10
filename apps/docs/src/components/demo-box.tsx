@@ -217,7 +217,7 @@ export function DemoBox({
                   <Button
                     type="button"
                     variant="ghost"
-                    size="icon-sm"
+                    size="sm"
                     data-active={inspecting ? "" : undefined}
                     aria-label={t.inspect}
                     aria-pressed={inspecting}
@@ -235,7 +235,7 @@ export function DemoBox({
                   <Button
                     type="button"
                     variant="ghost"
-                    size="icon-sm"
+                    size="sm"
                     aria-label={copied ? t.copied : t.copyAria}
                     onClick={() => void handleCopy()}
                   />

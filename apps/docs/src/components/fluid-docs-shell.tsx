@@ -232,7 +232,7 @@ export function FluidDocsShell({ locale, groups, children }: FluidDocsShellProps
           <Tooltip content={t.expandLeft} shortcut="[" side="right" disabled={leftRailOpen}>
             <Button
               variant="ghost"
-              size="icon-sm"
+              size="sm"
               onClick={() => setLeftRailOpen(true)}
               aria-label={t.expandLeft}
               aria-keyshortcuts="["
@@ -250,7 +250,7 @@ export function FluidDocsShell({ locale, groups, children }: FluidDocsShellProps
           <Tooltip content={t.expandRight} shortcut="]" side="left" disabled={rightRailOpen}>
             <Button
               variant="ghost"
-              size="icon-sm"
+              size="sm"
               onClick={() => setRightRailOpen(true)}
               aria-label={t.expandRight}
               aria-keyshortcuts="]"
@@ -297,7 +297,7 @@ export function FluidDocsShell({ locale, groups, children }: FluidDocsShellProps
                     >
                       <Button
                         variant="ghost"
-                        size="icon-sm"
+                        size="sm"
                         onClick={() => setLeftRailOpen(false)}
                         aria-label={t.collapseLeft}
                         aria-keyshortcuts="["
@@ -345,7 +345,7 @@ export function FluidDocsShell({ locale, groups, children }: FluidDocsShellProps
                     <Tooltip content={t.shortcuts} shortcut="?" side="top" disabled={!leftRailOpen}>
                       <Button
                         variant="ghost"
-                        size="icon-sm"
+                        size="sm"
                         onClick={() => setShortcutsOpen(true)}
                         aria-label={t.shortcuts}
                         aria-keyshortcuts="?"
@@ -374,7 +374,7 @@ export function FluidDocsShell({ locale, groups, children }: FluidDocsShellProps
             <Tooltip content={t.menu} side="right">
               <Button
                 variant="ghost"
-                size="icon-sm"
+                size="sm"
                 onClick={() => setMobileOpen(true)}
                 aria-label={t.menu}
                 className="fixed top-4 left-4 z-40 hidden size-8 rounded-[min(var(--ff-radius),8px)] bg-(--ff-bg)/70 backdrop-blur-md max-xl:inline-flex [&_svg]:size-4"
@@ -385,7 +385,7 @@ export function FluidDocsShell({ locale, groups, children }: FluidDocsShellProps
             <Tooltip content={t.search} side="left">
               <Button
                 variant="ghost"
-                size="icon-sm"
+                size="sm"
                 onClick={() => setSearchOpen(true)}
                 aria-label={t.search}
                 aria-keyshortcuts="Meta+K"
@@ -420,7 +420,7 @@ export function FluidDocsShell({ locale, groups, children }: FluidDocsShellProps
                     >
                       <Button
                         variant="ghost"
-                        size="icon-sm"
+                        size="sm"
                         onClick={() => setRightRailOpen(false)}
                         aria-label={t.collapseRight}
                         aria-keyshortcuts="]"
@@ -459,7 +459,7 @@ export function FluidDocsShell({ locale, groups, children }: FluidDocsShellProps
                   </span>
                   <Button
                     variant="ghost"
-                    size="icon-sm"
+                    size="sm"
                     onClick={() => setMobileOpen(false)}
                     aria-label={t.closeMenu}
                     className="size-7 rounded-[min(var(--ff-radius),8px)] [&_svg]:size-4"

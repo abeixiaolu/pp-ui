@@ -44,14 +44,19 @@ type PaginationLinkProps = {
 function PaginationLink({
   className,
   isActive,
-  size = "icon",
+  size = "md",
   ...props
 }: PaginationLinkProps) {
   return (
     <Button
       variant={isActive ? "outline" : "ghost"}
       size={size}
-      className={cn("", className)}
+      className={cn(
+        size === "lg" && "size-control-lg",
+        size === "md" && "size-control-md",
+        size === "sm" && "size-control-sm",
+        className
+      )}
       nativeButton={false}
       render={
         <a
@@ -73,8 +78,8 @@ function PaginationPrevious({
   return (
     <PaginationLink
       aria-label="Go to previous page"
-      size="default"
-      className={cn("pl-2!", className)}
+      size="md"
+      className={cn("h-control-md w-auto px-2.5! pl-2!", className)}
       {...props}
     >
       <ChevronLeftIcon data-icon="inline-start" className="" />
@@ -93,8 +98,8 @@ function PaginationNext({
   return (
     <PaginationLink
       aria-label="Go to next page"
-      size="default"
-      className={cn("pr-2!", className)}
+      size="md"
+      className={cn("h-control-md w-auto px-2.5! pr-2!", className)}
       {...props}
     >
       <span className="hidden sm:block">{text}</span>

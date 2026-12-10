@@ -3,7 +3,7 @@ import { Link } from "@tanstack/react-router";
 import { ScrollArea } from "@palmpay/ui";
 import { ApiTable, type ApiTableProps } from "@/components/api-table";
 import { DemoBox } from "@/components/demo-box";
-import { ComponentPlayground, IconGallery, TokenSwatches } from "@/components/demos";
+import { ButtonExamples, ComponentPlayground, IconGallery, TokenSwatches } from "@/components/demos";
 import { copyToClipboard } from "@/lib/clipboard";
 import { useDocsSettings } from "@/lib/docs-settings";
 import { CodeBlock } from "@/mdx/code-block";
@@ -103,6 +103,7 @@ export function createMdxComponents(locale: "zh" | "en"): Record<string, Compone
     table: MdxTable,
     DemoBox,
     ComponentPlayground,
+    ButtonExamples,
     IconGallery,
     TokenSwatches,
     AutoTypeTable: (props: ApiTableProps) => <ApiTable {...props} lang={locale} />,

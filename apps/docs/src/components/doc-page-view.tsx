@@ -39,7 +39,7 @@ export function DocPageView({ locale, slug }: { locale: DocLocale; slug: string 
     [page]
   );
 
-  const iconSize = "icon" as const;
+  const iconSize = "md" as const;
 
   useEffect(() => {
     if (!page) return;
