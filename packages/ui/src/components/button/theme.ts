@@ -13,6 +13,7 @@ export const buttonVariants = tv({
       secondary: [
         "text-main not-data-loading:hover:text-primary-hover",
         "active:text-primary-active data-active:text-primary-active",
+        "not-data-loading:hover:active:text-primary-active",
         "disabled:not-aria-busy:text-disable",
       ],
       dashed: [
@@ -90,6 +91,7 @@ export const buttonSurfaceVariants = tv({
         "bg-container shadow-[0_0_0_1px_var(--pp-border-main),inset_0_0_0_0px_var(--pp-border-main)]",
         "group-not-data-loading:group-hover:shadow-[0_0_0_1px_var(--pp-primary-hover),inset_0_0_0_0px_var(--pp-primary-hover)]",
         "group-active:shadow-[0_0_0_0px_var(--pp-primary-active),inset_0_0_0_1px_var(--pp-primary-active)]",
+        "group-not-data-loading:group-hover:group-active:shadow-[0_0_0_0px_var(--pp-primary-active),inset_0_0_0_1px_var(--pp-primary-active)]",
         "group-data-active:shadow-[0_0_0_1px_var(--pp-primary-active),inset_0_0_0_0px_var(--pp-primary-active)]",
         "group-data-active:group-active:shadow-[0_0_0_0px_var(--pp-primary-active),inset_0_0_0_1px_var(--pp-primary-active)]",
         "group-disabled:group-not-aria-busy:bg-fill-normal group-disabled:group-not-aria-busy:shadow-[0_0_0_1px_var(--pp-border-normal)]",
@@ -117,6 +119,7 @@ export const buttonSurfaceVariants = tv({
         "bg-transparent shadow-[0_0_0_1px_transparent]",
         "group-not-data-loading:group-hover:bg-fill-hover group-not-data-loading:group-hover:shadow-[0_0_0_1px_var(--pp-fill-hover)]",
         "group-active:bg-fill-active group-active:shadow-[0_0_0_0px_var(--pp-fill-active)]",
+        "group-not-data-loading:group-hover:group-active:bg-fill-active group-not-data-loading:group-hover:group-active:shadow-[0_0_0_0px_var(--pp-fill-active)]",
         "group-data-active:bg-fill-active group-data-active:shadow-[0_0_0_1px_var(--pp-fill-active)]",
         "group-data-active:group-active:shadow-[0_0_0_0px_var(--pp-fill-active)]",
         "motion-reduce:group-active:shadow-[0_0_0_1px_var(--pp-fill-active)]",
