@@ -106,4 +106,16 @@ describe("IconProvider and useIcon", () => {
     expect(screen.getByTestId("nested-info").getAttribute("data-custom")).toBeNull();
     expect(screen.getByTestId("same-default").textContent).toBe("true");
   });
+
+  it("propagates strokeWidth from IconProvider to IconSlot", () => {
+    render(
+      <IconProvider strokeWidth={2}>
+        <IconSlot name="check" data-testid="provider-check" />
+        <IconSlot name="check" data-testid="override-check" strokeWidth={1.25} />
+      </IconProvider>
+    );
+
+    expect(screen.getByTestId("provider-check").getAttribute("stroke-width")).toBe("2");
+    expect(screen.getByTestId("override-check").getAttribute("stroke-width")).toBe("1.25");
+  });
 });

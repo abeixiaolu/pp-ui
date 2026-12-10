@@ -29,6 +29,7 @@ afterEach(() => {
   document.documentElement.removeAttribute("data-pp-theme");
   document.documentElement.removeAttribute("data-pp-shape");
   document.documentElement.style.removeProperty("--pp-accent");
+  document.documentElement.style.removeProperty("--pp-icon-stroke-width");
 });
 
 describe("theme helpers", () => {
@@ -209,5 +210,20 @@ describe("ConfigProvider shape and icons", () => {
     expect(screen.getByTestId("config-search-icon").getAttribute("data-custom")).toBe(
       "config-search"
     );
+  });
+
+  it("syncs iconStrokeWidth to CSS variable and descendant icons", () => {
+    const { unmount } = render(
+      <ConfigProvider iconStrokeWidth={1.75}>
+        <SearchIconReader />
+      </ConfigProvider>
+    );
+
+    expect(document.documentElement.style.getPropertyValue("--pp-icon-stroke-width")).toBe("1.75");
+    expect(screen.getByTestId("config-search-icon").getAttribute("stroke-width")).toBe("1.75");
+
+    unmount();
+
+    expect(document.documentElement.style.getPropertyValue("--pp-icon-stroke-width")).toBe("");
   });
 });

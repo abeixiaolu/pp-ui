@@ -1,3 +1,3 @@
 import { createIcon } from "../create-icon";
 
-export const DocumentIcon = createIcon({"name":"DocumentIcon","viewBox":"0 0 24 24","category":"outline","nodes":[["path",{"d":"M15.118 8.973a.9.9 0 0 0-1.255-.202L6.06 14.396a2.547 2.547 0 1 0 2.98 4.131l8.238-5.942a4.196 4.196 0 0 0-4.907-6.804l-7.81 5.632a.75.75 0 0 1-.877-1.217l7.81-5.632a5.695 5.695 0 1 1 6.662 9.238l-8.24 5.942a4.047 4.047 0 0 1-4.733-6.564l7.801-5.626a2.4 2.4 0 1 1 2.806 3.891l-7.37 5.317a.75.75 0 0 1-.878-1.217l7.372-5.316a.9.9 0 0 0 .204-1.256"}]]});
+export const DocumentIcon = createIcon({"name":"DocumentIcon","viewBox":"0 0 24 24","category":"outline","nodes":[["path",{"d":"m14.5 9.5-7.4 5.33a1.65 1.65 0 0 0 1.93 2.68l8.24-5.94a3.3 3.3 0 0 0-3.86-5.35L5.6 11.85a4.95 4.95 0 0 0 5.79 8.03l7.36-5.31"}]]});

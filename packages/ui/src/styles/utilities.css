@@ -51,6 +51,10 @@
 }
 
 @layer base {
+  [data-slot="icon"][data-category="outline"]:not([data-stroke-override]) {
+    stroke-width: var(--pp-icon-stroke-width, 1.5);
+  }
+
   @media (pointer: fine) {
     *:not(html):not(body) {
       scrollbar-width: thin;

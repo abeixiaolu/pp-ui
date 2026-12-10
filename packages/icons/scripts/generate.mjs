@@ -127,8 +127,20 @@ function convertXastNode(node, category, preserveWhite, state) {
       }
     }
 
-    if (key === "fill" && val === "currentColor" && category !== "colored") {
+    if (key === "fill" && val === "currentColor" && category === "filled") {
       continue;
+    }
+
+    if (category === "outline") {
+      if (
+        (key === "fill" && val === "none") ||
+        (key === "stroke" && val === "currentColor") ||
+        key === "strokeWidth" ||
+        (key === "strokeLinecap" && val === "round") ||
+        (key === "strokeLinejoin" && val === "round")
+      ) {
+        continue;
+      }
     }
 
     attrs[key] = val;
@@ -352,10 +364,15 @@ function main() {
 
   const indexLines = [
     "export {",
+    "  DEFAULT_STROKE_WIDTH,",
+    "  IconConfigProvider,",
     "  createIcon,",
+    "  useIconConfig,",
     "  type CreateIconOptions,",
     "  type IconCategory,",
     "  type IconComponent,",
+    "  type IconConfigProviderProps,",
+    "  type IconConfigValue,",
     "  type IconNode,",
     "  type IconProps,",
     '} from "./create-icon";',

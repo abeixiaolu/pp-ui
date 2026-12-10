@@ -1,11 +1,11 @@
 "use client";
 
 import { useState } from "react";
-import { EmailIcon, SearchIcon } from "@palmpay/icons";
+import { InformationIcon, SearchIcon } from "@palmpay/icons";
 import { Button, Input, type InputSize, type InputVariant } from "@palmpay/ui";
 import { DemoBox } from "../demo-box";
 
-const OVERVIEW_CODE = `import { EmailIcon, SearchIcon } from "@palmpay/icons";
+const OVERVIEW_CODE = `import { InformationIcon, SearchIcon } from "@palmpay/icons";
 import { Input } from "@palmpay/ui";
 
 export function InputOverviewDemo() {
@@ -25,7 +25,7 @@ export function InputOverviewDemo() {
         <Input
           aria-label="邮箱"
           placeholder="name@palmpay.com"
-          trailingIcon={<EmailIcon />}
+          trailingIcon={<InformationIcon />}
           allowClear={false}
         />
       </div>
@@ -119,7 +119,7 @@ export function InputOverviewDemo() {
           <Input
             aria-label="邮箱"
             placeholder="name@palmpay.com"
-            trailingIcon={<EmailIcon />}
+            trailingIcon={<InformationIcon />}
             allowClear={false}
           />
         </div>

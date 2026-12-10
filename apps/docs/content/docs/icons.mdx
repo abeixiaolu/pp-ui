@@ -12,18 +12,36 @@ pnpm add @palmpay/icons
 ```
 
 ```tsx
-import { AddIcon, EmailFillIcon } from "@palmpay/icons";
+import { AddIcon, IconConfigProvider, SearchIcon, SelectedIcon } from "@palmpay/icons";
 
 export function Example() {
   return (
     <div className="flex items-center gap-3 text-main">
       <AddIcon />
-      <AddIcon size={20} className="text-primary" />
-      <EmailFillIcon size={24} className="text-primary" />
+      <AddIcon size={20} strokeWidth={2} className="text-primary" />
+      <SelectedIcon size={24} strokeWidth={1.5} absoluteStrokeWidth />
+      <SearchIcon size={24} className="text-primary" />
     </div>
   );
 }
+
+export function GlobalStroke() {
+  return (
+    <IconConfigProvider strokeWidth={1.75}>
+      <AddIcon />
+      <SelectedIcon />
+    </IconConfigProvider>
+  );
+}
 ```
+
+## 线性图标粗细调整
+
+所有 `outline` 线性图标统一基于 `24×24` 视口与 `1.5px` 默认描边绘制，支持按字重与视觉层级灵活调节：
+
+- **单图标调整**：直接传入 `strokeWidth={1.25 | 1.5 | 2}` 或开启 `absoluteStrokeWidth`（大尺寸下保持视觉等粗）。
+- **Tailwind 状态切换**：支持通过 `className="stroke-[2]"` 或 `group-hover:stroke-[2]"` 动态切换粗细。
+- **全局 / 局部统一**：通过 `<IconConfigProvider strokeWidth={1.75}>`、`<IconProvider strokeWidth={1.75}>`、`<ConfigProvider iconStrokeWidth={1.75}>` 或 CSS 变量 `--pp-icon-stroke-width` 统一配置。
 
 ## 图标总览
 
@@ -37,7 +55,7 @@ export function Example() {
 
 | 目录                          | 类型                     | 命名规则                           | 颜色处理                                                       |
 | ----------------------------- | ------------------------ | ---------------------------------- | -------------------------------------------------------------- |
-| `packages/icons/svg/outline/` | 线性单色                 | `arrow-down.svg` → `ArrowDownIcon` | 自动转为 `currentColor`，随父级文字色变化                      |
+| `packages/icons/svg/outline/` | 线性单色                 | `arrow-down.svg` → `ArrowDownIcon` | 统一 `24×24` 描边（默认 `1.5px`），转为 `currentColor` 并支持 `strokeWidth` 调节 |
 | `packages/icons/svg/filled/`  | 面性单色                 | `close.svg` → `CloseFillIcon`      | 主色转为 `currentColor`，双色反白层自动保留 `#ffffff`          |
 | `packages/icons/svg/colored/` | 多色图标（国旗、彩标等） | `flag-ng.svg` → `FlagNgIcon`       | 完整保留原色，并自动通过 `useId()` 隔离 `<clipPath>` / 渐变 ID |
 

@@ -38,6 +38,8 @@ export interface ConfigProviderProps {
   shape?: ComponentShape;
   /** Partial icon overrides merged onto the inherited icon set. */
   icons?: Partial<IconSlotMap>;
+  /** Default stroke width applied to outline icons across the app or scoped container. */
+  iconStrokeWidth?: number | string;
   locale?: Locale;
   /** Brand accent theme preset, custom single color, or `{ light, dark }` pair. */
   theme?: ThemeColor;
@@ -52,6 +54,7 @@ export function ConfigProvider({
   density,
   shape,
   icons,
+  iconStrokeWidth,
   locale,
   theme,
   scoped = false,
@@ -62,6 +65,7 @@ export function ConfigProvider({
 
   const hasTheme = theme !== undefined;
   const hasShape = shape !== undefined;
+  const hasIconStrokeWidth = iconStrokeWidth !== undefined;
   const presetName = hasTheme && isThemePreset(theme) ? theme : undefined;
   const resolvedCss = hasTheme && !presetName ? resolveThemeCss(theme) : undefined;
   const themeLight = hasTheme && typeof theme === "object" ? theme.light : undefined;
@@ -143,13 +147,41 @@ export function ConfigProvider({
     };
   }, [hasShape, scoped, shape]);
 
-  const content = icons ? <IconProvider icons={icons}>{children}</IconProvider> : children;
+  useEffect(() => {
+    if (!hasIconStrokeWidth || scoped || typeof document === "undefined") {
+      return;
+    }
 
-  if (scoped && (hasTheme || hasShape)) {
-    const scopeStyle =
-      hasTheme && !presetName && resolvedCss !== undefined
-        ? ({ "--pp-accent": resolvedCss } as CSSProperties)
-        : undefined;
+    const root = document.documentElement;
+    const prevStroke = root.style.getPropertyValue("--pp-icon-stroke-width");
+    root.style.setProperty("--pp-icon-stroke-width", String(iconStrokeWidth));
+
+    return () => {
+      if (prevStroke) {
+        root.style.setProperty("--pp-icon-stroke-width", prevStroke);
+      } else {
+        root.style.removeProperty("--pp-icon-stroke-width");
+      }
+    };
+  }, [hasIconStrokeWidth, scoped, iconStrokeWidth]);
+
+  const content =
+    icons || hasIconStrokeWidth ? (
+      <IconProvider icons={icons} strokeWidth={iconStrokeWidth}>
+        {children}
+      </IconProvider>
+    ) : (
+      children
+    );
+
+  if (scoped && (hasTheme || hasShape || hasIconStrokeWidth)) {
+    const scopeStyle: CSSProperties = {};
+    if (hasTheme && !presetName && resolvedCss !== undefined) {
+      (scopeStyle as Record<string, string>)["--pp-accent"] = resolvedCss;
+    }
+    if (hasIconStrokeWidth) {
+      (scopeStyle as Record<string, string>)["--pp-icon-stroke-width"] = String(iconStrokeWidth);
+    }
 
     return (
       <ConfigContext.Provider value={value}>
@@ -157,7 +189,7 @@ export function ConfigProvider({
           data-pp-theme={presetName}
           data-pp-theme-scope={hasTheme ? "" : undefined}
           data-pp-shape={hasShape && shape !== "default" ? shape : undefined}
-          style={scopeStyle}
+          style={Object.keys(scopeStyle).length > 0 ? scopeStyle : undefined}
           className={className}
         >
           {content}

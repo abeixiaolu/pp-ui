@@ -1,13 +1,65 @@
 import {
+  createContext,
   createElement,
   forwardRef,
+  useContext,
   useId,
+  useMemo,
   type ForwardRefExoticComponent,
+  type ReactNode,
   type RefAttributes,
   type SVGProps,
 } from "react";
 
+export const DEFAULT_STROKE_WIDTH = 1.5;
+
 export type IconCategory = "outline" | "filled" | "colored";
+
+export interface IconConfigValue {
+  /**
+   * Default stroke width for outline icons within the provider scope.
+   * @zh 线性图标的默认描边粗细。
+   * @default 1.5
+   */
+  strokeWidth?: number | string;
+  /**
+   * Keep stroke width optically constant in CSS pixels regardless of icon `size`.
+   * @zh 开启后线性图标描边粗细保持绝对像素，不随 `size` 等比缩放。
+   * @default false
+   */
+  absoluteStrokeWidth?: boolean;
+}
+
+const IconConfigContext = createContext<IconConfigValue>({});
+
+export interface IconConfigProviderProps extends IconConfigValue {
+  /**
+   * Descendant elements that inherit the icon stroke configuration.
+   * @zh 继承图标描边配置的子节点。
+   */
+  children: ReactNode;
+}
+
+export function IconConfigProvider({
+  strokeWidth,
+  absoluteStrokeWidth,
+  children,
+}: IconConfigProviderProps) {
+  const parent = useContext(IconConfigContext);
+  const value = useMemo<IconConfigValue>(
+    () => ({
+      strokeWidth: strokeWidth ?? parent.strokeWidth,
+      absoluteStrokeWidth: absoluteStrokeWidth ?? parent.absoluteStrokeWidth,
+    }),
+    [strokeWidth, absoluteStrokeWidth, parent.strokeWidth, parent.absoluteStrokeWidth]
+  );
+
+  return <IconConfigContext.Provider value={value}>{children}</IconConfigContext.Provider>;
+}
+
+export function useIconConfig(): IconConfigValue {
+  return useContext(IconConfigContext);
+}
 
 export type IconNode = readonly [
   tag: string,
@@ -28,6 +80,18 @@ export interface IconProps extends Omit<SVGProps<SVGSVGElement>, "color"> {
    * @default "currentColor"
    */
   color?: string;
+  /**
+   * Stroke width applied to outline icons. Accepts a unitless number or CSS length.
+   * @zh 线性图标的描边粗细（仅对 `outline` 线性图标生效）。
+   * @default 1.5
+   */
+  strokeWidth?: number | string;
+  /**
+   * Keep stroke width constant in screen pixels regardless of icon `size`.
+   * @zh 开启后描边粗细不随 `size` 缩放，保持视觉等粗。
+   * @default false
+   */
+  absoluteStrokeWidth?: boolean;
   /**
    * Accessible title rendered inside `<title>` when the icon conveys standalone meaning.
    * @zh 图标的无障碍标题，传入后会渲染 `<title>` 并自动启用 `role="img"`。
@@ -102,6 +166,36 @@ function renderNodes(
   });
 }
 
+function parseNumericSize(value: number | string | undefined): number | null {
+  if (typeof value === "number") {
+    return Number.isFinite(value) && value > 0 ? value : null;
+  }
+  if (typeof value === "string") {
+    const match = value.trim().match(/^(\d+(?:\.\d+)?)(?:px)?$/);
+    if (match) {
+      const parsed = Number(match[1]);
+      return Number.isFinite(parsed) && parsed > 0 ? parsed : null;
+    }
+  }
+  return null;
+}
+
+function resolveOutlineStrokeWidth(
+  rawStrokeWidth: number | string,
+  size: number | string | undefined,
+  absoluteStrokeWidth: boolean
+): number | string {
+  if (!absoluteStrokeWidth) {
+    return rawStrokeWidth;
+  }
+  const numericStroke = Number(rawStrokeWidth);
+  const numericSize = parseNumericSize(size);
+  if (!Number.isFinite(numericStroke) || numericStroke <= 0 || numericSize === null) {
+    return rawStrokeWidth;
+  }
+  return Number(((numericStroke * 24) / numericSize).toFixed(3));
+}
+
 export function createIcon(options: CreateIconOptions): IconComponent {
   const { name, viewBox, category, nodes, scopedIds = false } = options;
 
@@ -109,11 +203,16 @@ export function createIcon(options: CreateIconOptions): IconComponent {
     {
       size = "1em",
       color,
+      strokeWidth,
+      absoluteStrokeWidth,
       title,
       className,
       width,
       height,
       fill,
+      stroke,
+      strokeLinecap,
+      strokeLinejoin,
       role,
       "aria-hidden": ariaHidden,
       "aria-label": ariaLabel,
@@ -123,10 +222,23 @@ export function createIcon(options: CreateIconOptions): IconComponent {
     ref
   ) {
     const reactId = useId();
+    const iconConfig = useIconConfig();
     const idPrefix = scopedIds ? reactId.replaceAll(":", "") : null;
+    const isOutline = category === "outline";
     const isDecorative = !title && !ariaLabel && !ariaLabelledBy;
     const resolvedColor = category === "colored" ? color : (color ?? "currentColor");
-    const resolvedFill = fill ?? (category === "colored" ? "none" : "currentColor");
+    const resolvedFill = fill ?? (category === "filled" ? "currentColor" : "none");
+    const explicitStrokeWidth = strokeWidth ?? iconConfig.strokeWidth;
+    const effectiveAbsolute = absoluteStrokeWidth ?? iconConfig.absoluteStrokeWidth ?? false;
+    const resolvedStrokeWidth = isOutline
+      ? resolveOutlineStrokeWidth(
+          explicitStrokeWidth ?? DEFAULT_STROKE_WIDTH,
+          width ?? size,
+          effectiveAbsolute
+        )
+      : strokeWidth;
+    const hasStrokeOverride =
+      isOutline && (explicitStrokeWidth !== undefined || effectiveAbsolute);
     const mergedClassName = className
       ? `inline-block shrink-0 align-middle ${className}`
       : "inline-block shrink-0 align-middle";
@@ -139,6 +251,10 @@ export function createIcon(options: CreateIconOptions): IconComponent {
         width={width ?? size}
         height={height ?? size}
         fill={resolvedFill}
+        stroke={stroke ?? (isOutline ? "currentColor" : undefined)}
+        strokeWidth={resolvedStrokeWidth}
+        strokeLinecap={strokeLinecap ?? (isOutline ? "round" : undefined)}
+        strokeLinejoin={strokeLinejoin ?? (isOutline ? "round" : undefined)}
         color={resolvedColor}
         className={mergedClassName}
         role={role ?? (isDecorative ? undefined : "img")}
@@ -149,6 +265,7 @@ export function createIcon(options: CreateIconOptions): IconComponent {
         data-slot="icon"
         data-icon={name}
         data-category={category}
+        data-stroke-override={hasStrokeOverride ? "" : undefined}
         {...rest}
       >
         {title ? <title>{title}</title> : null}

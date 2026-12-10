@@ -61,6 +61,7 @@
   --pp-link-active: light-dark(#293296, #313ba6);
   --pp-separate-line: light-dark(#e5e6eb, #34333a);
   --pp-icon: light-dark(#718096, #aaa8b2);
+  --pp-icon-stroke-width: 1.5;
 
   --pp-fs-lg: 16px;
   --pp-lh-lg: 24px;
