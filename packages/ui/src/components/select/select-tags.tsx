@@ -21,6 +21,7 @@ export function SelectTags({
   size,
   disabled,
   locale,
+  slotPrefix = "select",
   onRemoveTag,
 }: {
   tags: readonly SelectOption[];
@@ -29,6 +30,7 @@ export function SelectTags({
   size: SelectSize;
   disabled: boolean;
   locale: Locale;
+  slotPrefix?: string;
   onRemoveTag: (value: string) => void;
 }) {
   const reduceMotion = useReducedMotion();
@@ -56,7 +58,7 @@ export function SelectTags({
           className="inline-flex max-w-full shrink-0"
         >
           <span
-            data-slot="select-tag"
+            data-slot={`${slotPrefix}-tag`}
             data-disabled={disabled ? "" : undefined}
             className={selectTagVariants({ size })}
           >
@@ -98,7 +100,7 @@ export function SelectTags({
           className="inline-flex max-w-full shrink-0"
         >
           <span
-            data-slot="select-tag-overflow"
+            data-slot={`${slotPrefix}-tag-overflow`}
             data-disabled={disabled ? "" : undefined}
             className={selectTagVariants({ size })}
           >

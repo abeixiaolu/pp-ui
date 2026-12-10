@@ -3,6 +3,7 @@ export {
   selectTriggerVariants,
   selectTagVariants,
   selectOptionVariants,
+  selectTheme,
   type SelectProps,
   type SelectOption,
   type SelectOptionGroup,

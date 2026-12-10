@@ -127,6 +127,7 @@ export {
   selectTriggerVariants,
   selectTagVariants,
   selectOptionVariants,
+  selectTheme,
   type SelectProps,
   type SelectOption,
   type SelectOptionGroup,
@@ -139,6 +140,21 @@ export {
   type SelectValue,
   type SelectVariant,
 } from "./components/select";
+
+export {
+  Combobox,
+  comboboxTheme,
+  type ComboboxProps,
+  type ComboboxOption,
+  type ComboboxOptionItem,
+  type ComboboxOptionRenderState,
+  type ComboboxSize,
+  type ComboboxAlign,
+  type ComboboxSide,
+  type ComboboxValue,
+  type ComboboxVariant,
+} from "./components/combobox";
+
 
 export {
   Kbd,

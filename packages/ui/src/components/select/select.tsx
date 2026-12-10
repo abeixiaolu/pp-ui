@@ -58,6 +58,9 @@ const Select = forwardRef<HTMLButtonElement, SelectProps>(
       onCreate,
       createLabel,
       hideSelected = false,
+      hasMore = false,
+      loadingMore = false,
+      onLoadMore,
       side,
       align,
       sideOffset,
@@ -297,6 +300,9 @@ const Select = forwardRef<HTMLButtonElement, SelectProps>(
           locale={locale}
           listLabel={ariaLabel}
           listLabelledBy={ariaLabelledBy}
+          hasMore={hasMore}
+          loadingMore={loadingMore}
+          onLoadMore={onLoadMore}
           onSelectAll={handleSelectAll}
           onClearAll={handleClear}
           side={side}
@@ -313,7 +319,12 @@ const Select = forwardRef<HTMLButtonElement, SelectProps>(
 Select.displayName = "Select";
 
 export { Select };
-export { selectTriggerVariants, selectTagVariants, selectOptionVariants } from "./variants";
+export {
+  selectTriggerVariants,
+  selectTagVariants,
+  selectOptionVariants,
+  selectTheme,
+} from "./theme";
 export type {
   SelectOption,
   SelectOptionGroup,

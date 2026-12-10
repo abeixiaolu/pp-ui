@@ -36,6 +36,29 @@ function ControlledDemo() {
   return <Select aria-label="Currency" options={CURRENCIES} value={val} onValueChange={setVal} />;
 }
 
+
+class ResizeObserverStub {
+  observe() {}
+  unobserve() {}
+  disconnect() {}
+}
+globalThis.ResizeObserver ??= ResizeObserverStub as unknown as typeof ResizeObserver;
+window.matchMedia ??= ((query: string) => ({
+  matches: false,
+  media: query,
+  onchange: null,
+  addEventListener() {},
+  removeEventListener() {},
+  addListener() {},
+  removeListener() {},
+  dispatchEvent: () => false,
+})) as typeof window.matchMedia;
+Element.prototype.getAnimations ??= function getAnimations() {
+  return [];
+};
+(globalThis as any).BASE_UI_ANIMATIONS_DISABLED = true;
+
+
 afterEach(() => {
   cleanup();
 });
@@ -412,6 +435,31 @@ describe("Select", () => {
     expect(popup?.className).not.toContain("w-max");
     const option = screen.getByRole("option", { name: /NGN/ });
     expect(option.querySelector(".truncate")).toBeTruthy();
+  });
+
+
+  it("uses ScrollArea inside the popup", () => {
+    render(<Select aria-label="Currency" options={CURRENCIES} defaultOpen />);
+    expect(document.querySelector('[data-slot="select-scroll"]')).toBeTruthy();
+    expect(document.querySelector('[data-slot="scroll-area"]')).toBeTruthy();
+    expect(document.querySelector('[data-slot="select-list"]')).toBeTruthy();
+  });
+
+  it("renders a load-more sentinel when hasMore is true", () => {
+    const onLoadMore = vi.fn();
+    render(
+      <Select
+        aria-label="Currency"
+        options={CURRENCIES}
+        hasMore
+        loadingMore
+        onLoadMore={onLoadMore}
+        defaultOpen
+      />
+    );
+    const sentinel = document.querySelector('[data-slot="select-load-more"]');
+    expect(sentinel).toBeTruthy();
+    expect(sentinel?.textContent).toContain("加载中");
   });
 
 });

@@ -317,6 +317,23 @@ export interface SelectProps {
    */
   collisionPadding?: number | Partial<Record<SelectSide, number>>;
   /**
+   * Whether more remote options can be loaded by scrolling the list.
+   * @zh 是否还有更多远程选项可通过滚动列表加载。
+   * @default false
+   */
+  hasMore?: boolean;
+  /**
+   * Shows a loading indicator at the bottom of the list while fetching the next page.
+   * @zh 加载下一页时在列表底部展示加载指示。
+   * @default false
+   */
+  loadingMore?: boolean;
+  /**
+   * Called when the user scrolls near the bottom of the option list and `hasMore` is true.
+   * @zh 用户滚动接近列表底部且 `hasMore` 为 true 时触发，用于分页加载远程数据。
+   */
+  onLoadMore?: () => void;
+  /**
    * Form field name used for hidden input submission.
    * @zh 表单提交时使用的字段名。
    */

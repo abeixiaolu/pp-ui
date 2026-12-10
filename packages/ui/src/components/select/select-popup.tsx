@@ -6,9 +6,12 @@ import { useFluidHover } from "../../hooks/use-fluid-hover";
 import { cn } from "../../lib/cn";
 import { isDisabledRow, popupMotionClass, popupPositionerClass } from "../../lib/popup";
 import { FluidHoverHighlight } from "../fluid-hover-highlight";
+import { ScrollArea } from "../scroll-area";
+import { PickerLoadMore } from "./picker-load-more";
 import { SelectOptionRow } from "./select-option-row";
 import { SelectSelectionFills, buildSelectionRuns } from "./select-selection-fills";
 import { isSelectCreateValue } from "./select-utils";
+import { selectTheme } from "./theme";
 import {
   isOptionGroup,
   type SelectOption,
@@ -44,6 +47,10 @@ export interface SelectPopupProps extends SelectPopupPlacement {
   locale: Locale;
   listLabel?: string;
   listLabelledBy?: string;
+  slotPrefix?: string;
+  hasMore?: boolean;
+  loadingMore?: boolean;
+  onLoadMore?: () => void;
   onSelectAll: () => void;
   onClearAll: () => void;
 }
@@ -74,6 +81,10 @@ export function SelectPopup({
   locale,
   listLabel,
   listLabelledBy,
+  slotPrefix = "select",
+  hasMore = false,
+  loadingMore = false,
+  onLoadMore,
   onSelectAll,
   onClearAll,
   side = "bottom",
@@ -84,6 +95,7 @@ export function SelectPopup({
 }: SelectPopupProps) {
   const listRef = useRef<HTMLDivElement>(null);
   const hover = useFluidHover(listRef, { isItemDisabled: isDisabledRow });
+  const slots = selectTheme({ size, matchTriggerWidth: dropdownMatchTriggerWidth });
 
   const flatVisibleOptions = useMemo(() => {
     const list: Array<{ option: SelectOption; groupKey: string | null }> = [];
@@ -167,18 +179,13 @@ export function SelectPopup({
         <Combobox.Popup
           aria-label={listLabelledBy ? undefined : (listLabel ?? locale.select.placeholder)}
           aria-labelledby={listLabelledBy}
-          data-slot="select-popup"
-          className={cn(
-            "flex max-h-80 flex-col overflow-hidden rounded-pp-lg border border-solid border-edge-normal bg-elevated shadow-pp-lg outline-none",
-            popupMotionClass,
-            dropdownMatchTriggerWidth ? "w-(--anchor-width)" : "w-max min-w-(--anchor-width) max-w-(--available-width)",
-            popupClassName
-          )}
+          data-slot={`${slotPrefix}-popup`}
+          className={cn(slots.popup(), popupMotionClass, popupClassName)}
         >
           {dropdownHeader ? (
             <div
-              data-slot="select-header"
-              className="border-b border-solid border-separate-line px-3 py-2 text-pp-sm text-normal"
+              data-slot={`${slotPrefix}-header`}
+              className={slots.header()}
             >
               {dropdownHeader}
             </div>
@@ -186,28 +193,28 @@ export function SelectPopup({
 
           {searchable ? (
             <div
-              data-slot="select-search"
-              className="flex items-center gap-2 border-b border-solid border-separate-line px-3 py-2"
+              data-slot={`${slotPrefix}-search`}
+              className={slots.search()}
             >
               <IconSlot name="search" size={14} className="text-assist" />
               <Combobox.Input
                 placeholder={searchPlaceholder}
                 aria-label={searchPlaceholder}
-                className="w-full min-w-0 bg-transparent text-pp-md text-main outline-none placeholder:text-assist pointer-coarse:text-[16px]"
+                className={slots.searchInput()}
               />
             </div>
           ) : null}
 
           {multiple && showSelectAll ? (
             <div
-              data-slot="select-actions"
-              className="flex items-center justify-between border-b border-solid border-separate-line px-3 py-1.5 text-pp-sm"
+              data-slot={`${slotPrefix}-actions`}
+              className={slots.actions()}
             >
               <button
                 type="button"
                 disabled={!hasSelectableOptions || allSelectableSelected}
                 onClick={onSelectAll}
-                className="cursor-pointer font-medium text-primary transition-colors duration-100 hover:text-primary-hover disabled:cursor-not-allowed disabled:text-disable"
+                className={slots.actionSelectAll()}
               >
                 {locale.select.selectAll}
               </button>
@@ -215,7 +222,7 @@ export function SelectPopup({
                 type="button"
                 disabled={!hasSelection}
                 onClick={onClearAll}
-                className="cursor-pointer text-assist transition-colors duration-100 hover:text-main disabled:cursor-not-allowed disabled:text-disable"
+                className={slots.actionClearAll()}
               >
                 {locale.select.clearAll}
               </button>
@@ -223,9 +230,9 @@ export function SelectPopup({
           ) : null}
 
           <Combobox.Status
-            data-slot="select-loading"
+            data-slot={`${slotPrefix}-loading`}
             className={cn(
-              "flex items-center justify-center gap-2 text-pp-sm text-assist",
+              slots.loading(),
               loading && visibleOptionCount === 0 && !createOption && "px-3 py-6"
             )}
           >
@@ -237,59 +244,73 @@ export function SelectPopup({
             ) : null}
           </Combobox.Status>
           <Combobox.Empty
-            data-slot="select-empty"
-            className={cn("text-center text-pp-sm text-assist", showEmpty && "px-3 py-6")}
+            data-slot={`${slotPrefix}-empty`}
+            className={cn(slots.empty(), showEmpty && "px-3 py-6")}
           >
             {showEmpty ? (emptyContent ?? locale.common.empty) : null}
           </Combobox.Empty>
-          <Combobox.List
-            ref={listRef}
-            aria-label={listLabel}
-            data-slot="select-list"
-            data-pointer-hover={hover.activeIndex !== null ? "" : undefined}
-            className="group/select-list relative flex flex-1 flex-col gap-0.5 overflow-y-auto p-1 outline-none"
-            {...hover.handlers}
-          >
-            <SelectSelectionFills
-              runs={selectionRuns}
-              itemRects={hover.itemRects}
-              isMeasured={hover.isMeasured}
-            />
-            <FluidHoverHighlight
-              activeIndex={hover.activeIndex}
-              itemRects={hover.itemRects}
-              isMeasured={hover.isMeasured}
-              session={hover.session}
-              className="rounded-pp-xs bg-fill-hover"
-            />
-            {visibleOptionCount > 0 || createOption
-              ? filteredItems.map((item) =>
-                  isOptionGroup(item) ? (
-                    <Combobox.Group
-                      key={item.label}
-                      data-slot="select-group"
-                      className="flex flex-col gap-0.5 py-1 first:pt-0"
-                    >
-                      <Combobox.GroupLabel
-                        data-slot="select-group-label"
-                        className="px-2.5 py-1 text-pp-sm font-medium text-assist"
-                      >
-                        {item.label}
-                      </Combobox.GroupLabel>
-                      {item.options.map(renderOptionRow)}
-                    </Combobox.Group>
-                  ) : (
-                    renderOptionRow(item)
-                  )
-                )
-              : null}
-            {createOption ? renderOptionRow(createOption) : null}
-          </Combobox.List>
+          <div data-slot={`${slotPrefix}-scroll`} className={slots.scrollArea()}>
+            <ScrollArea
+              className="min-h-0 size-full flex-1"
+              viewportClassName={slots.scrollViewport()}
+            >
+              <Combobox.List
+                ref={listRef}
+                aria-label={listLabel}
+                data-slot={`${slotPrefix}-list`}
+                data-pointer-hover={hover.activeIndex !== null ? "" : undefined}
+                className={slots.list()}
+                {...hover.handlers}
+              >
+                <SelectSelectionFills
+                  runs={selectionRuns}
+                  itemRects={hover.itemRects}
+                  isMeasured={hover.isMeasured}
+                />
+                <FluidHoverHighlight
+                  activeIndex={hover.activeIndex}
+                  itemRects={hover.itemRects}
+                  isMeasured={hover.isMeasured}
+                  session={hover.session}
+                  className={slots.hoverHighlight()}
+                />
+                {visibleOptionCount > 0 || createOption
+                  ? filteredItems.map((item) =>
+                      isOptionGroup(item) ? (
+                        <Combobox.Group
+                          key={item.label}
+                          data-slot={`${slotPrefix}-group`}
+                          className={slots.group()}
+                        >
+                          <Combobox.GroupLabel
+                            data-slot={`${slotPrefix}-group-label`}
+                            className={slots.groupLabel()}
+                          >
+                            {item.label}
+                          </Combobox.GroupLabel>
+                          {item.options.map(renderOptionRow)}
+                        </Combobox.Group>
+                      ) : (
+                        renderOptionRow(item)
+                      )
+                    )
+                  : null}
+                {createOption ? renderOptionRow(createOption) : null}
+                <PickerLoadMore
+                  size={size}
+                  slotPrefix={slotPrefix}
+                  enabled={Boolean(hasMore && onLoadMore)}
+                  loadingMore={loadingMore}
+                  onLoadMore={onLoadMore}
+                />
+              </Combobox.List>
+            </ScrollArea>
+          </div>
 
           {dropdownFooter ? (
             <div
-              data-slot="select-footer"
-              className="border-t border-solid border-separate-line px-3 py-2 text-pp-sm text-assist"
+              data-slot={`${slotPrefix}-footer`}
+              className={slots.footer()}
             >
               {dropdownFooter}
             </div>
