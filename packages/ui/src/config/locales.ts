@@ -11,10 +11,12 @@ export interface Locale {
   };
   select: {
     placeholder: string;
+    open: string;
     selectAll: string;
     clearAll: string;
     remove: string;
     create: string;
+    allSelected: string;
   };
   numberInput: {
     increment: string;
@@ -44,10 +46,12 @@ export const zhCN: Locale = {
   },
   select: {
     placeholder: "请选择",
+    open: "展开选项",
     selectAll: "全选",
     clearAll: "清空已选",
     remove: "移除",
     create: "创建「{query}」",
+    allSelected: "已全部选中",
   },
   numberInput: {
     increment: "增加",
@@ -77,10 +81,12 @@ export const enUS: Locale = {
   },
   select: {
     placeholder: "Please select",
+    open: "Open options",
     selectAll: "Select all",
     clearAll: "Clear all",
     remove: "Remove",
     create: 'Create "{query}"',
+    allSelected: "All items selected",
   },
   numberInput: {
     increment: "Increase value",

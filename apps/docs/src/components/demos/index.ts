@@ -26,3 +26,5 @@ export * from "./pagination-demos";
 export * from "./popover-demos";
 export * from "./dropdown-menu-demos";
 export * from "./drawer-demos";
+export * from "./select-demos";
+export * from "./combobox-demos";

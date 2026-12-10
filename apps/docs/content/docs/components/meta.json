@@ -8,6 +8,8 @@
     "checkbox",
     "switch",
     "radio",
+    "select",
+    "combobox",
     "field",
     "date-picker",
     "card",
