@@ -6,12 +6,8 @@ export {
   type ComboboxFieldProps,
   type ComboboxInputProps,
 } from "./combobox-fields";
-export {
-  ComboboxContent,
-  ComboboxList,
-  type ComboboxContentProps,
-  type ComboboxListProps,
-} from "./combobox-content";
+export { ComboboxContent, type ComboboxContentProps } from "./combobox-content";
+export { ComboboxList, type ComboboxListProps } from "./combobox-list";
 export {
   ComboboxEmpty,
   ComboboxItem,

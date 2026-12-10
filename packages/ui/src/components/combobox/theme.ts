@@ -58,8 +58,7 @@ export const comboboxPopupVariants = tv({
     empty: "my-auto px-3 text-center text-assist not-empty:py-6",
     chip: [
       "inline-flex max-w-full shrink-0 items-center gap-0.5 bg-fill-normal pl-2 pr-0.5 text-main outline-none",
-      "transition-[opacity,transform,background-color] duration-(--pp-duration-enter-fast,120ms) ease-pp-spring-fast",
-      "starting:opacity-0 starting:scale-95 motion-reduce:starting:scale-100",
+      "transition-[background-color] duration-(--pp-duration-enter-fast,120ms) ease-pp-spring-fast",
       "focus-visible:ring-2 focus-visible:ring-focus",
     ],
     chipRemove: [

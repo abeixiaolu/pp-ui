@@ -9,6 +9,7 @@ import {
   type ReactNode,
 } from "react";
 import { useDensity, useLocale } from "../../config/config-provider";
+import { useItemPressClose } from "../../hooks/use-item-press-close";
 import { PopupShield } from "../../lib/popup";
 import {
   CREATE_VALUE,
@@ -182,7 +183,10 @@ export function Combobox<
   }, [items, createItem]);
 
   const selectedItems = useMemo(
-    () => values.map((v) => itemsByValue.get(v)).filter(Boolean) as T[],
+    () =>
+      values
+        .map((v) => itemsByValue.get(v))
+        .filter((item): item is ComboboxItemData => item !== undefined),
     [values, itemsByValue]
   );
 
@@ -200,7 +204,7 @@ export function Combobox<
   });
 
   const handleValueChange = useCallback(
-    (next: T[] | T | null) => {
+    (next: ComboboxItemData[] | ComboboxItemData | null) => {
       const picked = Array.isArray(next) ? next : next == null ? [] : [next];
       const created = picked.find(isCreateItem);
       let nextValues = picked.filter((item) => !isCreateItem(item)).map(itemValue);
@@ -229,7 +233,7 @@ export function Combobox<
     [value, onValueChange, isMultiple, values, itemsByValue]
   );
 
-  const handleOpenChange = useCallback(
+  const applyOpen = useCallback(
     (nextOpen: boolean) => {
       if (open === undefined) {
         setInternalOpen(nextOpen);
@@ -238,6 +242,7 @@ export function Combobox<
     },
     [open, onOpenChange]
   );
+  const handleOpenChange = useItemPressClose(applyOpen, !isMultiple);
 
   const { contains } = ComboboxPrimitive.useFilter();
   const filterFn = useMemo(() => {
@@ -283,11 +288,11 @@ export function Combobox<
   return (
     <ComboboxContext.Provider value={ctx}>
       <ComboboxHighlightContext.Provider value={highlight}>
-        <ComboboxPrimitive.Root
+        <ComboboxPrimitive.Root<ComboboxItemData, boolean>
           items={listItems}
           multiple={isMultiple}
-          value={(isMultiple ? selectedItems : (selectedItems[0] ?? null)) as never}
-          onValueChange={handleValueChange as never}
+          value={isMultiple ? selectedItems : (selectedItems[0] ?? null)}
+          onValueChange={handleValueChange}
           isItemEqualToValue={(a: ComboboxItemData, b: ComboboxItemData) =>
             itemValue(a) === itemValue(b)
           }

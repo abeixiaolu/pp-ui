@@ -12,6 +12,7 @@ import {
 } from "react";
 import { useConfig, useDensity, useLocale } from "../../config/config-provider";
 import { IconSlot } from "../../config/icon-context";
+import { useItemPressClose } from "../../hooks/use-item-press-close";
 import { cn } from "../../lib/cn";
 import { PopupShield } from "../../lib/popup";
 import { getShapeRoles } from "../../lib/shape";
@@ -137,7 +138,7 @@ export function Select({
     [value, onValueChange]
   );
 
-  const handleOpenChange = useCallback(
+  const applyOpen = useCallback(
     (nextOpen: boolean) => {
       if (open === undefined) {
         setInternalOpen(nextOpen);
@@ -146,6 +147,8 @@ export function Select({
     },
     [open, onOpenChange]
   );
+
+  const handleOpenChange = useItemPressClose(applyOpen);
 
   const ctx = useMemo(
     () => ({

@@ -1,16 +1,15 @@
 export { Select, SelectTrigger, type SelectProps, type SelectTriggerProps } from "./select";
+export { SelectContent, type SelectContentProps } from "./select-content";
 export {
-  SelectContent,
   SelectGroup,
   SelectItem,
   SelectLabel,
   SelectSeparator,
-  type SelectContentProps,
   type SelectGroupProps,
   type SelectItemProps,
   type SelectLabelProps,
   type SelectSeparatorProps,
-} from "./select-content";
+} from "./select-item";
 export {
   selectPopupVariants,
   selectTriggerVariants,

@@ -1,9 +1,11 @@
 import { Combobox as ComboboxPrimitive } from "@base-ui/react/combobox";
+import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { forwardRef, type InputHTMLAttributes, type ReactNode } from "react";
 import { useConfig, useLocale } from "../../config/config-provider";
 import { IconSlot } from "../../config/icon-context";
 import { cn } from "../../lib/cn";
 import { getShapeRoles } from "../../lib/shape";
+import { spring } from "../../lib/springs";
 import { itemLabel, itemValue, useComboboxContext, type ComboboxItemData } from "./context";
 import {
   comboboxFieldVariants,
@@ -11,6 +13,7 @@ import {
   type ComboboxSize,
   type ComboboxVariant,
 } from "./theme";
+import { useChipRowHeight } from "./use-chip-row-height";
 
 export interface ComboboxFieldProps extends Omit<
   InputHTMLAttributes<HTMLInputElement>,
@@ -176,11 +179,16 @@ export const ComboboxChips = forwardRef<HTMLInputElement, ComboboxChipsProps>(
     const resolvedSize = size ?? rootSize;
     const popupStyles = comboboxPopupVariants({ size: resolvedSize });
     const resolvedPlaceholder = placeholder ?? locale.common.searchPlaceholder;
+    const reduceMotion = useReducedMotion();
+    const { measure: measureChipRows, height: chipRowsHeight } = useChipRowHeight(
+      resolvedSize === "sm" ? 10 : 14
+    );
 
     return (
       <div className="flex w-full flex-col gap-1" data-slot="combobox-chips-wrapper">
         <ComboboxPrimitive.Chips
           ref={anchorRef}
+          render={<motion.div style={{ height: chipRowsHeight }} />}
           data-slot="combobox-chips"
           data-variant={variant}
           data-size={resolvedSize}
@@ -204,30 +212,48 @@ export const ComboboxChips = forwardRef<HTMLInputElement, ComboboxChipsProps>(
               {leadingIcon}
             </span>
           ) : null}
-          <div className="flex min-w-0 flex-1 flex-wrap items-center gap-1">
+          <div ref={measureChipRows} className="flex min-w-0 flex-1 flex-wrap items-center gap-1">
             <ComboboxPrimitive.Value>
               {(selected: ComboboxItemData[] | null) => (
                 <>
-                  {(selected ?? []).map((item) => {
-                    const label = itemLabel(item);
-                    return (
-                      <ComboboxPrimitive.Chip
-                        key={itemValue(item)}
-                        aria-label={label}
-                        data-slot="combobox-chip"
-                        className={cn(popupStyles.chip(), shapeRoles.chipClass)}
-                      >
-                        <span className="truncate">{label}</span>
-                        <ComboboxPrimitive.ChipRemove
-                          aria-label={`${locale.select.remove} ${label}`}
-                          data-slot="combobox-chip-remove"
-                          className={popupStyles.chipRemove()}
+                  <AnimatePresence initial={false} mode="popLayout">
+                    {(selected ?? []).map((item) => {
+                      const label = itemLabel(item);
+                      return (
+                        <motion.span
+                          key={itemValue(item)}
+                          layout={!reduceMotion}
+                          initial={{ opacity: 0, scale: reduceMotion ? 1 : 0.9 }}
+                          animate={{ opacity: 1, scale: 1 }}
+                          exit={{
+                            opacity: 0,
+                            scale: reduceMotion ? 1 : 0.9,
+                            pointerEvents: "none",
+                            transition: spring.fast.exit,
+                          }}
+                          transition={spring.fast}
+                          style={{ originX: 0 }}
+                          data-slot="combobox-chip-motion"
+                          className="inline-flex max-w-full shrink-0"
                         >
-                          <IconSlot name="close" size={resolvedSize === "sm" ? 10 : 12} />
-                        </ComboboxPrimitive.ChipRemove>
-                      </ComboboxPrimitive.Chip>
-                    );
-                  })}
+                          <ComboboxPrimitive.Chip
+                            aria-label={label}
+                            data-slot="combobox-chip"
+                            className={cn(popupStyles.chip(), shapeRoles.chipClass)}
+                          >
+                            <span className="truncate">{label}</span>
+                            <ComboboxPrimitive.ChipRemove
+                              aria-label={`${locale.select.remove} ${label}`}
+                              data-slot="combobox-chip-remove"
+                              className={popupStyles.chipRemove()}
+                            >
+                              <IconSlot name="close" size={resolvedSize === "sm" ? 10 : 12} />
+                            </ComboboxPrimitive.ChipRemove>
+                          </ComboboxPrimitive.Chip>
+                        </motion.span>
+                      );
+                    })}
+                  </AnimatePresence>
                   <span className="flex min-w-8 flex-auto">
                     <ComboboxPrimitive.Input
                       ref={ref}

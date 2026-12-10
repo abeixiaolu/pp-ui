@@ -11,6 +11,7 @@ import {
 import { useLocale } from "../../config/config-provider";
 import { useRegisterFluidHoverItem } from "../../hooks/use-fluid-hover";
 import { cn } from "../../lib/cn";
+import { CheckMark } from "../../lib/check-mark";
 import { ComboboxContentContext, ComboboxItemIndexContext, useComboboxContext } from "./context";
 import { comboboxPopupVariants } from "./theme";
 
@@ -52,7 +53,6 @@ export const ComboboxItem = memo(
     useRegisterFluidHoverItem(contentCtx?.registerItem, index, internalRef);
 
     const item = comboboxCtx.itemsByValue.get(value) ?? value;
-
     const setRefs = useCallback(
       (node: HTMLDivElement | null) => {
         internalRef.current = node;
@@ -73,6 +73,7 @@ export const ComboboxItem = memo(
         disabled={disabled}
         data-slot="combobox-item"
         data-value={value}
+        data-fluid-hover-index={index}
         className={cn(contentCtx?.itemShapeClass ?? "rounded-pp-xs", styles.item(), className)}
         {...props}
       >
@@ -99,23 +100,7 @@ export const ComboboxItem = memo(
             comboboxCtx.size === "sm" ? "size-3.5" : "size-4"
           )}
         >
-          <ComboboxPrimitive.ItemIndicator keepMounted={false}>
-            <svg
-              viewBox="0 0 16 16"
-              fill="none"
-              className="size-full stroke-current stroke-2"
-              aria-hidden="true"
-            >
-              <path
-                d="M3.5 8.5L6.5 11.5L12.5 4.5"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                pathLength={1}
-                strokeDasharray={1}
-                className="pp-check-draw"
-              />
-            </svg>
-          </ComboboxPrimitive.ItemIndicator>
+          <CheckMark checked={comboboxCtx.values.includes(value)} slot="combobox-item-check" />
         </span>
       </ComboboxPrimitive.Item>
     );

@@ -21,8 +21,8 @@ export function isCreateItem(item: ComboboxItemData): boolean {
 
 export function toValues(v: string | readonly string[] | undefined): string[] {
   if (v === undefined) return [];
-  if (Array.isArray(v)) return [...v];
-  return v === "" ? [] : [v as string];
+  if (typeof v === "string") return v === "" ? [] : [v];
+  return [...v];
 }
 
 export interface ComboboxContextValue {
