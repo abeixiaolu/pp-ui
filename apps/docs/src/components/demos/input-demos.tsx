@@ -12,30 +12,30 @@ export function InputOverviewDemo() {
   return (
     <div className="grid w-full max-w-2xl grid-cols-1 gap-4 sm:grid-cols-2">
       <div className="flex flex-col gap-1.5">
-        <span className="text-pp-sm text-assist">搜索 · 可清空</span>
+        <span className="text-pp-sm text-assist">Search · clearable</span>
         <Input
-          aria-label="搜索"
-          placeholder="搜点什么…"
+          aria-label="Search"
+          placeholder="Search…"
           leadingIcon={<SearchIcon />}
           defaultValue="PalmPay"
         />
       </div>
       <div className="flex flex-col gap-1.5">
-        <span className="text-pp-sm text-assist">后置图标 · 关闭清空</span>
+        <span className="text-pp-sm text-assist">Trailing icon · clear action off</span>
         <Input
-          aria-label="邮箱"
+          aria-label="Email"
           placeholder="name@palmpay.com"
           trailingIcon={<InformationIcon />}
           allowClear={false}
         />
       </div>
       <div className="flex flex-col gap-1.5">
-        <span className="text-pp-sm text-assist">校验错误</span>
-        <Input aria-label="错误态" invalid defaultValue="这串内容有点不对" />
+        <span className="text-pp-sm text-assist">Validation error</span>
+        <Input aria-label="Error" invalid defaultValue="Invalid value" />
       </div>
       <div className="flex flex-col gap-1.5">
-        <span className="text-pp-sm text-assist">只读</span>
-        <Input aria-label="只读" readOnly defaultValue="看得到，改不了" />
+        <span className="text-pp-sm text-assist">Read only</span>
+        <Input aria-label="Read only" readOnly defaultValue="Read-only value" />
       </div>
     </div>
   );
@@ -89,11 +89,11 @@ export function InputPlaygroundDemo() {
       <Input
         variant={variant}
         size={size}
-        aria-label="文本"
-        placeholder="点上面切换外观"
+        aria-label="Text"
+        placeholder="Choose an appearance above"
         leadingIcon={<SearchIcon />}
       />
-      <Input variant={variant} size={size} aria-label="上传文件" type="file" />
+      <Input variant={variant} size={size} aria-label="Upload file" type="file" />
     </div>
   );
 }`;
@@ -106,30 +106,30 @@ export function InputOverviewDemo() {
     <DemoBox code={OVERVIEW_CODE} align="top" padding="compact" minHeightClass="min-h-0">
       <div className="grid w-full max-w-2xl grid-cols-1 gap-4 sm:grid-cols-2">
         <div className="flex flex-col gap-1.5">
-          <span className="text-pp-sm text-assist">搜索 · 可清空</span>
+          <span className="text-pp-sm text-assist">Search · clearable</span>
           <Input
-            aria-label="搜索"
-            placeholder="搜点什么…"
+            aria-label="Search"
+            placeholder="Search…"
             leadingIcon={<SearchIcon />}
             defaultValue="PalmPay"
           />
         </div>
         <div className="flex flex-col gap-1.5">
-          <span className="text-pp-sm text-assist">后置图标 · 关闭清空</span>
+          <span className="text-pp-sm text-assist">Trailing icon · clear action off</span>
           <Input
-            aria-label="邮箱"
+            aria-label="Email"
             placeholder="name@palmpay.com"
             trailingIcon={<InformationIcon />}
             allowClear={false}
           />
         </div>
         <div className="flex flex-col gap-1.5">
-          <span className="text-pp-sm text-assist">校验错误</span>
-          <Input aria-label="错误态" invalid defaultValue="这串内容有点不对" />
+          <span className="text-pp-sm text-assist">Validation error</span>
+          <Input aria-label="Error" invalid defaultValue="Invalid value" />
         </div>
         <div className="flex flex-col gap-1.5">
-          <span className="text-pp-sm text-assist">只读</span>
-          <Input aria-label="只读" readOnly defaultValue="看得到，改不了" />
+          <span className="text-pp-sm text-assist">Read only</span>
+          <Input aria-label="Read only" readOnly defaultValue="Read-only value" />
         </div>
       </div>
     </DemoBox>
@@ -178,11 +178,11 @@ export function InputPlaygroundDemo() {
         <Input
           variant={variant}
           size={size}
-          aria-label="文本"
-          placeholder="点上面切换外观"
+          aria-label="Text"
+          placeholder="Choose an appearance above"
           leadingIcon={<SearchIcon />}
         />
-        <Input variant={variant} size={size} aria-label="上传文件" type="file" />
+        <Input variant={variant} size={size} aria-label="Upload file" type="file" />
       </div>
     </DemoBox>
   );

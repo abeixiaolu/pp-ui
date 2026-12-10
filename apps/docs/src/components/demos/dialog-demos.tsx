@@ -34,11 +34,11 @@ const BASIC_CODE = `import {
 export function DialogBasicDemo() {
   return (
     <Dialog>
-      <DialogTrigger render={<Button />}>编辑商户信息</DialogTrigger>
+      <DialogTrigger render={<Button />}>Edit merchant details</DialogTrigger>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>编辑商户信息</DialogTitle>
-          <DialogDescription>修改商户展示名称与结算联系人后点击保存。</DialogDescription>
+          <DialogTitle>Edit merchant details</DialogTitle>
+          <DialogDescription>Update the merchant display name and settlement contact, then select Save.</DialogDescription>
         </DialogHeader>
         <DialogBody>
           <div className="flex flex-col gap-3">
@@ -47,8 +47,8 @@ export function DialogBasicDemo() {
           </div>
         </DialogBody>
         <DialogFooter>
-          <DialogClose render={<Button variant="secondary" />}>取消</DialogClose>
-          <DialogClose render={<Button />}>保存</DialogClose>
+          <DialogClose render={<Button variant="secondary" />}>Cancel</DialogClose>
+          <DialogClose render={<Button />}>Save</DialogClose>
         </DialogFooter>
       </DialogContent>
     </Dialog>
@@ -113,22 +113,22 @@ export function DialogControlledDemo() {
   return (
     <>
       <Button variant="secondary" onClick={() => setOpen(true)}>
-        打开受控弹窗
+        Open controlled dialog
       </Button>
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent size="sm" showClose={false}>
           <DialogHeader>
-            <DialogTitle>确认发起结算？</DialogTitle>
-            <DialogDescription>提交后将立即触发 T+0 结算流程，且不可撤销。</DialogDescription>
+            <DialogTitle>Start settlement?</DialogTitle>
+            <DialogDescription>Submitting starts same-day settlement immediately. This action cannot be undone.</DialogDescription>
           </DialogHeader>
           <DialogBody>
-            <span className="tabular-nums">结算金额：NGN 1,250,000.00</span>
+            <span className="tabular-nums">Settlement amount: NGN 1,250,000.00</span>
           </DialogBody>
           <DialogFooter>
             <Button variant="secondary" onClick={() => setOpen(false)}>
-              取消
+              Cancel
             </Button>
-            <Button onClick={() => setOpen(false)}>确认提交</Button>
+            <Button onClick={() => setOpen(false)}>Confirm</Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>
@@ -146,11 +146,13 @@ export function DialogBasicDemo() {
   return (
     <DemoBox code={BASIC_CODE} align="center" padding="compact" minHeightClass="min-h-0">
       <Dialog>
-        <DialogTrigger render={<Button />}>编辑商户信息</DialogTrigger>
+        <DialogTrigger render={<Button />}>Edit merchant details</DialogTrigger>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>编辑商户信息</DialogTitle>
-            <DialogDescription>修改商户展示名称与结算联系人后点击保存。</DialogDescription>
+            <DialogTitle>Edit merchant details</DialogTitle>
+            <DialogDescription>
+              Update the merchant display name and settlement contact, then select Save.
+            </DialogDescription>
           </DialogHeader>
           <DialogBody>
             <div className="flex flex-col gap-3">
@@ -159,8 +161,8 @@ export function DialogBasicDemo() {
             </div>
           </DialogBody>
           <DialogFooter>
-            <DialogClose render={<Button variant="secondary" />}>取消</DialogClose>
-            <DialogClose render={<Button />}>保存</DialogClose>
+            <DialogClose render={<Button variant="secondary" />}>Cancel</DialogClose>
+            <DialogClose render={<Button />}>Save</DialogClose>
           </DialogFooter>
         </DialogContent>
       </Dialog>
@@ -202,22 +204,24 @@ export function DialogControlledDemo() {
   return (
     <DemoBox code={CONTROLLED_CODE} align="center" padding="compact" minHeightClass="min-h-0">
       <Button variant="secondary" onClick={() => setOpen(true)}>
-        打开受控弹窗
+        Open controlled dialog
       </Button>
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent size="sm" showClose={false}>
           <DialogHeader>
-            <DialogTitle>确认发起结算？</DialogTitle>
-            <DialogDescription>提交后将立即触发 T+0 结算流程，且不可撤销。</DialogDescription>
+            <DialogTitle>Start settlement?</DialogTitle>
+            <DialogDescription>
+              Submitting starts same-day settlement immediately. This action cannot be undone.
+            </DialogDescription>
           </DialogHeader>
           <DialogBody>
-            <span className="tabular-nums">结算金额：NGN 1,250,000.00</span>
+            <span className="tabular-nums">Settlement amount: NGN 1,250,000.00</span>
           </DialogBody>
           <DialogFooter>
             <Button variant="secondary" onClick={() => setOpen(false)}>
-              取消
+              Cancel
             </Button>
-            <Button onClick={() => setOpen(false)}>确认提交</Button>
+            <Button onClick={() => setOpen(false)}>Confirm</Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>

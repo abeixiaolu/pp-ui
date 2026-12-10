@@ -12,12 +12,12 @@ function BasicTrigger() {
     <Button
       onClick={() =>
         toast.add({
-          title: "已保存配置",
-          description: "结算规则已同步至当前商户账号。",
+          title: "Settings saved",
+          description: "Settlement rules have been synced to this merchant account.",
         })
       }
     >
-      触发提示
+      Show notification
     </Button>
   );
 }
@@ -33,11 +33,11 @@ export function ToastBasicDemo() {
 const TONES_CODE = `import { Button, Toaster, useToast, type ToastTone } from "@palmpay/ui";
 
 const TONES: { tone: ToastTone; label: string; title: string }[] = [
-  { tone: "default", label: "Default", title: "通知已发送" },
-  { tone: "success", label: "Success", title: "结算单导出成功" },
-  { tone: "info", label: "Info", title: "系统将于今晚 02:00 维护" },
-  { tone: "warning", label: "Warning", title: "商户余额低于预警阈值" },
-  { tone: "error", label: "Error", title: "回调签名校验失败" },
+  { tone: "default", label: "Default", title: "Notification sent" },
+  { tone: "success", label: "Success", title: "Settlement statement exported" },
+  { tone: "info", label: "Info", title: "System maintenance starts at 02:00" },
+  { tone: "warning", label: "Warning", title: "Merchant balance is below the alert threshold" },
+  { tone: "error", label: "Error", title: "Callback signature verification failed" },
 ];
 
 function ToneTriggers() {
@@ -65,23 +65,23 @@ function ActionTrigger() {
     <Button
       onClick={() =>
         toast.add({
-          title: "已归档 3 条对账记录",
-          description: "可在归档列表中随时恢复。",
+          title: "3 reconciliation records archived",
+          description: "Restore them at any time from the archive.",
           tone: "info",
           closable: true,
           shortcut: "⌘Z",
           action: {
-            label: "撤销",
+            label: "Undo",
             onClick: () =>
               toast.add({
-                title: "已恢复对账记录",
+                title: "Reconciliation records restored",
                 tone: "success",
               }),
           },
         })
       }
     >
-      带操作与快捷键
+      Show notification with action
     </Button>
   );
 }`;
@@ -113,7 +113,7 @@ function PositionControls({
           onClick={() => {
             onSelect(pos);
             toast.add({
-              title: \`当前停靠位置：\${pos}\`,
+              title: \`Current position: \${pos}\`,
               tone: "success",
               closable: true,
             });
@@ -127,11 +127,11 @@ function PositionControls({
 }`;
 
 const TONES: { tone: ToastTone; label: string; title: string }[] = [
-  { tone: "default", label: "Default", title: "通知已发送" },
-  { tone: "success", label: "Success", title: "结算单导出成功" },
-  { tone: "info", label: "Info", title: "系统将于今晚 02:00 维护" },
-  { tone: "warning", label: "Warning", title: "商户余额低于预警阈值" },
-  { tone: "error", label: "Error", title: "回调签名校验失败" },
+  { tone: "default", label: "Default", title: "Notification sent" },
+  { tone: "success", label: "Success", title: "Settlement statement exported" },
+  { tone: "info", label: "Info", title: "System maintenance starts at 02:00" },
+  { tone: "warning", label: "Warning", title: "Merchant balance is below the alert threshold" },
+  { tone: "error", label: "Error", title: "Callback signature verification failed" },
 ];
 
 const POSITIONS: ToastPosition[] = ["bottom-center", "bottom-right", "top-center", "top-right"];
@@ -146,12 +146,12 @@ function BasicTrigger() {
     <Button
       onClick={() =>
         toast.add({
-          title: "已保存配置",
-          description: "结算规则已同步至当前商户账号。",
+          title: "Settings saved",
+          description: "Settlement rules have been synced to this merchant account.",
         })
       }
     >
-      触发提示
+      Show notification
     </Button>
   );
 }
@@ -201,23 +201,23 @@ function ActionTrigger() {
     <Button
       onClick={() =>
         toast.add({
-          title: "已归档 3 条对账记录",
-          description: "可在归档列表中随时恢复。",
+          title: "3 reconciliation records archived",
+          description: "Restore them at any time from the archive.",
           tone: "info",
           closable: true,
           shortcut: "⌘Z",
           action: {
-            label: "撤销",
+            label: "Undo",
             onClick: () =>
               toast.add({
-                title: "已恢复对账记录",
+                title: "Reconciliation records restored",
                 tone: "success",
               }),
           },
         })
       }
     >
-      带操作与快捷键
+      Show notification with action
     </Button>
   );
 }
@@ -251,7 +251,7 @@ function PositionControls({
           onClick={() => {
             onSelect(pos);
             toast.add({
-              title: `当前停靠位置：${pos}`,
+              title: `Current position: ${pos}`,
               tone: "success",
               closable: true,
             });

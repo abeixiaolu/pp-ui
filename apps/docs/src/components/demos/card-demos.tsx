@@ -28,17 +28,17 @@ export function CardBasicDemo() {
     <Card className="w-full max-w-md">
       <CardHeader>
         <div className="flex items-center justify-between gap-2">
-          <CardTitle>今日结算概览</CardTitle>
-          <Badge tone="success">已清分</Badge>
+          <CardTitle>Today's settlements</CardTitle>
+          <Badge tone="success">Cleared</Badge>
         </div>
-        <CardDescription>结算批次 #20261210-A · T+1 自动打款</CardDescription>
+        <CardDescription>Settlement batch #20261210-A · Automatic payout on T+1</CardDescription>
       </CardHeader>
       <CardContent>
         <div className="text-2xl font-semibold text-main pp-tabular-nums">¥ 1,284,920.00</div>
       </CardContent>
       <CardFooter>
-        <Button size="sm" variant="secondary">导出明细</Button>
-        <Button size="sm">发起打款</Button>
+        <Button size="sm" variant="secondary">Export details</Button>
+        <Button size="sm">Send payout</Button>
       </CardFooter>
     </Card>
   );
@@ -50,19 +50,19 @@ export function CardBasicDemo() {
       <Card className="w-full max-w-md">
         <CardHeader>
           <div className="flex items-center justify-between gap-2">
-            <CardTitle>今日结算概览</CardTitle>
-            <Badge tone="success">已清分</Badge>
+            <CardTitle>Today's settlements</CardTitle>
+            <Badge tone="success">Cleared</Badge>
           </div>
-          <CardDescription>结算批次 #20261210-A · T+1 自动打款</CardDescription>
+          <CardDescription>Settlement batch #20261210-A · Automatic payout on T+1</CardDescription>
         </CardHeader>
         <CardContent>
           <div className="pp-tabular-nums text-2xl font-semibold text-main">¥ 1,284,920.00</div>
         </CardContent>
         <CardFooter>
           <Button size="sm" variant="secondary">
-            导出明细
+            Export details
           </Button>
-          <Button size="sm">发起打款</Button>
+          <Button size="sm">Send payout</Button>
         </CardFooter>
       </Card>
     </DemoBox>

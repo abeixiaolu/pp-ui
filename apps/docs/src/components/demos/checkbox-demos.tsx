@@ -9,10 +9,10 @@ const BASIC_CODE = `import { Checkbox } from "@palmpay/ui";
 export function CheckboxBasicDemo() {
   return (
     <div className="flex flex-wrap items-center gap-4">
-      <Checkbox defaultChecked>已勾选</Checkbox>
-      <Checkbox>未勾选</Checkbox>
-      <Checkbox indeterminate>半选状态</Checkbox>
-      <Checkbox disabled defaultChecked>禁用已选</Checkbox>
+      <Checkbox defaultChecked>Checked</Checkbox>
+      <Checkbox>Unchecked</Checkbox>
+      <Checkbox indeterminate>Partially checked</Checkbox>
+      <Checkbox disabled defaultChecked>Checked and disabled</Checkbox>
     </div>
   );
 }`;
@@ -25,9 +25,9 @@ export function CheckboxGroupDemo() {
 
   return (
     <CheckboxGroup value={value} onValueChange={setValue} className="flex-row flex-wrap gap-4">
-      <Checkbox value="email">邮件通知</Checkbox>
-      <Checkbox value="sms">短信通知</Checkbox>
-      <Checkbox value="webhook">Webhook 回调</Checkbox>
+      <Checkbox value="email">Email notifications</Checkbox>
+      <Checkbox value="sms">SMS notifications</Checkbox>
+      <Checkbox value="webhook">Webhook</Checkbox>
     </CheckboxGroup>
   );
 }`;
@@ -36,11 +36,11 @@ export function CheckboxBasicDemo() {
   return (
     <DemoBox code={BASIC_CODE} align="center" padding="compact" minHeightClass="min-h-0">
       <div className="flex flex-wrap items-center gap-4">
-        <Checkbox defaultChecked>已勾选</Checkbox>
-        <Checkbox>未勾选</Checkbox>
-        <Checkbox indeterminate>半选状态</Checkbox>
+        <Checkbox defaultChecked>Checked</Checkbox>
+        <Checkbox>Unchecked</Checkbox>
+        <Checkbox indeterminate>Partially checked</Checkbox>
         <Checkbox disabled defaultChecked>
-          禁用已选
+          Checked and disabled
         </Checkbox>
       </div>
     </DemoBox>
@@ -54,11 +54,11 @@ export function CheckboxGroupDemo() {
     <DemoBox code={GROUP_CODE} align="center" padding="compact" minHeightClass="min-h-0">
       <div className="flex flex-col items-center gap-2">
         <CheckboxGroup value={value} onValueChange={setValue} className="flex-row flex-wrap gap-4">
-          <Checkbox value="email">邮件通知</Checkbox>
-          <Checkbox value="sms">短信通知</Checkbox>
-          <Checkbox value="webhook">Webhook 回调</Checkbox>
+          <Checkbox value="email">Email notifications</Checkbox>
+          <Checkbox value="sms">SMS notifications</Checkbox>
+          <Checkbox value="webhook">Webhook</Checkbox>
         </CheckboxGroup>
-        <span className="text-pp-sm text-assist">当前已选：{value.join("、") || "无"}</span>
+        <span className="text-pp-sm text-assist">Selected: {value.join(", ") || "None"}</span>
       </div>
     </DemoBox>
   );

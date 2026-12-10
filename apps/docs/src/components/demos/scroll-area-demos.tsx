@@ -12,7 +12,7 @@ export function ScrollAreaBasicDemo() {
       <div className="space-y-2 p-4">
         {Array.from({ length: 20 }, (_, i) => (
           <p key={i} className="text-sm text-normal">
-            列表项 {i + 1} — 悬停或滚动时显示系统滚动条
+            Row {i + 1} — system scrollbar on hover / scroll
           </p>
         ))}
       </div>
@@ -51,7 +51,7 @@ export function ScrollAreaBothDemo() {
       className="h-48 w-full rounded-pp-md border border-edge-normal"
     >
       <div className="h-[420px] w-[720px] p-4 text-sm text-normal">
-        同时溢出纵向与横向时，双轴滚动条都会出现。
+        When content overflows both axes, both scrollbars appear.
       </div>
     </ScrollArea>
   );
@@ -68,7 +68,7 @@ export function ScrollAreaFadeDemo() {
       <div className="space-y-2 p-4">
         {Array.from({ length: 24 }, (_, i) => (
           <p key={i} className="text-sm text-normal">
-            带边缘淡出的内容行 {i + 1}
+            Faded-edge content row {i + 1}
           </p>
         ))}
       </div>
@@ -89,9 +89,7 @@ export function ScrollAreaBasicDemo() {
         <div className="space-y-2 p-4">
           {Array.from({ length: 20 }, (_, i) => (
             <p key={i} className="text-sm text-normal">
-              {locale === "zh"
-                ? `列表项 ${i + 1} — 悬停或滚动时显示系统滚动条`
-                : `Row ${i + 1} — system scrollbar on hover / scroll`}
+              {`Row ${i + 1} — system scrollbar on hover / scroll`}
             </p>
           ))}
         </div>
@@ -132,9 +130,7 @@ export function ScrollAreaBothDemo() {
         className="h-48 w-full rounded-pp-md border border-edge-normal"
       >
         <div className="h-[420px] w-[720px] p-4 text-sm text-normal">
-          {locale === "zh"
-            ? "同时溢出纵向与横向时，双轴滚动条都会出现。"
-            : "When content overflows both axes, both scrollbars appear."}
+          When content overflows both axes, both scrollbars appear.
         </div>
       </ScrollArea>
     </DemoBox>
@@ -152,7 +148,7 @@ export function ScrollAreaFadeDemo() {
         <div className="space-y-2 p-4">
           {Array.from({ length: 24 }, (_, i) => (
             <p key={i} className="text-sm text-normal">
-              {locale === "zh" ? `带边缘淡出的内容行 ${i + 1}` : `Faded-edge content row ${i + 1}`}
+              {`Faded-edge content row ${i + 1}`}
             </p>
           ))}
         </div>

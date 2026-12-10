@@ -46,16 +46,16 @@ export function ThemeShowcase({ locale = "zh" }: { locale?: "zh" | "en" }) {
 
               <div className="flex flex-wrap items-center gap-2">
                 <Button size="sm" variant="primary">
-                  {isZh ? "主按钮" : "Primary"}
+                  Primary
                 </Button>
                 <Button size="sm" variant="secondary">
-                  {isZh ? "次按钮" : "Secondary"}
+                  Secondary
                 </Button>
                 <Button size="sm" variant="filled">
-                  {isZh ? "填充" : "Filled"}
+                  Filled
                 </Button>
                 <Button size="sm" variant="text">
-                  {isZh ? "文字" : "Text"}
+                  Text
                 </Button>
               </div>
             </ConfigProvider>
@@ -117,10 +117,10 @@ export function ThemeShowcase({ locale = "zh" }: { locale?: "zh" | "en" }) {
             </div>
             <div className="flex flex-wrap gap-2">
               <Button size="sm" variant="primary">
-                {isZh ? "立即兑换" : "Convert Now"}
+                Convert Now
               </Button>
               <Button size="sm" variant="secondary">
-                {isZh ? "查看汇率" : "View Rates"}
+                View Rates
               </Button>
             </div>
           </ConfigProvider>
@@ -138,10 +138,10 @@ export function ThemeShowcase({ locale = "zh" }: { locale?: "zh" | "en" }) {
             </div>
             <div className="flex flex-wrap gap-2">
               <Button size="sm" variant="primary">
-                {isZh ? "确认提交" : "Submit"}
+                Submit
               </Button>
               <Button size="sm" variant="secondary">
-                {isZh ? "取消" : "Cancel"}
+                Cancel
               </Button>
             </div>
           </ConfigProvider>
