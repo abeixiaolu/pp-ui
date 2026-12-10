@@ -12,15 +12,22 @@ pnpm add @palmpay/icons
 ```
 
 ```tsx
-import { AddIcon, IconConfigProvider, SearchIcon, SelectedIcon } from "@palmpay/icons";
+import { createIcon, IconConfigProvider } from "@palmpay/icons";
+
+// 将 SVG 放入 packages/icons/svg/ 后运行 pnpm icons:gen，即可得到可导入的 *Icon 组件。
+const DemoIcon = createIcon({
+  name: "DemoIcon",
+  viewBox: "0 0 24 24",
+  category: "outline",
+  nodes: [["path", { d: "M12 4.5v15M4.5 12h15" }]],
+});
 
 export function Example() {
   return (
     <div className="flex items-center gap-3 text-main">
-      <AddIcon />
-      <AddIcon size={20} strokeWidth={2} className="text-primary" />
-      <SelectedIcon size={24} strokeWidth={1.5} absoluteStrokeWidth />
-      <SearchIcon size={24} className="text-primary" />
+      <DemoIcon />
+      <DemoIcon size={20} strokeWidth={2} className="text-primary" />
+      <DemoIcon size={24} strokeWidth={1.5} absoluteStrokeWidth />
     </div>
   );
 }
@@ -28,8 +35,7 @@ export function Example() {
 export function GlobalStroke() {
   return (
     <IconConfigProvider strokeWidth={1.75}>
-      <AddIcon />
-      <SelectedIcon />
+      <DemoIcon />
     </IconConfigProvider>
   );
 }

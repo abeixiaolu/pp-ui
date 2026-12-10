@@ -2,8 +2,22 @@ import { createRef } from "react";
 import { render } from "@testing-library/react";
 import axe from "axe-core";
 import { describe, expect, it } from "vite-plus/test";
-import { AddIcon, createIcon, IconConfigProvider, SelectedIcon } from "./index";
+import { createIcon, IconConfigProvider } from "./index";
 import { ICONS_META } from "./meta";
+
+const AddIcon = createIcon({
+  name: "AddIcon",
+  viewBox: "0 0 24 24",
+  category: "outline",
+  nodes: [["path", { d: "M12 4.5v15M4.5 12h15" }]],
+});
+
+const SelectedIcon = createIcon({
+  name: "SelectedIcon",
+  viewBox: "0 0 24 24",
+  category: "outline",
+  nodes: [["path", { d: "M4.5 12.25 9.25 17 19.5 6.75" }]],
+});
 
 describe("@palmpay/icons", () => {
   it("renders outline icons with default size, stroke attributes, and decorative a11y attributes", () => {
@@ -141,25 +155,6 @@ describe("@palmpay/icons", () => {
   });
 
   it("exports metadata matching all generated icons", () => {
-    expect(ICONS_META.length).toBe(11);
-    expect(ICONS_META.every((item) => item.viewBox === "0 0 24 24")).toBe(true);
-    expect(
-      ICONS_META.some((item) => item.name === "SearchIcon" && item.category === "outline")
-    ).toBe(true);
-    expect(
-      ICONS_META.some((item) => item.name === "SuccessIcon" && item.category === "outline")
-    ).toBe(true);
-    expect(
-      ICONS_META.some((item) => item.name === "ErrorIcon" && item.category === "outline")
-    ).toBe(true);
-    expect(
-      ICONS_META.some((item) => item.name === "LoadingIcon" && item.category === "outline")
-    ).toBe(true);
-    expect(ICONS_META.some((item) => item.name === "AddIcon" && item.category === "outline")).toBe(
-      true
-    );
-    expect(
-      ICONS_META.some((item) => item.name === "DocumentIcon" && item.category === "outline")
-    ).toBe(true);
+    expect(ICONS_META).toEqual([]);
   });
 });

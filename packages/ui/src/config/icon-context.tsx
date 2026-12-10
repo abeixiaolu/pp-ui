@@ -8,17 +8,10 @@ import {
   type SVGProps,
 } from "react";
 import {
-  ArrowDownIcon,
-  CloseIcon,
-  ErrorIcon,
+  createIcon,
   IconConfigProvider,
-  InformationIcon,
-  LoadingIcon,
-  SearchIcon,
-  SelectedIcon,
-  SuccessIcon,
   useIconConfig,
-  WarningIcon,
+  type IconComponent as PalmIconComponent,
 } from "@palmpay/icons";
 import { cn } from "../lib/cn";
 
@@ -45,6 +38,26 @@ export interface IconComponentProps extends Omit<SVGProps<SVGSVGElement>, "width
 export type IconComponent = ComponentType<IconComponentProps>;
 
 export type IconSlotMap = Record<IconName, IconComponent>;
+
+/** 图标库清空后的占位组件，避免默认槽位引用缺失导出。 */
+function createPlaceholderIcon(name: string): PalmIconComponent {
+  return createIcon({
+    name,
+    viewBox: "0 0 24 24",
+    category: "outline",
+    nodes: [],
+  });
+}
+
+const SearchIcon = createPlaceholderIcon("SearchIcon");
+const SelectedIcon = createPlaceholderIcon("SelectedIcon");
+const ArrowDownIcon = createPlaceholderIcon("ArrowDownIcon");
+const CloseIcon = createPlaceholderIcon("CloseIcon");
+const LoadingIcon = createPlaceholderIcon("LoadingIcon");
+const InformationIcon = createPlaceholderIcon("InformationIcon");
+const SuccessIcon = createPlaceholderIcon("SuccessIcon");
+const WarningIcon = createPlaceholderIcon("WarningIcon");
+const ErrorIcon = createPlaceholderIcon("ErrorIcon");
 
 function SpinnerIcon({ size = 16, className, ...props }: IconComponentProps) {
   return (
