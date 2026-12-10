@@ -35,6 +35,11 @@ export interface Button1Props extends Omit<BaseButton.Props, "children" | "class
    */
   leadingIcon?: ReactNode;
   /**
+   * Non-interactive content after the label, such as a status badge or keyboard hint.
+   * @zh 文案后的非交互内容，可放状态标签或快捷键提示。
+   */
+  trailingContent?: ReactNode;
+  /**
    * Display a spinner and suppress repeated activation.
    * @zh 显示加载图标并阻止重复触发。
    * @default false
@@ -50,6 +55,7 @@ export const Button1 = forwardRef<HTMLButtonElement, Button1Props>(function Butt
     variant = "primary",
     size,
     leadingIcon,
+    trailingContent,
     loading = false,
     disabled,
     className,
@@ -125,6 +131,7 @@ export const Button1 = forwardRef<HTMLButtonElement, Button1Props>(function Butt
         <span ref={label} data-slot="button1-label" className="min-w-0 truncate">
           {children}
         </span>
+        {trailingContent && <span className="inline-flex shrink-0">{trailingContent}</span>}
       </BaseButton>
     </Tooltip>
   );

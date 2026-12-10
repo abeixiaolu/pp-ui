@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link, useNavigate } from "@tanstack/react-router";
-import { Button, IconSwap, Tooltip, TooltipProvider } from "@palmpay/ui";
+import { Button, Button1, Tooltip, TooltipProvider } from "@palmpay/ui";
 import { ArrowLeft, ArrowRight, Check, Copy, FileText, Search } from "lucide-react";
 import { FluidDocsShell } from "@/components/fluid-docs-shell";
 import { copyToClipboard } from "@/lib/clipboard";
@@ -288,19 +288,14 @@ export function DocPageView({ locale, slug }: { locale: DocLocale; slug: string 
                     : "One prompt for your coding agent: install command, usage, settings."}
               </p>
             </div>
-            <Button
-              variant="primary"
-              size="md"
-              className="w-fit shrink-0"
+            <Button1
+              type="button"
+              className="shrink-0"
               onClick={() => void handleCopyInstall()}
+              leadingIcon={copiedInstall ? <Check /> : <Copy />}
             >
-              <IconSwap
-                swapped={copiedInstall}
-                from={<Copy className="size-3.5" />}
-                to={<Check className="size-3.5" />}
-              />
               {isZh ? "复制提示词" : "Copy prompt"}
-            </Button>
+            </Button1>
           </div>
 
           <div className="ff-prose">

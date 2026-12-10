@@ -3,9 +3,9 @@ import { useLocation, useNavigate } from "@tanstack/react-router";
 import {
   Badge,
   Button,
+  Button1,
   DEFAULT_THEME_PRESET,
   FluidHoverHighlight,
-  IconSwap,
   Input,
   Kbd,
   THEME_PRESETS,
@@ -770,52 +770,38 @@ export function SettingsPanel({
         </div>
 
         <div className="mt-3.5 flex flex-col gap-1.5 border-t border-(--ff-hairline) pt-3">
-          <Button
+          <Button1
             type="button"
-            variant="primary"
-            size="sm"
+            className="w-full"
             onClick={() => void handleCopyPrompt()}
-            data-copied={promptCopied ? "true" : undefined}
-            className="h-8 w-full justify-between px-2.5 text-[11.5px]"
+            leadingIcon={promptCopied ? <Check /> : <Copy />}
+            trailingContent={
+              isModified && (
+                <Badge
+                  tone="primary"
+                  variant="subtle"
+                  size="sm"
+                  className="h-4.5 rounded-sm bg-white/20 px-1.5 text-[9.5px] leading-none text-white"
+                >
+                  {t.promptCustomized}
+                </Badge>
+              )
+            }
           >
-            <span className="inline-flex min-w-0 items-center gap-1.5 truncate">
-              <IconSwap
-                swapped={promptCopied}
-                from={<Copy className="size-3.5! shrink-0" />}
-                to={<Check className="size-3.5! shrink-0" />}
-                className="shrink-0"
-              />
-              <span className="truncate">{t.copyPrompt}</span>
-            </span>
-            {isModified && (
-              <Badge
-                tone="primary"
-                variant="subtle"
-                size="sm"
-                className="h-4.5 rounded-sm bg-white/20 px-1.5 text-[9.5px] leading-none text-white"
-              >
-                {t.promptCustomized}
-              </Badge>
-            )}
-          </Button>
+            {t.copyPrompt}
+          </Button1>
 
           <div className="ff-collapse" data-open={isModified ? "true" : "false"}>
             <div>
-              <Button
+              <Button1
                 type="button"
                 variant="filled"
-                size="sm"
+                className="mt-0.5 w-full"
                 onClick={() => void handleCopyConfig()}
-                className="mt-0.5 h-7.5 w-full justify-center gap-1.5 px-2.5 text-[11.5px]"
+                leadingIcon={configCopied ? <Check /> : <Code2 />}
               >
-                <IconSwap
-                  swapped={configCopied}
-                  from={<Code2 className="size-3.5! text-(--ff-subtle)" />}
-                  to={<Check className="size-3.5! text-primary" />}
-                  className="shrink-0"
-                />
-                <span className={configCopied ? "text-primary" : undefined}>{t.copyConfig}</span>
-              </Button>
+                {t.copyConfig}
+              </Button1>
             </div>
           </div>
         </div>

@@ -425,37 +425,6 @@ pre,
   transition-duration: 70ms, 70ms;
 }
 
-.ff-btn-primary {
-  color: #ffffff;
-  padding-left: 12px;
-  padding-right: 13px;
-}
-
-.ff-btn-primary .ff-btn-bg {
-  --btn-bg: var(--pp-primary);
-  background-color: var(--btn-bg);
-  background-image: var(--pp-btn-specular);
-  box-shadow: var(--pp-btn-primary-shadow);
-}
-
-.ff-btn-primary:hover .ff-btn-bg {
-  --btn-bg: var(--pp-primary-hover);
-  box-shadow: var(--pp-btn-primary-shadow-hover);
-}
-
-.ff-btn-primary:active .ff-btn-bg {
-  --btn-bg: var(--pp-primary-active);
-  box-shadow: var(--pp-btn-primary-shadow-active);
-}
-
-.ff-btn-primary[data-copied="true"] {
-  color: #ffffff;
-}
-
-.ff-btn-primary[data-copied="true"] .ff-btn-bg {
-  --btn-bg: var(--pp-success);
-}
-
 .ff-btn-tint {
   color: var(--ff-fg);
 }

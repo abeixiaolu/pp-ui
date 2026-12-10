@@ -2,6 +2,7 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react
 import { Link } from "@tanstack/react-router";
 import {
   Button,
+  Button1,
   DEFAULT_THEME_PRESET,
   THEME_PRESETS,
   THEME_PRESET_ORDER,
@@ -598,42 +599,23 @@ export function HomeHero({ lang = "zh" }: HomeHeroProps) {
               className="ff-reveal mt-6 flex flex-wrap items-center gap-2.5"
               style={{ animationDelay: "135ms" }}
             >
-              <button
+              <Button1
                 type="button"
                 onClick={() => void handlePrimaryCopy()}
-                data-copied={primaryCopied ? "true" : undefined}
                 aria-live="polite"
-                className="ff-btn ff-btn-primary h-9 px-3.5 text-[13px]"
+                aria-keyshortcuts="C"
+                leadingIcon={primaryCopied ? <Check /> : <Copy />}
+                trailingContent={
+                  <kbd
+                    aria-hidden="true"
+                    className="inline-flex h-4.5 min-w-4.5 items-center justify-center rounded-[4px] bg-white/18 px-1 font-mono text-[10px] leading-none text-white"
+                  >
+                    C
+                  </kbd>
+                }
               >
-                <span aria-hidden="true" className="ff-btn-bg" />
-                <span className="t-icon-swap" data-state={primaryCopied ? "b" : "a"}>
-                  <span className="t-icon" data-icon="a">
-                    <Copy className="size-3.5" />
-                  </span>
-                  <span className="t-icon" data-icon="b">
-                    <Check className="size-3.5" />
-                  </span>
-                </span>
-                <span className="inline-grid items-center justify-items-start">
-                  <span
-                    className={`col-start-1 row-start-1 transition-[opacity,transform] duration-150 ${
-                      primaryCopied ? "-translate-y-1 opacity-0" : "translate-y-0 opacity-100"
-                    }`}
-                  >
-                    {t.copyIdle}
-                  </span>
-                  <span
-                    className={`col-start-1 row-start-1 transition-[opacity,transform] duration-150 ${
-                      primaryCopied ? "translate-y-0 opacity-100" : "translate-y-1 opacity-0"
-                    }`}
-                  >
-                    {t.copyDone}
-                  </span>
-                </span>
-                <kbd className="ml-0.5 inline-flex h-4.5 min-w-4.5 items-center justify-center rounded-[4px] bg-white/18 px-1 font-mono text-[10px] leading-none text-white">
-                  C
-                </kbd>
-              </button>
+                {primaryCopied ? t.copyDone : t.copyIdle}
+              </Button1>
 
               <Link
                 to="/$lang/docs/$"
