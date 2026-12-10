@@ -28,7 +28,10 @@ function collectMdxFiles(dir: string): string[] {
   return results;
 }
 
-/** 去掉嵌套泛型参数：Foo<Bar<Baz>> → Foo */
+/** 不展开的库类型别名：继续显示别名本身 */
+const BLOCKED_TYPE_ALIASES = new Set(["ReactNode", "ReactElement", "CSSProperties"]);
+
+/** 去掉嵌套泛型参数：Foo<Bar<Baz>> → Foo（保留 => 箭头） */
 function stripGenerics(typeStr: string): string {
   let result = "";
   let depth = 0;
@@ -39,7 +42,12 @@ function stripGenerics(typeStr: string): string {
       continue;
     }
     if (char === ">") {
-      depth = Math.max(0, depth - 1);
+      if (depth === 0) {
+        // 独立的 `>`（如 `=>`）不是泛型结尾，原样保留
+        result += char;
+        continue;
+      }
+      depth -= 1;
       continue;
     }
     if (depth === 0) result += char;
@@ -59,6 +67,206 @@ function simplifyTypeString(typeStr: string): string {
 
   if (compact.length <= 80) return compact;
   return compact.slice(0, 77) + "...";
+}
+
+function getUnionParts(type: ts.Type): ts.Type[] {
+  return type.isUnion() ? type.types : [type];
+}
+
+function typeIncludesUndefined(type: ts.Type): boolean {
+  return getUnionParts(type).some((part) => (part.flags & ts.TypeFlags.Undefined) !== 0);
+}
+
+function withoutUndefined(type: ts.Type): ts.Type[] {
+  return getUnionParts(type).filter((part) => (part.flags & ts.TypeFlags.Undefined) === 0);
+}
+
+function isStringOrNumberLiteral(type: ts.Type): boolean {
+  return (
+    (type.flags & ts.TypeFlags.StringLiteral) !== 0 ||
+    (type.flags & ts.TypeFlags.NumberLiteral) !== 0
+  );
+}
+
+function isBooleanTypeParts(parts: ts.Type[]): boolean {
+  if (parts.length === 1) {
+    return (parts[0]!.flags & ts.TypeFlags.Boolean) !== 0;
+  }
+  // boolean 在 TS 内部是 true | false
+  return (
+    parts.length === 2 &&
+    parts.every((part) => (part.flags & ts.TypeFlags.BooleanLiteral) !== 0)
+  );
+}
+
+function formatLiteralType(type: ts.Type, checker: ts.TypeChecker): string {
+  return checker.typeToString(type, undefined, ts.TypeFormatFlags.NoTruncation);
+}
+
+function formatLiteralUnion(parts: ts.Type[], checker: ts.TypeChecker): string {
+  return parts.map((part) => formatLiteralType(part, checker)).join(" | ");
+}
+
+function withOptionalMark(display: string, optional: boolean): string {
+  if (!optional) return display;
+  // 多项联合需要括号，避免 `"a" | "b"?` 歧义
+  if (display.includes("|")) return `(${display})?`;
+  return `${display}?`;
+}
+
+/** 按字面量在源文件中首次出现的位置排序（贴近 CVA / 对象键序） */
+function sortLiteralPartsBySourceOrder(parts: ts.Type[], sourceFile: ts.SourceFile): ts.Type[] {
+  const text = sourceFile.getFullText();
+
+  const firstPos = (type: ts.Type): number => {
+    const value = (type as ts.LiteralType).value;
+    if (typeof value === "string") {
+      const escaped = value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+      const positions: number[] = [];
+      const dq = text.indexOf(`"${value}"`);
+      const sq = text.indexOf(`'${value}'`);
+      if (dq >= 0) positions.push(dq);
+      if (sq >= 0) positions.push(sq);
+      // 对象键（CVA variants 常用 unquoted key：default: "..."）
+      const keyMatch = text.match(new RegExp(`\\b${escaped}\\s*:`));
+      if (keyMatch?.index != null) positions.push(keyMatch.index);
+      return positions.length > 0 ? Math.min(...positions) : Number.MAX_SAFE_INTEGER;
+    }
+    const asNum = text.indexOf(String(value));
+    return asNum >= 0 ? asNum : Number.MAX_SAFE_INTEGER;
+  };
+
+  return [...parts].sort((a, b) => firstPos(a) - firstPos(b));
+}
+
+/**
+ * 若别名展开后全是字符串/数字字面量，返回按稳定顺序展开的文本；否则返回 null。
+ * boolean（true|false）不算可展开字面量联合。
+ */
+function tryExpandLiteralAlias(type: ts.Type, checker: ts.TypeChecker): string | null {
+  const alias = type.aliasSymbol;
+  if (!alias) return null;
+  if (BLOCKED_TYPE_ALIASES.has(alias.getName())) return null;
+
+  const decl = alias.declarations?.[0];
+  if (!decl || !ts.isTypeAliasDeclaration(decl) || !decl.type) {
+    const parts = withoutUndefined(type);
+    if (parts.length === 0 || isBooleanTypeParts(parts)) return null;
+    if (!parts.every(isStringOrNumberLiteral)) return null;
+    return formatLiteralUnion(parts, checker);
+  }
+
+  // 源码里直接写的字面量联合：严格按书写顺序
+  if (ts.isUnionTypeNode(decl.type)) {
+    const parts: ts.Type[] = [];
+    for (const node of decl.type.types) {
+      const part = checker.getTypeFromTypeNode(node);
+      if (!isStringOrNumberLiteral(part)) return null;
+      parts.push(part);
+    }
+    if (parts.length === 0 || isBooleanTypeParts(parts)) return null;
+    return formatLiteralUnion(parts, checker);
+  }
+
+  // 计算别名（如 NonNullable<VariantProps<...>["variant"]>）：解析后按源码出现序排序
+  const resolved = checker.getTypeFromTypeNode(decl.type);
+  const parts = withoutUndefined(resolved);
+  if (parts.length === 0 || isBooleanTypeParts(parts)) return null;
+  if (!parts.every(isStringOrNumberLiteral)) return null;
+
+  return formatLiteralUnion(sortLiteralPartsBySourceOrder(parts, decl.getSourceFile()), checker);
+}
+
+function formatCoreTypeParts(parts: ts.Type[], checker: ts.TypeChecker, declaration: ts.Node): string {
+  if (parts.length === 0) return "never";
+
+  if (isBooleanTypeParts(parts)) return "boolean";
+
+  if (parts.length > 0 && parts.every(isStringOrNumberLiteral)) {
+    return formatLiteralUnion(parts, checker);
+  }
+
+  if (parts.length === 1) {
+    const only = parts[0]!;
+    if (only.aliasSymbol && BLOCKED_TYPE_ALIASES.has(only.aliasSymbol.getName())) {
+      return only.aliasSymbol.getName();
+    }
+    const expanded = tryExpandLiteralAlias(only, checker);
+    if (expanded) return expanded;
+    return simplifyTypeString(
+      checker.typeToString(only, declaration, ts.TypeFormatFlags.NoTruncation)
+    );
+  }
+
+  // 多成员非字面量联合：用合成展示，避免重新构造 Type
+  const joined = parts
+    .map((part) => {
+      if (part.aliasSymbol && BLOCKED_TYPE_ALIASES.has(part.aliasSymbol.getName())) {
+        return part.aliasSymbol.getName();
+      }
+      let text = simplifyTypeString(
+        checker.typeToString(part, declaration, ts.TypeFormatFlags.NoTruncation)
+      );
+      // 函数类型在联合中需要括号，避免与 | 产生歧义
+      if (text.includes("=>") && !(text.startsWith("(") && text.endsWith(")"))) {
+        text = `(${text})`;
+      }
+      return text;
+    })
+    .join(" | ");
+  return simplifyTypeString(joined);
+}
+
+/**
+ * 基于 checker 的 Type 生成 API 表展示类型：
+ * - 去掉 undefined，可选属性用 `?` 标记
+ * - 纯字符串/数字字面量别名展开；ReactNode 等库类型保持别名
+ */
+function formatPropDisplayType(
+  checker: ts.TypeChecker,
+  prop: ts.Symbol,
+  declaration: ts.Declaration
+): string {
+  const propType = checker.getTypeOfSymbolAtLocation(prop, declaration);
+  const optionalBySymbol = (prop.flags & ts.SymbolFlags.Optional) !== 0;
+  const optionalByUndefined = typeIncludesUndefined(propType);
+  const showOptional = optionalBySymbol || optionalByUndefined;
+
+  // 整个类型就是受保护别名（如 ReactNode，自身已含 undefined）→ 原样显示别名
+  if (propType.aliasSymbol && BLOCKED_TYPE_ALIASES.has(propType.aliasSymbol.getName())) {
+    return propType.aliasSymbol.getName();
+  }
+
+  // 优先用声明处注解：能拿到 ButtonVariant 等别名
+  if (ts.isPropertySignature(declaration) && declaration.type) {
+    const annotationType = checker.getTypeFromTypeNode(declaration.type);
+    if (
+      annotationType.aliasSymbol &&
+      BLOCKED_TYPE_ALIASES.has(annotationType.aliasSymbol.getName())
+    ) {
+      return withOptionalMark(annotationType.aliasSymbol.getName(), showOptional);
+    }
+
+    const expanded = tryExpandLiteralAlias(annotationType, checker);
+    if (expanded) {
+      return withOptionalMark(expanded, showOptional);
+    }
+
+    // 注解去掉 undefined 后格式化（注解里偶发自带 undefined）
+    const annotationParts = withoutUndefined(annotationType);
+    if (annotationParts.length > 0) {
+      // 注解是可展开别名已在上面处理；这里处理 boolean / 普通类型
+      if (isBooleanTypeParts(annotationParts) || annotationParts.length === 1) {
+        return withOptionalMark(
+          formatCoreTypeParts(annotationParts, checker, declaration),
+          showOptional
+        );
+      }
+    }
+  }
+
+  const parts = withoutUndefined(propType);
+  return withOptionalMark(formatCoreTypeParts(parts, checker, declaration), showOptional);
 }
 
 function extractTags(symbol: ts.Symbol): ApiPropTag[] {
@@ -163,7 +371,7 @@ function extractTypeTable(docsRoot: string, relPath: string, typeName: string): 
     entries.push({
       name: propName,
       type: fullType,
-      simplifiedType: simplifyTypeString(fullType),
+      simplifiedType: formatPropDisplayType(checker, prop, declaration),
       required,
       deprecated,
       description,
