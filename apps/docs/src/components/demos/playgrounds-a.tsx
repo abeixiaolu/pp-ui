@@ -1,9 +1,6 @@
 import { useState } from "react";
 import {
   Accordion,
-  AccordionContent,
-  AccordionItem,
-  AccordionTrigger,
   Alert,
   AlertDescription,
   AlertDialog,
@@ -147,18 +144,24 @@ function ComboboxPlayground() {
 export const PLAYGROUNDS_A: Record<string, PlaygroundEntry> = {
   accordion: {
     render: () => (
-      <Accordion className="w-full max-w-md">
-        <AccordionItem value="item-1">
-          <AccordionTrigger>Is it accessible?</AccordionTrigger>
-          <AccordionContent>Yes. Built on Base UI Accordion primitives.</AccordionContent>
-        </AccordionItem>
-        <AccordionItem value="item-2">
-          <AccordionTrigger>Is it styled?</AccordionTrigger>
-          <AccordionContent>Yes. Styled with shadcn/ui Tailwind v4 tokens.</AccordionContent>
-        </AccordionItem>
-      </Accordion>
+      <Accordion
+        className="w-full max-w-md"
+        defaultValue={["item-1"]}
+        items={[
+          {
+            key: "item-1",
+            label: "Is it accessible?",
+            children: "Yes. Built on Base UI Accordion primitives.",
+          },
+          {
+            key: "item-2",
+            label: "Is it styled?",
+            children: "Yes. Styled with shadcn/ui Tailwind v4 tokens.",
+          },
+        ]}
+      />
     ),
-    code: `<Accordion>\n  <AccordionItem value="item-1">\n    <AccordionTrigger>Is it accessible?</AccordionTrigger>\n    <AccordionContent>Yes. Built on Base UI.</AccordionContent>\n  </AccordionItem>\n</Accordion>`,
+    code: `<Accordion\n  defaultValue={["item-1"]}\n  items={[\n    { key: "item-1", label: "Is it accessible?", children: "Yes. Built on Base UI." },\n    { key: "item-2", label: "Is it styled?", children: "Yes. Tailwind v4 tokens." },\n  ]}\n/>`,
   },
   alert: {
     render: () => (

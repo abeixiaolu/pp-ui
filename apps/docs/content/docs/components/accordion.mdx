@@ -1,6 +1,80 @@
 ---
 title: Accordion
-description: Accordion component built on Base UI & shadcn/ui.
+description: 企业级折叠面板，支持配置化与组合式双模式，基于 Base UI Accordion。
 ---
 
-<ComponentPlayground name="accordion" />
+用于将长内容分区折叠展示，典型场景包括：长表单分组、配置项折叠、详情页模块化展示。
+
+推荐优先使用 `items` 配置化模式；需要高度自定义头部时再用组合式 API。
+
+## 基础用法
+
+配置化传入 `items`，默认单选（`multiple={false}`）且可全部收起。
+
+<Demo src="accordion/basic" />
+
+## 多选展开
+
+`multiple` 可同时展开多个面板。
+
+<Demo src="accordion/multiple" />
+
+## 风格变体
+
+`default` / `bordered` / `card` 三种视觉风格。
+
+<Demo src="accordion/variants" />
+
+## 尺寸
+
+`sm` / `md` / `lg` 控制头部与内容区的 padding 与字号。
+
+<Demo src="accordion/sizes" />
+
+## 头部扩展
+
+`icon`、`description`、`extra` 扩展标题栏；`extra` 渲染在 Trigger 外，避免非法嵌套 button。
+
+<Demo src="accordion/header-extra" />
+
+## 表单保活与性能
+
+`keepMounted`：折叠后仍挂载 DOM，便于表单统一校验。默认 `false`（收起即卸载），适合重型表格/图表。
+
+<Demo src="accordion/keep-mounted" />
+
+## 组合式用法
+
+完整保留 `Accordion` + `AccordionItem` + `AccordionTrigger` + `AccordionContent`，与配置化模式视觉行为一致。
+
+<Demo src="accordion/composition" />
+
+## API
+
+### Accordion
+
+<AutoTypeTable path="../../packages/ui/src/components/accordion.tsx" name="AccordionProps" />
+
+### AccordionItemConfig
+
+<AutoTypeTable path="../../packages/ui/src/components/accordion.tsx" name="AccordionItemConfig" />
+
+### AccordionItem
+
+<AutoTypeTable path="../../packages/ui/src/components/accordion.tsx" name="AccordionItemProps" />
+
+### AccordionTrigger
+
+<AutoTypeTable path="../../packages/ui/src/components/accordion.tsx" name="AccordionTriggerProps" />
+
+### AccordionContent
+
+<AutoTypeTable path="../../packages/ui/src/components/accordion.tsx" name="AccordionContentProps" />
+
+## 最佳实践
+
+- **表单场景**传 `keepMounted`，保证未展开面板内的字段仍参与校验与提交。
+- **重型内容**（大表格、图表、编辑器）保持默认 `keepMounted={false}`，收起即卸载。
+- 单项可在 `items[].keepMounted` 或 `AccordionItem` / `AccordionContent` 上覆盖根级设置。
+- `extra` 内放 Button / Switch / Select 时作为 Trigger 兄弟节点渲染；容器仅拦截 `click` 冒泡，不拦截 `pointerdown`，以免破坏浮层外部关闭。
+- 键盘：Trigger 支持 Enter / Space 切换展开状态。

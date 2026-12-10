@@ -1,6 +1,80 @@
 ---
 title: Accordion
-description: Accordion component built on Base UI & shadcn/ui.
+description: Enterprise accordion with config and composition modes, built on Base UI Accordion.
 ---
 
-<ComponentPlayground name="accordion" />
+Use Accordion to section long content. Typical cases: grouped forms, settings panels, and modular detail pages.
+
+Prefer the `items` config API; use composition when you need a fully custom header.
+
+## Basic
+
+Pass `items` for the config mode. Default is single-open (`multiple={false}`) with collapse-all allowed.
+
+<Demo src="accordion/basic" />
+
+## Multiple
+
+Set `multiple` to keep several panels open.
+
+<Demo src="accordion/multiple" />
+
+## Variants
+
+`default` / `bordered` / `card`.
+
+<Demo src="accordion/variants" />
+
+## Sizes
+
+`sm` / `md` / `lg` control header/content padding and type scale.
+
+<Demo src="accordion/sizes" />
+
+## Header extras
+
+`icon`, `description`, and `extra` enrich the header. `extra` renders beside the Trigger (not inside the button).
+
+<Demo src="accordion/header-extra" />
+
+## Form keep-alive & performance
+
+`keepMounted` keeps closed panels mounted for form validation. Default is `false` (unmount on collapse) for heavy tables/charts.
+
+<Demo src="accordion/keep-mounted" />
+
+## Composition
+
+`Accordion` + `AccordionItem` + `AccordionTrigger` + `AccordionContent` stay fully supported and match the config mode visually.
+
+<Demo src="accordion/composition" />
+
+## API
+
+### Accordion
+
+<AutoTypeTable path="../../packages/ui/src/components/accordion.tsx" name="AccordionProps" />
+
+### AccordionItemConfig
+
+<AutoTypeTable path="../../packages/ui/src/components/accordion.tsx" name="AccordionItemConfig" />
+
+### AccordionItem
+
+<AutoTypeTable path="../../packages/ui/src/components/accordion.tsx" name="AccordionItemProps" />
+
+### AccordionTrigger
+
+<AutoTypeTable path="../../packages/ui/src/components/accordion.tsx" name="AccordionTriggerProps" />
+
+### AccordionContent
+
+<AutoTypeTable path="../../packages/ui/src/components/accordion.tsx" name="AccordionContentProps" />
+
+## Best practices
+
+- Prefer `keepMounted` for forms so collapsed fields still validate/submit.
+- Keep the default `keepMounted={false}` for heavy tables/charts/editors.
+- Override per item via `items[].keepMounted` or `AccordionItem` / `AccordionContent`.
+- Put Button/Switch/Select in `extra` (sibling of Trigger). The wrapper only stops `click` bubbling, not `pointerdown`, so floating overlays still dismiss correctly.
+- Keyboard: Enter / Space on the Trigger toggles the panel.
