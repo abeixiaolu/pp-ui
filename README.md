@@ -11,6 +11,7 @@ PalmPay 面向 Web 中后台的轻量级 React 组件库。
 ```text
 pp-ui/
 ├── packages/
+│   ├── icons/       # @palmpay/icons 图标包
 │   └── ui/          # @palmpay/ui 组件库源码与 npm 构建产物
 └── apps/
     └── docs/        # Fumadocs MDX 文档站（支持 /zh 与 /en）

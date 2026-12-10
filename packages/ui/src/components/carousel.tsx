@@ -195,7 +195,7 @@ function CarouselPrevious({
       onClick={scrollPrev}
       {...props}
     >
-      <IconSlot name="chevron-left" className="" />
+      <IconSlot name="chevron-left" />
       <span className="sr-only">Previous slide</span>
     </Button>
   )
@@ -225,7 +225,7 @@ function CarouselNext({
       onClick={scrollNext}
       {...props}
     >
-      <IconSlot name="chevron-right" className="" />
+      <IconSlot name="chevron-right" />
       <span className="sr-only">Next slide</span>
     </Button>
   )

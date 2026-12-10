@@ -1,11 +1,11 @@
 ---
 title: 图标库 Icons
-description: "@palmpay/icons 独立图标包，支持线性、面性与多色（如国旗/品牌彩标）SVG 图标的自动化生成与按需 Tree-shaking。"
+description: "@palmpay/icons 独立图标包。当前仅提供线性（outline）图标；面性、多色目录已预留，放入 SVG 并运行 pnpm icons:gen 后生成。"
 ---
 
 ## 安装与使用
 
-`@palmpay/icons` 是独立于 `@palmpay/ui` 发布的零运行时依赖图标包，所有图标均基于统一的 `createIcon` 工厂构建并声明 `"sideEffects": false`，天然支持按需 Tree-shaking。
+`@palmpay/icons` 是独立于 `@palmpay/ui` 发布的零运行时依赖图标包，所有图标均基于统一的 `createIcon` 工厂构建并声明 `"sideEffects": false`，天然支持按需 Tree-shaking。当前仓库只有线性图标。
 
 ```bash
 pnpm add @palmpay/icons
@@ -52,9 +52,9 @@ export function Example() {
 
 | 目录                          | 类型                     | 命名规则                              | 说明                                                         |
 | ----------------------------- | ------------------------ | ------------------------------------- | ------------------------------------------------------------ |
-| `packages/icons/svg/outline/` | 线性单色                 | `chevron-down.svg` → `ChevronDownIcon` | 坐标系以源文件为准（当前为 `16×16`），描边保留源文件原值   |
-| `packages/icons/svg/filled/`  | 面性单色                 | `close.svg` → `CloseFillIcon`         | 按源文件原样生成，不改颜色与几何                             |
-| `packages/icons/svg/colored/` | 多色图标（国旗、彩标等） | `flag-ng.svg` → `FlagNgIcon`          | 完整保留原色；含内部 `id` 时通过 `useId()` 做实例隔离        |
+| `packages/icons/svg/outline/` | 线性单色                 | `chevron-down.svg` → `ChevronDownIcon` | 当前已有图标；坐标系以源文件为准（当前为 `16×16`），描边保留源文件原值 |
+| `packages/icons/svg/filled/`  | 面性单色                 | `close.svg` → `CloseFillIcon`         | 目录已保留，尚无 SVG；放入文件并运行 `pnpm icons:gen` 后才会生成组件 |
+| `packages/icons/svg/colored/` | 多色图标（国旗、彩标等） | `flag-ng.svg` → `FlagNgIcon`          | 目录已保留，尚无 SVG；放入文件并运行 `pnpm icons:gen` 后才会生成组件；含内部 `id` 时通过 `useId()` 做实例隔离 |
 
 ## Props
 

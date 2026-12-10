@@ -1,11 +1,11 @@
 ---
 title: Icons
-description: "@palmpay/icons standalone icon package supporting outline, filled, and multi-color (e.g. flags) SVG icons with tree-shaking."
+description: "@palmpay/icons standalone icon package. Outline icons only today; filled and colored folders are reserved until SVGs are added and pnpm icons:gen is run."
 ---
 
 ## Installation & Usage
 
-`@palmpay/icons` is a standalone, zero-runtime-dependency icon package built on a shared `createIcon` factory with `"sideEffects": false` for optimal tree-shaking.
+`@palmpay/icons` is a standalone, zero-runtime-dependency icon package built on a shared `createIcon` factory with `"sideEffects": false` for optimal tree-shaking. This repo currently ships outline icons only.
 
 ```bash
 pnpm add @palmpay/icons
@@ -52,9 +52,9 @@ Drop raw `.svg` files from design into the matching folder under `packages/icons
 
 | Directory                     | Category                   | Naming Convention                       | Notes                                                                 |
 | ----------------------------- | -------------------------- | --------------------------------------- | --------------------------------------------------------------------- |
-| `packages/icons/svg/outline/` | Monochrome outline         | `chevron-down.svg` → `ChevronDownIcon` | Coordinate system follows the source (currently `16×16`); stroke stays as authored |
-| `packages/icons/svg/filled/`  | Monochrome filled          | `close.svg` → `CloseFillIcon`           | Generated verbatim from the source SVG                                |
-| `packages/icons/svg/colored/` | Multi-color (flags, logos) | `flag-ng.svg` → `FlagNgIcon`            | Original palette preserved; internal `id`s scoped via `useId()` when needed |
+| `packages/icons/svg/outline/` | Monochrome outline         | `chevron-down.svg` → `ChevronDownIcon` | Icons available today; coordinate system follows the source (currently `16×16`); stroke stays as authored |
+| `packages/icons/svg/filled/`  | Monochrome filled          | `close.svg` → `CloseFillIcon`           | Folder kept empty for now; add SVGs and run `pnpm icons:gen` to emit components |
+| `packages/icons/svg/colored/` | Multi-color (flags, logos) | `flag-ng.svg` → `FlagNgIcon`            | Folder kept empty for now; add SVGs and run `pnpm icons:gen` to emit components; internal `id`s scoped via `useId()` when needed |
 
 ## Props
 

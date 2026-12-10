@@ -86,22 +86,22 @@ import { Button, ConfigProvider } from "@palmpay/ui";
 
 // 1) Built-in business-line preset
 <ConfigProvider theme="fx">
-  <Button variant="primary">FX Theme</Button>
+  <Button variant="default">FX Theme</Button>
 </ConfigProvider>
 
 // 2) Custom single color
 <ConfigProvider theme="#FF5A00">
-  <Button variant="primary">Custom Accent</Button>
+  <Button variant="default">Custom Accent</Button>
 </ConfigProvider>
 
 // 3) Custom light/dark pair (compiles to CSS light-dark())
 <ConfigProvider theme={{ light: "#1ACB2D", dark: "#40E252" }}>
-  <Button variant="primary">Adaptive Dual Color</Button>
+  <Button variant="default">Adaptive Dual Color</Button>
 </ConfigProvider>
 
 // 4) Scoped theme (does not mutate document.documentElement)
 <ConfigProvider theme="oneloop" scoped>
-  <Button variant="primary">Scoped Card</Button>
+  <Button variant="default">Scoped Card</Button>
 </ConfigProvider>
 ```
 

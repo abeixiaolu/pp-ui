@@ -19,7 +19,7 @@ export interface IconProps extends Omit<SVGProps<SVGSVGElement>, "color" | "stro
   /**
    * Width and height of the icon. Accepts a number (pixels) or any valid CSS length.
    * @zh 图标尺寸（宽高），支持像素数值或任意合法 CSS 长度值。
-   * @default "1em"
+   * @default 16
    */
   size?: number | string;
   /**
@@ -123,7 +123,7 @@ export function createIcon(options: CreateIconOptions): IconComponent {
 
   const Component = forwardRef<SVGSVGElement, IconProps>(function Icon(
     {
-      size = "1em",
+      size = 16,
       color,
       title,
       className,
@@ -176,11 +176,11 @@ export function createIcon(options: CreateIconOptions): IconComponent {
       <svg
         ref={ref}
         xmlns="http://www.w3.org/2000/svg"
-        viewBox={viewBox}
         width={width ?? size}
         height={height ?? size}
         {...otherSourceAttrs}
         {...safeRest}
+        viewBox={viewBox}
         fill={resolvedFill}
         stroke={resolvedStroke}
         strokeWidth={sourceStrokeWidth}

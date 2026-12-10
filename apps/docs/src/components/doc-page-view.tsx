@@ -1,9 +1,8 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo } from "react";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { Button, Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@palmpay/ui";
-import { ArrowLeftIcon, ArrowRightIcon, CheckIcon, CopyIcon, FileTextIcon, SearchIcon } from "@palmpay/icons";
+import { ArrowLeftIcon, ArrowRightIcon, FileTextIcon, SearchIcon } from "@palmpay/icons";
 import { FluidDocsShell } from "@/components/fluid-docs-shell";
-import { copyToClipboard } from "@/lib/clipboard";
 import { useDocsSettings } from "@/lib/docs-settings";
 import {
   getDocPage,
@@ -12,32 +11,21 @@ import {
   getPrevNextPages,
   type DocLocale,
 } from "@/lib/docs-source";
-import { buildInstallPrompt, extractComponentNameFromPath } from "@/lib/install-prompt";
 import { recordRecentDoc, useIsMac } from "@/lib/platform";
-import { useDocTheme } from "@/lib/theme-store";
 import { createMdxComponents } from "@/mdx/mdx-components";
 
 const FONT_BOLD = "'wght' 700, 'opsz' 25";
-const FONT_SEMIBOLD = "'wght' 550, 'opsz' 18";
 
 export function DocPageView({ locale, slug }: { locale: DocLocale; slug: string }) {
   const navigate = useNavigate();
-  const { settings, setSearchOpen, searchOpen, shortcutsOpen, showToast } = useDocsSettings();
-  const { themeState } = useDocTheme();
+  const { setSearchOpen, searchOpen, shortcutsOpen } = useDocsSettings();
   const isMac = useIsMac();
   const isZh = locale === "zh";
-
-  const [copiedInstall, setCopiedInstall] = useState(false);
 
   const page = getDocPage(locale, slug);
   const groups = useMemo(() => getNavGroups(locale), [locale]);
   const { prev, next } = useMemo(() => getPrevNextPages(locale, slug), [locale, slug]);
   const mdxComponents = useMemo(() => createMdxComponents(locale), [locale]);
-
-  const componentName = useMemo(
-    () => (page ? extractComponentNameFromPath(page.url) : undefined),
-    [page]
-  );
 
   const iconSize = "md" as const;
 
@@ -162,23 +150,6 @@ export function DocPageView({ locale, slug }: { locale: DocLocale; slug: string 
 
   const Content = page.Component;
 
-  const handleCopyInstall = async () => {
-    const prompt = buildInstallPrompt({
-      settings,
-      themeState,
-      componentName,
-    });
-    const ok = await copyToClipboard(prompt);
-    if (!ok) return;
-    setCopiedInstall(true);
-    showToast({
-      label: isZh ? "已复制安装提示词" : "Copied install prompt",
-      tone: "success",
-      durationMs: 1600,
-    });
-    window.setTimeout(() => setCopiedInstall(false), 1800);
-  };
-
   return (
     <FluidDocsShell locale={locale} groups={groups}>
       <article
@@ -274,50 +245,6 @@ export function DocPageView({ locale, slug }: { locale: DocLocale; slug: string 
                 </div>
               </TooltipProvider>
             </div>
-            {page.frontmatter.description && (
-              <p className="text-site-body mt-2 text-(--ff-muted)">
-                {page.frontmatter.description}
-              </p>
-            )}
-          </div>
-
-          <div className="flex items-center justify-between gap-4">
-            <div className="flex min-w-0 flex-col gap-2">
-              <h2
-                className="text-site-title leading-none text-(--ff-fg)"
-                style={{ fontVariationSettings: FONT_SEMIBOLD }}
-              >
-                Installation
-              </h2>
-              <p className="text-site-body text-(--ff-muted)">
-                {componentName
-                  ? isZh
-                    ? `一条提示词：安装、用法与 ${componentName} 相关说明。`
-                    : `One prompt for your coding agent: install, usage, and ${componentName}.`
-                  : isZh
-                    ? "一条提示词：安装命令、用法与当前主题配置。"
-                    : "One prompt for your coding agent: install command, usage, settings."}
-              </p>
-            </div>
-            <Button
-              variant="default"
-              className="w-fit shrink-0"
-              onClick={() => void handleCopyInstall()}
-            >
-              <span
-                className="t-icon-swap"
-                data-icon="inline-start"
-                data-state={copiedInstall ? "b" : "a"}
-              >
-                <span className="t-icon" data-icon="a" aria-hidden={copiedInstall || undefined}>
-                  <CopyIcon className="size-3.5" />
-                </span>
-                <span className="t-icon" data-icon="b" aria-hidden={!copiedInstall || undefined}>
-                  <CheckIcon className="size-3.5" />
-                </span>
-              </span>
-              {isZh ? "复制提示词" : "Copy prompt"}
-            </Button>
           </div>
 
           <div className="ff-prose">

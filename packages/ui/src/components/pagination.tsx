@@ -82,7 +82,7 @@ function PaginationPrevious({
       className={cn("h-control-md w-auto px-2.5! pl-2!", className)}
       {...props}
     >
-      <IconSlot name="chevron-left" data-icon="inline-start" className="" />
+      <IconSlot name="chevron-left" data-icon="inline-start" />
       <span className="hidden sm:block">
         {text}
       </span>
@@ -103,7 +103,7 @@ function PaginationNext({
       {...props}
     >
       <span className="hidden sm:block">{text}</span>
-      <IconSlot name="chevron-right" data-icon="inline-end" className="" />
+      <IconSlot name="chevron-right" data-icon="inline-end" />
     </PaginationLink>
   )
 }

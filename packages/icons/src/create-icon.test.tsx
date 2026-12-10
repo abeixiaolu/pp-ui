@@ -41,8 +41,8 @@ describe("@palmpay/icons", () => {
 
     expect(svg).not.toBeNull();
     expect(svg?.getAttribute("viewBox")).toBe("0 0 16 16");
-    expect(svg?.getAttribute("width")).toBe("1em");
-    expect(svg?.getAttribute("height")).toBe("1em");
+    expect(svg?.getAttribute("width")).toBe("16");
+    expect(svg?.getAttribute("height")).toBe("16");
     expect(svg?.getAttribute("fill")).toBe("none");
     expect(svg?.getAttribute("stroke")).toBe("currentColor");
     expect(svg?.getAttribute("stroke-width")).toBe("0.833");
