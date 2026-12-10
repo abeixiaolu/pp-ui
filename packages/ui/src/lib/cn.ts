@@ -1,8 +1,5 @@
 import { clsx, type ClassValue } from "clsx";
-import { extendTailwindMerge } from "tailwind-merge";
-import { twMergeConfig } from "./tw-merge-config";
-
-const twMerge = extendTailwindMerge(twMergeConfig);
+import { twMerge } from "tailwind-merge";
 
 export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs));
