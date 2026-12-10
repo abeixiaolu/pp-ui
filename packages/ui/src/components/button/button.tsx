@@ -2,16 +2,29 @@ import {
   forwardRef,
   useEffect,
   useMemo,
+  useRef,
   useState,
+  type CSSProperties,
+  type ForwardedRef,
   type ReactNode,
 } from "react";
 import { Button as BaseButton } from "@base-ui/react/button";
 import { cn } from "../../lib/cn";
 import { useDensity, useShape } from "../../config/config-provider";
+import { useWave } from "../../hooks/use-wave";
 import { getShapeRoles } from "../../lib/shape";
 import { IconSwap } from "../icon-swap";
 import { KbdGroup, formatShortcutKeys } from "../kbd";
 import { buttonSurfaceVariants, buttonVariants, type ButtonVariants } from "./theme";
+
+function mergeRefs<T>(...refs: Array<ForwardedRef<T> | undefined>) {
+  return (node: T | null) => {
+    for (const ref of refs) {
+      if (typeof ref === "function") ref(node);
+      else if (ref && "current" in ref) ref.current = node;
+    }
+  };
+}
 
 export type ButtonVariant = NonNullable<ButtonVariants["variant"]>;
 
@@ -89,6 +102,12 @@ export interface ButtonProps extends Omit<BaseButton.Props, "className"> {
    */
   block?: boolean;
   /**
+   * Click wave / ripple feedback. Automatically off for `text` / `ghost` / `link`, loading, and reduced-motion.
+   * @zh 点击水波纹反馈；`text` / `ghost` / `link`、加载中以及系统减少动效时自动关闭。
+   * @default true
+   */
+  wave?: boolean;
+  /**
    * Insert a space between exactly two Chinese characters in the label.
    * Skipped for `text` / `ghost` / `link`, icon-only buttons, and when a leading icon is present.
    * @zh 两个汉字文案之间自动插入空隙；`text` / `ghost` / `link`、纯图标按钮以及带前置图标时不生效。
@@ -161,6 +180,7 @@ const Button = forwardRef<HTMLButtonElement, ButtonProps>(
       size,
       loading = false,
       block = false,
+      wave = true,
       autoInsertSpace = true,
       leadingIcon,
       trailingIcon,
@@ -175,8 +195,10 @@ const Button = forwardRef<HTMLButtonElement, ButtonProps>(
   ) => {
     const density = useDensity();
     const shape = useShape();
+    const buttonRef = useRef<HTMLButtonElement>(null);
     const resolvedSize: ButtonSize = size ?? (density === "compact" ? "sm" : "md");
     const isIconOnly = resolvedSize.startsWith("icon");
+    const isUnbordered = UNBORDERED_VARIANTS.has(variant);
     const spinnerSize =
       resolvedSize === "xl" || resolvedSize === "icon-xl"
         ? 16
@@ -185,6 +207,7 @@ const Button = forwardRef<HTMLButtonElement, ButtonProps>(
           : resolvedSize === "md" || resolvedSize === "icon-md"
             ? 16
             : 12;
+    const loadingGap = resolvedSize === "sm" || resolvedSize === "icon-sm" ? "0.25rem" : "0.5rem";
 
     const loadingConfig = useMemo(() => resolveLoadingConfig(loading), [loading]);
     const [innerLoading, setInnerLoading] = useState(
@@ -205,6 +228,11 @@ const Button = forwardRef<HTMLButtonElement, ButtonProps>(
       return () => window.clearTimeout(timer);
     }, [loadingConfig.active, loadingConfig.delay]);
 
+    useWave(
+      buttonRef,
+      wave && !isUnbordered && !innerLoading && !disabled
+    );
+
     const loadingIcon = loadingConfig.icon ?? <ButtonSpinner size={spinnerSize} />;
     const hasShortcut = !isIconOnly && shortcut != null && shortcut.length > 0;
     const resolvedAriaKeyShortcuts =
@@ -222,7 +250,7 @@ const Button = forwardRef<HTMLButtonElement, ButtonProps>(
       !innerLoading &&
       !isIconOnly &&
       !leadingIcon &&
-      !UNBORDERED_VARIANTS.has(variant);
+      !isUnbordered;
     const labelChildren = insertTwoCNCharSpace(children, shouldInsertSpace);
 
     const labelContent = (
@@ -245,7 +273,7 @@ const Button = forwardRef<HTMLButtonElement, ButtonProps>(
 
     return (
       <BaseButton
-        ref={ref}
+        ref={mergeRefs(buttonRef, ref)}
         disabled={disabled || innerLoading}
         focusableWhenDisabled={innerLoading}
         aria-busy={innerLoading || undefined}
@@ -276,15 +304,7 @@ const Button = forwardRef<HTMLButtonElement, ButtonProps>(
             className={buttonSurfaceVariants({ variant })}
           />
         ) : null}
-        <span
-          className={cn(
-            "relative inline-flex items-center justify-center gap-[inherit]",
-            !isIconOnly &&
-              !leadingIcon &&
-              innerLoading &&
-              "transition-[width] duration-160 ease-pp-spring-moderate motion-reduce:transition-none"
-          )}
-        >
+        <span className="relative z-2 inline-flex items-center justify-center gap-[inherit]">
           {isIconOnly ? (
             <IconSwap swapped={innerLoading} from={children} to={loadingIcon} />
           ) : leadingIcon ? (
@@ -299,7 +319,17 @@ const Button = forwardRef<HTMLButtonElement, ButtonProps>(
             </>
           ) : innerLoading ? (
             <>
-              <span className="inline-flex shrink-0 items-center justify-center">{loadingIcon}</span>
+              <span
+                className="pp-button-loading-enter"
+                style={
+                  {
+                    "--btn-loading-size": `${spinnerSize}px`,
+                    "--btn-loading-gap": loadingGap,
+                  } as CSSProperties
+                }
+              >
+                {loadingIcon}
+              </span>
               {labelContent}
             </>
           ) : (

@@ -29,7 +29,7 @@ Use `leadingIcon` and `trailingIcon` slots. Padding on the icon side is tighter 
 
 ## Loading & Disabled
 
-`loading` shows a spinner before the label, blocks clicks, and sets `aria-busy="true"`. Pass `{ delay, icon }` to defer the spinner or replace it:
+`loading` shows a spinner before the label (with enter motion), dims the button, blocks clicks, and sets `aria-busy="true"`. Pass `{ delay, icon }` to defer the spinner or replace it. Bordered variants also show a click wave by default (`wave`; set `wave={false}` to disable):
 
 <ButtonLoadingDemo />
 

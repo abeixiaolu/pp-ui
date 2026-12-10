@@ -4,6 +4,17 @@ import { ConfigProvider } from "../../config/config-provider";
 import { expectNoA11yViolations } from "../../test/a11y";
 import { Button, type ButtonVariant } from "./button";
 
+window.matchMedia ??= ((query: string) => ({
+  matches: false,
+  media: query,
+  onchange: null,
+  addListener: () => undefined,
+  removeListener: () => undefined,
+  addEventListener: () => undefined,
+  removeEventListener: () => undefined,
+  dispatchEvent: () => false,
+})) as typeof window.matchMedia;
+
 afterEach(() => {
   cleanup();
 });
@@ -42,9 +53,33 @@ describe("Button", () => {
     const btn = screen.getByRole("button", { name: "Submitting" });
     expect(btn.getAttribute("aria-busy")).toBe("true");
     expect(btn.hasAttribute("data-loading")).toBe(true);
+    expect(btn.className).toContain("data-loading:opacity-65");
 
     fireEvent.click(btn);
     expect(onClick).not.toHaveBeenCalled();
+  });
+
+  it("renders click wave on bordered variants and skips unbordered", () => {
+    const { unmount } = render(<Button>Wave</Button>);
+    const btn = screen.getByRole("button", { name: "Wave" });
+    fireEvent.click(btn);
+    expect(btn.querySelector('[data-slot="button-wave"]')).not.toBeNull();
+    unmount();
+
+    const { unmount: unmountLink } = render(
+      <Button variant="link" wave>
+        Link
+      </Button>
+    );
+    const linkBtn = screen.getByRole("button", { name: "Link" });
+    fireEvent.click(linkBtn);
+    expect(linkBtn.querySelector('[data-slot="button-wave"]')).toBeNull();
+    unmountLink();
+
+    render(<Button wave={false}>No wave</Button>);
+    const plain = screen.getByRole("button", { name: "No wave" });
+    fireEvent.click(plain);
+    expect(plain.querySelector('[data-slot="button-wave"]')).toBeNull();
   });
 
   it("supports Base UI polymorphic render prop", () => {
@@ -162,18 +197,15 @@ describe("Button", () => {
     expect(spinner).not.toBeNull();
   });
 
-  it("applies width transition for text-only button loading state", () => {
+  it("animates loading icon enter for text-only button", () => {
     const { rerender } = render(<Button>Submit</Button>);
     const idle = screen.getByRole("button", { name: "Submit" });
-    const idleWrapper = idle.querySelector(".relative.inline-flex");
-    expect(idleWrapper?.className).not.toContain("transition-[width]");
+    expect(idle.querySelector(".pp-button-loading-enter")).toBeNull();
 
     rerender(<Button loading>Submit</Button>);
     const loadingBtn = screen.getByRole("button", { name: "Submit" });
-    const loadingWrapper = loadingBtn.querySelector(".relative.inline-flex");
-    expect(loadingWrapper?.className).toContain("transition-[width]");
-    expect(loadingWrapper?.className).toContain("duration-160");
-    expect(loadingWrapper?.className).toContain("motion-reduce:transition-none");
+    expect(loadingBtn.querySelector(".pp-button-loading-enter")).not.toBeNull();
+    expect(loadingBtn.className).toContain("data-loading:opacity-65");
   });
 
   it("renders icon-only button spinner with correct size", () => {

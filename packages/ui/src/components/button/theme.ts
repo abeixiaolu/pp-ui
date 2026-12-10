@@ -3,8 +3,9 @@ import { tv, type VariantProps } from "../../lib/tv";
 export const buttonVariants = tv({
   base: [
     "group relative isolate inline-flex items-center justify-center outline-none cursor-pointer select-none whitespace-nowrap font-normal",
-    "transition-colors duration-80 ease-pp-standard",
+    "transition-[color,opacity] duration-80 ease-pp-standard",
     "disabled:pointer-events-none",
+    "data-loading:cursor-default data-loading:opacity-65",
     "focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2 focus-visible:ring-offset-container",
   ],
   variants: {

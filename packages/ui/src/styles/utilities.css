@@ -20,6 +20,67 @@
   }
 }
 
+@keyframes pp-button-loading-enter {
+  from {
+    width: 0;
+    opacity: 0;
+    transform: scale(0);
+    margin-inline-end: calc(var(--btn-loading-gap, 0.5rem) * -1);
+  }
+  to {
+    width: var(--btn-loading-size, 1rem);
+    opacity: 1;
+    transform: scale(1);
+    margin-inline-end: 0;
+  }
+}
+
+.pp-button-loading-enter {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  animation: pp-button-loading-enter var(--pp-duration-enter-normal, 160ms)
+    var(--pp-ease-spring-moderate, ease-out) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pp-button-loading-enter {
+    animation: none;
+    width: var(--btn-loading-size, 1rem);
+    opacity: 1;
+    transform: none;
+    margin-inline-end: 0;
+  }
+}
+
+.pp-wave {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  box-sizing: border-box;
+  border-radius: inherit;
+  pointer-events: none;
+  background: transparent;
+  box-shadow: 0 0 0 0 currentColor;
+  opacity: 0.2;
+}
+
+.pp-wave-active {
+  box-shadow: 0 0 0 6px currentColor;
+  opacity: 0;
+  transition:
+    box-shadow 400ms var(--pp-ease-out, ease-out),
+    opacity 600ms var(--pp-ease-out, ease-out);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pp-wave {
+    display: none;
+  }
+}
+
 @keyframes pp-check-draw {
   from {
     stroke-dashoffset: 1;
