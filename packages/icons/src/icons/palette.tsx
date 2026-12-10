@@ -1,0 +1,3 @@
+import { createIcon } from "../create-icon";
+
+export const PaletteIcon = createIcon({"name":"PaletteIcon","viewBox":"0 0 24 24","category":"outline","nodes":[["g",{"transform":"scale(1.5)"},[["path",{"d":"M8 2a6 6 0 0 0 0 12c.83 0 1.25-.6 1.25-1.25 0-.55-.5-.9-.5-1.5 0-.7.55-1.25 1.25-1.25h1.25A2.75 2.75 0 0 0 14 7.25C14 4.35 11.3 2 8 2"}],["circle",{"cx":"4.5","cy":"9","r":".55","fill":"currentColor","stroke":"none"}],["circle",{"cx":"5.25","cy":"6","r":".55","fill":"currentColor","stroke":"none"}],["circle",{"cx":"7.75","cy":"4.5","r":".55","fill":"currentColor","stroke":"none"}],["circle",{"cx":"10.5","cy":"5.5","r":".55","fill":"currentColor","stroke":"none"}]]]]});

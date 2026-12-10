@@ -9,7 +9,7 @@ import {
   CommandItem,
   CommandList,
 } from "@palmpay/ui";
-import { FileText } from "lucide-react";
+import { FileTextIcon } from "@palmpay/icons";
 import { useDocsSettings } from "@/lib/docs-settings";
 import { getOrderedPages, type DocLocale } from "@/lib/docs-source";
 
@@ -40,7 +40,7 @@ export function SearchDialog({ locale }: { locale: DocLocale }) {
                   void navigate({ to: page.url as never });
                 }}
               >
-                <FileText className="size-4" />
+                <FileTextIcon className="size-4" />
                 <span>{page.frontmatter.title}</span>
               </CommandItem>
             ))}

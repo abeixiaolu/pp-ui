@@ -8,20 +8,7 @@ import {
   resolveThemeCss,
   type ThemePreset,
 } from "@palmpay/ui";
-import {
-  ArrowRight,
-  ArrowUpRight,
-  Check,
-  Copy,
-  Moon,
-  Plus,
-  RefreshCw,
-  Search,
-  ShieldCheck,
-  Sparkles,
-  Sun,
-  Zap,
-} from "lucide-react";
+import { ArrowRightIcon, ArrowUpRightIcon, CheckIcon, CopyIcon, MoonIcon, PlusIcon, RefreshIcon, SearchIcon, ShieldCheckIcon, SparklesIcon, SunIcon, BoltIcon } from "@palmpay/icons";
 import { FluidLatticeBg } from "@/components/fluid-lattice-bg";
 import { PalmLogoMark } from "@/components/palm-logo";
 import { copyToClipboard } from "@/lib/clipboard";
@@ -477,7 +464,7 @@ export function HomeHero({ lang = "zh" }: HomeHeroProps) {
               className="inline-flex items-center gap-1 rounded-full px-3 py-1 font-mono text-[11.5px] text-[var(--ff-subtle)] transition-colors hover:bg-[var(--ff-hover)] hover:text-[var(--ff-fg)]"
             >
               <span>llms.txt</span>
-              <ArrowUpRight className="size-3" />
+              <ArrowUpRightIcon className="size-3" />
             </a>
           </nav>
         </div>
@@ -514,7 +501,7 @@ export function HomeHero({ lang = "zh" }: HomeHeroProps) {
             className="ff-btn ff-btn-tint h-8 rounded-full! px-3 text-[12px]"
           >
             <span aria-hidden="true" className="ff-btn-bg" />
-            <Search className="size-3.5 text-[var(--ff-subtle)]" />
+            <SearchIcon className="size-3.5 text-[var(--ff-subtle)]" />
             <span className="hidden sm:inline">{t.commandCta}</span>
             <kbd className="ff-kbd">{formatModKey(isMac, "K")}</kbd>
           </button>
@@ -529,10 +516,10 @@ export function HomeHero({ lang = "zh" }: HomeHeroProps) {
             <span aria-hidden="true" className="ff-btn-bg" />
             <span className="t-icon-swap" data-state={isDarkAppearance ? "b" : "a"}>
               <span className="t-icon" data-icon="a">
-                <Sun className="size-3.5" />
+                <SunIcon className="size-3.5" />
               </span>
               <span className="t-icon" data-icon="b">
-                <Moon className="size-3.5" />
+                <MoonIcon className="size-3.5" />
               </span>
             </span>
           </button>
@@ -608,10 +595,10 @@ export function HomeHero({ lang = "zh" }: HomeHeroProps) {
                 <span aria-hidden="true" className="ff-btn-bg" />
                 <span className="t-icon-swap" data-state={primaryCopied ? "b" : "a"}>
                   <span className="t-icon" data-icon="a">
-                    <Copy className="size-3.5" />
+                    <CopyIcon className="size-3.5" />
                   </span>
                   <span className="t-icon" data-icon="b">
-                    <Check className="size-3.5" />
+                    <CheckIcon className="size-3.5" />
                   </span>
                 </span>
                 <span className="inline-grid items-center justify-items-start">
@@ -642,7 +629,7 @@ export function HomeHero({ lang = "zh" }: HomeHeroProps) {
               >
                 <span aria-hidden="true" className="ff-btn-bg" />
                 <span>{t.componentsCta}</span>
-                <ArrowRight className="size-3.5 transition-transform duration-150 group-hover:translate-x-0.5" />
+                <ArrowRightIcon className="size-3.5 transition-transform duration-150 group-hover:translate-x-0.5" />
               </Link>
 
               <Link
@@ -712,7 +699,7 @@ export function HomeHero({ lang = "zh" }: HomeHeroProps) {
                               : "'wght' 450, 'opsz' 14",
                           }}
                         >
-                          {tab.id === "prompt" && <Sparkles className="size-3 text-primary" />}
+                          {tab.id === "prompt" && <SparklesIcon className="size-3 text-primary" />}
                           <span>{tab.label}</span>
                           <span
                             aria-hidden="true"
@@ -741,10 +728,10 @@ export function HomeHero({ lang = "zh" }: HomeHeroProps) {
                       <span aria-hidden="true" className="ff-btn-bg" />
                       <span className="t-icon-swap" data-state={miniCopied ? "b" : "a"}>
                         <span className="t-icon" data-icon="a">
-                          <Copy className="size-3.5" />
+                          <CopyIcon className="size-3.5" />
                         </span>
                         <span className="t-icon" data-icon="b">
-                          <Check className="size-3.5 text-primary" />
+                          <CheckIcon className="size-3.5 text-primary" />
                         </span>
                       </span>
                     </button>
@@ -875,12 +862,12 @@ export function HomeHero({ lang = "zh" }: HomeHeroProps) {
               style={{ animationDelay: "220ms" }}
             >
               <span className="inline-flex items-center gap-1.5">
-                <ShieldCheck className="size-3.5 text-primary" />
+                <ShieldCheckIcon className="size-3.5 text-primary" />
                 <span>{t.specBase}</span>
               </span>
               <span aria-hidden="true" className="size-[3px] rounded-full bg-assist/50" />
               <span className="inline-flex items-center gap-1.5">
-                <Zap className="size-3.5 text-primary" />
+                <BoltIcon className="size-3.5 text-primary" />
                 <span>{t.specTheme}</span>
               </span>
               <span aria-hidden="true" className="size-[3px] rounded-full bg-assist/50" />
@@ -988,7 +975,7 @@ export function HomeHero({ lang = "zh" }: HomeHeroProps) {
                     </Button>
 
                     <Button variant="secondary">
-                      <Plus />
+                      <PlusIcon />
                       {t.batchBtn}
                     </Button>
 
@@ -1003,7 +990,7 @@ export function HomeHero({ lang = "zh" }: HomeHeroProps) {
                         setPayoutState("idle");
                       }}
                     >
-                      <RefreshCw />
+                      <RefreshIcon />
                     </Button>
                   </div>
 

@@ -155,6 +155,18 @@ describe("@palmpay/icons", () => {
   });
 
   it("exports metadata matching all generated icons", () => {
-    expect(ICONS_META).toEqual([]);
+    expect(ICONS_META).toHaveLength(43);
+    expect(ICONS_META.every((item) => item.viewBox === "0 0 24 24")).toBe(true);
+    expect(ICONS_META.every((item) => item.category === "outline")).toBe(true);
+    expect(ICONS_META.map((item) => item.slug)).toEqual(
+      [...ICONS_META.map((item) => item.slug)].sort((a, b) => a.localeCompare(b))
+    );
+    expect(ICONS_META.some((item) => item.name === "SearchIcon" && item.slug === "search")).toBe(
+      true
+    );
+    expect(ICONS_META.some((item) => item.name === "BoltIcon" && item.slug === "bolt")).toBe(true);
+    expect(
+      ICONS_META.some((item) => item.name === "CodeChevronsIcon" && item.slug === "code-chevrons")
+    ).toBe(true);
   });
 });

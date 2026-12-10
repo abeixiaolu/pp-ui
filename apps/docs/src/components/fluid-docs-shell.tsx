@@ -8,7 +8,7 @@ import {
   TooltipProvider,
   TooltipTrigger,
 } from "@palmpay/ui";
-import { Keyboard, Menu, PanelLeft, PanelRight, Search, X } from "lucide-react";
+import { KeyboardIcon, MenuIcon, SidebarLeftIcon, SidebarRightIcon, SearchIcon, CloseIcon } from "@palmpay/icons";
 import { PalmLogoMark } from "@/components/palm-logo";
 import { SettingsPanel } from "@/components/settings-panel";
 import { useDocsSettings } from "@/lib/docs-settings";
@@ -243,7 +243,7 @@ export function FluidDocsShell({ locale, groups, children }: FluidDocsShellProps
                   : "translate-x-0 opacity-100"
               }`}
             >
-              <PanelLeft />
+              <SidebarLeftIcon />
             </Button>
           </Tooltip>
 
@@ -261,7 +261,7 @@ export function FluidDocsShell({ locale, groups, children }: FluidDocsShellProps
                   : "translate-x-0 opacity-100"
               }`}
             >
-              <PanelRight />
+              <SidebarRightIcon />
             </Button>
           </Tooltip>
 
@@ -304,7 +304,7 @@ export function FluidDocsShell({ locale, groups, children }: FluidDocsShellProps
                         tabIndex={leftRailOpen ? 0 : -1}
                         className="size-7 rounded-[min(var(--ff-radius),8px)] [&_svg]:size-3.5"
                       >
-                        <PanelLeft />
+                        <SidebarLeftIcon />
                       </Button>
                     </Tooltip>
                   </div>
@@ -317,7 +317,7 @@ export function FluidDocsShell({ locale, groups, children }: FluidDocsShellProps
                       tabIndex={leftRailOpen ? 0 : -1}
                       className="h-8 w-full justify-start gap-2 rounded-[min(var(--ff-radius),8px)] px-2 text-site-body [&_svg]:size-3.5"
                     >
-                      <Search className="size-3.5" />
+                      <SearchIcon className="size-3.5" />
                       <span className="flex-1 truncate text-left">{t.search}</span>
                     </Button>
                   </div>
@@ -352,7 +352,7 @@ export function FluidDocsShell({ locale, groups, children }: FluidDocsShellProps
                         tabIndex={leftRailOpen ? 0 : -1}
                         className="rounded-[min(var(--ff-radius),6px)] [&_svg]:size-3.5"
                       >
-                        <Keyboard />
+                        <KeyboardIcon />
                       </Button>
                     </Tooltip>
                     <a
@@ -379,7 +379,7 @@ export function FluidDocsShell({ locale, groups, children }: FluidDocsShellProps
                 aria-label={t.menu}
                 className="fixed top-4 left-4 z-40 hidden size-8 rounded-[min(var(--ff-radius),8px)] bg-(--ff-bg)/70 backdrop-blur-md max-xl:inline-flex [&_svg]:size-4"
               >
-                <Menu />
+                <MenuIcon />
               </Button>
             </Tooltip>
             <Tooltip content={t.search} side="left">
@@ -391,7 +391,7 @@ export function FluidDocsShell({ locale, groups, children }: FluidDocsShellProps
                 aria-keyshortcuts="Meta+K"
                 className="fixed top-4 right-4 z-40 hidden size-8 rounded-[min(var(--ff-radius),8px)] bg-(--ff-bg)/70 backdrop-blur-md max-xl:inline-flex [&_svg]:size-4"
               >
-                <Search />
+                <SearchIcon />
               </Button>
             </Tooltip>
 
@@ -427,7 +427,7 @@ export function FluidDocsShell({ locale, groups, children }: FluidDocsShellProps
                         tabIndex={rightRailOpen ? 0 : -1}
                         className="size-7 rounded-[min(var(--ff-radius),8px)] [&_svg]:size-3.5"
                       >
-                        <PanelRight />
+                        <SidebarRightIcon />
                       </Button>
                     </Tooltip>
                   }
@@ -464,7 +464,7 @@ export function FluidDocsShell({ locale, groups, children }: FluidDocsShellProps
                     aria-label={t.closeMenu}
                     className="size-7 rounded-[min(var(--ff-radius),8px)] [&_svg]:size-4"
                   >
-                    <X />
+                    <CloseIcon />
                   </Button>
                 </div>
 

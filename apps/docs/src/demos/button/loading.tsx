@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Button } from "@palmpay/ui";
-import { ArrowRight, Plus } from "lucide-react";
+import { ArrowRightIcon, PlusIcon } from "@palmpay/icons";
 
 export default function ButtonLoadingDemo() {
   const [loading, setLoading] = useState(false);
@@ -18,12 +18,12 @@ export default function ButtonLoadingDemo() {
           <>
             <Button loading={loading}>Save</Button>
             <Button variant="outline" loading={loading}>
-              <Plus data-icon="inline-start" />
+              <PlusIcon data-icon="inline-start" />
               Create
-              <ArrowRight data-icon="inline-end" />
+              <ArrowRightIcon data-icon="inline-end" />
             </Button>
             <Button variant="secondary" loading={loading} aria-label="Add">
-              <Plus />
+              <PlusIcon />
             </Button>
           </>
           // demo-code-end

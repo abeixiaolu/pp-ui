@@ -1,10 +1,17 @@
 import { cn } from "../lib/cn"
 
-import { Loader2Icon } from "lucide-react";
+import { IconSlot } from "../config/icon-context"
 
 function Spinner({ className, ...props }: React.ComponentProps<"svg">) {
   return (
-    <Loader2Icon data-slot="spinner" role="status" aria-label="Loading" className={cn("size-4 animate-spin", className)} {...props} />
+    <IconSlot
+      data-slot="spinner"
+      role="status"
+      aria-label="Loading"
+      className={cn("size-4 animate-spin", className)}
+      {...props}
+      name="spinner"
+    />
   )
 }
 

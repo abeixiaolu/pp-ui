@@ -68,6 +68,13 @@ export {
   type ConfigProviderProps,
 } from "./config/config-provider";
 
+export {
+  IconSlot,
+  useIcon,
+  type IconName,
+  type IconSlotMap,
+} from "./config/icon-context";
+
 export { enUS, zhCN, type Locale } from "./config/locales";
 
 export {

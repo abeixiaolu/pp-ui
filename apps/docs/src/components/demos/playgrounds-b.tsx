@@ -75,7 +75,7 @@ import {
   toast,
   Toaster,
 } from "@palmpay/ui";
-import { Bold, Home, Italic, LineChart, Settings, Underline } from "lucide-react";
+import { BoldIcon, HomeIcon, ItalicIcon, LineChartIcon, SettingsIcon, UnderlineIcon } from "@palmpay/icons";
 import type { PlaygroundEntry } from "./component-playground";
 
 export const PLAYGROUNDS_B: Record<string, PlaygroundEntry> = {
@@ -265,19 +265,19 @@ export const PLAYGROUNDS_B: Record<string, PlaygroundEntry> = {
                 <SidebarMenu>
                   <SidebarMenuItem>
                     <SidebarMenuButton isActive>
-                      <Home className="size-4" />
+                      <HomeIcon className="size-4" />
                       <span>Overview</span>
                     </SidebarMenuButton>
                   </SidebarMenuItem>
                   <SidebarMenuItem>
                     <SidebarMenuButton>
-                      <LineChart className="size-4" />
+                      <LineChartIcon className="size-4" />
                       <span>Analytics</span>
                     </SidebarMenuButton>
                   </SidebarMenuItem>
                   <SidebarMenuItem>
                     <SidebarMenuButton>
-                      <Settings className="size-4" />
+                      <SettingsIcon className="size-4" />
                       <span>Settings</span>
                     </SidebarMenuButton>
                   </SidebarMenuItem>
@@ -392,26 +392,26 @@ export const PLAYGROUNDS_B: Record<string, PlaygroundEntry> = {
   toggle: {
     render: () => (
       <Toggle aria-label="Toggle bold">
-        <Bold className="size-4" />
+        <BoldIcon className="size-4" />
       </Toggle>
     ),
-    code: `<Toggle aria-label="Toggle bold"><Bold /></Toggle>`,
+    code: `<Toggle aria-label="Toggle bold"><BoldIcon /></Toggle>`,
   },
   "toggle-group": {
     render: () => (
       <ToggleGroup>
         <ToggleGroupItem value="bold" aria-label="Bold">
-          <Bold className="size-4" />
+          <BoldIcon className="size-4" />
         </ToggleGroupItem>
         <ToggleGroupItem value="italic" aria-label="Italic">
-          <Italic className="size-4" />
+          <ItalicIcon className="size-4" />
         </ToggleGroupItem>
         <ToggleGroupItem value="underline" aria-label="Underline">
-          <Underline className="size-4" />
+          <UnderlineIcon className="size-4" />
         </ToggleGroupItem>
       </ToggleGroup>
     ),
-    code: `<ToggleGroup>\n  <ToggleGroupItem value="bold"><Bold /></ToggleGroupItem>\n  <ToggleGroupItem value="italic"><Italic /></ToggleGroupItem>\n</ToggleGroup>`,
+    code: `<ToggleGroup>\n  <ToggleGroupItem value="bold"><BoldIcon /></ToggleGroupItem>\n  <ToggleGroupItem value="italic"><ItalicIcon /></ToggleGroupItem>\n</ToggleGroup>`,
   },
   tooltip: {
     render: () => (

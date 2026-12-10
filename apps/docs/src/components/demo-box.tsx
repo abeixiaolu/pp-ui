@@ -11,7 +11,7 @@ import {
   TooltipProvider,
   TooltipTrigger,
 } from "@palmpay/ui";
-import { Check, Copy, ScanSearch } from "lucide-react";
+import { CheckIcon, CopyIcon, ZoomScanIcon } from "@palmpay/icons";
 import { InspectOverlay } from "@/components/inspect-overlay";
 import { copyToClipboard } from "@/lib/clipboard";
 import { useDocsSettings } from "@/lib/docs-settings";
@@ -225,7 +225,7 @@ export function DemoBox({
                   />
                 }
               >
-                <ScanSearch className="size-4" strokeWidth={1.5} />
+                <ZoomScanIcon className="size-4" strokeWidth={1.5} />
               </TooltipTrigger>
               <TooltipContent>{t.inspect}</TooltipContent>
             </Tooltip>
@@ -242,9 +242,9 @@ export function DemoBox({
                 }
               >
                 {copied ? (
-                  <Check className="size-4" strokeWidth={1.5} />
+                  <CheckIcon className="size-4" strokeWidth={1.5} />
                 ) : (
-                  <Copy className="size-4" strokeWidth={1.5} />
+                  <CopyIcon className="size-4" strokeWidth={1.5} />
                 )}
               </TooltipTrigger>
               <TooltipContent>{copied ? t.copied : t.copyAria}</TooltipContent>

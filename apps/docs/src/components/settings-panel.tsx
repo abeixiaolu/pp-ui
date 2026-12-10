@@ -28,7 +28,7 @@ import {
   resolveThemeCss,
   type ThemePreset,
 } from "@palmpay/ui";
-import { Check, Code2, Copy, Monitor, Moon, Palette, RotateCcw, Sun } from "lucide-react";
+import { CheckIcon, CodeChevronsIcon, CopyIcon, MonitorIcon, MoonIcon, PaletteIcon, RotateCcwIcon, SunIcon } from "@palmpay/icons";
 import { copyToClipboard } from "@/lib/clipboard";
 import { useDocsSettings, type AppearanceMode, type ShapePreset } from "@/lib/docs-settings";
 import {
@@ -442,7 +442,7 @@ export function SettingsPanel({
                     />
                   }
                 >
-                  <RotateCcw className="size-3.5!" />
+                  <RotateCcwIcon className="size-3.5!" />
                 </TooltipTrigger>
                 <TooltipContent>{t.reset}</TooltipContent>
               </Tooltip>
@@ -467,15 +467,15 @@ export function SettingsPanel({
                 </SelectTrigger>
                 <SelectContent align="end" alignItemWithTrigger={false}>
                   <SelectItem value="system">
-                    <Monitor className="size-3.5" />
+                    <MonitorIcon className="size-3.5" />
                     {t.system}
                   </SelectItem>
                   <SelectItem value="light">
-                    <Sun className="size-3.5" />
+                    <SunIcon className="size-3.5" />
                     {t.light}
                   </SelectItem>
                   <SelectItem value="dark">
-                    <Moon className="size-3.5" />
+                    <MoonIcon className="size-3.5" />
                     {t.dark}
                   </SelectItem>
                 </SelectContent>
@@ -501,7 +501,7 @@ export function SettingsPanel({
                       />
                     }
                   >
-                    <Palette className="size-2.5" />
+                    <PaletteIcon className="size-2.5" />
                     <span>{t.customToggle}</span>
                   </CollapsibleTrigger>
                   <Kbd aria-hidden="true" className="hidden sm:inline-flex">
@@ -538,7 +538,7 @@ export function SettingsPanel({
                           />
                         }
                       >
-                        {selected ? <Check className="size-3 stroke-[2.6] text-white" /> : null}
+                        {selected ? <CheckIcon className="size-3 stroke-[2.6] text-white" /> : null}
                       </TooltipTrigger>
                       <TooltipContent>{cfg.label}</TooltipContent>
                     </Tooltip>
@@ -577,7 +577,7 @@ export function SettingsPanel({
 
                   <div className={`t-input-wrap space-y-1.5 ${hexErrorChannel ? "is-error" : ""}`}>
                     <div className="flex items-center gap-1.5">
-                      {dualMode && <Sun className="size-3.5 shrink-0 text-(--ff-subtle)" />}
+                      {dualMode && <SunIcon className="size-3.5 shrink-0 text-(--ff-subtle)" />}
                       <Input
                         type="color"
                         aria-label="Light accent color"
@@ -605,7 +605,7 @@ export function SettingsPanel({
 
                     {dualMode && (
                       <div className="flex items-center gap-1.5">
-                        <Moon className="size-3.5 shrink-0 text-(--ff-subtle)" />
+                        <MoonIcon className="size-3.5 shrink-0 text-(--ff-subtle)" />
                         <Input
                           type="color"
                           aria-label="Dark accent color"
@@ -711,9 +711,9 @@ export function SettingsPanel({
           >
             <span className="inline-flex min-w-0 items-center gap-1.5 truncate">
               {promptCopied ? (
-                <Check className="size-3.5! shrink-0" />
+                <CheckIcon className="size-3.5! shrink-0" />
               ) : (
-                <Copy className="size-3.5! shrink-0" />
+                <CopyIcon className="size-3.5! shrink-0" />
               )}
               <span className="truncate">{t.copyPrompt}</span>
             </span>
@@ -737,9 +737,9 @@ export function SettingsPanel({
                 className="mt-0.5 h-7.5 w-full justify-center gap-1.5 px-2.5 text-[11.5px]"
               >
                 {configCopied ? (
-                  <Check className="size-3.5! shrink-0 text-primary" />
+                  <CheckIcon className="size-3.5! shrink-0 text-primary" />
                 ) : (
-                  <Code2 className="size-3.5! shrink-0 text-(--ff-subtle)" />
+                  <CodeChevronsIcon className="size-3.5! shrink-0 text-(--ff-subtle)" />
                 )}
                 <span className={configCopied ? "text-primary" : undefined}>{t.copyConfig}</span>
               </Button>

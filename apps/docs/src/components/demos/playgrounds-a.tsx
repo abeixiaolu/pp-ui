@@ -107,7 +107,7 @@ import {
   ItemTitle,
   Label,
 } from "@palmpay/ui";
-import { Search } from "lucide-react";
+import { SearchIcon } from "@palmpay/icons";
 import { Bar, BarChart, CartesianGrid, XAxis } from "recharts";
 import type { PlaygroundEntry } from "./component-playground";
 
@@ -488,12 +488,12 @@ export const PLAYGROUNDS_A: Record<string, PlaygroundEntry> = {
     render: () => (
       <InputGroup className="w-72">
         <InputGroupAddon>
-          <Search className="size-4" />
+          <SearchIcon className="size-4" />
         </InputGroupAddon>
         <InputGroupInput placeholder="Search..." />
       </InputGroup>
     ),
-    code: `<InputGroup>\n  <InputGroupAddon><Search /></InputGroupAddon>\n  <InputGroupInput placeholder="Search..." />\n</InputGroup>`,
+    code: `<InputGroup>\n  <InputGroupAddon><SearchIcon /></InputGroupAddon>\n  <InputGroupInput placeholder="Search..." />\n</InputGroup>`,
   },
   "input-otp": {
     render: () => (

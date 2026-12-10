@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type ComponentPropsWithoutRef } from "react";
 import { ScrollArea } from "@palmpay/ui";
-import { Check, Copy } from "lucide-react";
+import { CheckIcon, CopyIcon } from "@palmpay/icons";
 import { copyToClipboard } from "@/lib/clipboard";
 import { useDocsSettings } from "@/lib/docs-settings";
 
@@ -61,7 +61,7 @@ export function CodeBlock({
           aria-label={copied ? (isZh ? "已复制" : "Copied") : isZh ? "复制代码" : "Copy code"}
           className="absolute top-1.5 right-2 inline-flex size-7 items-center justify-center rounded-[var(--ff-radius-control,8px)] text-[var(--ff-muted)] opacity-0 transition-opacity hover:bg-[var(--ff-hover)] hover:text-[var(--ff-fg)] group-hover:opacity-100 focus-visible:opacity-100"
         >
-          {copied ? <Check className="size-3.5" /> : <Copy className="size-3.5" />}
+          {copied ? <CheckIcon className="size-3.5" /> : <CopyIcon className="size-3.5" />}
         </button>
       )}
     </div>

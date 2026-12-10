@@ -1,5 +1,5 @@
 import { Button } from "@palmpay/ui";
-import { ArrowRight } from "lucide-react";
+import { ArrowRightIcon } from "@palmpay/icons";
 
 export default function ButtonLinkDemo() {
   return (
@@ -9,7 +9,7 @@ export default function ButtonLinkDemo() {
         <>
           <Button render={<a href="#variants" />} nativeButton={false}>
             Open link
-            <ArrowRight data-icon="inline-end" />
+            <ArrowRightIcon data-icon="inline-end" />
           </Button>
           <Button render={<a href="#variants" />} nativeButton={false} disabled>
             Disabled link

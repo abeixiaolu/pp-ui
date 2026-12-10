@@ -7,7 +7,7 @@ import {
   KbdGroup,
   ScrollArea,
 } from "@palmpay/ui";
-import { Keyboard } from "lucide-react";
+import { KeyboardIcon } from "@palmpay/icons";
 import { useDocsSettings } from "@/lib/docs-settings";
 import type { DocLocale } from "@/lib/docs-source";
 
@@ -85,7 +85,7 @@ export function ShortcutsDialog({ locale }: { locale: DocLocale }) {
       <DialogContent className="max-w-lg overflow-hidden p-0">
         <DialogHeader className="border-b border-(--ff-hairline) px-4 py-4 pr-12">
           <DialogTitle className="flex items-center gap-2 text-pp-md font-medium">
-            <Keyboard className="size-4 text-(--ff-subtle)" />
+            <KeyboardIcon className="size-4 text-(--ff-subtle)" />
             <span>{isZh ? "键盘快捷键" : "Keyboard shortcuts"}</span>
           </DialogTitle>
         </DialogHeader>

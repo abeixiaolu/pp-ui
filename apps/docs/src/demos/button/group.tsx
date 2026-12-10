@@ -1,5 +1,5 @@
 import { Button, ButtonGroup } from "@palmpay/ui";
-import { Search, Trash2 } from "lucide-react";
+import { SearchIcon, TrashIcon } from "@palmpay/icons";
 
 export default function ButtonGroupDemo() {
   return (
@@ -14,10 +14,10 @@ export default function ButtonGroupDemo() {
           </ButtonGroup>
           <ButtonGroup>
             <Button variant="outline" aria-label="Search">
-              <Search />
+              <SearchIcon />
             </Button>
             <Button variant="outline" aria-label="Delete">
-              <Trash2 />
+              <TrashIcon />
             </Button>
           </ButtonGroup>
         </>

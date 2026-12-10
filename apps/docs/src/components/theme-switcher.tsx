@@ -8,7 +8,7 @@ import {
   resolveThemeCss,
   type ThemePreset,
 } from "@palmpay/ui";
-import { Check, Moon, Palette, RotateCcw, Sun } from "lucide-react";
+import { CheckIcon, MoonIcon, PaletteIcon, RotateCcwIcon, SunIcon } from "@palmpay/icons";
 import { expandHex, HEX_COLOR_RE, useDocTheme } from "@/lib/theme-store";
 
 export function ThemeSwitcher({ locale = "zh" }: { locale?: "zh" | "en" }) {
@@ -167,7 +167,7 @@ export function ThemeSwitcher({ locale = "zh" }: { locale?: "zh" | "en" }) {
                 style={{ backgroundColor: resolveThemeCss(preset) }}
               >
                 {isSelected && (
-                  <Check className="size-2.5 stroke-[2.5] text-white drop-shadow-xs" />
+                  <CheckIcon className="size-2.5 stroke-[2.5] text-white drop-shadow-xs" />
                 )}
               </button>
             );
@@ -185,7 +185,7 @@ export function ThemeSwitcher({ locale = "zh" }: { locale?: "zh" | "en" }) {
           }`}
         >
           <span aria-hidden="true" className="ff-btn-bg" />
-          <Palette className="size-3.5" />
+          <PaletteIcon className="size-3.5" />
         </button>
       </div>
 
@@ -201,7 +201,7 @@ export function ThemeSwitcher({ locale = "zh" }: { locale?: "zh" | "en" }) {
               className="ff-btn ff-btn-ghost h-6 px-1.5 text-[11px]"
             >
               <span aria-hidden="true" className="ff-btn-bg" />
-              <RotateCcw className="size-3" />
+              <RotateCcwIcon className="size-3" />
               <span>{isZh ? "重置" : "Reset"}</span>
             </button>
           </div>
@@ -218,7 +218,7 @@ export function ThemeSwitcher({ locale = "zh" }: { locale?: "zh" | "en" }) {
 
           <div className="space-y-2">
             <div className="flex items-center gap-2">
-              {dualMode && <Sun className="size-3.5 shrink-0 text-assist" />}
+              {dualMode && <SunIcon className="size-3.5 shrink-0 text-assist" />}
               <input
                 type="color"
                 aria-label={dualMode ? "Light accent color picker" : "Accent color picker"}
@@ -238,7 +238,7 @@ export function ThemeSwitcher({ locale = "zh" }: { locale?: "zh" | "en" }) {
 
             {dualMode && (
               <div className="flex items-center gap-2">
-                <Moon className="size-3.5 shrink-0 text-assist" />
+                <MoonIcon className="size-3.5 shrink-0 text-assist" />
                 <input
                   type="color"
                   aria-label="Dark accent color picker"

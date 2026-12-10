@@ -1,5 +1,5 @@
 import { Button } from "@palmpay/ui";
-import { Plus } from "lucide-react";
+import { PlusIcon } from "@palmpay/icons";
 
 export default function ButtonIconOnlyDemo() {
   return (
@@ -8,13 +8,13 @@ export default function ButtonIconOnlyDemo() {
         // demo-code-start
         <>
           <Button size="lg" aria-label="Add">
-            <Plus />
+            <PlusIcon />
           </Button>
           <Button size="md" aria-label="Add">
-            <Plus />
+            <PlusIcon />
           </Button>
           <Button size="sm" aria-label="Add">
-            <Plus />
+            <PlusIcon />
           </Button>
         </>
         // demo-code-end

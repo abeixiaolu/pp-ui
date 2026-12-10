@@ -1,8 +1,8 @@
 import { useMemo, useState } from "react";
 import * as Icons from "@palmpay/icons";
 import {
-  createIcon,
   DEFAULT_STROKE_WIDTH,
+  SearchIcon,
   type IconCategory,
   type IconComponent,
 } from "@palmpay/icons";
@@ -14,17 +14,6 @@ import { useDocsSettings } from "@/lib/docs-settings";
 type FilterCategory = "all" | IconCategory;
 
 const ICON_MAP = Icons as unknown as Record<string, IconComponent>;
-
-/** 图标库为空时预览区占位，待 SVG 重新导入后可换回具体图标。 */
-const PreviewIcon = createIcon({
-  name: "PreviewIcon",
-  viewBox: "0 0 24 24",
-  category: "outline",
-  nodes: [
-    ["circle", { cx: "10.7", cy: "10.7", r: "6.95" }],
-    ["path", { d: "M15.65 15.65 20 20" }],
-  ],
-});
 
 const SIZES = [16, 20, 24, 32] as const;
 const STROKE_PRESETS = [1, 1.25, 1.5, 1.75, 2, 2.5] as const;
@@ -98,7 +87,7 @@ export function IconGallery({ locale = "zh" }: IconGalleryProps) {
       <div className="rounded-pp-xl border border-border-muted bg-container p-6">
         <div className="flex flex-col items-center gap-6">
           <div className="flex items-center gap-3 text-main">
-            <PreviewIcon
+            <SearchIcon
               size={36}
               strokeWidth={strokeWidth}
               absoluteStrokeWidth={absoluteStroke}

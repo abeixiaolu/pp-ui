@@ -20,7 +20,7 @@ import {
   DropdownMenuSubTrigger,
   DropdownMenuTrigger,
 } from "./dropdown-menu"
-import { CheckIcon } from "lucide-react";
+import { IconSlot } from "../config/icon-context"
 
 function Menubar({ className, ...props }: MenubarPrimitive.Props) {
   return (
@@ -125,7 +125,7 @@ function MenubarCheckboxItem({
     >
       <span className="left-2 size-4 [&_svg:not([class*='size-'])]:size-4 pointer-events-none absolute flex items-center justify-center">
         <MenuPrimitive.CheckboxItemIndicator>
-          <CheckIcon />
+          <IconSlot name="check" />
         </MenuPrimitive.CheckboxItemIndicator>
       </span>
       {children}
@@ -159,7 +159,7 @@ function MenubarRadioItem({
     >
       <span className="left-2 size-4 [&_svg:not([class*='size-'])]:size-4 pointer-events-none absolute flex items-center justify-center">
         <MenuPrimitive.RadioItemIndicator>
-          <CheckIcon />
+          <IconSlot name="check" />
         </MenuPrimitive.RadioItemIndicator>
       </span>
       {children}

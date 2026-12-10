@@ -1,0 +1,3 @@
+import { createIcon } from "../create-icon";
+
+export const KeyboardIcon = createIcon({"name":"KeyboardIcon","viewBox":"0 0 24 24","category":"outline","nodes":[["g",{"transform":"scale(1.5)"},[["rect",{"width":"12.5","height":"9","x":"1.75","y":"3.5","rx":"2"}],["circle",{"cx":"4.5","cy":"6.5","r":".55","fill":"currentColor","stroke":"none"}],["circle",{"cx":"6.85","cy":"6.5","r":".55","fill":"currentColor","stroke":"none"}],["circle",{"cx":"9.15","cy":"6.5","r":".55","fill":"currentColor","stroke":"none"}],["circle",{"cx":"11.5","cy":"6.5","r":".55","fill":"currentColor","stroke":"none"}],["path",{"d":"M5.25 9.5h5.5"}]]]]});

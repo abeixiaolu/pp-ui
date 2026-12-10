@@ -1,5 +1,5 @@
 import { Button } from "@palmpay/ui";
-import { Plus, Search } from "lucide-react";
+import { PlusIcon, SearchIcon } from "@palmpay/icons";
 
 export default function ButtonWithIconDemo() {
   return (
@@ -8,12 +8,12 @@ export default function ButtonWithIconDemo() {
         // demo-code-start
         <>
           <Button>
-            <Plus data-icon="inline-start" />
+            <PlusIcon data-icon="inline-start" />
             Create
           </Button>
           <Button variant="outline">
             Search
-            <Search data-icon="inline-end" />
+            <SearchIcon data-icon="inline-end" />
           </Button>
         </>
         // demo-code-end

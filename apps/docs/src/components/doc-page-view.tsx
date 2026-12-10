@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { Button, Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@palmpay/ui";
-import { ArrowLeft, ArrowRight, Check, Copy, FileText, Search } from "lucide-react";
+import { ArrowLeftIcon, ArrowRightIcon, CheckIcon, CopyIcon, FileTextIcon, SearchIcon } from "@palmpay/icons";
 import { FluidDocsShell } from "@/components/fluid-docs-shell";
 import { copyToClipboard } from "@/lib/clipboard";
 import { useDocsSettings } from "@/lib/docs-settings";
@@ -131,7 +131,7 @@ export function DocPageView({ locale, slug }: { locale: DocLocale; slug: string 
               variant="secondary"
               onClick={() => setSearchOpen(true)}
             >
-              <Search className="size-3.5" />
+              <SearchIcon className="size-3.5" />
               {isZh ? "搜索文档" : "Search docs"}
             </Button>
           </div>
@@ -148,7 +148,7 @@ export function DocPageView({ locale, slug }: { locale: DocLocale; slug: string 
                     to={item.url as never}
                     className="group flex items-center gap-2 rounded-[min(var(--ff-radius),8px)] px-2 py-1.5 transition-colors hover:bg-(--ff-hover)"
                   >
-                    <FileText className="size-3.5 shrink-0 text-(--ff-subtle)" />
+                    <FileTextIcon className="size-3.5 shrink-0 text-(--ff-subtle)" />
                     <span className="text-site-body text-(--ff-fg)">{item.frontmatter.title}</span>
                   </Link>
                 ))}
@@ -218,7 +218,7 @@ export function DocPageView({ locale, slug }: { locale: DocLocale; slug: string 
                           />
                         }
                       >
-                        <ArrowLeft />
+                        <ArrowLeftIcon />
                       </TooltipTrigger>
                       <TooltipContent>
                         {prev.frontmatter.title} ({isMac ? "⌥←" : "Alt+←"})
@@ -231,7 +231,7 @@ export function DocPageView({ locale, slug }: { locale: DocLocale; slug: string 
                       disabled
                       aria-label={isZh ? "没有上一篇" : "No previous page"}
                     >
-                      <ArrowLeft />
+                      <ArrowLeftIcon />
                     </Button>
                   )}
                   {next ? (
@@ -255,7 +255,7 @@ export function DocPageView({ locale, slug }: { locale: DocLocale; slug: string 
                           />
                         }
                       >
-                        <ArrowRight />
+                        <ArrowRightIcon />
                       </TooltipTrigger>
                       <TooltipContent>
                         {next.frontmatter.title} ({isMac ? "⌥→" : "Alt+→"})
@@ -268,7 +268,7 @@ export function DocPageView({ locale, slug }: { locale: DocLocale; slug: string 
                       disabled
                       aria-label={isZh ? "没有下一篇" : "No next page"}
                     >
-                      <ArrowRight />
+                      <ArrowRightIcon />
                     </Button>
                   )}
                 </div>
@@ -304,7 +304,7 @@ export function DocPageView({ locale, slug }: { locale: DocLocale; slug: string 
               className="w-fit shrink-0"
               onClick={() => void handleCopyInstall()}
             >
-              {copiedInstall ? <Check className="size-3.5" /> : <Copy className="size-3.5" />}
+              {copiedInstall ? <CheckIcon className="size-3.5" /> : <CopyIcon className="size-3.5" />}
               {isZh ? "复制提示词" : "Copy prompt"}
             </Button>
           </div>

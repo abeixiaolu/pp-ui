@@ -13,12 +13,18 @@ const ALL_ICON_NAMES: IconName[] = [
   "search",
   "check",
   "chevron-down",
+  "chevron-up",
+  "chevron-left",
+  "chevron-right",
   "close",
+  "more-horizontal",
+  "minus",
   "spinner",
   "info",
   "success",
   "warning",
   "error",
+  "sidebar-left",
 ];
 
 function IconSample({ name, testId }: { name: IconName; testId: string }) {

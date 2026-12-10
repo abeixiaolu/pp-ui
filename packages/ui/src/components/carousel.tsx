@@ -7,7 +7,7 @@ import useEmblaCarousel, {
 } from "embla-carousel-react"
 
 import { Button } from "./button"
-import { ChevronLeftIcon, ChevronRightIcon } from "lucide-react";
+import { IconSlot } from "../config/icon-context"
 
 type CarouselApi = UseEmblaCarouselType[1]
 type UseCarouselParameters = Parameters<typeof useEmblaCarousel>
@@ -195,7 +195,7 @@ function CarouselPrevious({
       onClick={scrollPrev}
       {...props}
     >
-      <ChevronLeftIcon className="" />
+      <IconSlot name="chevron-left" className="" />
       <span className="sr-only">Previous slide</span>
     </Button>
   )
@@ -225,7 +225,7 @@ function CarouselNext({
       onClick={scrollNext}
       {...props}
     >
-      <ChevronRightIcon className="" />
+      <IconSlot name="chevron-right" className="" />
       <span className="sr-only">Next slide</span>
     </Button>
   )

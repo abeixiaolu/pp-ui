@@ -8,10 +8,23 @@ import {
   type SVGProps,
 } from "react";
 import {
-  createIcon,
+  AlertCircleIcon,
+  CheckIcon,
+  ChevronDownIcon,
+  ChevronLeftIcon,
+  ChevronRightIcon,
+  ChevronUpIcon,
+  CircleCheckIcon,
+  CloseIcon,
+  InfoIcon,
+  LoaderCircleIcon,
+  MinusIcon,
+  MoreHorizontalIcon,
+  SearchIcon,
+  SidebarLeftIcon,
+  XCircleIcon,
   IconConfigProvider,
   useIconConfig,
-  type IconComponent as PalmIconComponent,
 } from "@palmpay/icons";
 import { cn } from "../lib/cn";
 
@@ -19,12 +32,18 @@ export type IconName =
   | "search"
   | "check"
   | "chevron-down"
+  | "chevron-up"
+  | "chevron-left"
+  | "chevron-right"
   | "close"
+  | "more-horizontal"
+  | "minus"
   | "spinner"
   | "info"
   | "success"
   | "warning"
-  | "error";
+  | "error"
+  | "sidebar-left";
 
 export interface IconComponentProps extends Omit<SVGProps<SVGSVGElement>, "width" | "height"> {
   /** Icon width and height in pixels or CSS length. @default 16 */
@@ -39,29 +58,9 @@ export type IconComponent = ComponentType<IconComponentProps>;
 
 export type IconSlotMap = Record<IconName, IconComponent>;
 
-/** 图标库清空后的占位组件，避免默认槽位引用缺失导出。 */
-function createPlaceholderIcon(name: string): PalmIconComponent {
-  return createIcon({
-    name,
-    viewBox: "0 0 24 24",
-    category: "outline",
-    nodes: [],
-  });
-}
-
-const SearchIcon = createPlaceholderIcon("SearchIcon");
-const SelectedIcon = createPlaceholderIcon("SelectedIcon");
-const ArrowDownIcon = createPlaceholderIcon("ArrowDownIcon");
-const CloseIcon = createPlaceholderIcon("CloseIcon");
-const LoadingIcon = createPlaceholderIcon("LoadingIcon");
-const InformationIcon = createPlaceholderIcon("InformationIcon");
-const SuccessIcon = createPlaceholderIcon("SuccessIcon");
-const WarningIcon = createPlaceholderIcon("WarningIcon");
-const ErrorIcon = createPlaceholderIcon("ErrorIcon");
-
 function SpinnerIcon({ size = 16, className, ...props }: IconComponentProps) {
   return (
-    <LoadingIcon
+    <LoaderCircleIcon
       size={size}
       className={cn("animate-spin motion-reduce:animate-[spin_2s_linear_infinite]", className)}
       {...props}
@@ -71,14 +70,20 @@ function SpinnerIcon({ size = 16, className, ...props }: IconComponentProps) {
 
 export const defaultIcons: IconSlotMap = {
   search: SearchIcon,
-  check: SelectedIcon,
-  "chevron-down": ArrowDownIcon,
+  check: CheckIcon,
+  "chevron-down": ChevronDownIcon,
+  "chevron-up": ChevronUpIcon,
+  "chevron-left": ChevronLeftIcon,
+  "chevron-right": ChevronRightIcon,
   close: CloseIcon,
+  "more-horizontal": MoreHorizontalIcon,
+  minus: MinusIcon,
   spinner: SpinnerIcon,
-  info: InformationIcon,
-  success: SuccessIcon,
-  warning: WarningIcon,
-  error: ErrorIcon,
+  info: InfoIcon,
+  success: CircleCheckIcon,
+  warning: AlertCircleIcon,
+  error: XCircleIcon,
+  "sidebar-left": SidebarLeftIcon,
 };
 
 const IconContext = createContext<IconSlotMap>(defaultIcons);

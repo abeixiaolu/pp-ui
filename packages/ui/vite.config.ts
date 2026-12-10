@@ -28,7 +28,7 @@ export default defineConfig({
     sourcemap: true,
     clean: !process.argv.includes("--watch"),
     deps: {
-      neverBundle: ["react", "react-dom", "lucide-react"],
+      neverBundle: ["react", "react-dom"],
     },
     outputOptions: {
       banner: '"use client";',

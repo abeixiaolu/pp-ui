@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Check, Copy, Monitor, Moon, Play, Sun } from "lucide-react";
+import { CheckIcon, CopyIcon, MonitorIcon, MoonIcon, PlayIcon, SunIcon } from "@palmpay/icons";
 import { copyToClipboard } from "@/lib/clipboard";
 import { useDocsSettings } from "@/lib/docs-settings";
 
@@ -561,9 +561,9 @@ function ThemePreviewToolbar({
       <div className="inline-flex items-center gap-0.5 rounded-[min(var(--ff-radius),8px)] bg-[var(--ff-surface-1)] p-0.5">
         {(
           [
-            { key: "auto", icon: Monitor, zh: "跟随页面", en: "Auto" },
-            { key: "light", icon: Sun, zh: "浅色", en: "Light" },
-            { key: "dark", icon: Moon, zh: "深色", en: "Dark" },
+            { key: "auto", icon: MonitorIcon, zh: "跟随页面", en: "Auto" },
+            { key: "light", icon: SunIcon, zh: "浅色", en: "Light" },
+            { key: "dark", icon: MoonIcon, zh: "深色", en: "Dark" },
           ] as const
         ).map(({ key, icon: Icon, zh, en }) => (
           <button
@@ -666,9 +666,9 @@ export function FoundationTokens({ locale = "zh" }: { locale?: "zh" | "en" }) {
                         {item.cssVar}
                       </span>
                       {isCopied ? (
-                        <Check className="size-3.5 shrink-0 text-success" />
+                        <CheckIcon className="size-3.5 shrink-0 text-success" />
                       ) : (
-                        <Copy className="size-3.5 shrink-0 text-assist opacity-0 transition-opacity group-hover:opacity-100" />
+                        <CopyIcon className="size-3.5 shrink-0 text-assist opacity-0 transition-opacity group-hover:opacity-100" />
                       )}
                     </div>
                     <div className="mt-1 flex flex-wrap items-center gap-1.5">
@@ -722,9 +722,9 @@ export function FoundationTokens({ locale = "zh" }: { locale?: "zh" | "en" }) {
                         {item.cssVar}
                       </span>
                       {isCopied ? (
-                        <Check className="size-3.5 shrink-0 text-success" />
+                        <CheckIcon className="size-3.5 shrink-0 text-success" />
                       ) : (
-                        <Copy className="size-3.5 shrink-0 text-assist opacity-0 transition-opacity group-hover:opacity-100" />
+                        <CopyIcon className="size-3.5 shrink-0 text-assist opacity-0 transition-opacity group-hover:opacity-100" />
                       )}
                     </div>
                     <div className="mt-1">
@@ -761,7 +761,7 @@ export function FoundationTokens({ locale = "zh" }: { locale?: "zh" | "en" }) {
               className="ff-btn ff-btn-tint h-7 px-2.5 text-xs"
             >
               <span aria-hidden="true" className="ff-btn-bg" />
-              <Play className="size-3" />
+              <PlayIcon className="size-3" />
               <span>{isZh ? "触发对比动效" : "Replay motion"}</span>
             </button>
           </div>
@@ -788,9 +788,9 @@ export function FoundationTokens({ locale = "zh" }: { locale?: "zh" | "en" }) {
                       )}
                     </div>
                     {isCopied ? (
-                      <Check className="size-3.5 shrink-0 text-success" />
+                      <CheckIcon className="size-3.5 shrink-0 text-success" />
                     ) : (
-                      <Copy className="size-3.5 shrink-0 text-assist opacity-0 transition-opacity group-hover:opacity-100" />
+                      <CopyIcon className="size-3.5 shrink-0 text-assist opacity-0 transition-opacity group-hover:opacity-100" />
                     )}
                   </div>
                   <div className="relative h-6 w-full overflow-hidden rounded-full bg-fill-normal p-1">
@@ -835,9 +835,9 @@ export function FoundationTokens({ locale = "zh" }: { locale?: "zh" | "en" }) {
               <span aria-hidden="true" className="ff-btn-bg" />
               <span>.pp-tabular-nums</span>
               {copiedText === "pp-tabular-nums" ? (
-                <Check className="size-3.5 text-primary" />
+                <CheckIcon className="size-3.5 text-primary" />
               ) : (
-                <Copy className="size-3.5 text-assist" />
+                <CopyIcon className="size-3.5 text-assist" />
               )}
             </button>
           </div>
@@ -982,9 +982,9 @@ export function TokenSwatches({
                           {item.cssVar}
                         </span>
                         {isCopied ? (
-                          <Check className="size-3.5 shrink-0 text-success" />
+                          <CheckIcon className="size-3.5 shrink-0 text-success" />
                         ) : (
-                          <Copy className="size-3.5 shrink-0 text-assist opacity-0 transition-opacity group-hover:opacity-100" />
+                          <CopyIcon className="size-3.5 shrink-0 text-assist opacity-0 transition-opacity group-hover:opacity-100" />
                         )}
                       </div>
                       <div className="mt-0.5 flex items-center gap-1.5 text-[11px] text-assist">

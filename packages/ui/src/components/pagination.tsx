@@ -2,7 +2,7 @@ import * as React from "react"
 import { cn } from "../lib/cn"
 
 import { Button } from "./button"
-import { ChevronLeftIcon, ChevronRightIcon, MoreHorizontalIcon } from "lucide-react";
+import { IconSlot } from "../config/icon-context"
 
 function Pagination({ className, ...props }: React.ComponentProps<"nav">) {
   return (
@@ -82,7 +82,7 @@ function PaginationPrevious({
       className={cn("h-control-md w-auto px-2.5! pl-2!", className)}
       {...props}
     >
-      <ChevronLeftIcon data-icon="inline-start" className="" />
+      <IconSlot name="chevron-left" data-icon="inline-start" className="" />
       <span className="hidden sm:block">
         {text}
       </span>
@@ -103,7 +103,7 @@ function PaginationNext({
       {...props}
     >
       <span className="hidden sm:block">{text}</span>
-      <ChevronRightIcon data-icon="inline-end" className="" />
+      <IconSlot name="chevron-right" data-icon="inline-end" className="" />
     </PaginationLink>
   )
 }
@@ -122,7 +122,7 @@ function PaginationEllipsis({
       )}
       {...props}
     >
-      <MoreHorizontalIcon />
+      <IconSlot name="more-horizontal" />
       <span className="sr-only">More pages</span>
     </span>
   )
