@@ -304,7 +304,18 @@ export function DocPageView({ locale, slug }: { locale: DocLocale; slug: string 
               className="w-fit shrink-0"
               onClick={() => void handleCopyInstall()}
             >
-              {copiedInstall ? <CheckIcon className="size-3.5" /> : <CopyIcon className="size-3.5" />}
+              <span
+                className="t-icon-swap"
+                data-icon="inline-start"
+                data-state={copiedInstall ? "b" : "a"}
+              >
+                <span className="t-icon" data-icon="a" aria-hidden={copiedInstall || undefined}>
+                  <CopyIcon className="size-3.5" />
+                </span>
+                <span className="t-icon" data-icon="b" aria-hidden={!copiedInstall || undefined}>
+                  <CheckIcon className="size-3.5" />
+                </span>
+              </span>
               {isZh ? "复制提示词" : "Copy prompt"}
             </Button>
           </div>

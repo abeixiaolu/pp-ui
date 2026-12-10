@@ -204,28 +204,27 @@ function LeadingSlot({
   const box = iconBoxClass(size)
 
   if (mode === "swap") {
+    // 同槽位 icon swap：缩放/模糊在 .t-icon 上，animate-spin 留在 Spinner 内层
     return (
       <span className={cn("inline-flex shrink-0 items-center", spaced && gap)}>
         <span
-          className={cn(
-            "relative inline-flex shrink-0 items-center justify-center",
-            box
-          )}
+          className={cn("t-icon-swap shrink-0 place-items-center", box)}
+          data-state={loading ? "b" : "a"}
         >
           <span
             className={cn(
-              "absolute inset-0 inline-flex items-center justify-center [&_svg]:size-full",
-              loading && "invisible"
+              "t-icon inline-flex items-center justify-center [&_svg]:size-full",
+              box
             )}
+            data-icon="a"
+            aria-hidden={loading || undefined}
           >
             {icon}
           </span>
           <span
-            aria-hidden="true"
-            className={cn(
-              "absolute inset-0 inline-flex items-center justify-center",
-              !loading && "invisible"
-            )}
+            className={cn("t-icon inline-flex items-center justify-center", box)}
+            data-icon="b"
+            aria-hidden={!loading || undefined}
           >
             <ButtonSpinner size={size} />
           </span>
