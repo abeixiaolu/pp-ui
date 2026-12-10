@@ -225,7 +225,7 @@ export function DemoBox({
                   />
                 }
               >
-                <ZoomScanIcon className="size-4" strokeWidth={1.5} />
+                <ZoomScanIcon className="size-4" />
               </TooltipTrigger>
               <TooltipContent>{t.inspect}</TooltipContent>
             </Tooltip>
@@ -242,9 +242,9 @@ export function DemoBox({
                 }
               >
                 {copied ? (
-                  <CheckIcon className="size-4" strokeWidth={1.5} />
+                  <CheckIcon className="size-4" />
                 ) : (
-                  <CopyIcon className="size-4" strokeWidth={1.5} />
+                  <CopyIcon className="size-4" />
                 )}
               </TooltipTrigger>
               <TooltipContent>{copied ? t.copied : t.copyAria}</TooltipContent>

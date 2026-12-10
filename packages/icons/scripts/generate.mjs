@@ -1,7 +1,6 @@
 import { mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { optimize } from "svgo";
 
 const currentDir = dirname(fileURLToPath(import.meta.url));
 const pkgRoot = resolve(currentDir, "..");
@@ -12,6 +11,7 @@ const metaOutPath = join(pkgRoot, "src", "meta.ts");
 
 const CATEGORIES = ["outline", "filled", "colored"];
 
+/** 仅做 SVG 属性名 → React/JSX 属性名映射，不改属性值。 */
 const ATTR_NAME_MAP = {
   class: "className",
   "clip-path": "clipPath",
@@ -45,16 +45,17 @@ const ATTR_NAME_MAP = {
   "xlink:href": "href",
 };
 
-const WHITE_VALUES = new Set(["#fff", "#ffffff", "white", "rgb(255,255,255)"]);
-
-function isWhiteColor(value) {
-  return WHITE_VALUES.has(String(value).trim().toLowerCase().replaceAll(" ", ""));
-}
-
-function isNoneColor(value) {
-  const normalized = String(value).trim().toLowerCase();
-  return normalized === "none" || normalized === "transparent" || normalized.startsWith("url(");
-}
+/** 根节点上忽略的元数据 / 显示尺寸属性（坐标系仍以 viewBox 为准）。 */
+const ROOT_SKIP_ATTRS = new Set([
+  "xmlns",
+  "width",
+  "height",
+  "version",
+  "class",
+  "className",
+  "p-id",
+  "t",
+]);
 
 function toPascalCase(slug) {
   return slug
@@ -79,21 +80,6 @@ function toFileName(slug, category) {
   return slug;
 }
 
-function collectColors(node, colors) {
-  if (node.type !== "element") return;
-  for (const attr of ["fill", "stroke"]) {
-    const val = node.attributes?.[attr];
-    if (val && !isNoneColor(val)) {
-      colors.add(val.trim().toLowerCase());
-    }
-  }
-  if (Array.isArray(node.children)) {
-    for (const child of node.children) {
-      collectColors(child, colors);
-    }
-  }
-}
-
 function normalizeAttrName(name) {
   if (ATTR_NAME_MAP[name]) {
     return ATTR_NAME_MAP[name];
@@ -104,193 +90,128 @@ function normalizeAttrName(name) {
   return name;
 }
 
-function convertXastNode(node, category, preserveWhite, state) {
-  if (node.type !== "element") return [];
-
+function parseAttributes(attrText) {
   const attrs = {};
-  for (const [rawKey, rawVal] of Object.entries(node.attributes ?? {})) {
+  const re = /([:\w.-]+)\s*=\s*(?:"([^"]*)"|'([^']*)')/g;
+  let match;
+  while ((match = re.exec(attrText)) !== null) {
+    attrs[match[1]] = match[2] ?? match[3] ?? "";
+  }
+  return attrs;
+}
+
+/**
+ * 轻量 SVG/XML 解析：只建树，不做清洗、不改坐标、不改颜色。
+ * @returns {{ name: string, attrs: Record<string, string>, children: object[] }}
+ */
+function parseXmlElement(input) {
+  const source = input.replace(/<\?xml[\s\S]*?\?>/i, "").trim();
+  let index = 0;
+
+  function skipWhitespace() {
+    while (index < source.length && /\s/.test(source[index])) {
+      index += 1;
+    }
+  }
+
+  function skipComment() {
+    if (source.startsWith("<!--", index)) {
+      const end = source.indexOf("-->", index + 4);
+      index = end === -1 ? source.length : end + 3;
+      return true;
+    }
+    return false;
+  }
+
+  function parseNodes(stopTag) {
+    const nodes = [];
+    while (index < source.length) {
+      skipWhitespace();
+      if (index >= source.length) break;
+
+      if (source.startsWith("<!--", index)) {
+        skipComment();
+        continue;
+      }
+
+      if (source.startsWith("</", index)) {
+        const closeMatch = source.slice(index).match(/^<\/([:\w.-]+)\s*>/);
+        if (!closeMatch) {
+          throw new Error(`Malformed closing tag near index ${index}`);
+        }
+        if (stopTag && closeMatch[1] !== stopTag) {
+          throw new Error(`Expected </${stopTag}> but found </${closeMatch[1]}>`);
+        }
+        index += closeMatch[0].length;
+        break;
+      }
+
+      if (source[index] !== "<") {
+        // 图标 SVG 不需要文本节点，跳过
+        const next = source.indexOf("<", index);
+        index = next === -1 ? source.length : next;
+        continue;
+      }
+
+      const tagMatch = source.slice(index).match(/^<([:\w.-]+)([^<>]*?)(\/?)>/);
+      if (!tagMatch) {
+        throw new Error(`Malformed opening tag near index ${index}`);
+      }
+
+      const [, rawName, rawAttrs, selfClosing] = tagMatch;
+      index += tagMatch[0].length;
+      const attrs = parseAttributes(rawAttrs);
+      const children = selfClosing ? [] : parseNodes(rawName);
+      nodes.push({ name: rawName, attrs, children });
+    }
+    return nodes;
+  }
+
+  skipWhitespace();
+  const roots = parseNodes(null);
+  if (roots.length !== 1 || roots[0].name !== "svg") {
+    throw new Error("Failed to locate root <svg> element.");
+  }
+  return roots[0];
+}
+
+function convertElement(node, state) {
+  const attrs = {};
+  for (const [rawKey, rawVal] of Object.entries(node.attrs ?? {})) {
     if (rawKey === "xmlns" || rawKey.startsWith("xmlns:")) continue;
     const key = normalizeAttrName(rawKey);
-    let val = rawVal;
-
     if (key === "id") {
       state.hasIds = true;
     }
-
-    if ((key === "fill" || key === "stroke") && category !== "colored") {
-      if (!isNoneColor(val)) {
-        if (preserveWhite && isWhiteColor(val)) {
-          val = "#ffffff";
-        } else {
-          val = "currentColor";
-        }
-      }
-    }
-
-    if (key === "fill" && val === "currentColor" && category === "filled") {
-      continue;
-    }
-
-    if (category === "outline") {
-      if (
-        (key === "fill" && val === "none") ||
-        (key === "stroke" && val === "currentColor") ||
-        key === "strokeWidth" ||
-        (key === "strokeLinecap" && val === "round") ||
-        (key === "strokeLinejoin" && val === "round")
-      ) {
-        continue;
-      }
-    }
-
-    attrs[key] = val;
+    attrs[key] = rawVal;
   }
 
-  const children = (node.children ?? [])
-    .flatMap((child) => convertXastNode(child, category, preserveWhite, state))
-    .filter(Boolean);
+  const children = (node.children ?? []).map((child) => convertElement(child, state));
 
-  if (node.name === "g" && Object.keys(attrs).length === 0) {
-    return children;
-  }
-
-  return [children.length > 0 ? [node.name, attrs, children] : [node.name, attrs]];
+  return children.length > 0 ? [node.name, attrs, children] : [node.name, attrs];
 }
 
-const TARGET_VIEWBOX_SIZE = 24;
-const TARGET_VIEWBOX = `0 0 ${TARGET_VIEWBOX_SIZE} ${TARGET_VIEWBOX_SIZE}`;
-
-function createNormalizeViewBoxPlugin() {
-  let normalized = false;
-  return {
-    name: "normalizeViewBox",
-    fn: () => ({
-      element: {
-        enter: (node) => {
-          if (normalized || node.name !== "svg") return;
-          normalized = true;
-
-          const rawViewBox = node.attributes?.viewBox;
-          if (!rawViewBox) {
-            node.attributes = { ...node.attributes, viewBox: TARGET_VIEWBOX };
-            return;
-          }
-
-          const parts = rawViewBox
-            .trim()
-            .split(/[\s,]+/)
-            .map(Number);
-          if (parts.length !== 4 || parts.some((n) => !Number.isFinite(n))) {
-            return;
-          }
-
-          const [minX, minY, width, height] = parts;
-          if (width <= 0 || height <= 0) return;
-
-          if (
-            minX === 0 &&
-            minY === 0 &&
-            width === TARGET_VIEWBOX_SIZE &&
-            height === TARGET_VIEWBOX_SIZE
-          ) {
-            return;
-          }
-
-          const scale = TARGET_VIEWBOX_SIZE / Math.max(width, height);
-          const tx = (TARGET_VIEWBOX_SIZE - width * scale) / 2 - minX * scale;
-          const ty = (TARGET_VIEWBOX_SIZE - height * scale) / 2 - minY * scale;
-
-          const transforms = [];
-          if (Math.abs(tx) > 1e-6 || Math.abs(ty) > 1e-6) {
-            transforms.push(`translate(${Number(tx.toFixed(6))} ${Number(ty.toFixed(6))})`);
-          }
-          transforms.push(`scale(${Number(scale.toFixed(8))})`);
-
-          const defsNodes = [];
-          const contentNodes = [];
-          for (const child of node.children ?? []) {
-            if (child.type === "element" && child.name === "defs") {
-              defsNodes.push(child);
-            } else {
-              contentNodes.push(child);
-            }
-          }
-
-          node.attributes = { ...node.attributes, viewBox: TARGET_VIEWBOX };
-          node.children = [
-            ...defsNodes,
-            {
-              type: "element",
-              name: "g",
-              attributes: { transform: transforms.join(" ") },
-              children: contentNodes,
-            },
-          ];
-        },
-      },
-    }),
-  };
-}
-
-function parseSvg(rawSvg, category) {
-  let capturedSvg = null;
-
-  optimize(rawSvg, {
-    multipass: true,
-    floatPrecision: 3,
-    plugins: [
-      createNormalizeViewBoxPlugin(),
-      {
-        name: "preset-default",
-        params: {
-          overrides: {
-            cleanupIds: false,
-            removeHiddenElems: false,
-          },
-        },
-      },
-      "removeDimensions",
-      "removeXMLNS",
-      {
-        name: "removeAttrs",
-        params: {
-          attrs: ["svg:class", "svg:version", "svg:p-id", "p-id", "t"],
-        },
-      },
-      {
-        name: "captureXast",
-        fn: () => ({
-          element: {
-            enter: (node) => {
-              if (node.name === "svg" && !capturedSvg) {
-                capturedSvg = node;
-              }
-            },
-          },
-        }),
-      },
-    ],
-  });
-
-  if (!capturedSvg) {
-    throw new Error("Failed to locate root <svg> element.");
+function parseSvg(rawSvg) {
+  const root = parseXmlElement(rawSvg);
+  const viewBox = root.attrs.viewBox;
+  if (!viewBox) {
+    throw new Error("Source SVG is missing viewBox.");
   }
 
-  const viewBox = capturedSvg.attributes?.viewBox ?? TARGET_VIEWBOX;
-  const colors = new Set();
-  collectColors(capturedSvg, colors);
-
-  const hasWhite = [...colors].some((c) => isWhiteColor(c));
-  const hasNonWhite = [...colors].some((c) => !isWhiteColor(c));
-  const preserveWhite = category === "filled" && hasWhite && hasNonWhite;
+  const attrs = {};
+  for (const [rawKey, rawVal] of Object.entries(root.attrs)) {
+    if (rawKey === "xmlns" || rawKey.startsWith("xmlns:") || rawKey === "viewBox") continue;
+    const key = normalizeAttrName(rawKey);
+    if (ROOT_SKIP_ATTRS.has(rawKey) || ROOT_SKIP_ATTRS.has(key)) continue;
+    attrs[key] = rawVal;
+  }
 
   const state = { hasIds: false };
-  const nodes = (capturedSvg.children ?? [])
-    .flatMap((child) => convertXastNode(child, category, preserveWhite, state))
-    .filter(Boolean);
+  const nodes = (root.children ?? []).map((child) => convertElement(child, state));
 
   return {
     viewBox,
+    attrs,
     nodes,
     scopedIds: state.hasIds,
   };
@@ -301,6 +222,7 @@ function generateIconFile(entry) {
     name: entry.name,
     viewBox: entry.viewBox,
     category: entry.category,
+    ...(Object.keys(entry.attrs).length > 0 ? { attrs: entry.attrs } : {}),
     nodes: entry.nodes,
     ...(entry.scopedIds ? { scopedIds: true } : {}),
   };
@@ -344,7 +266,7 @@ function main() {
       seenNames.set(name, `${category}/${file}`);
 
       const rawSvg = readFileSync(join(dir, file), "utf8");
-      const parsed = parseSvg(rawSvg, category);
+      const parsed = parseSvg(rawSvg);
 
       entries.push({
         name,
@@ -364,15 +286,10 @@ function main() {
 
   const indexLines = [
     "export {",
-    "  DEFAULT_STROKE_WIDTH,",
-    "  IconConfigProvider,",
     "  createIcon,",
-    "  useIconConfig,",
     "  type CreateIconOptions,",
     "  type IconCategory,",
     "  type IconComponent,",
-    "  type IconConfigProviderProps,",
-    "  type IconConfigValue,",
     "  type IconNode,",
     "  type IconProps,",
     '} from "./create-icon";',

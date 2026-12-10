@@ -1,3 +1,3 @@
 import { createIcon } from "../create-icon";
 
-export const BoltIcon = createIcon({"name":"BoltIcon","viewBox":"0 0 24 24","category":"outline","nodes":[["path",{"d":"M13.158 3.504 4.775 13.13a.45.45 0 0 0 .338.745h5.592a.45.45 0 0 1 .443.534l-1.086 5.706c-.087.452.479.728.78.381l8.384-9.625a.45.45 0 0 0-.34-.746h-5.591a.45.45 0 0 1-.443-.534l1.086-5.706c.087-.451-.478-.727-.78-.381"}]]});
+export const BoltIcon = createIcon({"name":"BoltIcon","viewBox":"0 0 16 16","category":"outline","attrs":{"fill":"none","stroke":"currentColor","strokeWidth":"0.833","strokeLinecap":"round","strokeLinejoin":"round"},"nodes":[["g",{},[["path",{"d":"M8.772 2.336 L3.183 8.753 C3.014 8.947 3.152 9.25 3.409 9.25 L7.137 9.25 C7.326 9.25 7.467 9.421 7.432 9.606 L6.708 13.41 C6.65 13.711 7.027 13.895 7.228 13.664 L12.817 7.247 C12.986 7.053 12.848 6.75 12.591 6.75 L8.863 6.75 C8.674 6.75 8.533 6.579 8.568 6.394 L9.292 2.59 C9.35 2.289 8.973 2.105 8.772 2.336 Z"}]]]]});

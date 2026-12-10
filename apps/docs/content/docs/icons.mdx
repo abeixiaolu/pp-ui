@@ -12,58 +12,49 @@ pnpm add @palmpay/icons
 ```
 
 ```tsx
-import { createIcon, IconConfigProvider } from "@palmpay/icons";
+import { createIcon, ChevronDownIcon } from "@palmpay/icons";
 
 // 将 SVG 放入 packages/icons/svg/ 后运行 pnpm icons:gen，即可得到可导入的 *Icon 组件。
 const DemoIcon = createIcon({
   name: "DemoIcon",
-  viewBox: "0 0 24 24",
+  viewBox: "0 0 16 16",
   category: "outline",
-  nodes: [["path", { d: "M12 4.5v15M4.5 12h15" }]],
+  attrs: {
+    fill: "none",
+    stroke: "currentColor",
+    strokeWidth: "0.833",
+    strokeLinecap: "round",
+    strokeLinejoin: "round",
+  },
+  nodes: [["path", { d: "M5.875 3.75 L10.125 8 L5.875 12.25" }]],
 });
 
 export function Example() {
   return (
     <div className="flex items-center gap-3 text-main">
       <DemoIcon />
-      <DemoIcon size={20} strokeWidth={2} className="text-primary" />
-      <DemoIcon size={24} strokeWidth={1.5} absoluteStrokeWidth />
+      <DemoIcon size={20} className="text-primary" />
+      <ChevronDownIcon size={24} />
     </div>
-  );
-}
-
-export function GlobalStroke() {
-  return (
-    <IconConfigProvider strokeWidth={1.75}>
-      <DemoIcon />
-    </IconConfigProvider>
   );
 }
 ```
 
-## 线性图标粗细调整
-
-所有 `outline` 线性图标统一基于 `24×24` 视口与 `1.5px` 默认描边绘制，支持按字重与视觉层级灵活调节：
-
-- **单图标调整**：直接传入 `strokeWidth={1.25 | 1.5 | 2}` 或开启 `absoluteStrokeWidth`（大尺寸下保持视觉等粗）。
-- **Tailwind 状态切换**：支持通过 `className="stroke-[2]"` 或 `group-hover:stroke-[2]"` 动态切换粗细。
-- **全局 / 局部统一**：通过 `<IconConfigProvider strokeWidth={1.75}>`、`<IconProvider strokeWidth={1.75}>`、`<ConfigProvider iconStrokeWidth={1.75}>` 或 CSS 变量 `--pp-icon-stroke-width` 统一配置。
-
 ## 图标总览
 
-点击任意图标卡片即可复制对应的 JSX 组件代码：
+点击图标即可复制组件代码：
 
 <IconGallery locale="zh" />
 
 ## 新增图标工作流
 
-将设计提供的原始 `.svg` 文件按视觉类型放入 `packages/icons/svg/` 对应目录后，在仓库根目录运行 `pnpm icons:gen` 即可自动完成 SVGO 清洗、组件生成与文档同步：
+将设计提供的原始 `.svg` 文件按视觉类型放入 `packages/icons/svg/` 对应目录后，在仓库根目录运行 `pnpm icons:gen`。脚本只把 SVG 转成 React 组件，不做 SVGO 清洗、不改 `viewBox`、不改描边与路径坐标；源文件是什么样，生成结果就是什么样。
 
-| 目录                          | 类型                     | 命名规则                           | 颜色处理                                                       |
-| ----------------------------- | ------------------------ | ---------------------------------- | -------------------------------------------------------------- |
-| `packages/icons/svg/outline/` | 线性单色                 | `arrow-down.svg` → `ArrowDownIcon` | 统一 `24×24` 描边（默认 `1.5px`），转为 `currentColor` 并支持 `strokeWidth` 调节 |
-| `packages/icons/svg/filled/`  | 面性单色                 | `close.svg` → `CloseFillIcon`      | 主色转为 `currentColor`，双色反白层自动保留 `#ffffff`          |
-| `packages/icons/svg/colored/` | 多色图标（国旗、彩标等） | `flag-ng.svg` → `FlagNgIcon`       | 完整保留原色，并自动通过 `useId()` 隔离 `<clipPath>` / 渐变 ID |
+| 目录                          | 类型                     | 命名规则                              | 说明                                                         |
+| ----------------------------- | ------------------------ | ------------------------------------- | ------------------------------------------------------------ |
+| `packages/icons/svg/outline/` | 线性单色                 | `chevron-down.svg` → `ChevronDownIcon` | 坐标系以源文件为准（当前为 `16×16`），描边保留源文件原值   |
+| `packages/icons/svg/filled/`  | 面性单色                 | `close.svg` → `CloseFillIcon`         | 按源文件原样生成，不改颜色与几何                             |
+| `packages/icons/svg/colored/` | 多色图标（国旗、彩标等） | `flag-ng.svg` → `FlagNgIcon`          | 完整保留原色；含内部 `id` 时通过 `useId()` 做实例隔离        |
 
 ## Props
 

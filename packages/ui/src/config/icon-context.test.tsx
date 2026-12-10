@@ -28,7 +28,7 @@ const ALL_ICON_NAMES: IconName[] = [
 ];
 
 function IconSample({ name, testId }: { name: IconName; testId: string }) {
-  return <IconSlot name={name} data-testid={testId} size={20} strokeWidth={2} />;
+  return <IconSlot name={name} data-testid={testId} size={20} />;
 }
 
 function CustomSearch({ size = 16, className, ...props }: IconComponentProps) {
@@ -113,15 +113,10 @@ describe("IconProvider and useIcon", () => {
     expect(screen.getByTestId("same-default").textContent).toBe("true");
   });
 
-  it("propagates strokeWidth from IconProvider to IconSlot", () => {
-    render(
-      <IconProvider strokeWidth={2}>
-        <IconSlot name="check" data-testid="provider-check" />
-        <IconSlot name="check" data-testid="override-check" strokeWidth={1.25} />
-      </IconProvider>
-    );
+  it("renders IconSlot with the source stroke width from the icon component", () => {
+    render(<IconSlot name="check" data-testid="slot-check" size={20} />);
 
-    expect(screen.getByTestId("provider-check").getAttribute("stroke-width")).toBe("2");
-    expect(screen.getByTestId("override-check").getAttribute("stroke-width")).toBe("1.25");
+    expect(screen.getByTestId("slot-check").getAttribute("stroke-width")).toBe("0.833");
   });
 });
+

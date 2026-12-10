@@ -29,8 +29,8 @@ afterEach(() => {
   document.documentElement.removeAttribute("data-pp-theme");
   document.documentElement.removeAttribute("data-pp-shape");
   document.documentElement.style.removeProperty("--primary");
-  document.documentElement.style.removeProperty("--pp-icon-stroke-width");
 });
+
 
 describe("theme helpers", () => {
   it("validates theme presets accurately", () => {
@@ -212,18 +212,14 @@ describe("ConfigProvider shape and icons", () => {
     );
   });
 
-  it("syncs iconStrokeWidth to CSS variable and descendant icons", () => {
-    const { unmount } = render(
-      <ConfigProvider iconStrokeWidth={1.75}>
+  it("keeps icon slot stroke width from the source SVG", () => {
+    render(
+      <ConfigProvider>
         <SearchIconReader />
       </ConfigProvider>
     );
 
-    expect(document.documentElement.style.getPropertyValue("--pp-icon-stroke-width")).toBe("1.75");
-    expect(screen.getByTestId("config-search-icon").getAttribute("stroke-width")).toBe("1.75");
-
-    unmount();
-
-    expect(document.documentElement.style.getPropertyValue("--pp-icon-stroke-width")).toBe("");
+    expect(screen.getByTestId("config-search-icon").getAttribute("stroke-width")).toBe("0.833");
   });
 });
+

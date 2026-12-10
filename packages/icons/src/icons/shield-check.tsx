@@ -1,3 +1,3 @@
 import { createIcon } from "../create-icon";
 
-export const ShieldCheckIcon = createIcon({"name":"ShieldCheckIcon","viewBox":"0 0 24 24","category":"outline","nodes":[["path",{"d":"M7.5 3.75h9a3 3 0 0 1 3 3v3.038c0 2.242 0 4.92-7.5 11.212-7.5-6.292-7.5-8.97-7.5-11.212V6.75a3 3 0 0 1 3-3"}],["path",{"d":"m8.25 11.625 2.625 2.625 4.875-4.875"}]]});
+export const ShieldCheckIcon = createIcon({"name":"ShieldCheckIcon","viewBox":"0 0 16 16","category":"outline","attrs":{"fill":"none","stroke":"currentColor","strokeWidth":"0.833","strokeLinecap":"round","strokeLinejoin":"round"},"nodes":[["g",{},[["path",{"d":"M5 2.5 L11 2.5 A2 2 0 0 1 13 4.5 L13 6.525 C13 8.02 13 9.805 8 14 C3 9.805 3 8.02 3 6.525 L3 4.5 A2 2 0 0 1 5 2.5 Z"}],["path",{"d":"M5.5 7.75 L7.25 9.5 L10.5 6.25"}]]]]});

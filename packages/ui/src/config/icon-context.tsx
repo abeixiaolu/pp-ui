@@ -23,8 +23,6 @@ import {
   SearchIcon,
   SidebarLeftIcon,
   XCircleIcon,
-  IconConfigProvider,
-  useIconConfig,
 } from "@palmpay/icons";
 import { cn } from "../lib/cn";
 
@@ -45,13 +43,9 @@ export type IconName =
   | "error"
   | "sidebar-left";
 
-export interface IconComponentProps extends Omit<SVGProps<SVGSVGElement>, "width" | "height"> {
+export interface IconComponentProps extends Omit<SVGProps<SVGSVGElement>, "width" | "height" | "strokeWidth"> {
   /** Icon width and height in pixels or CSS length. @default 16 */
   size?: number | string;
-  /** Stroke width forwarded to outline icons. */
-  strokeWidth?: number | string;
-  /** Keep stroke width constant in CSS pixels regardless of `size`. */
-  absoluteStrokeWidth?: boolean;
 }
 
 export type IconComponent = ComponentType<IconComponentProps>;
@@ -91,30 +85,17 @@ const IconContext = createContext<IconSlotMap>(defaultIcons);
 export interface IconProviderProps {
   /** Partial icon overrides merged on top of the inherited icon set. */
   icons?: Partial<IconSlotMap>;
-  /** Default stroke width applied to outline icons within this provider. */
-  strokeWidth?: number | string;
-  /** Keep outline icon stroke width constant in CSS pixels regardless of `size`. */
-  absoluteStrokeWidth?: boolean;
   children: ReactNode;
 }
 
-export function IconProvider({
-  icons,
-  strokeWidth,
-  absoluteStrokeWidth,
-  children,
-}: IconProviderProps) {
+export function IconProvider({ icons, children }: IconProviderProps) {
   const parentIcons = useContext(IconContext);
   const value = useMemo<IconSlotMap>(
     () => (icons ? { ...parentIcons, ...icons } : parentIcons),
     [parentIcons, icons]
   );
 
-  return (
-    <IconConfigProvider strokeWidth={strokeWidth} absoluteStrokeWidth={absoluteStrokeWidth}>
-      <IconContext.Provider value={value}>{children}</IconContext.Provider>
-    </IconConfigProvider>
-  );
+  return <IconContext.Provider value={value}>{children}</IconContext.Provider>;
 }
 
 export function useIcons(): IconSlotMap {
@@ -130,21 +111,10 @@ export interface IconSlotProps extends IconComponentProps {
   name: IconName;
 }
 
-export function IconSlot({
-  name,
-  size = 16,
-  strokeWidth,
-  absoluteStrokeWidth,
-  ...props
-}: IconSlotProps) {
+export function IconSlot({ name, size = 16, ...props }: IconSlotProps) {
   const Icon = useIcon(name);
-  const iconConfig = useIconConfig();
-  const resolvedStrokeWidth = strokeWidth ?? iconConfig.strokeWidth;
-  const resolvedAbsolute = absoluteStrokeWidth ?? iconConfig.absoluteStrokeWidth;
   return createElement(Icon, {
     size,
-    ...(resolvedStrokeWidth !== undefined ? { strokeWidth: resolvedStrokeWidth } : {}),
-    ...(resolvedAbsolute !== undefined ? { absoluteStrokeWidth: resolvedAbsolute } : {}),
     ...props,
   });
 }

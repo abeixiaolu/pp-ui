@@ -1,3 +1,3 @@
 import { createIcon } from "../create-icon";
 
-export const CodeChevronsIcon = createIcon({"name":"CodeChevronsIcon","viewBox":"0 0 24 24","category":"outline","nodes":[["path",{"d":"M9 5.25 2.625 12 9 18.75M15 5.25 21.375 12 15 18.75"}]]});
+export const CodeChevronsIcon = createIcon({"name":"CodeChevronsIcon","viewBox":"0 0 16 16","category":"outline","attrs":{"fill":"none","stroke":"currentColor","strokeWidth":"0.833","strokeLinecap":"round","strokeLinejoin":"round"},"nodes":[["g",{},[["path",{"d":"M6 3.5 L1.75 8 L6 12.5"}],["path",{"d":"M10 3.5 L14.25 8 L10 12.5"}]]]]});

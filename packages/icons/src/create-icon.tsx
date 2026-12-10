@@ -1,65 +1,13 @@
 import {
-  createContext,
   createElement,
   forwardRef,
-  useContext,
   useId,
-  useMemo,
   type ForwardRefExoticComponent,
-  type ReactNode,
   type RefAttributes,
   type SVGProps,
 } from "react";
 
-export const DEFAULT_STROKE_WIDTH = 1.5;
-
 export type IconCategory = "outline" | "filled" | "colored";
-
-export interface IconConfigValue {
-  /**
-   * Default stroke width for outline icons within the provider scope.
-   * @zh 线性图标的默认描边粗细。
-   * @default 1.5
-   */
-  strokeWidth?: number | string;
-  /**
-   * Keep stroke width optically constant in CSS pixels regardless of icon `size`.
-   * @zh 开启后线性图标描边粗细保持绝对像素，不随 `size` 等比缩放。
-   * @default false
-   */
-  absoluteStrokeWidth?: boolean;
-}
-
-const IconConfigContext = createContext<IconConfigValue>({});
-
-export interface IconConfigProviderProps extends IconConfigValue {
-  /**
-   * Descendant elements that inherit the icon stroke configuration.
-   * @zh 继承图标描边配置的子节点。
-   */
-  children: ReactNode;
-}
-
-export function IconConfigProvider({
-  strokeWidth,
-  absoluteStrokeWidth,
-  children,
-}: IconConfigProviderProps) {
-  const parent = useContext(IconConfigContext);
-  const value = useMemo<IconConfigValue>(
-    () => ({
-      strokeWidth: strokeWidth ?? parent.strokeWidth,
-      absoluteStrokeWidth: absoluteStrokeWidth ?? parent.absoluteStrokeWidth,
-    }),
-    [strokeWidth, absoluteStrokeWidth, parent.strokeWidth, parent.absoluteStrokeWidth]
-  );
-
-  return <IconConfigContext.Provider value={value}>{children}</IconConfigContext.Provider>;
-}
-
-export function useIconConfig(): IconConfigValue {
-  return useContext(IconConfigContext);
-}
 
 export type IconNode = readonly [
   tag: string,
@@ -67,7 +15,7 @@ export type IconNode = readonly [
   children?: readonly IconNode[],
 ];
 
-export interface IconProps extends Omit<SVGProps<SVGSVGElement>, "color"> {
+export interface IconProps extends Omit<SVGProps<SVGSVGElement>, "color" | "strokeWidth"> {
   /**
    * Width and height of the icon. Accepts a number (pixels) or any valid CSS length.
    * @zh 图标尺寸（宽高），支持像素数值或任意合法 CSS 长度值。
@@ -80,18 +28,6 @@ export interface IconProps extends Omit<SVGProps<SVGSVGElement>, "color"> {
    * @default "currentColor"
    */
   color?: string;
-  /**
-   * Stroke width applied to outline icons. Accepts a unitless number or CSS length.
-   * @zh 线性图标的描边粗细（仅对 `outline` 线性图标生效）。
-   * @default 1.5
-   */
-  strokeWidth?: number | string;
-  /**
-   * Keep stroke width constant in screen pixels regardless of icon `size`.
-   * @zh 开启后描边粗细不随 `size` 缩放，保持视觉等粗。
-   * @default false
-   */
-  absoluteStrokeWidth?: boolean;
   /**
    * Accessible title rendered inside `<title>` when the icon conveys standalone meaning.
    * @zh 图标的无障碍标题，传入后会渲染 `<title>` 并自动启用 `role="img"`。
@@ -117,6 +53,11 @@ export interface CreateIconOptions {
    * @zh 图标视觉分类（线性 `outline`、面性 `filled`、多色 `colored`）。
    */
   category: IconCategory;
+  /**
+   * Root presentation attributes copied from the source SVG (e.g. `strokeWidth`, `fill`).
+   * @zh 从源 SVG 根节点拷贝的呈现属性（如 `strokeWidth`、`fill`），运行时不会被调用方覆盖描边。
+   */
+  attrs?: Readonly<Record<string, string | number>>;
   /**
    * Serialized SVG child node tree.
    * @zh 序列化后的 SVG 子节点树。
@@ -166,45 +107,24 @@ function renderNodes(
   });
 }
 
-function parseNumericSize(value: number | string | undefined): number | null {
-  if (typeof value === "number") {
-    return Number.isFinite(value) && value > 0 ? value : null;
-  }
-  if (typeof value === "string") {
-    const match = value.trim().match(/^(\d+(?:\.\d+)?)(?:px)?$/);
-    if (match) {
-      const parsed = Number(match[1]);
-      return Number.isFinite(parsed) && parsed > 0 ? parsed : null;
-    }
-  }
-  return null;
-}
-
-function resolveOutlineStrokeWidth(
-  rawStrokeWidth: number | string,
-  size: number | string | undefined,
-  absoluteStrokeWidth: boolean
-): number | string {
-  if (!absoluteStrokeWidth) {
-    return rawStrokeWidth;
-  }
-  const numericStroke = Number(rawStrokeWidth);
-  const numericSize = parseNumericSize(size);
-  if (!Number.isFinite(numericStroke) || numericStroke <= 0 || numericSize === null) {
-    return rawStrokeWidth;
-  }
-  return Number(((numericStroke * 24) / numericSize).toFixed(3));
-}
-
 export function createIcon(options: CreateIconOptions): IconComponent {
-  const { name, viewBox, category, nodes, scopedIds = false } = options;
+  const { name, viewBox, category, nodes, scopedIds = false, attrs: sourceAttrs = {} } = options;
+  const {
+    fill: sourceFill,
+    stroke: sourceStroke,
+    strokeWidth: sourceStrokeWidth,
+    strokeLinecap: sourceStrokeLinecap,
+    strokeLinejoin: sourceStrokeLinejoin,
+    ...otherSourceAttrs
+  } = sourceAttrs;
+
+  const toAttrString = (value: string | number | undefined): string | undefined =>
+    value === undefined ? undefined : String(value);
 
   const Component = forwardRef<SVGSVGElement, IconProps>(function Icon(
     {
       size = "1em",
       color,
-      strokeWidth,
-      absoluteStrokeWidth,
       title,
       className,
       width,
@@ -222,26 +142,35 @@ export function createIcon(options: CreateIconOptions): IconComponent {
     ref
   ) {
     const reactId = useId();
-    const iconConfig = useIconConfig();
     const idPrefix = scopedIds ? reactId.replaceAll(":", "") : null;
     const isOutline = category === "outline";
     const isDecorative = !title && !ariaLabel && !ariaLabelledBy;
     const resolvedColor = category === "colored" ? color : (color ?? "currentColor");
-    const resolvedFill = fill ?? (category === "filled" ? "currentColor" : "none");
-    const explicitStrokeWidth = strokeWidth ?? iconConfig.strokeWidth;
-    const effectiveAbsolute = absoluteStrokeWidth ?? iconConfig.absoluteStrokeWidth ?? false;
-    const resolvedStrokeWidth = isOutline
-      ? resolveOutlineStrokeWidth(
-          explicitStrokeWidth ?? DEFAULT_STROKE_WIDTH,
-          width ?? size,
-          effectiveAbsolute
-        )
-      : strokeWidth;
-    const hasStrokeOverride =
-      isOutline && (explicitStrokeWidth !== undefined || effectiveAbsolute);
+    const resolvedFill =
+      fill ?? toAttrString(sourceFill) ?? (category === "filled" ? "currentColor" : "none");
+    const resolvedStroke =
+      stroke ?? toAttrString(sourceStroke) ?? (isOutline ? "currentColor" : undefined);
+    const resolvedStrokeLinecap =
+      strokeLinecap ??
+      (toAttrString(sourceStrokeLinecap) as typeof strokeLinecap) ??
+      (isOutline ? "round" : undefined);
+    const resolvedStrokeLinejoin =
+      strokeLinejoin ??
+      (toAttrString(sourceStrokeLinejoin) as typeof strokeLinejoin) ??
+      (isOutline ? "round" : undefined);
     const mergedClassName = className
       ? `inline-block shrink-0 align-middle ${className}`
       : "inline-block shrink-0 align-middle";
+
+    // 丢弃调用方通过 rest 传入的描边相关字段，始终使用源 SVG 描边
+    const {
+      strokeWidth: _ignoredStrokeWidth,
+      absoluteStrokeWidth: _ignoredAbsoluteStrokeWidth,
+      ...safeRest
+    } = rest as typeof rest & {
+      strokeWidth?: unknown;
+      absoluteStrokeWidth?: unknown;
+    };
 
     return (
       <svg
@@ -250,11 +179,13 @@ export function createIcon(options: CreateIconOptions): IconComponent {
         viewBox={viewBox}
         width={width ?? size}
         height={height ?? size}
+        {...otherSourceAttrs}
+        {...safeRest}
         fill={resolvedFill}
-        stroke={stroke ?? (isOutline ? "currentColor" : undefined)}
-        strokeWidth={resolvedStrokeWidth}
-        strokeLinecap={strokeLinecap ?? (isOutline ? "round" : undefined)}
-        strokeLinejoin={strokeLinejoin ?? (isOutline ? "round" : undefined)}
+        stroke={resolvedStroke}
+        strokeWidth={sourceStrokeWidth}
+        strokeLinecap={resolvedStrokeLinecap}
+        strokeLinejoin={resolvedStrokeLinejoin}
         color={resolvedColor}
         className={mergedClassName}
         role={role ?? (isDecorative ? undefined : "img")}
@@ -265,8 +196,6 @@ export function createIcon(options: CreateIconOptions): IconComponent {
         data-slot="icon"
         data-icon={name}
         data-category={category}
-        data-stroke-override={hasStrokeOverride ? "" : undefined}
-        {...rest}
       >
         {title ? <title>{title}</title> : null}
         {renderNodes(nodes, idPrefix)}
