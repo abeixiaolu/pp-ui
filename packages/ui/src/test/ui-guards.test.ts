@@ -203,7 +203,7 @@ describe("UI architecture and polish guards", () => {
 
   it("keeps theme.css pp tokens synchronized with extendTailwindMerge in cn.ts", () => {
     const themeCss = readFileSync(THEME_CSS_PATH, "utf8");
-    const cnSource = readFileSync(CN_TS_PATH, "utf8");
+    const cnSource = readFileSync(resolve(SRC_DIR, "lib/tw-merge-config.ts"), "utf8");
 
     const textTokens = extractThemeTokens(themeCss, "text");
     const radiusTokens = extractThemeTokens(themeCss, "radius");

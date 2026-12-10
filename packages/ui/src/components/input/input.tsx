@@ -1,47 +1,8 @@
 import { forwardRef, useRef, useState, type MouseEvent, type ReactNode, type Ref } from "react";
 import { Input as BaseInput } from "@base-ui/react/input";
-import { cva } from "class-variance-authority";
 import { useDensity, useLocale } from "../../config/config-provider";
 import { cn } from "../../lib/cn";
-
-const inputVariants = cva(
-  [
-    "flex w-full min-w-0 cursor-text items-center border border-solid font-normal text-main outline-none",
-    "transition-colors duration-100 ease-pp-standard",
-    "has-aria-invalid:border-error has-aria-invalid:hover:border-error has-aria-invalid:focus-within:border-error",
-    "has-disabled:cursor-not-allowed has-disabled:text-disable",
-  ],
-  {
-    variants: {
-      variant: {
-        outline: [
-          "border-edge-normal bg-container hover:border-primary-hover",
-          "focus-within:border-primary focus-within:hover:border-primary",
-          "has-disabled:border-edge-normal has-disabled:bg-fill-disable has-disabled:hover:border-edge-normal",
-        ],
-        filled: [
-          "border-transparent bg-fill-normal hover:bg-fill-hover",
-          "focus-within:border-primary focus-within:bg-container focus-within:hover:bg-container",
-          "has-disabled:border-transparent has-disabled:bg-fill-disable has-disabled:hover:bg-fill-disable",
-        ],
-        borderless: [
-          "border-transparent bg-transparent hover:bg-fill-hover/60",
-          "focus-within:border-transparent focus-within:bg-transparent focus-within:hover:bg-transparent",
-          "has-disabled:border-transparent has-disabled:bg-transparent has-disabled:hover:bg-transparent",
-        ],
-      },
-      size: {
-        lg: "h-12 gap-3 rounded-pp-md px-4 text-pp-lg",
-        md: "h-10 gap-3 rounded-pp-sm px-3 text-pp-md",
-        sm: "h-8 gap-2 rounded-pp-xs px-2 text-pp-sm",
-      },
-    },
-    defaultVariants: {
-      variant: "outline",
-      size: "md",
-    },
-  }
-);
+import { inputVariants } from "./theme";
 
 export type InputSize = "lg" | "md" | "sm";
 

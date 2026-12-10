@@ -71,38 +71,44 @@ function relPath(absPath) {
   return path.relative(ROOT_DIR, absPath).split(path.sep).join("/");
 }
 
-function buildComponentSource({ slug, pascal, camel, zhLabel }) {
+function buildComponentTheme({ camel }) {
   const variantsName = `${camel}Variants`;
-  return `import { forwardRef, type HTMLAttributes } from "react";
-import { cva, type VariantProps } from "class-variance-authority";
-import { useDensity } from "../../config/config-provider";
-import { cn } from "../../lib/cn";
+  return `import { tv, type VariantProps } from "../../lib/tv";
 
-const ${variantsName} = cva(
-  [
+export const ${variantsName} = tv({
+  base: [
     "inline-flex items-center rounded-pp-md border border-solid transition-colors duration-100 ease-pp-standard motion-reduce:transform-none outline-none",
     "focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2 focus-visible:ring-offset-container",
   ],
-  {
-    variants: {
-      variant: {
-        default: "border-edge-normal bg-container text-main",
-        subtle: "border-transparent bg-fill-normal text-main",
-      },
-      size: {
-        lg: "px-4 py-2.5 text-pp-lg gap-2",
-        md: "px-3.5 py-2 text-pp-md gap-2",
-        sm: "px-2.5 py-1 text-pp-sm gap-1.5",
-      },
+  variants: {
+    variant: {
+      default: "border-edge-normal bg-container text-main",
+      subtle: "border-transparent bg-fill-normal text-main",
     },
-    defaultVariants: {
-      variant: "default",
-      size: "md",
+    size: {
+      lg: "px-4 py-2.5 text-pp-lg gap-2",
+      md: "px-3.5 py-2 text-pp-md gap-2",
+      sm: "px-2.5 py-1 text-pp-sm gap-1.5",
     },
-  }
-);
+  },
+  defaultVariants: {
+    variant: "default",
+    size: "md",
+  },
+});
 
-export type ${pascal}Variant = NonNullable<VariantProps<typeof ${variantsName}>["variant"]>;
+export type ${camel.charAt(0).toUpperCase() + camel.slice(1)}Variants = VariantProps<typeof ${variantsName}>;
+`;
+}
+
+function buildComponentSource({ slug, pascal, camel, zhLabel }) {
+  const variantsName = `${camel}Variants`;
+  return `import { forwardRef, type HTMLAttributes } from "react";
+import { useDensity } from "../../config/config-provider";
+import { cn } from "../../lib/cn";
+import { ${variantsName}, type ${pascal}Variants } from "./theme";
+
+export type ${pascal}Variant = NonNullable<${pascal}Variants["variant"]>;
 
 export type ${pascal}Size = "lg" | "md" | "sm";
 
@@ -353,6 +359,10 @@ function main() {
 
   const uiComponentDir = path.join(ROOT_DIR, "packages/ui/src/components", slug);
   const filesToCreate = [
+    {
+      path: path.join(uiComponentDir, "theme.ts"),
+      content: buildComponentTheme({ camel }),
+    },
     {
       path: path.join(uiComponentDir, `${slug}.tsx`),
       content: buildComponentSource({ slug, pascal, camel, zhLabel }),

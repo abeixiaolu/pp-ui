@@ -1,26 +1,6 @@
 import { forwardRef, type HTMLAttributes, type ReactNode } from "react";
-import { cva } from "class-variance-authority";
 import { cn } from "../../lib/cn";
-
-const iconSwapSlotVariants = cva(
-  [
-    "col-start-1 row-start-1 inline-flex items-center justify-center",
-    "transition-[opacity,transform,scale,filter] ease-pp-standard",
-    "motion-reduce:scale-100 motion-reduce:blur-none",
-  ],
-  {
-    variants: {
-      visible: {
-        true: "opacity-100 scale-100 blur-none duration-(--pp-duration-enter-fast,120ms)",
-        false:
-          "pointer-events-none opacity-0 scale-75 blur-[4px] duration-(--pp-duration-exit-fast,80ms)",
-      },
-    },
-    defaultVariants: {
-      visible: false,
-    },
-  }
-);
+import { iconSwapSlotVariants } from "./theme";
 
 export interface IconSwapProps extends Omit<HTMLAttributes<HTMLSpanElement>, "children"> {
   /**

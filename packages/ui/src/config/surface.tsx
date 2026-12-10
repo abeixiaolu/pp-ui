@@ -5,8 +5,8 @@ import {
   type ComponentPropsWithoutRef,
   type ReactNode,
 } from "react";
-import { cva } from "class-variance-authority";
 import { cn } from "../lib/cn";
+import { tv } from "../lib/tv";
 
 export const MAX_SURFACE_LEVEL = 4;
 
@@ -22,7 +22,7 @@ const SURFACE_DEFAULT_SHADOW: Record<SurfaceLevel, SurfaceShadowLevel> = {
   4: "lg",
 };
 
-export const elevatedVariants = cva("", {
+export const elevatedVariants = tv({
   variants: {
     level: {
       0: "bg-surface-0",

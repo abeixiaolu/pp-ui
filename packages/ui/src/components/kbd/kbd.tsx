@@ -6,32 +6,8 @@ import {
   type HTMLAttributes,
   type ReactNode,
 } from "react";
-import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "../../lib/cn";
-
-const kbdVariants = cva(
-  [
-    "inline-flex shrink-0 items-center justify-center rounded-pp-xs font-mono font-normal leading-none",
-    "select-none whitespace-nowrap align-middle",
-  ],
-  {
-    variants: {
-      variant: {
-        default: "bg-fill-normal text-normal",
-        subtle: "bg-main/8 text-assist",
-        inverse: "bg-on-primary/15 text-on-primary",
-      },
-      size: {
-        sm: "h-4.5 min-w-4.5 px-1 text-pp-body-compact",
-        md: "h-5.5 min-w-5.5 px-1.5 text-pp-sm",
-      },
-    },
-    defaultVariants: {
-      variant: "default",
-      size: "sm",
-    },
-  }
-);
+import { kbdVariants, type KbdVariants } from "./theme";
 
 function isGlyphKey(key: ReactNode): boolean {
   return typeof key === "string" && !/[a-z0-9]/i.test(key);
@@ -41,9 +17,9 @@ function isWordKey(key: ReactNode): boolean {
   return typeof key === "string" && key.length > 1 && /[a-z]/i.test(key);
 }
 
-export type KbdVariant = NonNullable<VariantProps<typeof kbdVariants>["variant"]>;
+export type KbdVariant = NonNullable<KbdVariants["variant"]>;
 
-export type KbdSize = NonNullable<VariantProps<typeof kbdVariants>["size"]>;
+export type KbdSize = NonNullable<KbdVariants["size"]>;
 
 export type KbdPlatform = "auto" | "mac" | "other";
 
