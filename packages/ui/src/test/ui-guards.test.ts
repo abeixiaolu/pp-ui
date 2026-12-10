@@ -32,7 +32,6 @@ const COMPONENTS_DIR = join(SRC_DIR, "components");
 const LIB_DIR = join(SRC_DIR, "lib");
 const TOKENS_CSS_PATH = join(SRC_DIR, "styles/tokens.css");
 const THEME_CSS_PATH = join(SRC_DIR, "styles/theme.css");
-const CN_TS_PATH = join(SRC_DIR, "lib/cn.ts");
 
 function walkFiles(dir: string, predicate: (filePath: string) => boolean): string[] {
   return readdirSync(dir, { withFileTypes: true })

@@ -1,8 +1,4 @@
-export {
-  CommandMenu,
-  CommandMenuDialog,
-  CommandMenuInput,
-} from "./command-menu";
+export { CommandMenu, CommandMenuDialog, CommandMenuInput } from "./command-menu";
 export {
   CommandMenuEmpty,
   CommandMenuGroup,

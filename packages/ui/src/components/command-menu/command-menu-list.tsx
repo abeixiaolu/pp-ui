@@ -197,7 +197,8 @@ export const CommandMenuItem = forwardRef<HTMLButtonElement, CommandMenuItemProp
     const onSelectRef = useRef(onSelect);
     onSelectRef.current = onSelect;
     const resolvedAction =
-      action ?? (typeof children === "string" || typeof children === "number" ? String(children) : undefined);
+      action ??
+      (typeof children === "string" || typeof children === "number" ? String(children) : undefined);
 
     useIsoLayoutEffect(() => {
       const el = itemRef.current;
@@ -265,7 +266,9 @@ export const CommandMenuItem = forwardRef<HTMLButtonElement, CommandMenuItemProp
           </span>
         ) : null}
         <span className="flex min-w-0 flex-1 items-baseline gap-2">
-          <span className="-my-1 truncate py-1 [text-box:trim-both_cap_alphabetic]">{children}</span>
+          <span className="-my-1 truncate py-1 [text-box:trim-both_cap_alphabetic]">
+            {children}
+          </span>
           {description ? (
             <span className="-my-1 min-w-0 truncate py-1 text-assist [text-box:trim-both_cap_alphabetic]">
               {description}
@@ -292,7 +295,6 @@ export const CommandMenuEmpty = forwardRef<HTMLDivElement, CommandMenuEmptyProps
     return (
       <div
         ref={ref}
-        role="status"
         aria-live="polite"
         data-slot="command-menu-empty"
         className={cn("px-3 py-6 text-center text-pp-md text-assist", className)}

@@ -52,12 +52,12 @@ description: >-
 
 每个主题大致是：
 
-| 键 | 作用 |
-| --- | --- |
-| `slots`（或单元素的 `base`） | 每个 DOM 区域的基础 class |
-| `variants` | 按 prop（color / size / disabled…）改**一个或多个 slot** |
-| `compoundVariants` | 多条件同时成立时的 class（可为 `class: string` 或 `class: { slotName: '...' }`） |
-| `defaultVariants` | prop 缺省值 |
+| 键                           | 作用                                                                             |
+| ---------------------------- | -------------------------------------------------------------------------------- |
+| `slots`（或单元素的 `base`） | 每个 DOM 区域的基础 class                                                        |
+| `variants`                   | 按 prop（color / size / disabled…）改**一个或多个 slot**                         |
+| `compoundVariants`           | 多条件同时成立时的 class（可为 `class: string` 或 `class: { slotName: '...' }`） |
+| `defaultVariants`            | prop 缺省值                                                                      |
 
 贡献指南还规定了 slot 命名：`root` / `base` / `leading` / `trailing` / `leadingIcon` / `trailingIcon` / `label` / `content` / `overlay` / `header` / `body` / `footer`。
 
@@ -99,15 +99,15 @@ description: >-
 
 ## pp-ui 现状（对照）
 
-| 维度 | 现状 | 路径 |
-| --- | --- | --- |
-| CSS token | 三文件拆分，构建合并为 `tokens.css` | `packages/ui/src/styles/{tokens,theme,utilities}.css` |
-| 品牌主题 | TS 预设 → `data-pp-theme` / `--pp-accent` | `packages/ui/src/config/theme.ts`、`config-provider.tsx` |
-| 变体引擎 | `class-variance-authority`（`cva`）+ `cn`（`tailwind-merge`） | 各组件；`packages/ui/src/lib/cn.ts` |
-| 样式放置 | **多数写在组件 TSX 内**；仅 Select 抽出 | 例：`button/button.tsx` 内 `buttonVariants`；`select/variants.ts` |
-| 多部件 | 多份 `cva` 或 JSX 内联 class，**无统一 slots 表** | Select 较好；Button/Dialog 等仍偏「单根 cva」 |
-| 覆盖层 | 几乎只有实例 `className`；无 `ui` slot map；无应用级组件主题表 | `ConfigProvider` 只管 density/shape/locale/theme 色，不管组件 slot class |
-| 消费方 skill | 讲如何接入库 | `skills/pp-ui/SKILL.md`（勿与本改造手册合并） |
+| 维度         | 现状                                                           | 路径                                                                     |
+| ------------ | -------------------------------------------------------------- | ------------------------------------------------------------------------ |
+| CSS token    | 三文件拆分，构建合并为 `tokens.css`                            | `packages/ui/src/styles/{tokens,theme,utilities}.css`                    |
+| 品牌主题     | TS 预设 → `data-pp-theme` / `--pp-accent`                      | `packages/ui/src/config/theme.ts`、`config-provider.tsx`                 |
+| 变体引擎     | `class-variance-authority`（`cva`）+ `cn`（`tailwind-merge`）  | 各组件；`packages/ui/src/lib/cn.ts`                                      |
+| 样式放置     | **多数写在组件 TSX 内**；仅 Select 抽出                        | 例：`button/button.tsx` 内 `buttonVariants`；`select/variants.ts`        |
+| 多部件       | 多份 `cva` 或 JSX 内联 class，**无统一 slots 表**              | Select 较好；Button/Dialog 等仍偏「单根 cva」                            |
+| 覆盖层       | 几乎只有实例 `className`；无 `ui` slot map；无应用级组件主题表 | `ConfigProvider` 只管 density/shape/locale/theme 色，不管组件 slot class |
+| 消费方 skill | 讲如何接入库                                                   | `skills/pp-ui/SKILL.md`（勿与本改造手册合并）                            |
 
 差异一句话：**Nuxt UI 把「主题表」当成一等公民并从实现中拆出；pp-ui 已有完善 token / shape / ConfigProvider，但组件级样式组织仍以「写在 TSX 里的 cva」为主。**
 
@@ -168,10 +168,10 @@ Select 现有的 `variants.ts` 在改造该组件时并入 `theme.ts` 的 slots�
 
 从 JSX 标出每个需要独立 class 的节点，写成表：
 
-| slot | DOM / 职责 | 现有 class 来源 |
-| --- | --- | --- |
+| slot | DOM / 职责 | 现有 class 来源   |
+| ---- | ---------- | ----------------- |
 | base | 根交互节点 | `cva(...)` 或内联 |
-| … | … | … |
+| …    | …          | …                 |
 
 验收：表与渲染树一一对应；slot 名符合约定或已有 `data-slot`。
 

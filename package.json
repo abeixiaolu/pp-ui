@@ -2,7 +2,7 @@
   "name": "pp-ui-monorepo",
   "private": true,
   "scripts": {
-    "dev": "pnpm --filter @palmpay/icons dev & pnpm --filter @palmpay/ui dev & pnpm --filter docs dev",
+    "dev": "pnpm --parallel --filter @palmpay/icons --filter @palmpay/ui --filter docs dev",
     "dev:docs": "pnpm --filter docs dev",
     "icons:gen": "pnpm --filter @palmpay/icons generate",
     "build": "pnpm --filter @palmpay/icons build && pnpm --filter @palmpay/ui build && pnpm --filter docs build",

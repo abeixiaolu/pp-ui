@@ -170,8 +170,7 @@ function clearCustomVars() {
 function applyFontToRoot(state: DocsFontState, custom: GoogleFont | null) {
   if (typeof document === "undefined") return;
   const root = document.documentElement;
-  const resolved =
-    state.font === "custom" && !custom ? DEFAULT_DOCS_FONT : state.font;
+  const resolved = state.font === "custom" && !custom ? DEFAULT_DOCS_FONT : state.font;
   root.dataset.font = resolved;
   if (resolved === "custom" && custom) {
     applyCustomVars(custom, state.customWeight);
@@ -229,7 +228,7 @@ export function DocsFontProvider({ children }: { children: ReactNode }) {
     return () => {
       live = false;
     };
-  }, [stored.customFamily]);
+  }, [stored]);
 
   useEffect(() => {
     applyFontToRoot(stored, custom);
@@ -261,9 +260,7 @@ export function DocsFontProvider({ children }: { children: ReactNode }) {
   const pick = useCallback(
     (family: GoogleFont) => {
       const nextWeight =
-        stored.customWeight === null
-          ? null
-          : nearestGoogleFontWeight(family, stored.customWeight);
+        stored.customWeight === null ? null : nearestGoogleFontWeight(family, stored.customWeight);
       setCustom(family);
       apply(
         {

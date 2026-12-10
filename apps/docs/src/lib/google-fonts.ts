@@ -37,7 +37,11 @@ function fullSpec(font: GoogleFont): string {
   if (wght) {
     const opsz = font.a?.opsz;
     const tags = [...(ital ? ["ital"] : []), ...(opsz ? ["opsz"] : []), "wght"];
-    const values = [...(ital ? ["1"] : []), ...(opsz ? [`${opsz[0]}..${opsz[1]}`] : []), `${wght[0]}..${wght[1]}`];
+    const values = [
+      ...(ital ? ["1"] : []),
+      ...(opsz ? [`${opsz[0]}..${opsz[1]}`] : []),
+      `${wght[0]}..${wght[1]}`,
+    ];
     return `:${tags.join(",")}@${values.join(",")}`;
   }
   const weights = font.w ?? [400];

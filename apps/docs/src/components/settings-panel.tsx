@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { useLocation, useNavigate } from "@tanstack/react-router";
 import {
   Badge,
@@ -18,10 +18,39 @@ import {
   type ThemePreset,
 } from "@palmpay/ui";
 
-function Select({ options, value, onValueChange, disabled, className, "aria-label": ariaLabel }: { options: Array<{ value: string; label: string; disabled?: boolean }>; value?: string | null; onValueChange?: (value: string | null) => void; disabled?: boolean; className?: string; size?: string; variant?: string; allowClear?: boolean; dropdownMatchTriggerWidth?: boolean; align?: string; "aria-label"?: string; }) {
+function Select({
+  options,
+  value,
+  onValueChange,
+  disabled,
+  className,
+  "aria-label": ariaLabel,
+}: {
+  options: Array<{ value: string; label: string; icon?: ReactNode; disabled?: boolean }>;
+  value?: string | null;
+  onValueChange?: (value: string | null) => void;
+  disabled?: boolean;
+  className?: string;
+  size?: string;
+  variant?: string;
+  allowClear?: boolean;
+  dropdownMatchTriggerWidth?: boolean;
+  align?: string;
+  "aria-label"?: string;
+}) {
   return (
-    <select aria-label={ariaLabel} disabled={disabled} value={value ?? ""} onChange={(e) => onValueChange?.(e.target.value || null)} className={`h-8 rounded-md border border-edge-normal bg-surface-primary px-2 text-sm text-main outline-none ${className ?? ""}`}>
-      {options.map((opt) => <option key={opt.value} value={opt.value} disabled={opt.disabled}>{opt.label}</option>)}
+    <select
+      aria-label={ariaLabel}
+      disabled={disabled}
+      value={value ?? ""}
+      onChange={(e) => onValueChange?.(e.target.value || null)}
+      className={`h-8 rounded-md border border-edge-normal bg-surface-primary px-2 text-sm text-main outline-none ${className ?? ""}`}
+    >
+      {options.map((opt) => (
+        <option key={opt.value} value={opt.value} disabled={opt.disabled}>
+          {opt.label}
+        </option>
+      ))}
     </select>
   );
 }
@@ -206,7 +235,6 @@ export function SettingsPanel({
   const selectListRef = useRef<HTMLDivElement>(null);
   const selectHover = useFluidHover(selectListRef);
 
-
   useEffect(() => {
     settingsRef.current = settings;
     themeRef.current = themeState;
@@ -222,15 +250,18 @@ export function SettingsPanel({
     };
   }, []);
 
-  const switchLangPath = (targetLang: DocLocale) => {
-    if (pathname.startsWith("/zh")) {
-      return pathname.replace(/^\/zh/, `/${targetLang}`);
-    }
-    if (pathname.startsWith("/en")) {
-      return pathname.replace(/^\/en/, `/${targetLang}`);
-    }
-    return `/${targetLang}/docs`;
-  };
+  const switchLangPath = useCallback(
+    (targetLang: DocLocale) => {
+      if (pathname.startsWith("/zh")) {
+        return pathname.replace(/^\/zh/, `/${targetLang}`);
+      }
+      if (pathname.startsWith("/en")) {
+        return pathname.replace(/^\/en/, `/${targetLang}`);
+      }
+      return `/${targetLang}/docs`;
+    },
+    [pathname]
+  );
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
@@ -292,7 +323,19 @@ export function SettingsPanel({
 
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [isZh, locale, navigate, pathname, searchOpen, setAppearance, setFont, setShape, shortcutsOpen, showToast, commitTheme]);
+  }, [
+    isZh,
+    locale,
+    navigate,
+    switchLangPath,
+    searchOpen,
+    setAppearance,
+    setFont,
+    setShape,
+    shortcutsOpen,
+    showToast,
+    commitTheme,
+  ]);
 
   const handleSelectPreset = (preset: ThemePreset, withUndoFrom?: StoredTheme) => {
     setHexErrorChannel(null);
@@ -482,171 +525,173 @@ export function SettingsPanel({
               />
             </SettingsSelectRow>
 
-<div className="space-y-1.5">
-            <div className="flex items-center justify-between px-0.5">
-              <span className="inline-flex items-center gap-1.5 text-[11.5px] font-medium text-(--ff-subtle)">
-                <span>{t.accent}</span>
-                <span className="text-[11px] font-normal text-(--ff-fg)">
-                  · {activeAccentLabel.replace("PalmPay ", "")}
+            <div className="space-y-1.5">
+              <div className="flex items-center justify-between px-0.5">
+                <span className="inline-flex items-center gap-1.5 text-[11.5px] font-medium text-(--ff-subtle)">
+                  <span>{t.accent}</span>
+                  <span className="text-[11px] font-normal text-(--ff-fg)">
+                    · {activeAccentLabel.replace("PalmPay ", "")}
+                  </span>
                 </span>
-              </span>
-              <div className="flex items-center gap-1">
-                <button
-                  type="button"
-                  aria-expanded={customExpanded}
-                  onClick={() => setCustomExpanded((v) => !v)}
-                  className={`inline-flex h-[19px] cursor-pointer items-center gap-1 rounded-sm border px-1.5 font-mono text-[9.5px] transition-colors ${
-                    customExpanded || themeState.type === "custom"
-                      ? "border-primary/45 bg-primary/12 text-primary"
-                      : "border-(--ff-hairline) bg-(--ff-surface-1) text-(--ff-subtle) hover:text-(--ff-fg)"
-                  }`}
-                >
-                  <Palette className="size-2.5" />
-                  <span>{t.customToggle}</span>
-                </button>
-                <Kbd
-                  size="sm"
-                  variant="subtle"
-                  aria-hidden="true"
-                  className="hidden sm:inline-flex"
-                >
-                  A
-                </Kbd>
+                <div className="flex items-center gap-1">
+                  <button
+                    type="button"
+                    aria-expanded={customExpanded}
+                    onClick={() => setCustomExpanded((v) => !v)}
+                    className={`inline-flex h-[19px] cursor-pointer items-center gap-1 rounded-sm border px-1.5 font-mono text-[9.5px] transition-colors ${
+                      customExpanded || themeState.type === "custom"
+                        ? "border-primary/45 bg-primary/12 text-primary"
+                        : "border-(--ff-hairline) bg-(--ff-surface-1) text-(--ff-subtle) hover:text-(--ff-fg)"
+                    }`}
+                  >
+                    <Palette className="size-2.5" />
+                    <span>{t.customToggle}</span>
+                  </button>
+                  <Kbd
+                    size="sm"
+                    variant="subtle"
+                    aria-hidden="true"
+                    className="hidden sm:inline-flex"
+                  >
+                    A
+                  </Kbd>
+                </div>
               </div>
-            </div>
 
-            <div className="flex items-center justify-between rounded-[min(var(--ff-radius),8px)] bg-(--ff-surface-1) px-2.5 py-2">
-              {THEME_PRESET_ORDER.map((preset) => {
-                const cfg = THEME_PRESETS[preset];
-                const selected = themeState.type === "preset" && themeState.value === preset;
-                return (
-                  <Tooltip key={preset} content={cfg.label}>
-                    <button
-                      type="button"
-                      aria-label={cfg.label}
-                      aria-pressed={selected}
-                      onClick={() => handleSelectPreset(preset)}
-                      className={`flex size-6 cursor-pointer items-center justify-center rounded-full transition-transform duration-150 hover:scale-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${
-                        selected
-                          ? "scale-105 ring-2 ring-(--ff-fg) ring-offset-2 ring-offset-(--ff-surface-1)"
-                          : "shadow-[inset_0_0_0_1px_rgba(0,0,0,0.14)]"
-                      }`}
-                      style={{ backgroundColor: resolveThemeCss(preset) }}
-                    >
-                      {selected && <Check className="size-3 stroke-[2.6] text-white" />}
-                    </button>
-                  </Tooltip>
-                );
-              })}
-            </div>
+              <div className="flex items-center justify-between rounded-[min(var(--ff-radius),8px)] bg-(--ff-surface-1) px-2.5 py-2">
+                {THEME_PRESET_ORDER.map((preset) => {
+                  const cfg = THEME_PRESETS[preset];
+                  const selected = themeState.type === "preset" && themeState.value === preset;
+                  return (
+                    <Tooltip key={preset} content={cfg.label}>
+                      <button
+                        type="button"
+                        aria-label={cfg.label}
+                        aria-pressed={selected}
+                        onClick={() => handleSelectPreset(preset)}
+                        className={`flex size-6 cursor-pointer items-center justify-center rounded-full transition-transform duration-150 hover:scale-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${
+                          selected
+                            ? "scale-105 ring-2 ring-(--ff-fg) ring-offset-2 ring-offset-(--ff-surface-1)"
+                            : "shadow-[inset_0_0_0_1px_rgba(0,0,0,0.14)]"
+                        }`}
+                        style={{ backgroundColor: resolveThemeCss(preset) }}
+                      >
+                        {selected && <Check className="size-3 stroke-[2.6] text-white" />}
+                      </button>
+                    </Tooltip>
+                  );
+                })}
+              </div>
 
-            {customDrawerPresence.mounted && (
-              <div className="ff-collapse" data-open={customExpanded ? "true" : "false"}>
-                <div>
-                  <div className="mt-1 rounded-[min(var(--ff-radius),8px)] border border-(--ff-hairline) bg-(--ff-surface-1)/75 p-2">
-                    <label className="mb-2 flex cursor-pointer items-center justify-between gap-2 text-[11px] text-(--ff-muted)">
-                      <span>{t.dualMode}</span>
-                      <input
-                        type="checkbox"
-                        checked={dualMode}
-                        onChange={() => {
-                          const nextDual = !dualMode;
-                          setDualMode(nextDual);
-                          const validLight = HEX_COLOR_RE.test(lightInput)
-                            ? expandHex(lightInput)
-                            : "#6A35FF";
-                          const validDark = nextDual
-                            ? HEX_COLOR_RE.test(darkInput)
-                              ? expandHex(darkInput)
-                              : validLight
-                            : validLight;
-                          if (!nextDual) setDarkInput(validLight);
-                          commitTheme({
-                            type: "custom",
-                            light: validLight,
-                            dark: validDark,
-                            dual: nextDual,
-                          });
-                        }}
-                        className="size-3.5 cursor-pointer accent-primary"
-                      />
-                    </label>
-
-                    <div
-                      className={`t-input-wrap space-y-1.5 ${hexErrorChannel ? "is-error" : ""}`}
-                    >
-                      <div className="flex items-center gap-1.5">
-                        {dualMode && <Sun className="size-3.5 shrink-0 text-(--ff-subtle)" />}
+              {customDrawerPresence.mounted && (
+                <div className="ff-collapse" data-open={customExpanded ? "true" : "false"}>
+                  <div>
+                    <div className="mt-1 rounded-[min(var(--ff-radius),8px)] border border-(--ff-hairline) bg-(--ff-surface-1)/75 p-2">
+                      <label className="mb-2 flex cursor-pointer items-center justify-between gap-2 text-[11px] text-(--ff-muted)">
+                        <span>{t.dualMode}</span>
                         <input
-                          type="color"
-                          aria-label="Light accent color"
-                          value={pickerLight}
-                          onChange={(e) => handleCustomColorChange("light", e.target.value)}
-                          className="size-6 shrink-0 cursor-pointer rounded-sm border border-(--ff-hairline) bg-transparent p-0.5"
-                        />
-                        <Input
-                          ref={lightInputRef}
-                          type="text"
-                          size="sm"
-                          variant="filled"
-                          allowClear={false}
-                          aria-label="Light accent hex"
-                          aria-invalid={hexErrorChannel === "light" || undefined}
-                          value={lightInput}
-                          onChange={(e) => handleCustomColorChange("light", e.target.value)}
-                          onBlur={() => handleHexBlurOrEnter("light")}
-                          onKeyDown={(e) => {
-                            if (e.key === "Enter") handleHexBlurOrEnter("light");
+                          type="checkbox"
+                          checked={dualMode}
+                          onChange={() => {
+                            const nextDual = !dualMode;
+                            setDualMode(nextDual);
+                            const validLight = HEX_COLOR_RE.test(lightInput)
+                              ? expandHex(lightInput)
+                              : "#6A35FF";
+                            const validDark = nextDual
+                              ? HEX_COLOR_RE.test(darkInput)
+                                ? expandHex(darkInput)
+                                : validLight
+                              : validLight;
+                            if (!nextDual) setDarkInput(validLight);
+                            commitTheme({
+                              type: "custom",
+                              light: validLight,
+                              dark: validDark,
+                              dual: nextDual,
+                            });
                           }}
-                          placeholder="#6A35FF"
-                          className={`t-input pp-tabular-nums h-6 flex-1 font-mono text-[11px] ${
-                            hexErrorChannel === "light" ? "is-error" : ""
-                          }`}
+                          className="size-3.5 cursor-pointer accent-primary"
                         />
-                      </div>
+                      </label>
 
-                      {dualMode && (
+                      <div
+                        className={`t-input-wrap space-y-1.5 ${hexErrorChannel ? "is-error" : ""}`}
+                      >
                         <div className="flex items-center gap-1.5">
-                          <Moon className="size-3.5 shrink-0 text-(--ff-subtle)" />
+                          {dualMode && <Sun className="size-3.5 shrink-0 text-(--ff-subtle)" />}
                           <input
                             type="color"
-                            aria-label="Dark accent color"
-                            value={pickerDark}
-                            onChange={(e) => handleCustomColorChange("dark", e.target.value)}
+                            aria-label="Light accent color"
+                            value={pickerLight}
+                            onChange={(e) => handleCustomColorChange("light", e.target.value)}
                             className="size-6 shrink-0 cursor-pointer rounded-sm border border-(--ff-hairline) bg-transparent p-0.5"
                           />
                           <Input
-                            ref={darkInputRef}
+                            ref={lightInputRef}
                             type="text"
                             size="sm"
                             variant="filled"
                             allowClear={false}
-                            aria-label="Dark accent hex"
-                            aria-invalid={hexErrorChannel === "dark" || undefined}
-                            value={darkInput}
-                            onChange={(e) => handleCustomColorChange("dark", e.target.value)}
-                            onBlur={() => handleHexBlurOrEnter("dark")}
+                            aria-label="Light accent hex"
+                            aria-invalid={hexErrorChannel === "light" || undefined}
+                            value={lightInput}
+                            onChange={(e) => handleCustomColorChange("light", e.target.value)}
+                            onBlur={() => handleHexBlurOrEnter("light")}
                             onKeyDown={(e) => {
-                              if (e.key === "Enter") handleHexBlurOrEnter("dark");
+                              if (e.key === "Enter") handleHexBlurOrEnter("light");
                             }}
-                            placeholder="#8B5CF6"
+                            placeholder="#6A35FF"
                             className={`t-input pp-tabular-nums h-6 flex-1 font-mono text-[11px] ${
-                              hexErrorChannel === "dark" ? "is-error" : ""
+                              hexErrorChannel === "light" ? "is-error" : ""
                             }`}
                           />
                         </div>
-                      )}
 
-                      <p role="alert" className="t-error-msg text-[10.5px] leading-3.5 text-error">
-                        {t.hexError}
-                      </p>
+                        {dualMode && (
+                          <div className="flex items-center gap-1.5">
+                            <Moon className="size-3.5 shrink-0 text-(--ff-subtle)" />
+                            <input
+                              type="color"
+                              aria-label="Dark accent color"
+                              value={pickerDark}
+                              onChange={(e) => handleCustomColorChange("dark", e.target.value)}
+                              className="size-6 shrink-0 cursor-pointer rounded-sm border border-(--ff-hairline) bg-transparent p-0.5"
+                            />
+                            <Input
+                              ref={darkInputRef}
+                              type="text"
+                              size="sm"
+                              variant="filled"
+                              allowClear={false}
+                              aria-label="Dark accent hex"
+                              aria-invalid={hexErrorChannel === "dark" || undefined}
+                              value={darkInput}
+                              onChange={(e) => handleCustomColorChange("dark", e.target.value)}
+                              onBlur={() => handleHexBlurOrEnter("dark")}
+                              onKeyDown={(e) => {
+                                if (e.key === "Enter") handleHexBlurOrEnter("dark");
+                              }}
+                              placeholder="#8B5CF6"
+                              className={`t-input pp-tabular-nums h-6 flex-1 font-mono text-[11px] ${
+                                hexErrorChannel === "dark" ? "is-error" : ""
+                              }`}
+                            />
+                          </div>
+                        )}
+
+                        <p
+                          role="alert"
+                          className="t-error-msg text-[10.5px] leading-3.5 text-error"
+                        >
+                          {t.hexError}
+                        </p>
+                      </div>
                     </div>
                   </div>
                 </div>
-              </div>
-            )}
-          </div>
-
+              )}
+            </div>
 
             <SettingsSelectRow
               index={1}
@@ -769,9 +814,7 @@ export function SettingsPanel({
                   to={<Check className="size-3.5! text-primary" />}
                   className="shrink-0"
                 />
-                <span className={configCopied ? "text-primary" : undefined}>
-                  {t.copyConfig}
-                </span>
+                <span className={configCopied ? "text-primary" : undefined}>{t.copyConfig}</span>
               </Button>
             </div>
           </div>

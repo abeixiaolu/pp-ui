@@ -818,12 +818,7 @@ pre,
   color: var(--ff-muted);
 }
 
-:where(
-  .ff-prose li + li,
-  .ff-prose li > ul,
-  .ff-prose li > ol,
-  .ff-prose li > p + p
-) {
+:where(.ff-prose li + li, .ff-prose li > ul, .ff-prose li > ol, .ff-prose li > p + p) {
   margin-top: var(--typeset-space-item);
 }
 

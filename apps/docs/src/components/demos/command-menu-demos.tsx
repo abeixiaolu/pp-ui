@@ -182,6 +182,7 @@ export function CommandMenuDialogDemo() {
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
   const [tab, setTab] = useState("all");
+  const [selectedAction, setSelectedAction] = useState<string | null>(null);
   // …
 }`;
 
@@ -205,11 +206,7 @@ function CommandMenuPanel({
 
   return (
     <>
-      <CommandMenuInput
-        value={query}
-        onValueChange={onQueryChange}
-        placeholder="输入命令或搜索…"
-      />
+      <CommandMenuInput value={query} onValueChange={onQueryChange} placeholder="输入命令或搜索…" />
       {showTabs ? (
         <CommandMenuTabs tabs={[...TABS]} value={tab} onValueChange={onTabChange} />
       ) : null}
@@ -249,7 +246,6 @@ function CommandMenuPanel({
 export function CommandMenuInlineDemo() {
   const [query, setQuery] = useState("");
   const [tab, setTab] = useState("all");
-  const [selectedAction, setSelectedAction] = useState<string | null>(null);
 
   return (
     <DemoBox code={INLINE_CODE} align="center" padding="compact" minHeightClass="min-h-0">
@@ -259,7 +255,7 @@ export function CommandMenuInlineDemo() {
           onQueryChange={setQuery}
           tab={tab}
           onTabChange={setTab}
-          onSelect={(item) => setSelectedAction(item.action)}
+          onSelect={() => {}}
         />
       </CommandMenu>
     </DemoBox>

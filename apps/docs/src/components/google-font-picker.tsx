@@ -9,11 +9,7 @@ import {
   CommandMenuList,
   CommandMenuTabs,
 } from "@palmpay/ui";
-import {
-  POPULAR_GOOGLE_FONTS,
-  googleFontPreviewHref,
-  type GoogleFont,
-} from "@/lib/google-fonts";
+import { POPULAR_GOOGLE_FONTS, googleFontPreviewHref, type GoogleFont } from "@/lib/google-fonts";
 
 const LIMIT = 50;
 const PREVIEW_DELAY_MS = 200;
@@ -98,10 +94,7 @@ export function GoogleFontPicker({
 
   useEffect(() => {
     if (!resultsHref) return;
-    const id = window.setTimeout(
-      () => setPreviewHref(resultsHref),
-      settled ? 0 : PREVIEW_DELAY_MS
-    );
+    const id = window.setTimeout(() => setPreviewHref(resultsHref), settled ? 0 : PREVIEW_DELAY_MS);
     return () => window.clearTimeout(id);
   }, [resultsHref, settled]);
 

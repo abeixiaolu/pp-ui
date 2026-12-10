@@ -110,7 +110,7 @@ describe("Tooltip", () => {
 
   it("glides between TooltipGroup siblings when opening instantly", async () => {
     const { playTooltipGroupFlip } = await import("./tooltip-group");
-    const animate = vi.fn();
+    const animate = vi.fn<Element["animate"]>();
     const el = document.createElement("div");
     el.animate = animate as typeof el.animate;
     el.getAnimations = () => [] as Animation[];
