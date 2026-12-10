@@ -195,7 +195,7 @@ const Step = forwardRef<HTMLLIElement, StepProps>(
             data-slot="step-title"
             className={cn(
               "min-w-0 wrap-anywhere text-pp-md font-medium text-main",
-              (!vertical || last) && "flex-1"
+              !vertical && "flex-1"
             )}
           >
             {item.title}
