@@ -1,10 +1,17 @@
+/* 默认品牌色只挂在根/明暗容器；预设与自定义色由 [data-pp-theme] / 内联 --primary 覆盖 */
+:root,
+.light,
+.dark {
+  --primary: #6a35ff;
+  --primary-foreground: #ffffff;
+}
+
+/* 派生色跟随当前作用域的 --primary，不能在此重写 --primary 本身 */
 :root,
 .light,
 .dark,
 [data-pp-theme],
 [data-pp-theme-scope] {
-  --primary: #6a35ff;
-  --primary-foreground: #ffffff;
   --primary-hover: light-dark(
     color-mix(in oklab, var(--primary) 78%, white),
     color-mix(in oklab, var(--primary) 82%, black)

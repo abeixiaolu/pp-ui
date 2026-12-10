@@ -38,8 +38,9 @@ export default defineConfig({
       const parts = [
         '@import "tw-animate-css";',
         '@source "./index.mjs";',
-        buildThemePresetsCss(),
+        // tokens 先提供默认 --primary；预设规则必须在后，才能覆盖同特异性的 :root
         readFileSync("src/styles/tokens.css", "utf8").trim(),
+        buildThemePresetsCss(),
         readFileSync("src/styles/theme.css", "utf8").trim(),
         readFileSync("src/styles/utilities.css", "utf8").trim(),
       ];

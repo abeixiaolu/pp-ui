@@ -301,7 +301,7 @@ export function DocsSettingsProvider({
       toastManager.add({
         id,
         title: options.label,
-        type: tone,
+        type: tone === "default" ? undefined : tone,
         timeout,
         onClose: () => {
           if (activeToastIdRef.current === id) {
@@ -309,19 +309,15 @@ export function DocsSettingsProvider({
             activeUndoRef.current = null;
           }
         },
-        data: {
-          tone,
-          action: rawAction
-            ? {
-                label: rawAction.label,
-                onClick: () => {
-                  dismissToast();
-                  rawAction.onClick();
-                },
-              }
-            : undefined,
-          shortcut: rawAction ? "Mod+Z" : options.key,
-        },
+        actionProps: rawAction
+          ? {
+              children: rawAction.label,
+              onClick: () => {
+                dismissToast();
+                rawAction.onClick();
+              },
+            }
+          : undefined,
       });
     },
     [dismissToast, toastManager]
