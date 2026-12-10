@@ -13,7 +13,6 @@ import { cn } from "../../lib/cn";
 import { useDensity, useShape } from "../../config/config-provider";
 import { useWave } from "../../hooks/use-wave";
 import { getShapeRoles } from "../../lib/shape";
-import { IconSwap } from "../icon-swap";
 import { KbdGroup, formatShortcutKeys } from "../kbd";
 import { buttonSurfaceVariants, buttonVariants, type ButtonVariants } from "./theme";
 
@@ -306,15 +305,18 @@ const Button = forwardRef<HTMLButtonElement, ButtonProps>(
         ) : null}
         <span className="relative z-2 inline-flex items-center justify-center gap-[inherit]">
           {isIconOnly ? (
-            <IconSwap swapped={innerLoading} from={children} to={loadingIcon} />
-          ) : leadingIcon ? (
+            innerLoading ? (
+              loadingIcon
+            ) : (
+              children
+            )
+          ) : leadingIcon || trailingIcon ? (
             <>
-              <IconSwap
-                swapped={innerLoading}
-                from={leadingIcon}
-                to={loadingIcon}
-                className="shrink-0"
-              />
+              {innerLoading ? (
+                <span className="inline-flex shrink-0 items-center justify-center">{loadingIcon}</span>
+              ) : leadingIcon ? (
+                <span className="inline-flex shrink-0 items-center justify-center">{leadingIcon}</span>
+              ) : null}
               {labelContent}
             </>
           ) : innerLoading ? (

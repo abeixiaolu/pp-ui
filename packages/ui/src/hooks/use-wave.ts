@@ -9,6 +9,7 @@ function isValidWaveColor(color: string): boolean {
     color !== "rgba(255, 255, 255, 1)" &&
     color !== "transparent" &&
     color !== "canvastext" &&
+    color !== "buttontext" &&
     !/rgba\((?:\d*,\s*){3}0\)/i.test(color) &&
     !/^#(?:[0-9a-f]{3}0|[0-9a-f]{6}00)$/i.test(color)
   );
@@ -20,13 +21,15 @@ function resolveWaveColor(target: HTMLElement): string {
 
   for (const node of nodes) {
     const style = getComputedStyle(node);
-    const found = [style.borderTopColor, style.backgroundColor, style.color].find(
+    // Prefer fill color so solid primary/destructive waves stay brand-colored.
+    const found = [style.backgroundColor, style.borderTopColor, style.color].find(
       (value) => typeof value === "string" && isValidWaveColor(value)
     );
     if (found) return found;
   }
 
-  return "var(--pp-primary)";
+  const cssPrimary = getComputedStyle(target).getPropertyValue("--pp-primary").trim();
+  return cssPrimary || "var(--pp-primary)";
 }
 
 function prefersReducedMotion(): boolean {
@@ -37,9 +40,51 @@ function prefersReducedMotion(): boolean {
   );
 }
 
+function showWave(target: HTMLElement) {
+  const rect = target.getBoundingClientRect();
+  const radius = getComputedStyle(target).borderRadius;
+  const color = resolveWaveColor(target);
+
+  // Portal to body so ancestor overflow (e.g. docs DemoBox) cannot clip the halo.
+  const wave = document.createElement("span");
+  wave.dataset.slot = "button-wave";
+  wave.className = "pp-wave";
+  wave.setAttribute("aria-hidden", "true");
+  Object.assign(wave.style, {
+    position: "fixed",
+    left: `${rect.left}px`,
+    top: `${rect.top}px`,
+    width: `${rect.width}px`,
+    height: `${rect.height}px`,
+    borderRadius: radius,
+    color,
+    zIndex: "10000",
+  });
+  document.body.appendChild(wave);
+
+  const cleanup = () => {
+    wave.removeEventListener("transitionend", onTransitionEnd);
+    wave.remove();
+  };
+
+  const onTransitionEnd = (transitionEvent: TransitionEvent) => {
+    if (
+      transitionEvent.target === wave &&
+      (transitionEvent.propertyName === "opacity" || transitionEvent.propertyName === "box-shadow")
+    ) {
+      cleanup();
+    }
+  };
+
+  wave.addEventListener("transitionend", onTransitionEnd);
+  requestAnimationFrame(() => {
+    wave.classList.add("pp-wave-active");
+  });
+  window.setTimeout(cleanup, 2000);
+}
+
 /**
- * Ant-style click wave / ripple. Renders a transient overlay that expands via box-shadow.
- * Uses pp motion tokens; skipped when `enabled` is false or reduced-motion is on.
+ * Ant Design-style click wave. Portals to `document.body` so overflow parents cannot clip it.
  */
 export function useWave(ref: RefObject<HTMLElement | null>, enabled: boolean) {
   useEffect(() => {
@@ -55,34 +100,7 @@ export function useWave(ref: RefObject<HTMLElement | null>, enabled: boolean) {
       ) {
         return;
       }
-
-      const wave = document.createElement("span");
-      wave.dataset.slot = "button-wave";
-      wave.className = "pp-wave";
-      wave.setAttribute("aria-hidden", "true");
-      wave.style.color = resolveWaveColor(node);
-      node.insertBefore(wave, node.firstChild);
-
-      const cleanup = () => {
-        wave.removeEventListener("transitionend", onTransitionEnd);
-        wave.remove();
-      };
-
-      const onTransitionEnd = (transitionEvent: TransitionEvent) => {
-        if (
-          transitionEvent.target === wave &&
-          (transitionEvent.propertyName === "opacity" ||
-            transitionEvent.propertyName === "box-shadow")
-        ) {
-          cleanup();
-        }
-      };
-
-      wave.addEventListener("transitionend", onTransitionEnd);
-      requestAnimationFrame(() => {
-        wave.classList.add("pp-wave-active");
-      });
-      window.setTimeout(cleanup, 800);
+      showWave(node);
     };
 
     node.addEventListener("click", onClick);

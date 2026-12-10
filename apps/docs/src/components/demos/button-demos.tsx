@@ -69,6 +69,7 @@ export function ButtonIconsDemo() {
 
 const LOADING_CODE = `import { useState } from "react";
 import { Button } from "@palmpay/ui";
+import { Plus } from "lucide-react";
 
 export function ButtonLoadingDemo() {
   const [loading, setLoading] = useState(false);
@@ -81,6 +82,9 @@ export function ButtonLoadingDemo() {
   return (
     <>
       <Button loading>Loading</Button>
+      <Button loading leadingIcon={<Plus />}>
+        With icon
+      </Button>
       <Button variant="secondary" loading={loading ? { delay: 200 } : false} onClick={handleClick}>
         {loading ? "Submitting..." : "Click to load (1.5s)"}
       </Button>
@@ -285,6 +289,9 @@ export function ButtonLoadingDemo() {
   return (
     <DemoBox code={LOADING_CODE}>
       <Button loading>Loading</Button>
+      <Button loading leadingIcon={<Plus />}>
+        With icon
+      </Button>
       <Button variant="secondary" loading={loading ? { delay: 200 } : false} onClick={handleClick}>
         {loading ? "Submitting..." : "Click to load (1.5s)"}
       </Button>

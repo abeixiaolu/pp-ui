@@ -56,23 +56,19 @@
 }
 
 .pp-wave {
-  position: absolute;
-  inset: 0;
-  z-index: 1;
   box-sizing: border-box;
-  border-radius: inherit;
   pointer-events: none;
   background: transparent;
   box-shadow: 0 0 0 0 currentColor;
-  opacity: 0.2;
+  opacity: 0.35;
 }
 
 .pp-wave-active {
   box-shadow: 0 0 0 6px currentColor;
   opacity: 0;
   transition:
-    box-shadow 400ms var(--pp-ease-out, ease-out),
-    opacity 600ms var(--pp-ease-out, ease-out);
+    box-shadow 0.4s cubic-bezier(0.08, 0.82, 0.17, 1),
+    opacity 2s cubic-bezier(0.08, 0.82, 0.17, 1);
 }
 
 @media (prefers-reduced-motion: reduce) {

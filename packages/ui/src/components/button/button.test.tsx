@@ -61,9 +61,9 @@ describe("Button", () => {
 
   it("renders click wave on bordered variants and skips unbordered", () => {
     const { unmount } = render(<Button>Wave</Button>);
-    const btn = screen.getByRole("button", { name: "Wave" });
-    fireEvent.click(btn);
-    expect(btn.querySelector('[data-slot="button-wave"]')).not.toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Wave" }));
+    expect(document.body.querySelector('[data-slot="button-wave"]')).not.toBeNull();
+    document.body.querySelectorAll('[data-slot="button-wave"]').forEach((node) => node.remove());
     unmount();
 
     const { unmount: unmountLink } = render(
@@ -71,15 +71,13 @@ describe("Button", () => {
         Link
       </Button>
     );
-    const linkBtn = screen.getByRole("button", { name: "Link" });
-    fireEvent.click(linkBtn);
-    expect(linkBtn.querySelector('[data-slot="button-wave"]')).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Link" }));
+    expect(document.body.querySelector('[data-slot="button-wave"]')).toBeNull();
     unmountLink();
 
     render(<Button wave={false}>No wave</Button>);
-    const plain = screen.getByRole("button", { name: "No wave" });
-    fireEvent.click(plain);
-    expect(plain.querySelector('[data-slot="button-wave"]')).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "No wave" }));
+    expect(document.body.querySelector('[data-slot="button-wave"]')).toBeNull();
   });
 
   it("supports Base UI polymorphic render prop", () => {
@@ -163,14 +161,11 @@ describe("Button", () => {
     ).toBeNull();
   });
 
-  it("renders spinner in leading icon position when loading with leadingIcon", () => {
+  it("replaces leading icon with spinner when loading", () => {
     const { rerender } = render(
       <Button leadingIcon={<svg data-testid="user-icon" viewBox="0 0 16 16" />}>Save</Button>
     );
-    const idle = screen.getByRole("button", { name: "Save" });
-    const idleIcon = screen.getByTestId("user-icon");
-    expect(idleIcon).toBeDefined();
-    expect(idleIcon.closest("[data-slot='from']")?.className).toContain("opacity-100");
+    expect(screen.getByTestId("user-icon")).toBeDefined();
 
     rerender(
       <Button loading leadingIcon={<svg data-testid="user-icon" viewBox="0 0 16 16" />}>
@@ -179,10 +174,10 @@ describe("Button", () => {
     );
     const loadingBtn = screen.getByRole("button", { name: "Save" });
     expect(loadingBtn.textContent).toContain("Save");
+    expect(screen.queryByTestId("user-icon")).toBeNull();
     const spinner = loadingBtn.querySelector("svg[aria-hidden='true']");
     expect(spinner).not.toBeNull();
     expect(spinner?.getAttribute("viewBox")).toBe("0 0 16 16");
-    expect(spinner?.closest("[data-slot='to']")?.className).toContain("opacity-100");
   });
 
   it("renders spinner before text when loading without leadingIcon", () => {
