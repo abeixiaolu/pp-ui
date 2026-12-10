@@ -15,21 +15,21 @@ export function DrawerBasicDemo() {
       <Drawer
         open={open}
         onOpenChange={setOpen}
-        trigger={<Button variant="secondary">打开右侧抽屉</Button>}
-        title="编辑结算账户"
-        description="修改后将触发风控二次复核。"
+        trigger={<Button variant="secondary">Open drawer</Button>}
+        title="Edit settlement account"
+        description="Changes will trigger an additional risk review."
         footer={
           <>
-            <Button variant="secondary" onClick={() => setOpen(false)}>取消</Button>
-            <Button onClick={() => setOpen(false)}>保存变更</Button>
+            <Button variant="secondary" onClick={() => setOpen(false)}>Cancel</Button>
+            <Button onClick={() => setOpen(false)}>Save changes</Button>
           </>
         }
       >
         <div className="flex flex-col gap-4">
-          <Field label="开户银行">
-            <Input defaultValue="招商银行深圳分行" />
+          <Field label="Bank name">
+            <Input defaultValue="China Merchants Bank, Shenzhen" />
           </Field>
-          <Field label="银行卡号">
+          <Field label="Bank card number">
             <Input defaultValue="6225 **** **** 8821" />
           </Field>
         </div>
@@ -47,23 +47,23 @@ export function DrawerBasicDemo() {
         <Drawer
           open={open}
           onOpenChange={setOpen}
-          trigger={<Button variant="secondary">打开右侧抽屉</Button>}
-          title="编辑结算账户"
-          description="修改后将触发风控二次复核。"
+          trigger={<Button variant="secondary">Open drawer</Button>}
+          title="Edit settlement account"
+          description="Changes will trigger an additional risk review."
           footer={
             <>
               <Button variant="secondary" onClick={() => setOpen(false)}>
-                取消
+                Cancel
               </Button>
-              <Button onClick={() => setOpen(false)}>保存变更</Button>
+              <Button onClick={() => setOpen(false)}>Save changes</Button>
             </>
           }
         >
           <div className="flex flex-col gap-4">
-            <Field label="开户银行">
-              <Input defaultValue="招商银行深圳分行" />
+            <Field label="Bank name">
+              <Input defaultValue="China Merchants Bank, Shenzhen" />
             </Field>
-            <Field label="银行卡号">
+            <Field label="Bank card number">
               <Input defaultValue="6225 **** **** 8821" />
             </Field>
           </div>

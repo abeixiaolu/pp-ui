@@ -20,7 +20,7 @@ export function PaginationBasicDemo() {
     <DemoBox code={BASIC_CODE} align="center" padding="compact" minHeightClass="min-h-0">
       <div className="flex flex-col items-center gap-3">
         <Pagination page={page} totalPages={12} onPageChange={setPage} />
-        <span className="text-pp-sm tabular-nums text-assist">当前第 {page} / 12 页</span>
+        <span className="text-pp-sm tabular-nums text-assist">Page {page} / 12</span>
       </div>
     </DemoBox>
   );

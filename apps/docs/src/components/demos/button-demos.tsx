@@ -1,7 +1,6 @@
 "use client";
 
 import { useState } from "react";
-import { useLocation } from "@tanstack/react-router";
 import { Button, ConfigProvider, type ButtonSize, type ButtonVariant } from "@palmpay/ui";
 import { ArrowRight, Plus, Search, Sparkles, Trash2 } from "lucide-react";
 import { DemoBox } from "../demo-box";
@@ -56,12 +55,12 @@ import { ArrowRight, Plus, Trash2 } from "lucide-react";
 export function ButtonIconsDemo() {
   return (
     <>
-      <Button leadingIcon={<Plus />}>新建订单</Button>
+      <Button leadingIcon={<Plus />}>Create order</Button>
       <Button variant="secondary" trailingIcon={<ArrowRight />}>
-        下一步
+        Next
       </Button>
       <Button variant="destructive" leadingIcon={<Trash2 />}>
-        删除
+        Delete
       </Button>
     </>
   );
@@ -120,9 +119,6 @@ function pick<T>(options: readonly T[]): T {
 }
 
 export function ButtonPlaygroundDemo() {
-  const location = useLocation();
-  const isZh = !location.pathname.startsWith("/en");
-
   const [variant, setVariant] = useState<ButtonVariant>("primary");
   const [size, setSize] = useState<ButtonSize>("md");
   const [iconSlot, setIconSlot] = useState<IconSlot>("leading");
@@ -131,7 +127,7 @@ export function ButtonPlaygroundDemo() {
   const [active, setActive] = useState(false);
 
   const isIconOnly = size.startsWith("icon");
-  const label = isZh ? "确认结算" : "Approve Payout";
+  const label = "Approve Payout";
 
   const jsxSnippet = (() => {
     const props: string[] = [];
@@ -181,7 +177,7 @@ export function ButtonPlaygroundDemo() {
         onChange={(value) => setIconSlot(value as IconSlot)}
       />
       <PlayDivider />
-      <PlaySection label={isZh ? "状态" : "State"} />
+      <PlaySection label="State" />
       <PlaySwitch label="loading" checked={loading} onCheckedChange={setLoading} />
       <PlaySwitch label="active" checked={active} onCheckedChange={setActive} />
       <PlaySwitch label="disabled" checked={disabled} onCheckedChange={setDisabled} />
@@ -245,12 +241,12 @@ export function ButtonSizesDemo() {
 export function ButtonIconsDemo() {
   return (
     <DemoBox code={ICONS_CODE}>
-      <Button leadingIcon={<Plus />}>新建订单</Button>
+      <Button leadingIcon={<Plus />}>Create order</Button>
       <Button variant="secondary" trailingIcon={<ArrowRight />}>
-        下一步
+        Next
       </Button>
       <Button variant="destructive" leadingIcon={<Trash2 />}>
-        删除
+        Delete
       </Button>
     </DemoBox>
   );

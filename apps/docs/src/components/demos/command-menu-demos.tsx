@@ -37,87 +37,87 @@ interface DemoCommand {
 }
 
 const TABS = [
-  { value: "all", label: "全部" },
-  { value: "actions", label: "操作" },
-  { value: "go", label: "前往" },
-  { value: "help", label: "帮助" },
+  { value: "all", label: "All" },
+  { value: "actions", label: "Actions" },
+  { value: "go", label: "Go to" },
+  { value: "help", label: "Help" },
 ] as const;
 
 const DEMO_COMMANDS: readonly DemoCommand[] = [
   {
     id: "calendar",
-    group: "推荐",
+    group: "Suggested",
     tab: "go",
-    label: "日历",
-    action: "打开日历",
-    description: "今天",
+    label: "Calendar",
+    action: "Open calendar",
+    description: "Today",
     icon: <Calendar className="size-4" />,
   },
   {
     id: "emoji",
-    group: "推荐",
+    group: "Suggested",
     tab: "go",
-    label: "表情",
-    action: "打开表情",
-    description: "搜索表情",
+    label: "Emoji",
+    action: "Open emoji picker",
+    description: "Search emoji",
     icon: <Smile className="size-4" />,
   },
   {
     id: "calculator",
-    group: "推荐",
+    group: "Suggested",
     tab: "go",
-    label: "计算器",
-    action: "打开计算器",
-    description: "打开计算器",
+    label: "Calculator",
+    action: "Open calculator",
+    description: "Open calculator",
     icon: <Calculator className="size-4" />,
   },
   {
     id: "new-file",
-    group: "操作",
+    group: "Actions",
     tab: "actions",
-    label: "新建文件",
-    action: "新建文件",
-    description: "空白文档",
+    label: "New file",
+    action: "New file",
+    description: "Blank document",
     shortcut: "⌘N",
     icon: <FilePlus className="size-4" />,
   },
   {
     id: "theme",
-    group: "操作",
+    group: "Actions",
     tab: "actions",
-    label: "切换深色模式",
-    action: "切换主题",
-    description: "跟随系统 / 浅色 / 深色",
+    label: "Toggle dark mode",
+    action: "Switch theme",
+    description: "System / Light / Dark",
     shortcut: "⌘⇧L",
     icon: <Moon className="size-4" />,
   },
   {
     id: "settings",
-    group: "前往",
+    group: "Go to",
     tab: "go",
-    label: "设置",
-    action: "打开设置",
-    description: "账号与工作区",
+    label: "Settings",
+    action: "Open settings",
+    description: "Account and workspace",
     shortcut: "⌘,",
     icon: <Settings className="size-4" />,
   },
   {
     id: "search",
-    group: "前往",
+    group: "Go to",
     tab: "go",
-    label: "全局搜索",
-    action: "打开搜索",
-    description: "文件、设置与帮助",
+    label: "Global search",
+    action: "Open search",
+    description: "Files, settings and help",
     shortcut: "⌘⇧F",
     icon: <Search className="size-4" />,
   },
   {
     id: "help",
-    group: "帮助",
+    group: "Help",
     tab: "help",
-    label: "帮助中心",
-    action: "打开帮助",
-    description: "文档与快捷键",
+    label: "Help center",
+    action: "Open help",
+    description: "Documentation and shortcuts",
     icon: <HelpCircle className="size-4" />,
   },
 ];
@@ -206,13 +206,17 @@ function CommandMenuPanel({
 
   return (
     <>
-      <CommandMenuInput value={query} onValueChange={onQueryChange} placeholder="输入命令或搜索…" />
+      <CommandMenuInput
+        value={query}
+        onValueChange={onQueryChange}
+        placeholder="Type a command or search…"
+      />
       {showTabs ? (
         <CommandMenuTabs tabs={[...TABS]} value={tab} onValueChange={onTabChange} />
       ) : null}
       <CommandMenuList>
         {groups.length === 0 ? (
-          <CommandMenuEmpty>没有匹配的命令</CommandMenuEmpty>
+          <CommandMenuEmpty>No matching commands</CommandMenuEmpty>
         ) : (
           groups.map(([group, items]) => (
             <CommandMenuGroup key={group} heading={group}>
@@ -234,9 +238,9 @@ function CommandMenuPanel({
       </CommandMenuList>
       <CommandMenuFooter
         hints={[
-          { label: "选择", keys: ["↑", "↓"] },
-          ...(showTabs ? [{ label: "标签", keys: ["←", "→"] as const }] : []),
-          { label: "关闭", keys: "Esc" },
+          { label: "Select", keys: ["↑", "↓"] },
+          ...(showTabs ? [{ label: "Tabs", keys: ["←", "→"] as const }] : []),
+          { label: "Close", keys: "Esc" },
         ]}
       />
     </>
@@ -272,10 +276,10 @@ export function CommandMenuDialogDemo() {
     <DemoBox code={DIALOG_CODE} align="center" padding="compact" minHeightClass="min-h-0">
       <div className="flex flex-col items-center gap-2">
         <Button variant="secondary" shortcut="⌘K" onClick={() => setOpen(true)}>
-          打开命令面板
+          Open command menu
         </Button>
         {selectedAction ? (
-          <span className="text-pp-sm text-assist">上次执行：{selectedAction}</span>
+          <span className="text-pp-sm text-assist">Last command: {selectedAction}</span>
         ) : null}
       </div>
       <CommandMenuDialog

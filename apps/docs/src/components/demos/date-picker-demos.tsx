@@ -12,9 +12,9 @@ export function DatePickerBasicDemo() {
 
   return (
     <div className="flex flex-wrap items-center gap-3">
-      <DatePicker aria-label="结算日期" value={date} onValueChange={setDate} />
-      <DatePicker aria-label="填充变体" variant="filled" defaultValue="2026-12-15" />
-      <DatePicker aria-label="禁用日期" placeholder="不可选择" disabled />
+      <DatePicker aria-label="Settlement date" value={date} onValueChange={setDate} />
+      <DatePicker aria-label="Filled" variant="filled" defaultValue="2026-12-15" />
+      <DatePicker aria-label="Disabled dates" placeholder="Unavailable" disabled />
     </div>
   );
 }`;
@@ -25,9 +25,9 @@ export function DatePickerBasicDemo() {
   return (
     <DemoBox code={BASIC_CODE} align="center" padding="compact" minHeightClass="min-h-0">
       <div className="flex flex-wrap items-center gap-3">
-        <DatePicker aria-label="结算日期" value={date} onValueChange={setDate} />
-        <DatePicker aria-label="填充变体" variant="filled" defaultValue="2026-12-15" />
-        <DatePicker aria-label="禁用日期" placeholder="不可选择" disabled />
+        <DatePicker aria-label="Settlement date" value={date} onValueChange={setDate} />
+        <DatePicker aria-label="Filled" variant="filled" defaultValue="2026-12-15" />
+        <DatePicker aria-label="Disabled dates" placeholder="Unavailable" disabled />
       </div>
     </DemoBox>
   );

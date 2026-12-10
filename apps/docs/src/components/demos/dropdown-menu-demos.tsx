@@ -12,13 +12,13 @@ export function DropdownMenuBasicDemo() {
 
   return (
     <div className="flex flex-col items-center gap-2">
-      <DropdownMenu trigger={<Button variant="secondary">更多操作</Button>}>
-        <DropdownMenuItem onClick={() => setLastAction("导出 CSV")}>导出 CSV</DropdownMenuItem>
-        <DropdownMenuItem onClick={() => setLastAction("复制商户号")}>复制商户号</DropdownMenuItem>
+      <DropdownMenu trigger={<Button variant="secondary">More actions</Button>}>
+        <DropdownMenuItem onClick={() => setLastAction("Export CSV")}>Export CSV</DropdownMenuItem>
+        <DropdownMenuItem onClick={() => setLastAction("Copy merchant ID")}>Copy merchant ID</DropdownMenuItem>
         <DropdownMenuSeparator />
-        <DropdownMenuItem disabled>冻结账户（无权限）</DropdownMenuItem>
+        <DropdownMenuItem disabled>Freeze account (permission required)</DropdownMenuItem>
       </DropdownMenu>
-      {lastAction ? <span className="text-pp-sm text-assist">上次操作：{lastAction}</span> : null}
+      {lastAction ? <span className="text-pp-sm text-assist">Last action: {lastAction}</span> : null}
     </div>
   );
 }`;
@@ -29,15 +29,19 @@ export function DropdownMenuBasicDemo() {
   return (
     <DemoBox code={BASIC_CODE} align="center" padding="compact" minHeightClass="min-h-0">
       <div className="flex flex-col items-center gap-2">
-        <DropdownMenu trigger={<Button variant="secondary">更多操作</Button>}>
-          <DropdownMenuItem onClick={() => setLastAction("导出 CSV")}>导出 CSV</DropdownMenuItem>
-          <DropdownMenuItem onClick={() => setLastAction("复制商户号")}>
-            复制商户号
+        <DropdownMenu trigger={<Button variant="secondary">More actions</Button>}>
+          <DropdownMenuItem onClick={() => setLastAction("Export CSV")}>
+            Export CSV
+          </DropdownMenuItem>
+          <DropdownMenuItem onClick={() => setLastAction("Copy merchant ID")}>
+            Copy merchant ID
           </DropdownMenuItem>
           <DropdownMenuSeparator />
-          <DropdownMenuItem disabled>冻结账户（无权限）</DropdownMenuItem>
+          <DropdownMenuItem disabled>Freeze account (permission required)</DropdownMenuItem>
         </DropdownMenu>
-        {lastAction ? <span className="text-pp-sm text-assist">上次操作：{lastAction}</span> : null}
+        {lastAction ? (
+          <span className="text-pp-sm text-assist">Last action: {lastAction}</span>
+        ) : null}
       </div>
     </DemoBox>
   );

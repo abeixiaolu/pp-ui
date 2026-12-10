@@ -2,6 +2,8 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { useLocation } from "@tanstack/react-router";
 import {
   Button,
+  ConfigProvider,
+  enUS,
   IconSwap,
   ScrollArea,
   Tabs,
@@ -184,9 +186,10 @@ export function DemoBox({
   const stage = (
     <div
       data-inspect-stage=""
+      lang="en"
       className={`flex flex-wrap justify-center gap-2 outline-none ${ALIGN[align]} ${minHeightClass} ${PADDING[padding]} ${className}`}
     >
-      {children}
+      <ConfigProvider locale={enUS}>{children}</ConfigProvider>
     </div>
   );
 

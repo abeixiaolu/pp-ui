@@ -13,7 +13,7 @@ export function NumberInputBasicDemo() {
   return (
     <div className="flex w-full max-w-sm flex-col gap-3">
       <NumberInput
-        aria-label="转账金额"
+        aria-label="Transfer amount"
         prefix="¥"
         suffix="CNY"
         precision={2}
@@ -22,7 +22,7 @@ export function NumberInputBasicDemo() {
         onValueChange={setAmount}
       />
       <NumberInput
-        aria-label="手续费率"
+        aria-label="Fee rate"
         suffix="%"
         precision={2}
         step={0.05}
@@ -41,7 +41,7 @@ export function NumberInputBasicDemo() {
     <DemoBox code={BASIC_CODE} align="center" padding="compact" minHeightClass="min-h-0">
       <div className="flex w-full max-w-sm flex-col gap-3">
         <NumberInput
-          aria-label="转账金额"
+          aria-label="Transfer amount"
           prefix="¥"
           suffix="CNY"
           precision={2}
@@ -50,7 +50,7 @@ export function NumberInputBasicDemo() {
           onValueChange={setAmount}
         />
         <NumberInput
-          aria-label="手续费率"
+          aria-label="Fee rate"
           suffix="%"
           precision={2}
           step={0.05}

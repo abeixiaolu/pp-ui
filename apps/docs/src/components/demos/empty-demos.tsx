@@ -11,9 +11,9 @@ export function EmptyBasicDemo() {
   return (
     <Empty
       icon={<Inbox className="size-8" />}
-      title="暂无对账单记录"
-      description="当前筛选条件下没有找到匹配的交易流水，你可以调整日期范围或发起新建。"
-      action={<Button size="sm">重置筛选</Button>}
+      title="No statements yet"
+      description="No transactions match your filters. Adjust the date range or create a transaction."
+      action={<Button size="sm">Reset filters</Button>}
     />
   );
 }`;
@@ -23,9 +23,9 @@ export function EmptyBasicDemo() {
     <DemoBox code={BASIC_CODE} align="center" padding="compact" minHeightClass="min-h-0">
       <Empty
         icon={<Inbox className="size-8" />}
-        title="暂无对账单记录"
-        description="当前筛选条件下没有找到匹配的交易流水，你可以调整日期范围或发起新建。"
-        action={<Button size="sm">重置筛选</Button>}
+        title="No statements yet"
+        description="No transactions match your filters. Adjust the date range or create a transaction."
+        action={<Button size="sm">Reset filters</Button>}
       />
     </DemoBox>
   );
