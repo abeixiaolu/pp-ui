@@ -81,11 +81,24 @@ export function ButtonLoadingDemo() {
   return (
     <>
       <Button loading>Loading</Button>
-      <Button variant="secondary" loading={loading} onClick={handleClick}>
+      <Button variant="secondary" loading={loading ? { delay: 200 } : false} onClick={handleClick}>
         {loading ? "Submitting..." : "Click to load (1.5s)"}
       </Button>
       <Button disabled>Disabled</Button>
     </>
+  );
+}`;
+
+const BLOCK_CODE = `import { Button } from "@palmpay/ui";
+
+export function ButtonBlockDemo() {
+  return (
+    <div className="flex w-full flex-col gap-3">
+      <Button block>Primary Block</Button>
+      <Button block variant="secondary">
+        Secondary Block
+      </Button>
+    </div>
   );
 }`;
 
@@ -127,6 +140,7 @@ export function ButtonPlaygroundDemo() {
   const [size, setSize] = useState<ButtonSize>("md");
   const [iconSlot, setIconSlot] = useState<IconSlot>("leading");
   const [loading, setLoading] = useState(false);
+  const [block, setBlock] = useState(false);
   const [disabled, setDisabled] = useState(false);
   const [active, setActive] = useState(false);
 
@@ -140,6 +154,7 @@ export function ButtonPlaygroundDemo() {
     if (!isIconOnly && iconSlot === "leading") props.push("leadingIcon={<Sparkles />}");
     if (!isIconOnly && iconSlot === "trailing") props.push("trailingIcon={<ArrowRight />}");
     if (loading) props.push("loading");
+    if (block) props.push("block");
     if (active) props.push("active");
     if (disabled) props.push("disabled");
     if (isIconOnly) props.push('aria-label="Approve"');
@@ -154,6 +169,7 @@ export function ButtonPlaygroundDemo() {
     setSize(pick(SIZE_OPTIONS));
     setIconSlot(pick(ICON_SLOT_OPTIONS));
     setLoading(Math.random() > 0.85);
+    setBlock(Math.random() > 0.85);
     setActive(Math.random() > 0.85);
     setDisabled(Math.random() > 0.9);
   };
@@ -183,6 +199,7 @@ export function ButtonPlaygroundDemo() {
       <PlayDivider />
       <PlaySection label={isZh ? "状态" : "State"} />
       <PlaySwitch label="loading" checked={loading} onCheckedChange={setLoading} />
+      <PlaySwitch label="block" checked={block} onCheckedChange={setBlock} />
       <PlaySwitch label="active" checked={active} onCheckedChange={setActive} />
       <PlaySwitch label="disabled" checked={disabled} onCheckedChange={setDisabled} />
     </PlaygroundPanel>
@@ -197,6 +214,7 @@ export function ButtonPlaygroundDemo() {
             variant={variant}
             size={size}
             loading={loading}
+            block={block}
             active={active}
             disabled={disabled}
             aria-label={isIconOnly ? label : undefined}
@@ -267,10 +285,23 @@ export function ButtonLoadingDemo() {
   return (
     <DemoBox code={LOADING_CODE}>
       <Button loading>Loading</Button>
-      <Button variant="secondary" loading={loading} onClick={handleClick}>
+      <Button variant="secondary" loading={loading ? { delay: 200 } : false} onClick={handleClick}>
         {loading ? "Submitting..." : "Click to load (1.5s)"}
       </Button>
       <Button disabled>Disabled</Button>
+    </DemoBox>
+  );
+}
+
+export function ButtonBlockDemo() {
+  return (
+    <DemoBox code={BLOCK_CODE} className="w-full">
+      <div className="flex w-full flex-col gap-3">
+        <Button block>Primary Block</Button>
+        <Button block variant="secondary">
+          Secondary Block
+        </Button>
+      </div>
     </DemoBox>
   );
 }

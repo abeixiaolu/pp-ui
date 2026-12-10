@@ -50,6 +50,7 @@ export const buttonVariants = tv({
     },
     iconLeft: { true: "", false: "" },
     iconRight: { true: "", false: "" },
+    block: { true: "w-full", false: "" },
   },
   compoundVariants: [
     { size: "sm", iconLeft: true, class: "pl-2.5" },
@@ -64,6 +65,7 @@ export const buttonVariants = tv({
   defaultVariants: {
     variant: "primary",
     size: "md",
+    block: false,
   },
 });
 

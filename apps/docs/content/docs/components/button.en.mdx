@@ -29,9 +29,15 @@ Use `leadingIcon` and `trailingIcon` slots. Padding on the icon side is tighter 
 
 ## Loading & Disabled
 
-`loading` shows a spinner before the label, blocks clicks, and sets `aria-busy="true"`:
+`loading` shows a spinner before the label, blocks clicks, and sets `aria-busy="true"`. Pass `{ delay, icon }` to defer the spinner or replace it:
 
 <ButtonLoadingDemo />
+
+## Block Button
+
+`block` stretches the button to the full width of its parent:
+
+<ButtonBlockDemo />
 
 ## Global Compact Density
 

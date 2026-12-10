@@ -29,9 +29,15 @@ description: 触发即时操作的基础按钮组件，基于 Base UI Button 构
 
 ## 加载与禁用状态
 
-`loading` 会在文案前显示加载图标，阻止重复点击，并设置 `aria-busy="true"`：
+`loading` 会在文案前显示加载图标，阻止重复点击，并设置 `aria-busy="true"`。也可传入 `{ delay, icon }` 延迟显示或替换加载图标：
 
 <ButtonLoadingDemo />
+
+## 块级按钮
+
+`block` 使按钮宽度撑满父容器：
+
+<ButtonBlockDemo />
 
 ## 响应全局紧凑密度
 

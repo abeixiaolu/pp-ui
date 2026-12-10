@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vite-plus/test";
 import { ConfigProvider } from "../../config/config-provider";
 import { expectNoA11yViolations } from "../../test/a11y";
@@ -147,7 +147,7 @@ describe("Button", () => {
     const spinner = loadingBtn.querySelector("svg[aria-hidden='true']");
     expect(spinner).not.toBeNull();
     expect(spinner?.getAttribute("viewBox")).toBe("0 0 16 16");
-    expect(spinner.closest("[data-slot='to']")?.className).toContain("opacity-100");
+    expect(spinner?.closest("[data-slot='to']")?.className).toContain("opacity-100");
   });
 
   it("renders spinner before text when loading without leadingIcon", () => {
@@ -244,6 +244,65 @@ describe("Button", () => {
     const emptyStringBtn = screen.getByRole("button", { name: "Empty string" });
     expect(emptyStringBtn.querySelector("kbd")).toBeNull();
     expect(emptyStringBtn.hasAttribute("aria-keyshortcuts")).toBe(false);
+  });
+
+  it("stretches to full width when block is set", () => {
+    render(<Button block>Full width</Button>);
+    const btn = screen.getByRole("button", { name: "Full width" });
+    expect(btn.hasAttribute("data-block")).toBe(true);
+    expect(btn.className).toContain("w-full");
+  });
+
+  it("inserts a space between two Chinese characters by default", () => {
+    const { rerender } = render(<Button>确定</Button>);
+    expect(screen.getByRole("button", { name: "确 定" }).textContent).toContain("确 定");
+
+    rerender(<Button autoInsertSpace={false}>确定</Button>);
+    expect(screen.getByRole("button", { name: "确定" }).textContent).toContain("确定");
+    expect(screen.getByRole("button", { name: "确定" }).textContent).not.toContain("确 定");
+
+    rerender(<Button variant="link">确定</Button>);
+    expect(screen.getByRole("button", { name: "确定" }).textContent).not.toContain("确 定");
+  });
+
+  it("defers loading visuals until delay elapses", async () => {
+    vi.useFakeTimers();
+    try {
+      const onClick = vi.fn<() => void>();
+      render(
+        <Button loading={{ delay: 200 }} onClick={onClick}>
+          Delayed
+        </Button>
+      );
+
+      const idle = screen.getByRole("button", { name: "Delayed" });
+      expect(idle.hasAttribute("data-loading")).toBe(false);
+      expect(idle.getAttribute("aria-busy")).toBeNull();
+      fireEvent.click(idle);
+      expect(onClick).toHaveBeenCalledTimes(1);
+
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(200);
+      });
+
+      const loadingBtn = screen.getByRole("button", { name: "Delayed" });
+      expect(loadingBtn.hasAttribute("data-loading")).toBe(true);
+      expect(loadingBtn.getAttribute("aria-busy")).toBe("true");
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("supports custom loading icon", () => {
+    render(
+      <Button loading={{ icon: <svg data-testid="custom-spinner" viewBox="0 0 16 16" /> }}>
+        Custom
+      </Button>
+    );
+    expect(screen.getByTestId("custom-spinner")).toBeDefined();
+    expect(screen.getByRole("button", { name: "Custom" }).hasAttribute("data-loading")).toBe(
+      true
+    );
   });
 
   describe("accessibility (axe)", () => {
