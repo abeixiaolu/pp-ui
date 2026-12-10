@@ -62,11 +62,7 @@ export function ApiTable({ path, name, lang = "zh" }: ApiTableProps) {
 
   return (
     <div className="not-prose typeset-scroll w-full min-w-0">
-      <ScrollArea
-        orientation="horizontal"
-        className="w-full min-w-0"
-        viewportClassName="scroll-fade-x"
-      >
+      <ScrollArea className="w-full min-w-0">
         <table className="text-site-body w-full min-w-[520px] border-collapse text-left">
           <thead>
             <tr className="border-b border-[var(--ff-hairline)]">

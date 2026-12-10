@@ -1,43 +1,6 @@
 ---
-title: Combobox 组合框
-description: 基于 Base UI Combobox 的可搜索下拉选择器，支持单选、多选标签芯片与动态创建新选项。
+title: Combobox
+description: Combobox component built on Base UI & shadcn/ui.
 ---
 
-## 基础用法
-
-输入关键词即可实时过滤选项，支持清空按钮、空状态提示与流体悬停高亮：
-
-<ComboboxBasicDemo />
-
-## 多选与动态创建
-
-开启 `multiple` 并搭配 `ComboboxChips` 展示已选标签芯片；传入 `onCreate` 后，当输入内容未匹配现有项时自动提供创建入口：
-
-<ComboboxMultipleDemo />
-
-## API 参考
-
-### Combobox
-
-<AutoTypeTable path="../../packages/ui/src/components/combobox/combobox.tsx" name="ComboboxProps" />
-
-### ComboboxInput / ComboboxChips
-
-<AutoTypeTable
-  path="../../packages/ui/src/components/combobox/combobox-fields.tsx"
-  name="ComboboxFieldProps"
-/>
-
-### ComboboxContent
-
-<AutoTypeTable
-  path="../../packages/ui/src/components/combobox/combobox-content.tsx"
-  name="ComboboxContentProps"
-/>
-
-### ComboboxItem
-
-<AutoTypeTable
-  path="../../packages/ui/src/components/combobox/combobox-item.tsx"
-  name="ComboboxItemProps"
-/>
+<ComponentPlayground name="combobox" />

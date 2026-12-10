@@ -39,7 +39,7 @@ export function applyThemeToRoot(state: StoredTheme) {
   const root = document.documentElement;
   if (state.type === "preset") {
     root.setAttribute("data-pp-theme", state.value);
-    root.style.removeProperty("--pp-accent");
+    root.style.removeProperty("--primary");
     return;
   }
 
@@ -47,7 +47,7 @@ export function applyThemeToRoot(state: StoredTheme) {
   const cssValue = state.dual
     ? resolveThemeCss({ light: state.light, dark: state.dark })
     : resolveThemeCss(state.light);
-  root.style.setProperty("--pp-accent", cssValue);
+  root.style.setProperty("--primary", cssValue);
 }
 
 function parseStoredTheme(raw: string | null): StoredTheme | null {

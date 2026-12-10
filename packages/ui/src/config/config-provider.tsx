@@ -99,14 +99,14 @@ export function ConfigProvider({
 
     const root = document.documentElement;
     const prevAttr = root.getAttribute("data-pp-theme");
-    const prevAccent = root.style.getPropertyValue("--pp-accent");
+    const prevBrand = root.style.getPropertyValue("--primary");
 
     if (presetName) {
       root.setAttribute("data-pp-theme", presetName);
-      root.style.removeProperty("--pp-accent");
+      root.style.removeProperty("--primary");
     } else if (resolvedCss !== undefined) {
       root.removeAttribute("data-pp-theme");
-      root.style.setProperty("--pp-accent", resolvedCss);
+      root.style.setProperty("--primary", resolvedCss);
     }
 
     return () => {
@@ -116,10 +116,10 @@ export function ConfigProvider({
         root.setAttribute("data-pp-theme", prevAttr);
       }
 
-      if (prevAccent) {
-        root.style.setProperty("--pp-accent", prevAccent);
+      if (prevBrand) {
+        root.style.setProperty("--primary", prevBrand);
       } else {
-        root.style.removeProperty("--pp-accent");
+        root.style.removeProperty("--primary");
       }
     };
   }, [hasTheme, scoped, presetName, resolvedCss]);
@@ -177,7 +177,7 @@ export function ConfigProvider({
   if (scoped && (hasTheme || hasShape || hasIconStrokeWidth)) {
     const scopeStyle: CSSProperties = {};
     if (hasTheme && !presetName && resolvedCss !== undefined) {
-      (scopeStyle as Record<string, string>)["--pp-accent"] = resolvedCss;
+      (scopeStyle as Record<string, string>)["--primary"] = resolvedCss;
     }
     if (hasIconStrokeWidth) {
       (scopeStyle as Record<string, string>)["--pp-icon-stroke-width"] = String(iconStrokeWidth);

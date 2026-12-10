@@ -4,19 +4,32 @@ import {
   Badge,
   Button,
   DEFAULT_THEME_PRESET,
-  FluidHoverHighlight,
-  IconSwap,
   Input,
   Kbd,
   THEME_PRESETS,
   THEME_PRESET_ORDER,
-  Tooltip,
+  Tooltip as ShadcnTooltip,
+  TooltipContent,
   TooltipProvider,
+  TooltipTrigger,
   resolveThemeCss,
-  useFluidHover,
-  useRegisterFluidHoverItem,
   type ThemePreset,
 } from "@palmpay/ui";
+
+function Tooltip({
+  content,
+  children,
+}: {
+  content: ReactNode;
+  children: React.ReactElement;
+}) {
+  return (
+    <ShadcnTooltip>
+      <TooltipTrigger render={children} />
+      <TooltipContent>{content}</TooltipContent>
+    </ShadcnTooltip>
+  );
+}
 
 function Select({
   options,
@@ -152,29 +165,22 @@ function CornerGlyph({ kind }: { kind: ShapePreset }) {
 }
 
 function SettingsSelectRow({
-  index,
-  registerItem,
   label,
   kbd,
   children,
 }: {
-  index: number;
-  registerItem: (index: number, element: HTMLElement | null) => void;
+  index?: number;
+  registerItem?: (index: number, element: HTMLElement | null) => void;
   label: ReactNode;
   kbd?: string;
   children: ReactNode;
 }) {
-  const ref = useRef<HTMLDivElement>(null);
-  useRegisterFluidHoverItem(registerItem, index, ref);
   return (
-    <div
-      ref={ref}
-      className="relative z-10 flex items-center justify-between gap-3 rounded-[min(var(--ff-radius),8px)] px-1.5 py-1"
-    >
+    <div className="relative z-10 flex items-center justify-between gap-3 rounded-[min(var(--ff-radius),8px)] px-1.5 py-1 transition-colors hover:bg-(--ff-hover)">
       <span className="inline-flex min-w-0 items-center gap-1.5 text-[11.5px] font-medium text-(--ff-subtle)">
         {label}
         {kbd ? (
-          <Kbd size="sm" variant="subtle" aria-hidden="true" className="hidden sm:inline-flex">
+          <Kbd aria-hidden="true" className="hidden sm:inline-flex">
             {kbd}
           </Kbd>
         ) : null}
@@ -233,7 +239,6 @@ export function SettingsPanel({
   const promptTimerRef = useRef<number | null>(null);
   const configTimerRef = useRef<number | null>(null);
   const selectListRef = useRef<HTMLDivElement>(null);
-  const selectHover = useFluidHover(selectListRef);
 
   useEffect(() => {
     settingsRef.current = settings;
@@ -455,9 +460,7 @@ export function SettingsPanel({
             </h2>
             {isModified && (
               <Badge
-                tone="primary"
-                variant="subtle"
-                size="sm"
+                variant="secondary"
                 className="h-4 min-w-4 px-1 font-mono text-[10px] font-semibold"
                 title={isZh ? `${modifiedCount} 项已自定义` : `${modifiedCount} customized`}
               >
@@ -486,22 +489,10 @@ export function SettingsPanel({
         <div aria-hidden="true" className="mb-1 ml-2 mr-3 h-px shrink-0 bg-(--ff-hairline)" />
 
         <div className="flex flex-col gap-3 px-2 pt-1 select-none">
-          <div
-            ref={selectListRef}
-            className="relative flex flex-col gap-0.5"
-            {...selectHover.handlers}
-          >
-            <FluidHoverHighlight
-              activeIndex={selectHover.activeIndex}
-              itemRects={selectHover.itemRects}
-              isMeasured={selectHover.isMeasured}
-              session={selectHover.session}
-              className="z-0 rounded-[min(var(--ff-radius),8px)] bg-(--ff-hover)"
-            />
+          <div ref={selectListRef} className="relative flex flex-col gap-0.5">
 
             <SettingsSelectRow
               index={0}
-              registerItem={selectHover.registerItem}
               label={t.theme}
               kbd="T"
             >
@@ -547,12 +538,7 @@ export function SettingsPanel({
                     <Palette className="size-2.5" />
                     <span>{t.customToggle}</span>
                   </button>
-                  <Kbd
-                    size="sm"
-                    variant="subtle"
-                    aria-hidden="true"
-                    className="hidden sm:inline-flex"
-                  >
+                  <Kbd aria-hidden="true" className="hidden sm:inline-flex">
                     A
                   </Kbd>
                 </div>
@@ -630,9 +616,6 @@ export function SettingsPanel({
                           <Input
                             ref={lightInputRef}
                             type="text"
-                            size="sm"
-                            variant="filled"
-                            allowClear={false}
                             aria-label="Light accent hex"
                             aria-invalid={hexErrorChannel === "light" || undefined}
                             value={lightInput}
@@ -661,9 +644,6 @@ export function SettingsPanel({
                             <Input
                               ref={darkInputRef}
                               type="text"
-                              size="sm"
-                              variant="filled"
-                              allowClear={false}
                               aria-label="Dark accent hex"
                               aria-invalid={hexErrorChannel === "dark" || undefined}
                               value={darkInput}
@@ -695,7 +675,6 @@ export function SettingsPanel({
 
             <SettingsSelectRow
               index={1}
-              registerItem={selectHover.registerItem}
               label={t.shape}
               kbd="R"
             >
@@ -721,7 +700,6 @@ export function SettingsPanel({
 
             <SettingsSelectRow
               index={2}
-              registerItem={selectHover.registerItem}
               label={t.font}
               kbd="F"
             >
@@ -731,8 +709,7 @@ export function SettingsPanel({
             {font === "custom" && custom ? (
               <SettingsSelectRow
                 index={3}
-                registerItem={selectHover.registerItem}
-                label={t.fontWeight}
+                  label={t.fontWeight}
               >
                 <DocsFontWeightSelect className="min-w-0 justify-end" aria-label={t.fontWeight} />
               </SettingsSelectRow>
@@ -740,7 +717,6 @@ export function SettingsPanel({
 
             <SettingsSelectRow
               index={font === "custom" && custom ? 4 : 3}
-              registerItem={selectHover.registerItem}
               label={t.language}
               kbd="L"
             >
@@ -772,26 +748,23 @@ export function SettingsPanel({
         <div className="mt-3.5 flex flex-col gap-1.5 border-t border-(--ff-hairline) pt-3">
           <Button
             type="button"
-            variant="primary"
+            variant="default"
             size="sm"
             onClick={() => void handleCopyPrompt()}
             data-copied={promptCopied ? "true" : undefined}
             className="h-8 w-full justify-between px-2.5 text-[11.5px]"
           >
             <span className="inline-flex min-w-0 items-center gap-1.5 truncate">
-              <IconSwap
-                swapped={promptCopied}
-                from={<Copy className="size-3.5! shrink-0" />}
-                to={<Check className="size-3.5! shrink-0" />}
-                className="shrink-0"
-              />
+              {promptCopied ? (
+                <Check className="size-3.5! shrink-0" />
+              ) : (
+                <Copy className="size-3.5! shrink-0" />
+              )}
               <span className="truncate">{t.copyPrompt}</span>
             </span>
             {isModified && (
               <Badge
-                tone="primary"
-                variant="subtle"
-                size="sm"
+                variant="secondary"
                 className="h-4.5 rounded-sm bg-white/20 px-1.5 text-[9.5px] leading-none text-white"
               >
                 {t.promptCustomized}
@@ -803,17 +776,16 @@ export function SettingsPanel({
             <div>
               <Button
                 type="button"
-                variant="filled"
+                variant="secondary"
                 size="sm"
                 onClick={() => void handleCopyConfig()}
                 className="mt-0.5 h-7.5 w-full justify-center gap-1.5 px-2.5 text-[11.5px]"
               >
-                <IconSwap
-                  swapped={configCopied}
-                  from={<Code2 className="size-3.5! text-(--ff-subtle)" />}
-                  to={<Check className="size-3.5! text-primary" />}
-                  className="shrink-0"
-                />
+                {configCopied ? (
+                  <Check className="size-3.5! shrink-0 text-primary" />
+                ) : (
+                  <Code2 className="size-3.5! shrink-0 text-(--ff-subtle)" />
+                )}
                 <span className={configCopied ? "text-primary" : undefined}>{t.copyConfig}</span>
               </Button>
             </div>

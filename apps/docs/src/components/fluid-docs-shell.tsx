@@ -2,12 +2,11 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Link, useLocation } from "@tanstack/react-router";
 import {
   Button,
-  FluidHoverHighlight,
   ScrollArea,
-  Tooltip,
+  Tooltip as ShadcnTooltip,
+  TooltipContent,
   TooltipProvider,
-  useFluidHover,
-  useRegisterFluidHoverItem,
+  TooltipTrigger,
 } from "@palmpay/ui";
 import { Keyboard, Menu, PanelLeft, PanelRight, Search, X } from "lucide-react";
 import { PalmLogoMark } from "@/components/palm-logo";
@@ -72,31 +71,49 @@ function FluidLabel({ text, active }: { text: string; active?: boolean }) {
   );
 }
 
+function Tooltip({
+  content,
+  shortcut,
+  side = "top",
+  disabled,
+  children,
+}: {
+  content: ReactNode;
+  shortcut?: string;
+  side?: "top" | "bottom" | "left" | "right";
+  disabled?: boolean;
+  children: React.ReactElement;
+}) {
+  if (disabled) return children;
+  return (
+    <ShadcnTooltip>
+      <TooltipTrigger render={children} />
+      <TooltipContent side={side}>
+        <span>{content}</span>
+        {shortcut ? <span className="ml-1.5 opacity-70">{shortcut}</span> : null}
+      </TooltipContent>
+    </ShadcnTooltip>
+  );
+}
+
 function FluidNavRow({
-  index,
-  registerItem,
   item,
   active,
   onNavigate,
 }: {
-  index: number;
-  registerItem: (index: number, element: HTMLElement | null) => void;
   item: NavItem;
   active: boolean;
   onNavigate?: () => void;
 }) {
-  const ref = useRef<HTMLLIElement>(null);
-  useRegisterFluidHoverItem(registerItem, index, ref);
-
   return (
-    <li ref={ref} className="relative z-10">
+    <li className="relative z-10">
       <Link
         to={item.url as never}
         activeOptions={{ exact: true }}
         onClick={onNavigate}
         aria-current={active ? "page" : undefined}
         title={item.title}
-        className="group/nav relative flex h-8 w-full items-center gap-2 rounded-[min(var(--ff-radius),8px)] pl-2 outline-none focus-visible:ring-1 focus-visible:ring-primary"
+        className="group/nav relative flex h-8 w-full items-center gap-2 rounded-[min(var(--ff-radius),8px)] pl-2 outline-none transition-colors hover:bg-(--ff-hover) focus-visible:ring-1 focus-visible:ring-primary"
       >
         <FluidLabel text={item.title} active={active} />
       </Link>
@@ -113,9 +130,6 @@ function ProximityNavGroup({
   pathname: string;
   onNavigate?: () => void;
 }) {
-  const listRef = useRef<HTMLUListElement>(null);
-  const hover = useFluidHover(listRef);
-
   return (
     <div className={`flex flex-col p-2 ${group.label ? "pt-4" : ""}`}>
       {group.label && (
@@ -134,19 +148,10 @@ function ProximityNavGroup({
           <div aria-hidden className="mb-1 ml-2 mr-3 h-px shrink-0 bg-(--ff-hairline)" />
         </>
       )}
-      <ul ref={listRef} className="relative flex flex-col gap-0.5 select-none" {...hover.handlers}>
-        <FluidHoverHighlight
-          activeIndex={hover.activeIndex}
-          itemRects={hover.itemRects}
-          isMeasured={hover.isMeasured}
-          session={hover.session}
-          className="z-0 rounded-[min(var(--ff-radius),8px)] bg-(--ff-hover)"
-        />
-        {group.items.map((item, index) => (
+      <ul className="relative flex flex-col gap-0.5 select-none">
+        {group.items.map((item) => (
           <FluidNavRow
             key={item.url}
-            index={index}
-            registerItem={hover.registerItem}
             item={item}
             active={pathname === item.url}
             onNavigate={onNavigate}
@@ -269,10 +274,7 @@ export function FluidDocsShell({ locale, groups, children }: FluidDocsShellProps
                 : "pointer-events-none ml-0 w-0 -translate-x-3 overflow-hidden opacity-0"
             }`}
           >
-            <ScrollArea
-              className="h-full"
-              viewportClassName="scroll-fade py-2 [&>div]:block! [&>div]:min-w-0!"
-            >
+            <ScrollArea className="h-full py-2">
               <div className="flex min-h-full w-64 flex-col justify-between">
                 <div className="flex flex-col">
                   <div className="flex h-8 items-center justify-between px-4">
@@ -311,12 +313,11 @@ export function FluidDocsShell({ locale, groups, children }: FluidDocsShellProps
                     <Button
                       variant="ghost"
                       size="sm"
-                      leadingIcon={<Search className="size-3.5" />}
-                      shortcut="Mod+K"
                       onClick={() => setSearchOpen(true)}
                       tabIndex={leftRailOpen ? 0 : -1}
                       className="h-8 w-full justify-start gap-2 rounded-[min(var(--ff-radius),8px)] px-2 text-site-body [&_svg]:size-3.5"
                     >
+                      <Search className="size-3.5" />
                       <span className="flex-1 truncate text-left">{t.search}</span>
                     </Button>
                   </div>
@@ -406,10 +407,7 @@ export function FluidDocsShell({ locale, groups, children }: FluidDocsShellProps
                 : "pointer-events-none mr-0 w-0 translate-x-3 overflow-hidden opacity-0"
             }`}
           >
-            <ScrollArea
-            className="h-full"
-            viewportClassName="scroll-fade pb-4 [&>div]:block! [&>div]:min-w-0!"
-            >
+            <ScrollArea className="h-full pb-4">
               <div className="flex w-66 flex-col">
                 <SettingsPanel
                   locale={locale}
@@ -470,10 +468,7 @@ export function FluidDocsShell({ locale, groups, children }: FluidDocsShellProps
                   </Button>
                 </div>
 
-                <ScrollArea
-                  className="min-h-0 flex-1"
-                  viewportClassName="scroll-fade pb-4 [&>div]:block! [&>div]:min-w-0!"
-                >
+                <ScrollArea className="min-h-0 flex-1 pb-4">
                   <div className="flex flex-col">
                     <div className="px-4 pb-4">
                       <SettingsPanel locale={locale} />

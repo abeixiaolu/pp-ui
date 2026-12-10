@@ -2,18 +2,14 @@ import { describe, expect, it } from "vite-plus/test";
 import { cn } from "./cn";
 
 describe("cn", () => {
-  it("preserves custom typography token alongside text color token", () => {
-    expect(cn("text-pp-md", "text-main")).toBe("text-pp-md text-main");
-    expect(cn("text-main", "text-pp-sm")).toBe("text-main text-pp-sm");
+  it("preserves typography token alongside text color token", () => {
+    expect(cn("text-sm", "text-foreground")).toBe("text-sm text-foreground");
+    expect(cn("text-foreground", "text-xs")).toBe("text-foreground text-xs");
   });
 
-  it("merges conflicting custom typography tokens", () => {
-    expect(cn("text-pp-md", "text-pp-lg")).toBe("text-pp-lg");
-    expect(cn("text-pp-md", "text-sm")).toBe("text-sm");
-  });
-
-  it("merges custom radius and shadow tokens cleanly", () => {
-    expect(cn("rounded-pp-sm", "rounded-pp-lg")).toBe("rounded-pp-lg");
-    expect(cn("shadow-pp-sm", "shadow-none")).toBe("shadow-none");
+  it("merges conflicting size and radius tokens cleanly", () => {
+    expect(cn("text-sm", "text-lg")).toBe("text-lg");
+    expect(cn("rounded-sm", "rounded-lg")).toBe("rounded-lg");
+    expect(cn("shadow-sm", "shadow-none")).toBe("shadow-none");
   });
 });

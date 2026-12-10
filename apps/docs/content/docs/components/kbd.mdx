@@ -1,38 +1,6 @@
 ---
-title: Kbd 快捷键
-description: 展示键盘按键与组合快捷键的语义化按键帽组件，支持跨平台符号自动适配。
+title: Kbd
+description: Kbd component built on Base UI & shadcn/ui.
 ---
 
-## 基础用法
-
-`Kbd` 用于渲染单个 `<kbd>` 按键，`KbdGroup` 可自动拆分 `"⌘K"`、`"Mod+Shift+P"` 或按键数组为一组按键帽，并在非 Mac 客户端挂载后自动映射 `Mod`/`⌘` 为 `Ctrl`、`⌥` 为 `Alt`：
-
-<KbdBasicDemo />
-
-## 视觉变体
-
-提供 `default`（半透明填充微键帽）、`subtle`（工具栏/菜单弱化提示）与 `inverse`（用于主按钮或深色 Tooltip 背景内）三种变体：
-
-<KbdVariantsDemo />
-
-## 尺寸
-
-支持 `sm`（默认，18px 高度）和 `md`（22px 高度）两档尺寸：
-
-<KbdSizesDemo />
-
-## 与按钮配合
-
-通过 `Button` 的 `shortcut` 属性可自动在右侧展示快捷键提示并透传 `aria-keyshortcuts`：
-
-<KbdButtonDemo />
-
-## API 参考
-
-### Kbd
-
-<AutoTypeTable path="../../packages/ui/src/components/kbd/kbd.tsx" name="KbdProps" />
-
-### KbdGroup
-
-<AutoTypeTable path="../../packages/ui/src/components/kbd/kbd.tsx" name="KbdGroupProps" />
+<ComponentPlayground name="kbd" />

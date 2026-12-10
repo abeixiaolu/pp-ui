@@ -513,7 +513,7 @@ export function DocsSettingsProvider({
   return (
     <DocsSettingsContext.Provider value={value}>
       <ConfigProvider locale={locale === "en" ? enUS : zhCN}>
-        <Toaster toastManager={toastManager} position="bottom-center" limit={1}>
+        <Toaster toastManager={toastManager} limit={1}>
           {children}
         </Toaster>
       </ConfigProvider>

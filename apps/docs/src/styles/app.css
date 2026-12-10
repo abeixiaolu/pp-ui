@@ -207,7 +207,7 @@ html[data-font="custom"][data-font-weight]
 }
 
 ::selection {
-  background-color: color-mix(in oklab, var(--pp-primary) 22%, transparent);
+  background-color: color-mix(in oklab, var(--primary) 22%, transparent);
   color: var(--ff-fg);
 }
 
@@ -234,21 +234,21 @@ pre,
 .pp-brand-mark {
   background: linear-gradient(
     145deg,
-    color-mix(in oklab, var(--pp-primary) 78%, white) 0%,
-    var(--pp-primary) 54%,
-    color-mix(in oklab, var(--pp-primary) 76%, black) 100%
+    color-mix(in oklab, var(--primary) 78%, white) 0%,
+    var(--primary) 54%,
+    color-mix(in oklab, var(--primary) 76%, black) 100%
   );
   box-shadow:
-    0 0 0 1px color-mix(in oklab, var(--pp-primary) 82%, black),
+    0 0 0 1px color-mix(in oklab, var(--primary) 82%, black),
     inset 0 1px 0 0 rgba(255, 255, 255, 0.38),
-    0 2px 8px -2px color-mix(in oklab, var(--pp-primary) 55%, transparent);
+    0 2px 8px -2px color-mix(in oklab, var(--primary) 55%, transparent);
 }
 
 .dark .pp-brand-mark {
   box-shadow:
-    0 0 0 1px color-mix(in oklab, var(--pp-primary) 80%, white),
+    0 0 0 1px color-mix(in oklab, var(--primary) 80%, white),
     inset 0 1px 0 0 rgba(255, 255, 255, 0.35),
-    0 3px 12px -2px color-mix(in oklab, var(--pp-primary) 62%, transparent);
+    0 3px 12px -2px color-mix(in oklab, var(--primary) 62%, transparent);
 }
 
 .ff-kbd {
@@ -331,7 +331,7 @@ pre,
   background:
     radial-gradient(
       ellipse 52% 42% at 50% 14%,
-      color-mix(in oklab, var(--pp-primary) 11%, transparent) 0%,
+      color-mix(in oklab, var(--primary) 11%, transparent) 0%,
       transparent 72%
     ),
     radial-gradient(
@@ -346,7 +346,7 @@ pre,
   background:
     radial-gradient(
       ellipse 56% 44% at 50% 12%,
-      color-mix(in oklab, var(--pp-primary) 17%, transparent) 0%,
+      color-mix(in oklab, var(--primary) 17%, transparent) 0%,
       transparent 74%
     ),
     radial-gradient(
@@ -360,7 +360,7 @@ pre,
 .pp-docs-top-glow {
   background: radial-gradient(
     ellipse 68% 140px at 50% 0%,
-    color-mix(in oklab, var(--pp-primary) 7%, transparent) 0%,
+    color-mix(in oklab, var(--primary) 7%, transparent) 0%,
     transparent 76%
   );
 }
@@ -368,7 +368,7 @@ pre,
 .dark .pp-docs-top-glow {
   background: radial-gradient(
     ellipse 68% 160px at 50% 0%,
-    color-mix(in oklab, var(--pp-primary) 12%, transparent) 0%,
+    color-mix(in oklab, var(--primary) 12%, transparent) 0%,
     transparent 78%
   );
 }
@@ -402,7 +402,7 @@ pre,
 }
 
 .ff-btn:focus-visible {
-  box-shadow: 0 0 0 2px var(--pp-primary);
+  box-shadow: 0 0 0 2px var(--primary);
 }
 
 .ff-btn[disabled],
@@ -432,19 +432,19 @@ pre,
 }
 
 .ff-btn-primary .ff-btn-bg {
-  --btn-bg: var(--pp-primary);
+  --btn-bg: var(--primary);
   background-color: var(--btn-bg);
   background-image: var(--pp-btn-specular);
   box-shadow: var(--pp-btn-primary-shadow);
 }
 
 .ff-btn-primary:hover .ff-btn-bg {
-  --btn-bg: var(--pp-primary-hover);
+  --btn-bg: var(--primary-hover);
   box-shadow: var(--pp-btn-primary-shadow-hover);
 }
 
 .ff-btn-primary:active .ff-btn-bg {
-  --btn-bg: var(--pp-primary-active);
+  --btn-bg: var(--primary-active);
   box-shadow: var(--pp-btn-primary-shadow-active);
 }
 
@@ -453,7 +453,7 @@ pre,
 }
 
 .ff-btn-primary[data-copied="true"] .ff-btn-bg {
-  --btn-bg: var(--pp-success);
+  --btn-bg: var(--success);
 }
 
 .ff-btn-tint {
@@ -466,9 +466,9 @@ pre,
 }
 
 .ff-btn-tint:hover .ff-btn-bg {
-  background-color: color-mix(in oklab, var(--ff-surface-2) 92%, var(--pp-primary));
+  background-color: color-mix(in oklab, var(--ff-surface-2) 92%, var(--primary));
   box-shadow:
-    0 0 0 1px color-mix(in oklab, var(--pp-primary) 35%, var(--ff-hairline-strong)),
+    0 0 0 1px color-mix(in oklab, var(--primary) 35%, var(--ff-hairline-strong)),
     inset 0 1px 0 0 rgba(255, 255, 255, 0.5),
     0 2px 6px -1px rgba(0, 0, 0, 0.08);
 }
@@ -537,7 +537,7 @@ pre,
   border-radius: inherit;
   background: radial-gradient(
     320px circle at var(--mx) var(--my),
-    color-mix(in oklab, var(--pp-primary) 64%, transparent),
+    color-mix(in oklab, var(--primary) 64%, transparent),
     transparent 70%
   );
   opacity: var(--glow-o);
@@ -551,7 +551,7 @@ pre,
 
 .ff-instrument[data-pulse="true"]::before {
   opacity: 1;
-  background: color-mix(in oklab, var(--pp-primary) 58%, transparent);
+  background: color-mix(in oklab, var(--primary) 58%, transparent);
 }
 
 /* Spring-like stagger reveal */
@@ -583,7 +583,7 @@ pre,
   background-image:
     radial-gradient(
       ellipse 72% 60% at 50% 0%,
-      color-mix(in oklab, var(--pp-primary) 6.5%, transparent) 0%,
+      color-mix(in oklab, var(--primary) 6.5%, transparent) 0%,
       transparent 75%
     ),
     radial-gradient(rgba(15, 23, 42, 0.08) 1px, transparent 1px);
@@ -597,7 +597,7 @@ pre,
   background-image:
     radial-gradient(
       ellipse 72% 60% at 50% 0%,
-      color-mix(in oklab, var(--pp-primary) 12%, transparent) 0%,
+      color-mix(in oklab, var(--primary) 12%, transparent) 0%,
       transparent 75%
     ),
     radial-gradient(rgba(245, 245, 248, 0.07) 1px, transparent 1px);
@@ -780,45 +780,50 @@ pre,
   text-decoration-color: currentColor;
 }
 
-.ff-prose ul,
-.ff-prose ol {
+.ff-prose ul:not(.not-prose, .not-prose *),
+.ff-prose ol:not(.not-prose, .not-prose *) {
   padding-left: calc(var(--typeset-indent) - 4px);
 }
 
-.ff-prose li ul,
-.ff-prose li ol {
+.ff-prose li:not(.not-prose, .not-prose *) ul:not(.not-prose, .not-prose *),
+.ff-prose li:not(.not-prose, .not-prose *) ol:not(.not-prose, .not-prose *) {
   padding-left: calc(var(--typeset-sub-indent) - 4px);
 }
 
-.ff-prose li {
+.ff-prose li:not(.not-prose, .not-prose *) {
   padding-left: 4px;
 }
 
-.ff-prose ul {
+.ff-prose ul:not(.not-prose, .not-prose *) {
   list-style-type: disc;
 }
 
-.ff-prose ol {
+.ff-prose ol:not(.not-prose, .not-prose *) {
   list-style-type: decimal;
 }
 
-.ff-prose ol ol {
+.ff-prose ol:not(.not-prose, .not-prose *) ol:not(.not-prose, .not-prose *) {
   list-style-type: lower-alpha;
 }
 
-.ff-prose ol ol ol {
+.ff-prose ol:not(.not-prose, .not-prose *) ol:not(.not-prose, .not-prose *) ol:not(.not-prose, .not-prose *) {
   list-style-type: lower-roman;
 }
 
-.ff-prose ul ul {
+.ff-prose ul:not(.not-prose, .not-prose *) ul:not(.not-prose, .not-prose *) {
   list-style-type: circle;
 }
 
-.ff-prose li::marker {
+.ff-prose li:not(.not-prose, .not-prose *)::marker {
   color: var(--ff-muted);
 }
 
-:where(.ff-prose li + li, .ff-prose li > ul, .ff-prose li > ol, .ff-prose li > p + p) {
+:where(
+  .ff-prose li:not(.not-prose, .not-prose *) + li:not(.not-prose, .not-prose *),
+  .ff-prose li:not(.not-prose, .not-prose *) > ul:not(.not-prose, .not-prose *),
+  .ff-prose li:not(.not-prose, .not-prose *) > ol:not(.not-prose, .not-prose *),
+  .ff-prose li:not(.not-prose, .not-prose *) > p + p
+) {
   margin-top: var(--typeset-space-item);
 }
 
@@ -1315,7 +1320,7 @@ pre,
 /* Heading / API prop arrival pulse when navigated by anchor */
 @keyframes ff-anchor-flash {
   0% {
-    background-color: color-mix(in oklab, var(--pp-primary) 16%, transparent);
+    background-color: color-mix(in oklab, var(--primary) 16%, transparent);
   }
   100% {
     background-color: transparent;

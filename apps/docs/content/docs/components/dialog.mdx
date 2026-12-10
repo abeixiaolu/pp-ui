@@ -1,35 +1,6 @@
 ---
-title: Dialog 对话框
-description: 模态弹窗容器，用于承载表单编辑、关键操作确认与上下文详情展示。
+title: Dialog
+description: Dialog component built on Base UI & shadcn/ui.
 ---
 
-## 基础用法
-
-基于 `@base-ui/react/dialog` 构建，自带焦点陷阱、键盘 `Escape` 关闭与遮罩层管理。弹窗内部通过 `<Elevated>` 自动抬升表面层级，使嵌套的 `Select` / `Popover` 保持正确的层次对比：
-
-<DialogBasicDemo />
-
-## 尺寸档位
-
-通过 `DialogContent` 的 `size` 属性提供 `sm`、`md`、`lg`、`xl` 四档最大宽度，在小屏视口下自动保留两侧安全边距：
-
-<DialogSizesDemo />
-
-## 受控模式与隐藏关闭按钮
-
-使用 `open` 与 `onOpenChange` 受控管理开关状态；当需要引导用户显式选择底部操作时，可设置 `showClose={false}` 隐藏右上角关闭按钮：
-
-<DialogControlledDemo />
-
-## API 参考
-
-### Dialog
-
-<AutoTypeTable path="../../packages/ui/src/components/dialog/dialog.tsx" name="DialogProps" />
-
-### DialogContent
-
-<AutoTypeTable
-  path="../../packages/ui/src/components/dialog/dialog.tsx"
-  name="DialogContentProps"
-/>
+<ComponentPlayground name="dialog" />

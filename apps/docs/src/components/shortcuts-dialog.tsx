@@ -82,7 +82,7 @@ export function ShortcutsDialog({ locale }: { locale: DocLocale }) {
 
   return (
     <Dialog open={shortcutsOpen} onOpenChange={setShortcutsOpen}>
-      <DialogContent size="md" className="p-0 overflow-hidden">
+      <DialogContent className="max-w-lg overflow-hidden p-0">
         <DialogHeader className="border-b border-(--ff-hairline) px-4 py-4 pr-12">
           <DialogTitle className="flex items-center gap-2 text-pp-md font-medium">
             <Keyboard className="size-4 text-(--ff-subtle)" />
@@ -90,10 +90,7 @@ export function ShortcutsDialog({ locale }: { locale: DocLocale }) {
           </DialogTitle>
         </DialogHeader>
 
-        <ScrollArea
-          className="max-h-[70vh]"
-          viewportClassName="scroll-fade h-auto! max-h-[70vh] p-4"
-        >
+        <ScrollArea className="max-h-[70vh] p-4">
           <div className="space-y-5">
             {groups.map((group) => (
               <section key={group.title} className="space-y-2">
@@ -107,7 +104,9 @@ export function ShortcutsDialog({ locale }: { locale: DocLocale }) {
                       <span className="text-(--ff-muted)">{item.desc}</span>
                       <span className="flex shrink-0 items-center gap-2">
                         {item.keys.map((k, idx) => (
-                          <KbdGroup key={`${k}-${idx}`} keys={k} size="sm" />
+                          <KbdGroup key={`${k}-${idx}`}>
+                            <Kbd>{k}</Kbd>
+                          </KbdGroup>
                         ))}
                       </span>
                     </li>
@@ -122,7 +121,7 @@ export function ShortcutsDialog({ locale }: { locale: DocLocale }) {
           <span>
             {isZh ? "单键快捷键在输入框聚焦时自动暂停" : "Single-key shortcuts pause while typing"}
           </span>
-          <Kbd size="sm">ESC</Kbd>
+          <Kbd>ESC</Kbd>
         </div>
       </DialogContent>
     </Dialog>

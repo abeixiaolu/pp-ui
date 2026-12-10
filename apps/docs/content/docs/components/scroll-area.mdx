@@ -1,35 +1,6 @@
 ---
-title: ScrollArea 滚动区域
-description: 系统滚动条与滚动容器。细拇指条默认低对比，悬停加宽加深；触控设备回退原生动量滚动。
+title: Scroll Area
+description: Scroll Area component built on Base UI & shadcn/ui.
 ---
 
-## 基础用法
-
-在固定高度容器内滚动长内容。滚动条仅在悬停或滚动时显现：
-
-<ScrollAreaBasicDemo />
-
-## 横向滚动
-
-设置 `orientation="horizontal"` 只启用横向滚动条：
-
-<ScrollAreaHorizontalDemo />
-
-## 双轴滚动
-
-`orientation="both"` 同时提供纵向与横向滚动条：
-
-<ScrollAreaBothDemo />
-
-## 边缘淡出
-
-通过 `viewportClassName` 叠加 `scroll-fade`（纵向）或 `scroll-fade-x`（横向），溢出边缘会随滚动溶解：
-
-<ScrollAreaFadeDemo />
-
-## API 参考
-
-<AutoTypeTable
-  path="../../packages/ui/src/components/scroll-area/scroll-area.tsx"
-  name="ScrollAreaProps"
-/>
+<ComponentPlayground name="scroll-area" />

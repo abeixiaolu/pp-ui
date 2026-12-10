@@ -28,7 +28,7 @@ afterEach(() => {
   cleanup();
   document.documentElement.removeAttribute("data-pp-theme");
   document.documentElement.removeAttribute("data-pp-shape");
-  document.documentElement.style.removeProperty("--pp-accent");
+  document.documentElement.style.removeProperty("--primary");
   document.documentElement.style.removeProperty("--pp-icon-stroke-width");
 });
 
@@ -60,7 +60,7 @@ describe("ConfigProvider theme", () => {
   });
 
   it("syncs preset theme to documentElement data-pp-theme and restores on unmount", () => {
-    document.documentElement.style.setProperty("--pp-accent", "#123456");
+    document.documentElement.style.setProperty("--primary", "#123456");
 
     const { unmount } = render(
       <ConfigProvider theme="fx">
@@ -69,16 +69,16 @@ describe("ConfigProvider theme", () => {
     );
 
     expect(document.documentElement.getAttribute("data-pp-theme")).toBe("fx");
-    expect(document.documentElement.style.getPropertyValue("--pp-accent")).toBe("");
+    expect(document.documentElement.style.getPropertyValue("--primary")).toBe("");
     expect(screen.getByTestId("theme").textContent).toBe("fx");
 
     unmount();
 
     expect(document.documentElement.getAttribute("data-pp-theme")).toBeNull();
-    expect(document.documentElement.style.getPropertyValue("--pp-accent")).toBe("#123456");
+    expect(document.documentElement.style.getPropertyValue("--primary")).toBe("#123456");
   });
 
-  it("syncs custom single color to documentElement --pp-accent", () => {
+  it("syncs custom single color to documentElement --primary", () => {
     document.documentElement.setAttribute("data-pp-theme", "business");
 
     const { unmount } = render(
@@ -88,16 +88,16 @@ describe("ConfigProvider theme", () => {
     );
 
     expect(document.documentElement.getAttribute("data-pp-theme")).toBeNull();
-    expect(document.documentElement.style.getPropertyValue("--pp-accent")).toBe("#FF5A00");
+    expect(document.documentElement.style.getPropertyValue("--primary")).toBe("#FF5A00");
     expect(screen.getByTestId("theme").textContent).toBe("#FF5A00");
 
     unmount();
 
     expect(document.documentElement.getAttribute("data-pp-theme")).toBe("business");
-    expect(document.documentElement.style.getPropertyValue("--pp-accent")).toBe("");
+    expect(document.documentElement.style.getPropertyValue("--primary")).toBe("");
   });
 
-  it("syncs custom light/dark color pair to documentElement --pp-accent using light-dark()", () => {
+  it("syncs custom light/dark color pair to documentElement --primary using light-dark()", () => {
     render(
       <ConfigProvider theme={{ light: "#1ACB2D", dark: "#40E252" }}>
         <ThemeReader />
@@ -105,7 +105,7 @@ describe("ConfigProvider theme", () => {
     );
 
     expect(document.documentElement.getAttribute("data-pp-theme")).toBeNull();
-    expect(document.documentElement.style.getPropertyValue("--pp-accent")).toBe(
+    expect(document.documentElement.style.getPropertyValue("--primary")).toBe(
       "light-dark(#1ACB2D, #40E252)"
     );
     expect(screen.getByTestId("theme").textContent).toBe(
@@ -126,7 +126,7 @@ describe("ConfigProvider theme", () => {
     );
 
     expect(document.documentElement.getAttribute("data-pp-theme")).toBeNull();
-    expect(document.documentElement.style.getPropertyValue("--pp-accent")).toBe("");
+    expect(document.documentElement.style.getPropertyValue("--primary")).toBe("");
 
     const presetWrapper = screen.getByTestId("scoped-preset").parentElement;
     expect(presetWrapper?.getAttribute("data-pp-theme")).toBe("fx");
@@ -135,7 +135,7 @@ describe("ConfigProvider theme", () => {
     const pairWrapper = screen.getByTestId("scoped-pair").parentElement;
     expect(pairWrapper?.getAttribute("data-pp-theme")).toBeNull();
     expect(pairWrapper?.hasAttribute("data-pp-theme-scope")).toBe(true);
-    expect(pairWrapper?.style.getPropertyValue("--pp-accent")).toBe("light-dark(#1ACB2D, #40E252)");
+    expect(pairWrapper?.style.getPropertyValue("--primary")).toBe("light-dark(#1ACB2D, #40E252)");
 
     expect(container.querySelectorAll("[data-pp-theme-scope]")).toHaveLength(2);
   });

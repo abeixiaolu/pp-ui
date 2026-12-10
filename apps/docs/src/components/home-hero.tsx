@@ -958,30 +958,28 @@ export function HomeHero({ lang = "zh" }: HomeHeroProps) {
                   {/* Real @palmpay/ui Buttons Showcase */}
                   <div className="flex flex-wrap items-center gap-2">
                     <Button
-                      variant="primary"
-                      loading={payoutState === "loading"}
+                      variant="default"
+                      disabled={payoutState === "loading"}
                       onClick={handleApprovePayout}
-                      leadingIcon={
-                        payoutState === "settled" ? (
-                          <span
-                            ref={successCheckRef}
-                            className="t-success-check size-4"
-                            data-state="in"
-                            aria-hidden="true"
-                          >
-                            <svg viewBox="0 0 24 24" fill="none" className="size-4">
-                              <path
-                                d="M5 12.5L10 17.5L19 7.5"
-                                stroke="currentColor"
-                                strokeWidth="2.4"
-                                strokeLinecap="round"
-                                strokeLinejoin="round"
-                              />
-                            </svg>
-                          </span>
-                        ) : undefined
-                      }
                     >
+                      {payoutState === "settled" ? (
+                        <span
+                          ref={successCheckRef}
+                          className="t-success-check size-4"
+                          data-state="in"
+                          aria-hidden="true"
+                        >
+                          <svg viewBox="0 0 24 24" fill="none" className="size-4">
+                            <path
+                              d="M5 12.5L10 17.5L19 7.5"
+                              stroke="currentColor"
+                              strokeWidth="2.4"
+                              strokeLinecap="round"
+                              strokeLinejoin="round"
+                            />
+                          </svg>
+                        </span>
+                      ) : null}
                       {payoutState === "loading"
                         ? t.payoutBtnLoading
                         : payoutState === "settled"
@@ -989,15 +987,16 @@ export function HomeHero({ lang = "zh" }: HomeHeroProps) {
                           : t.payoutBtnIdle}
                     </Button>
 
-                    <Button variant="secondary" leadingIcon={<Plus />}>
+                    <Button variant="secondary">
+                      <Plus />
                       {t.batchBtn}
                     </Button>
 
-                    <Button variant="dashed">{t.auditBtn}</Button>
+                    <Button variant="outline">{t.auditBtn}</Button>
 
                     <Button
-                      variant="filled"
-                      size="icon-md"
+                      variant="secondary"
+                      size="icon"
                       aria-label="Refresh ledger"
                       onClick={() => {
                         setLedgerStep((s) => (s + 1) % LEDGER_AMOUNTS.length);
@@ -1011,11 +1010,11 @@ export function HomeHero({ lang = "zh" }: HomeHeroProps) {
                   {/* Secondary Variant Strip */}
                   <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[var(--ff-hairline)] pt-3.5">
                     <div className="flex flex-wrap items-center gap-1.5">
-                      <Button size="sm" variant="filled">
-                        Filled
+                      <Button size="sm" variant="secondary">
+                        Secondary
                       </Button>
-                      <Button size="sm" variant="text">
-                        Text
+                      <Button size="sm" variant="ghost">
+                        Ghost
                       </Button>
                       <Button size="sm" variant="link">
                         Audit Log ↗

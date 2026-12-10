@@ -8,7 +8,17 @@ import {
 } from "react";
 import { createPortal } from "react-dom";
 import { useLocation } from "@tanstack/react-router";
-import { Button, FluidHoverHighlight, Kbd, Switch, Tooltip, useFluidHover } from "@palmpay/ui";
+import {
+  Button,
+  Kbd,
+  Switch,
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+} from "@palmpay/ui";
+import { FluidHoverHighlight } from "@/components/fluid-hover-highlight";
+import { useFluidHover } from "@/lib/use-fluid-hover";
 import { ChevronDown, Shuffle } from "lucide-react";
 import { isEditableTarget, useDocsSettings } from "@/lib/docs-settings";
 import { useRightRailNode } from "@/lib/right-rail";
@@ -181,34 +191,34 @@ export function PlaygroundPanel({
         >
           {title ?? t.title}
         </div>
-        <Tooltip content={t.shuffle}>
-          <Button
-            type="button"
-            variant="ghost"
-            size="sm"
-            onClick={onShuffle}
-            aria-label={t.shuffle}
-            aria-keyshortcuts="X"
-            className="h-7 px-1.5 text-(--ff-muted)"
-          >
-            <span className="inline-flex items-center gap-1.5">
-              <Kbd size="sm" variant="subtle" aria-hidden="true" className="pointer-coarse:hidden">
-                X
-              </Kbd>
-              <Shuffle className="size-3.5!" />
-            </span>
-          </Button>
-        </Tooltip>
+        <TooltipProvider>
+          <Tooltip>
+            <TooltipTrigger
+              render={
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="sm"
+                  onClick={onShuffle}
+                  aria-label={t.shuffle}
+                  aria-keyshortcuts="X"
+                  className="h-7 px-1.5 text-(--ff-muted)"
+                />
+              }
+            >
+              <span className="inline-flex items-center gap-1.5">
+                <Kbd aria-hidden="true" className="pointer-coarse:hidden">
+                  X
+                </Kbd>
+                <Shuffle className="size-3.5!" />
+              </span>
+            </TooltipTrigger>
+            <TooltipContent>{t.shuffle}</TooltipContent>
+          </Tooltip>
+        </TooltipProvider>
       </div>
       <div aria-hidden className="mb-1 ml-2 mr-3 h-px shrink-0 bg-(--ff-hairline)" />
-      <div ref={listRef} className="relative flex flex-col px-2" {...hover.handlers}>
-        <FluidHoverHighlight
-          activeIndex={hover.activeIndex}
-          itemRects={hover.itemRects}
-          isMeasured={hover.isMeasured}
-          session={hover.session}
-          className="z-0 rounded-[min(var(--ff-radius),8px)] bg-(--ff-hover)"
-        />
+      <div ref={listRef} className="relative flex flex-col px-2">
         {children}
       </div>
     </div>

@@ -12,21 +12,23 @@ function buildThemePresetsCss(): string {
   const defaultOnPrimary = resolveOnPrimaryCss(DEFAULT_THEME_PRESET);
   const presetRules = THEME_PRESET_ORDER.map(
     (preset) =>
-      `[data-pp-theme="${preset}"] {\n  --pp-accent: ${resolveThemeCss(preset)};\n  --pp-on-primary-accent: ${resolveOnPrimaryCss(preset)};\n}`
+      `[data-pp-theme="${preset}"] {\n  --primary: ${resolveThemeCss(preset)};\n  --primary-foreground: ${resolveOnPrimaryCss(preset)};\n}`
   ).join("\n\n");
 
-  return `:root {\n  color-scheme: light dark;\n  --pp-accent: ${defaultAccent};\n  --pp-on-primary-accent: ${defaultOnPrimary};\n}\n\n${presetRules}`;
+  return `:root {\n  color-scheme: light dark;\n  --primary: ${defaultAccent};\n  --primary-foreground: ${defaultOnPrimary};\n}\n\n${presetRules}`;
 }
 
 export default defineConfig({
   pack: {
     entry: ["src/index.ts"],
+    platform: "neutral",
+    fixedExtension: true,
     format: ["esm", "cjs"],
     dts: true,
     sourcemap: true,
     clean: !process.argv.includes("--watch"),
     deps: {
-      neverBundle: ["react", "react-dom"],
+      neverBundle: ["react", "react-dom", "lucide-react"],
     },
     outputOptions: {
       banner: '"use client";',
@@ -34,6 +36,7 @@ export default defineConfig({
     onSuccess: async () => {
       mkdirSync("dist", { recursive: true });
       const parts = [
+        '@import "tw-animate-css";',
         '@source "./index.mjs";',
         buildThemePresetsCss(),
         readFileSync("src/styles/tokens.css", "utf8").trim(),

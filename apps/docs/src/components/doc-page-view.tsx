@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link, useNavigate } from "@tanstack/react-router";
-import { Button, IconSwap, Tooltip, TooltipProvider } from "@palmpay/ui";
+import { Button, Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@palmpay/ui";
 import { ArrowLeft, ArrowRight, Check, Copy, FileText, Search } from "lucide-react";
 import { FluidDocsShell } from "@/components/fluid-docs-shell";
 import { copyToClipboard } from "@/lib/clipboard";
@@ -39,7 +39,7 @@ export function DocPageView({ locale, slug }: { locale: DocLocale; slug: string 
     [page]
   );
 
-  const iconSize = "icon-md" as const;
+  const iconSize = "icon" as const;
 
   useEffect(() => {
     if (!page) return;
@@ -121,20 +121,17 @@ export function DocPageView({ locale, slug }: { locale: DocLocale; slug: string 
 
           <div className="mt-6 flex flex-wrap items-center justify-center gap-2">
             <Button
-              variant="primary"
-              size="md"
+              variant="default"
               nativeButton={false}
               render={<Link to="/$lang/docs" params={{ lang: locale }} />}
             >
               {isZh ? "返回文档首页" : "Back to Docs"}
             </Button>
             <Button
-              variant="filled"
-              size="md"
-              leadingIcon={<Search className="size-3.5" />}
-              shortcut="Mod+K"
+              variant="secondary"
               onClick={() => setSearchOpen(true)}
             >
+              <Search className="size-3.5" />
               {isZh ? "搜索文档" : "Search docs"}
             </Button>
           </div>
@@ -201,24 +198,31 @@ export function DocPageView({ locale, slug }: { locale: DocLocale; slug: string 
               <TooltipProvider>
                 <div className="-my-2 flex shrink-0 items-center gap-1">
                   {prev ? (
-                    <Tooltip content={prev.frontmatter.title} shortcut={isMac ? "⌥←" : "Alt+←"}>
-                      <Button
-                        variant="ghost"
-                        size={iconSize}
-                        nativeButton={false}
+                    <Tooltip>
+                      <TooltipTrigger
                         render={
-                          <Link
-                            to={prev.url as never}
-                            aria-label={
-                              isZh
-                                ? `上一篇：${prev.frontmatter.title}`
-                                : `Previous: ${prev.frontmatter.title}`
+                          <Button
+                            variant="ghost"
+                            size={iconSize}
+                            nativeButton={false}
+                            render={
+                              <Link
+                                to={prev.url as never}
+                                aria-label={
+                                  isZh
+                                    ? `上一篇：${prev.frontmatter.title}`
+                                    : `Previous: ${prev.frontmatter.title}`
+                                }
+                              />
                             }
                           />
                         }
                       >
                         <ArrowLeft />
-                      </Button>
+                      </TooltipTrigger>
+                      <TooltipContent>
+                        {prev.frontmatter.title} ({isMac ? "⌥←" : "Alt+←"})
+                      </TooltipContent>
                     </Tooltip>
                   ) : (
                     <Button
@@ -231,24 +235,31 @@ export function DocPageView({ locale, slug }: { locale: DocLocale; slug: string 
                     </Button>
                   )}
                   {next ? (
-                    <Tooltip content={next.frontmatter.title} shortcut={isMac ? "⌥→" : "Alt+→"}>
-                      <Button
-                        variant="ghost"
-                        size={iconSize}
-                        nativeButton={false}
+                    <Tooltip>
+                      <TooltipTrigger
                         render={
-                          <Link
-                            to={next.url as never}
-                            aria-label={
-                              isZh
-                                ? `下一篇：${next.frontmatter.title}`
-                                : `Next: ${next.frontmatter.title}`
+                          <Button
+                            variant="ghost"
+                            size={iconSize}
+                            nativeButton={false}
+                            render={
+                              <Link
+                                to={next.url as never}
+                                aria-label={
+                                  isZh
+                                    ? `下一篇：${next.frontmatter.title}`
+                                    : `Next: ${next.frontmatter.title}`
+                                }
+                              />
                             }
                           />
                         }
                       >
                         <ArrowRight />
-                      </Button>
+                      </TooltipTrigger>
+                      <TooltipContent>
+                        {next.frontmatter.title} ({isMac ? "⌥→" : "Alt+→"})
+                      </TooltipContent>
                     </Tooltip>
                   ) : (
                     <Button
@@ -289,16 +300,11 @@ export function DocPageView({ locale, slug }: { locale: DocLocale; slug: string 
               </p>
             </div>
             <Button
-              variant="primary"
-              size="md"
+              variant="default"
               className="w-fit shrink-0"
               onClick={() => void handleCopyInstall()}
             >
-              <IconSwap
-                swapped={copiedInstall}
-                from={<Copy className="size-3.5" />}
-                to={<Check className="size-3.5" />}
-              />
+              {copiedInstall ? <Check className="size-3.5" /> : <Copy className="size-3.5" />}
               {isZh ? "复制提示词" : "Copy prompt"}
             </Button>
           </div>

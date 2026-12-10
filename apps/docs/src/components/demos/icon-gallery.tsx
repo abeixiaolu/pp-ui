@@ -169,11 +169,10 @@ export function IconGallery({ locale = "zh" }: IconGalleryProps) {
         <div className="w-full sm:max-w-xs">
           <Input
             value={query}
-            onValueChange={setQuery}
+            onChange={(e) => setQuery(e.target.value)}
             placeholder={
               isZh ? `搜索 ${ICONS_META.length} 个图标...` : `Search ${ICONS_META.length} icons...`
             }
-            allowClear
           />
         </div>
 

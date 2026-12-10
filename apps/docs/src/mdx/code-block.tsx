@@ -46,11 +46,7 @@ export function CodeBlock({
 
   return (
     <div className="not-prose group relative overflow-hidden rounded-[8px] bg-[color-mix(in_oklab,var(--ff-fg)_7%,transparent)]">
-      <ScrollArea
-        orientation="horizontal"
-        className="w-full min-w-0"
-        viewportClassName="scroll-fade-x"
-      >
+      <ScrollArea className="w-full min-w-0">
         <pre
           {...props}
           className={`m-0 w-max min-w-full bg-transparent! px-[1em] py-[0.75em] font-mono text-[length:var(--fs-caption,12px)] leading-[var(--lh-caption,16px)] text-[var(--ff-fg)] ${className}`}

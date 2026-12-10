@@ -2,13 +2,14 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { useLocation } from "@tanstack/react-router";
 import {
   Button,
-  IconSwap,
   ScrollArea,
   Tabs,
   TabsList,
   TabsTrigger,
   Tooltip,
+  TooltipContent,
   TooltipProvider,
+  TooltipTrigger,
 } from "@palmpay/ui";
 import { Check, Copy, ScanSearch } from "lucide-react";
 import { InspectOverlay } from "@/components/inspect-overlay";
@@ -89,11 +90,7 @@ function ShikiCodeView({
 
   if (!html) {
     return (
-      <ScrollArea
-        orientation="horizontal"
-        className="w-full min-w-0"
-        viewportClassName="scroll-fade-x"
-      >
+      <ScrollArea className="w-full min-w-0">
         <pre className={preClass}>
           <code>{code}</code>
         </pre>
@@ -102,11 +99,7 @@ function ShikiCodeView({
   }
 
   return (
-    <ScrollArea
-      orientation="horizontal"
-      className="w-full min-w-0"
-      viewportClassName="scroll-fade-x"
-    >
+    <ScrollArea className="w-full min-w-0">
       <div
         className={`ff-demo-shiki w-max min-w-full text-site-body [&_pre]:m-0 [&_pre]:bg-transparent! [&_pre]:p-4 [&_pre]:font-mono ${minHeightClass.replace("min-h-", "[&_pre]:min-h-")}`}
         dangerouslySetInnerHTML={{ __html: html }}
@@ -204,8 +197,6 @@ export function DemoBox({
         style={{ borderTopLeftRadius: "inherit", borderTopRightRadius: "inherit" }}
       >
         <Tabs
-          variant="pill"
-          size="sm"
           value={tab}
           onValueChange={(nextValue) => {
             if (nextValue === "preview" || nextValue === "code") {
@@ -220,33 +211,43 @@ export function DemoBox({
         </Tabs>
         <TooltipProvider>
           <div className="ml-auto inline-flex items-center gap-1">
-            <Tooltip content={t.inspect}>
-              <Button
-                type="button"
-                variant="ghost"
-                size="icon-sm"
-                active={inspecting}
-                aria-label={t.inspect}
-                aria-pressed={inspecting}
-                onClick={handleToggleInspect}
+            <Tooltip>
+              <TooltipTrigger
+                render={
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="icon-sm"
+                    data-active={inspecting ? "" : undefined}
+                    aria-label={t.inspect}
+                    aria-pressed={inspecting}
+                    onClick={handleToggleInspect}
+                  />
+                }
               >
                 <ScanSearch className="size-4" strokeWidth={1.5} />
-              </Button>
+              </TooltipTrigger>
+              <TooltipContent>{t.inspect}</TooltipContent>
             </Tooltip>
-            <Tooltip content={copied ? t.copied : t.copyAria}>
-              <Button
-                type="button"
-                variant="ghost"
-                size="icon-sm"
-                aria-label={copied ? t.copied : t.copyAria}
-                onClick={() => void handleCopy()}
+            <Tooltip>
+              <TooltipTrigger
+                render={
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="icon-sm"
+                    aria-label={copied ? t.copied : t.copyAria}
+                    onClick={() => void handleCopy()}
+                  />
+                }
               >
-                <IconSwap
-                  swapped={copied}
-                  from={<Copy className="size-4" strokeWidth={1.5} />}
-                  to={<Check className="size-4" strokeWidth={1.5} />}
-                />
-              </Button>
+                {copied ? (
+                  <Check className="size-4" strokeWidth={1.5} />
+                ) : (
+                  <Copy className="size-4" strokeWidth={1.5} />
+                )}
+              </TooltipTrigger>
+              <TooltipContent>{copied ? t.copied : t.copyAria}</TooltipContent>
             </Tooltip>
           </div>
         </TooltipProvider>

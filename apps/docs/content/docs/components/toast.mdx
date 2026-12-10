@@ -1,42 +1,6 @@
 ---
-title: Toast 轻提示
-description: 基于 @base-ui/react/toast 构建的非阻塞式反馈提示，支持语义状态图标、操作按钮、快捷键提示与全局外部管理器。
+title: Toast
+description: Toast component built on Base UI & shadcn/ui.
 ---
 
-## 基础用法
-
-在应用根节点包裹 `<Toaster>` 后，任意子组件可通过 `useToast()` 触发轻提示：
-
-<ToastBasicDemo />
-
-## 语义状态
-
-通过 `tone` 设置 `default`、`success`、`info`、`warning`、`error` 五种语义色调，自动匹配 `<IconSlot>` 状态图标：
-
-<ToastTonesDemo />
-
-## 操作按钮、快捷键与关闭按钮
-
-支持在提示中附加 `action` 操作按钮、`shortcut` 快捷键（由 `<KbdGroup>` 渲染）以及本地化 `closable` 关闭按钮：
-
-<ToastActionDemo />
-
-## 停靠位置
-
-`Toaster` 默认停靠在 `bottom-center`，也支持 `bottom-right`、`top-center` 与 `top-right`；如需在 React 组件树外（如请求拦截器）触发，可通过 `createToastManager()` 创建外部管理器传入 `toastManager`：
-
-<ToastPositionDemo />
-
-## API 参考
-
-### Toaster
-
-<AutoTypeTable path="../../packages/ui/src/components/toast/toast.tsx" name="ToasterProps" />
-
-### ToastData
-
-<AutoTypeTable path="../../packages/ui/src/components/toast/toast.tsx" name="ToastData" />
-
-### ToastActionConfig
-
-<AutoTypeTable path="../../packages/ui/src/components/toast/toast.tsx" name="ToastActionConfig" />
+<ComponentPlayground name="toast" />
