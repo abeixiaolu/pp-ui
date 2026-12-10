@@ -19,7 +19,25 @@ describe("Textarea", () => {
     expect(el.getAttribute("data-size")).toBe("md");
     expect(el.getAttribute("data-variant")).toBe("outline");
     expect(el.className).toContain("custom-class");
-    expect(el.className).toContain("resize-y");
+    expect(el.className).toContain("resize-none");
+  });
+
+  it("exposes data-slot and data-readonly attributes", () => {
+    render(
+      <div>
+        <Textarea aria-label="Editable" />
+        <Textarea aria-label="Readonly" readOnly />
+      </div>
+    );
+
+    const editable = screen.getByRole("textbox", { name: "Editable" });
+    expect(editable.getAttribute("data-slot")).toBe("textarea");
+    expect(editable.hasAttribute("data-readonly")).toBe(false);
+
+    const readonly = screen.getByRole("textbox", { name: "Readonly" });
+    expect(readonly.getAttribute("data-slot")).toBe("textarea");
+    expect(readonly.hasAttribute("data-readonly")).toBe(true);
+    expect(readonly.hasAttribute("readOnly")).toBe(true);
   });
 
   it("handles uncontrolled and controlled changes with onChange and onValueChange", () => {
@@ -84,6 +102,23 @@ describe("Textarea", () => {
     expect(invalidEl.hasAttribute("data-invalid")).toBe(true);
   });
 
+  it("does not treat aria-invalid false as an error state", () => {
+    render(
+      <div>
+        <Textarea aria-label="Bool false" aria-invalid={false} />
+        <Textarea aria-label="String false" aria-invalid="false" />
+      </div>
+    );
+
+    const boolFalse = screen.getByRole("textbox", { name: "Bool false" });
+    expect(boolFalse.getAttribute("aria-invalid")).not.toBe("true");
+    expect(boolFalse.hasAttribute("data-invalid")).toBe(false);
+
+    const stringFalse = screen.getByRole("textbox", { name: "String false" });
+    expect(stringFalse.getAttribute("aria-invalid")).not.toBe("true");
+    expect(stringFalse.hasAttribute("data-invalid")).toBe(false);
+  });
+
   it("forwards ref to the textarea element", () => {
     const ref = createRef<HTMLTextAreaElement>();
     render(<Textarea ref={ref} aria-label="Ref" defaultValue="Text" />);
@@ -107,6 +142,27 @@ describe("Textarea", () => {
     fireEvent.change(el, { target: { value: "Approved" } });
     expect(el.hasAttribute("data-filled")).toBe(true);
     expect(el.hasAttribute("data-dirty")).toBe(true);
+  });
+
+  it("keeps Field.Root invalid when aria-invalid is false", () => {
+    render(
+      <Field.Root invalid>
+        <Field.Label>Note</Field.Label>
+        <Textarea aria-invalid={false} placeholder="Enter note" />
+      </Field.Root>
+    );
+
+    const el = screen.getByRole("textbox", { name: "Note" });
+    expect(el.hasAttribute("data-invalid")).toBe(true);
+  });
+
+  it("applies field-sizing and max-height when autoResize is enabled", () => {
+    render(<Textarea aria-label="Auto" autoResize size="md" />);
+
+    const el = screen.getByRole("textbox", { name: "Auto" });
+    expect(el.className).toContain("field-sizing-content");
+    expect(el.className).toContain("max-h-60");
+    expect(el.className).toContain("resize-none");
   });
 
   it("has no accessibility violations", async () => {

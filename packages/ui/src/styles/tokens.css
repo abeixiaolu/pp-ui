@@ -227,3 +227,9 @@
 [data-pp-shape="pill"] :is([data-slot="select-tag"], [data-slot="select-tag-overflow"]) {
   border-radius: var(--pp-radius-full);
 }
+
+[data-pp-shape="pill"] [data-slot="textarea"] {
+  --pp-radius-xs: 12px;
+  --pp-radius-sm: 12px;
+  --pp-radius-md: 12px;
+}
