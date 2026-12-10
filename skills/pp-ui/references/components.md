@@ -45,7 +45,7 @@ import { AddIcon } from "@palmpay/icons";
 - **Variants (`variant`)**: `"primary"` (default) | `"secondary"` | `"dashed"` | `"filled"` | `"text"` | `"link"` | `"destructive"`.
 - **Sizes (`size`)**: `"xl"` (48px) | `"lg"` (40px) | `"md"` (34px, default) | `"sm"` (24px) | `"icon-xl"` | `"icon-lg"` | `"icon-md"` | `"icon-sm"`.
 - **Key Props**:
-  - `loading?: boolean` — Renders spinner before label, sets `aria-busy="true"`, and prevents duplicate clicks.
+  - `loading?: boolean` — Renders spinner in the leading icon position, sets `aria-busy="true"`, and prevents duplicate clicks. When a leading icon exists, the spinner replaces it. For text-only buttons, the spinner appears before the text with a smooth width transition.
   - `leadingIcon?: ReactNode` / `trailingIcon?: ReactNode` — Automatically narrows padding on the icon side for optical balance.
   - `disabled?: boolean`
 - **Built-in behavior**: When `size` is omitted, follows `ConfigProvider` `density` (`"compact"` maps `"md"` → `"sm"`). For `icon-*` buttons, always provide `aria-label`.

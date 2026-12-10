@@ -128,20 +128,110 @@ describe("Button", () => {
     ).toBeNull();
   });
 
-  it("keeps label in DOM and padding stable when loading without leadingIcon", () => {
+  it("renders spinner in leading icon position when loading with leadingIcon", () => {
+    const { rerender } = render(
+      <Button leadingIcon={<svg data-testid="user-icon" viewBox="0 0 16 16" />}>Save</Button>
+    );
+    const idle = screen.getByRole("button", { name: "Save" });
+    const idleIcon = screen.getByTestId("user-icon");
+    expect(idleIcon).toBeDefined();
+    expect(idleIcon.closest("[data-slot='from']")?.className).toContain("opacity-100");
+
+    rerender(
+      <Button loading leadingIcon={<svg data-testid="user-icon" viewBox="0 0 16 16" />}>
+        Save
+      </Button>
+    );
+    const loadingBtn = screen.getByRole("button", { name: "Save" });
+    expect(loadingBtn.textContent).toContain("Save");
+    const spinner = loadingBtn.querySelector("svg[aria-hidden='true']");
+    expect(spinner).not.toBeNull();
+    expect(spinner?.getAttribute("viewBox")).toBe("0 0 16 16");
+    expect(spinner.closest("[data-slot='to']")?.className).toContain("opacity-100");
+  });
+
+  it("renders spinner before text when loading without leadingIcon", () => {
     const { rerender } = render(<Button>Submit</Button>);
     const idle = screen.getByRole("button", { name: "Submit" });
-    expect(idle.className).not.toContain("pl-5");
-    expect(idle.className).not.toContain("pl-2.5");
+    expect(idle.querySelector("svg")).toBeNull();
 
     rerender(<Button loading>Submit</Button>);
     const loadingBtn = screen.getByRole("button", { name: "Submit" });
-    expect(loadingBtn.className).not.toContain("pl-5");
-    expect(loadingBtn.className).not.toContain("pl-2.5");
+    expect(loadingBtn.textContent).toContain("Submit");
+    const spinner = loadingBtn.querySelector("svg[aria-hidden='true']");
+    expect(spinner).not.toBeNull();
+  });
 
-    const placeholder = loadingBtn.querySelector(".opacity-0");
-    expect(placeholder).not.toBeNull();
-    expect(placeholder?.textContent).toContain("Submit");
+  it("applies width transition for text-only button loading state", () => {
+    const { rerender } = render(<Button>Submit</Button>);
+    const idle = screen.getByRole("button", { name: "Submit" });
+    const idleWrapper = idle.querySelector(".relative.inline-flex");
+    expect(idleWrapper?.className).not.toContain("transition-[width]");
+
+    rerender(<Button loading>Submit</Button>);
+    const loadingBtn = screen.getByRole("button", { name: "Submit" });
+    const loadingWrapper = loadingBtn.querySelector(".relative.inline-flex");
+    expect(loadingWrapper?.className).toContain("transition-[width]");
+    expect(loadingWrapper?.className).toContain("duration-160");
+    expect(loadingWrapper?.className).toContain("motion-reduce:transition-none");
+  });
+
+  it("renders icon-only button spinner with correct size", () => {
+    const { rerender } = render(
+      <Button size="icon-md" aria-label="Delete">
+        <svg data-testid="trash-icon" viewBox="0 0 16 16" />
+      </Button>
+    );
+    const idle = screen.getByRole("button", { name: "Delete" });
+    expect(screen.getByTestId("trash-icon")).toBeDefined();
+
+    rerender(
+      <Button size="icon-md" loading aria-label="Delete">
+        <svg data-testid="trash-icon" viewBox="0 0 16 16" />
+      </Button>
+    );
+    const loadingBtn = screen.getByRole("button", { name: "Delete" });
+    const spinner = loadingBtn.querySelector("svg[aria-hidden='true']");
+    expect(spinner).not.toBeNull();
+    expect(spinner?.getAttribute("width")).toBe("16");
+  });
+
+  it("renders spinner with size matching button size for all variants", () => {
+    const { rerender } = render(
+      <Button size="xl" loading>
+        Extra Large
+      </Button>
+    );
+    let btn = screen.getByRole("button", { name: "Extra Large" });
+    let spinner = btn.querySelector("svg[aria-hidden='true']");
+    expect(spinner?.getAttribute("width")).toBe("16");
+
+    rerender(
+      <Button size="lg" loading>
+        Large
+      </Button>
+    );
+    btn = screen.getByRole("button", { name: "Large" });
+    spinner = btn.querySelector("svg[aria-hidden='true']");
+    expect(spinner?.getAttribute("width")).toBe("16");
+
+    rerender(
+      <Button size="md" loading>
+        Medium
+      </Button>
+    );
+    btn = screen.getByRole("button", { name: "Medium" });
+    spinner = btn.querySelector("svg[aria-hidden='true']");
+    expect(spinner?.getAttribute("width")).toBe("16");
+
+    rerender(
+      <Button size="sm" loading>
+        Small
+      </Button>
+    );
+    btn = screen.getByRole("button", { name: "Small" });
+    spinner = btn.querySelector("svg[aria-hidden='true']");
+    expect(spinner?.getAttribute("width")).toBe("12");
   });
 
   it("ignores empty shortcut values for kbd and aria-keyshortcuts", () => {

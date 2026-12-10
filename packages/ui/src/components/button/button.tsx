@@ -30,8 +30,8 @@ export interface ButtonProps extends Omit<BaseButton.Props, "className"> {
    */
   size?: ButtonSize;
   /**
-   * Shows a spinner before the label and blocks clicks.
-   * @zh 加载中：在文案前显示加载图标，并阻止重复点击。
+   * Shows a spinner in the leading icon position and blocks clicks.
+   * @zh 加载中：在前置图标位置显示加载图标，并阻止重复点击。
    * @default false
    */
   loading?: boolean;
@@ -70,9 +70,13 @@ function formatAriaKeyShortcuts(shortcut: string | readonly string[]): string | 
 }
 
 function ButtonSpinner({ size }: { size: number }) {
+  const scale = size / 16;
   return (
     <svg width={size} height={size} viewBox="0 0 16 16" fill="none" aria-hidden="true">
-      <g className="origin-center [transform-box:fill-box] animate-[pp-spinner-turn_1s_cubic-bezier(0.65,0,0.35,1)_infinite] motion-reduce:[animation-duration:2s]">
+      <g
+        className="origin-center [transform-box:fill-box] animate-[pp-spinner-turn_1s_cubic-bezier(0.65,0,0.35,1)_infinite] motion-reduce:[animation-duration:2s]"
+        style={{ transform: `scale(${scale})` }}
+      >
         <circle
           cx="8"
           cy="8"
@@ -111,7 +115,14 @@ const Button = forwardRef<HTMLButtonElement, ButtonProps>(
     const shape = useShape();
     const resolvedSize: ButtonSize = size ?? (density === "compact" ? "sm" : "md");
     const isIconOnly = resolvedSize.startsWith("icon");
-    const iconSize = resolvedSize === "sm" || resolvedSize === "icon-sm" ? 12 : 16;
+    const spinnerSize =
+      resolvedSize === "xl" || resolvedSize === "icon-xl"
+        ? 16
+        : resolvedSize === "lg" || resolvedSize === "icon-lg"
+          ? 16
+          : resolvedSize === "md" || resolvedSize === "icon-md"
+            ? 16
+            : 12;
     const hasShortcut = !isIconOnly && shortcut != null && shortcut.length > 0;
     const resolvedAriaKeyShortcuts =
       ariaKeyShortcuts ??
@@ -172,27 +183,30 @@ const Button = forwardRef<HTMLButtonElement, ButtonProps>(
             className={buttonSurfaceVariants({ variant })}
           />
         ) : null}
-        <span className="relative inline-flex items-center justify-center gap-[inherit]">
+        <span
+          className={cn(
+            "relative inline-flex items-center justify-center gap-[inherit]",
+            !isIconOnly && !leadingIcon && loading && "transition-[width] duration-160 ease-pp-spring-moderate motion-reduce:transition-none"
+          )}
+        >
           {isIconOnly ? (
-            <IconSwap swapped={loading} from={children} to={<ButtonSpinner size={iconSize} />} />
+            <IconSwap swapped={loading} from={children} to={<ButtonSpinner size={spinnerSize} />} />
           ) : leadingIcon ? (
             <>
               <IconSwap
                 swapped={loading}
                 from={leadingIcon}
-                to={<ButtonSpinner size={iconSize} />}
+                to={<ButtonSpinner size={spinnerSize} />}
                 className="shrink-0"
               />
               {labelContent}
             </>
           ) : loading ? (
             <>
-              <span className="inline-flex items-center justify-center gap-[inherit] opacity-0">
-                {labelContent}
+              <span className="inline-flex shrink-0 items-center justify-center">
+                <ButtonSpinner size={spinnerSize} />
               </span>
-              <span className="absolute inset-0 flex items-center justify-center">
-                <ButtonSpinner size={iconSize} />
-              </span>
+              {labelContent}
             </>
           ) : (
             labelContent
