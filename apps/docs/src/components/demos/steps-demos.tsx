@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { Button, ConfigProvider, enUS, Steps, type StepStatus } from "@palmpay/ui";
+import { PlatformSelect } from "../platform-select";
 import { DemoBox } from "../demo-box";
 
 export function StepsPlaygroundDemo() {
@@ -33,33 +34,35 @@ export function StepsPlaygroundDemo() {
     <DemoBox code={code} padding="compact">
       <div className="flex w-full min-w-0 flex-col gap-6">
         <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-pp-sm text-normal">
-          <label>
-            Direction{" "}
-            <select
-              value={vertical ? "vertical" : "horizontal"}
-              onChange={(e) => setVertical(e.target.value === "vertical")}
-            >
-              <option value="horizontal">Horizontal</option>
-              <option value="vertical">Vertical</option>
-            </select>
-          </label>
-          <label>
-            Steps{" "}
-            <select
-              value={count}
-              onChange={(e) => {
-                const value = Number(e.target.value);
-                setCount(value);
-                setActive(Math.min(active, value - 1));
-              }}
-            >
-              {[2, 3, 4, 5, 6].map((n) => (
-                <option key={n} value={n}>
-                  {n}
-                </option>
-              ))}
-            </select>
-          </label>
+          <div className="flex items-center gap-2">
+            <span>Direction</span>
+            <div className="w-32">
+              <PlatformSelect
+                label="Direction"
+                value={vertical ? "vertical" : "horizontal"}
+                options={[
+                  { value: "horizontal", label: "Horizontal" },
+                  { value: "vertical", label: "Vertical" },
+                ]}
+                onValueChange={(value) => setVertical(value === "vertical")}
+              />
+            </div>
+          </div>
+          <div className="flex items-center gap-2">
+            <span>Steps</span>
+            <div className="w-32">
+              <PlatformSelect
+                label="Steps"
+                value={String(count)}
+                options={[2, 3, 4, 5, 6].map((n) => ({ value: String(n), label: String(n) }))}
+                onValueChange={(value) => {
+                  const next = Number(value);
+                  setCount(next);
+                  setActive(Math.min(active, next - 1));
+                }}
+              />
+            </div>
+          </div>
           <label>
             <input
               type="checkbox"
