@@ -17,7 +17,7 @@ root.style.colorScheme=dark?"dark":"light";
 if(s.shape)root.setAttribute("data-pp-shape",s.shape);
 var t=JSON.parse(localStorage.getItem("palm-ui-theme")||"null");
 if(t&&t.type==="preset"&&t.value){root.setAttribute("data-pp-theme",t.value);}
-else if(t&&t.type==="custom"&&t.light){root.style.setProperty("--pp-accent",t.dual&&t.dark?"light-dark("+t.light+","+t.dark+")":t.light);}
+else if(t&&t.type==="custom"&&t.light){root.style.setProperty("--pp-accent-surface","initial");root.style.setProperty("--pp-accent",t.dual&&t.dark?"light-dark("+t.light+","+t.dark+")":t.light);}
 var f=JSON.parse(localStorage.getItem("palm-ui-docs-font")||"null");
 if(f&&(f.font==="inter"||f.font==="geist-serif"||f.font==="custom")){
 root.dataset.font=f.font;

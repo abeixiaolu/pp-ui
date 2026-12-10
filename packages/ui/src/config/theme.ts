@@ -12,14 +12,45 @@ export interface ThemePresetConfig {
   light: string;
   dark: string;
   onPrimary: string | ThemeAccentPair;
+  primarySurface?: ThemeAccentPair;
 }
 
 export const THEME_PRESETS: Record<ThemePreset, ThemePresetConfig> = {
-  business: { label: "Business", light: "#6A35FF", dark: "#6A35FF", onPrimary: "#FFFFFF" },
-  oneloop: { label: "Oneloop", light: "#2D7FFB", dark: "#2D7FFB", onPrimary: "#FFFFFF" },
-  easeid: { label: "EaseID", light: "#221DFF", dark: "#221DFF", onPrimary: "#FFFFFF" },
-  fx: { label: "FX", light: "#1ACB2D", dark: "#40E252", onPrimary: "#17171B" },
-  flexi: { label: "Flexi", light: "#19B8EA", dark: "#19B8EA", onPrimary: "#17171B" },
+  business: {
+    primarySurface: { light: "#E7DEFF", dark: "#2A2048" },
+    label: "Business",
+    light: "#6A35FF",
+    dark: "#6A35FF",
+    onPrimary: "#FFFFFF",
+  },
+  oneloop: {
+    primarySurface: { light: "#CFE1FF", dark: "#1B3459" },
+    label: "Oneloop",
+    light: "#2D7FFB",
+    dark: "#2D7FFB",
+    onPrimary: "#FFFFFF",
+  },
+  easeid: {
+    primarySurface: { light: "#EEFAFF", dark: "#EEFAFF" },
+    label: "EaseID",
+    light: "#221DFF",
+    dark: "#221DFF",
+    onPrimary: "#FFFFFF",
+  },
+  fx: {
+    primarySurface: { light: "#E4F7F0", dark: "#213223" },
+    label: "FX",
+    light: "#1ACB2D",
+    dark: "#40E252",
+    onPrimary: "#17171B",
+  },
+  flexi: {
+    primarySurface: { light: "#E8FDFF", dark: "#E8FDFF" },
+    label: "Flexi",
+    light: "#19B8EA",
+    dark: "#19B8EA",
+    onPrimary: "#17171B",
+  },
   logo: { label: "PalmPay Logo", light: "#8F00FF", dark: "#8F00FF", onPrimary: "#FFFFFF" },
   fluid: {
     label: "Fluid",

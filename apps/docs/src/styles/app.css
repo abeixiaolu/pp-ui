@@ -822,6 +822,17 @@ pre,
   margin-top: var(--typeset-space-item);
 }
 
+.ff-prose .not-prose [data-slot="steps"],
+.ff-prose .not-prose [data-slot="step"] {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ff-prose .not-prose [data-slot="step-description"] {
+  margin: 0;
+}
+
 :where(.ff-prose hr) {
   border: 0;
   border-top: 1px solid var(--ff-hairline);

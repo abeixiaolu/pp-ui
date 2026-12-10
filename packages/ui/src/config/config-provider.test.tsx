@@ -88,6 +88,7 @@ describe("ConfigProvider theme", () => {
 
     expect(document.documentElement.getAttribute("data-pp-theme")).toBeNull();
     expect(document.documentElement.style.getPropertyValue("--pp-accent")).toBe("#FF5A00");
+    expect(document.documentElement.style.getPropertyValue("--pp-accent-surface")).toBe("initial");
     expect(screen.getByTestId("theme").textContent).toBe("#FF5A00");
 
     unmount();
@@ -134,6 +135,7 @@ describe("ConfigProvider theme", () => {
     const pairWrapper = screen.getByTestId("scoped-pair").parentElement;
     expect(pairWrapper?.getAttribute("data-pp-theme")).toBeNull();
     expect(pairWrapper?.hasAttribute("data-pp-theme-scope")).toBe(true);
+    expect(pairWrapper?.style.getPropertyValue("--pp-accent-surface")).toBe("initial");
     expect(pairWrapper?.style.getPropertyValue("--pp-accent")).toBe("light-dark(#1ACB2D, #40E252)");
 
     expect(container.querySelectorAll("[data-pp-theme-scope]")).toHaveLength(2);

@@ -160,10 +160,19 @@ function extractTypeTable(docsRoot: string, relPath: string, typeName: string): 
     const deprecated = tags.some((t) => t.name === "deprecated");
     const required = (prop.flags & ts.SymbolFlags.Optional) === 0;
 
+    let simplifiedType = simplifyTypeString(fullType);
+    if (tags.some((tag) => tag.name === "expandValues")) {
+      const value = checker.getNonNullableType(propType);
+      const choices = checker.getBaseConstraintOfType(value) ?? value;
+      if (choices.isUnion() && choices.types.every((choice) => choice.isStringLiteral())) {
+        simplifiedType = choices.types.map((choice) => checker.typeToString(choice)).join(" | ");
+      }
+    }
+
     entries.push({
       name: propName,
       type: fullType,
-      simplifiedType: simplifyTypeString(fullType),
+      simplifiedType,
       required,
       deprecated,
       description,

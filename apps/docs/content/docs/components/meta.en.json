@@ -27,6 +27,7 @@
     "dialog",
     "drawer",
     "toast",
-    "command-menu"
+    "command-menu",
+    "steps"
   ]
 }

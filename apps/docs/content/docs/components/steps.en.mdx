@@ -1,0 +1,36 @@
+---
+title: Steps
+description: Show progress and outcomes across two to six stages.
+---
+
+## Steps / Step Icon
+
+Five status markers. The current and upcoming steps display a number.
+
+<StepsIconDemo />
+
+## Steps / Step
+
+Compare middle and last steps in both orientations. Only horizontal steps support Incomplete.
+
+<StepsSingleDemo />
+
+## Steps
+
+Switch between two and six steps, change direction, and move the current step using Previous and Next.
+
+<StepsPlaygroundDemo />
+
+## Integration
+
+Build the ordered `items` from application state and assign a stable `id` to each stage. The item count determines the step count. Set the current stage to `inProgress` and pass the actual outcome of earlier stages. The host handles navigation, return and retry actions. The last step automatically omits its connector.
+
+## API
+
+<AutoTypeTable path="../../packages/ui/src/components/steps/steps.tsx" name="StepsProps" />
+
+### Step item
+
+<AutoTypeTable path="../../packages/ui/src/components/steps/steps.tsx" name="StepItem" />
+
+[Open the final Figma design guide](https://www.figma.com/design/eHy7q53wrWXLZOmMsrP4nY?node-id=12516-54811)
