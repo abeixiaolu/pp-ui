@@ -1,125 +1,189 @@
 "use client";
 
-import type { ReactNode } from "react";
-import { ConfigProvider, Input } from "@palmpay/ui";
-import { Mail, Search } from "lucide-react";
+import { useState } from "react";
+import { EmailIcon, SearchIcon } from "@palmpay/icons";
+import { Button, Input, type InputSize, type InputVariant } from "@palmpay/ui";
 import { DemoBox } from "../demo-box";
 
-const STATES_CODE = `import { Input } from "@palmpay/ui";
+const OVERVIEW_CODE = `import { EmailIcon, SearchIcon } from "@palmpay/icons";
+import { Input } from "@palmpay/ui";
 
-export function InputStatesDemo() {
+export function InputOverviewDemo() {
   return (
-    <>
-      <Input aria-label="Empty" placeholder="Please enter" />
-      <Input aria-label="Filled" defaultValue="Text" />
-      <Input aria-label="Disabled" defaultValue="Text" disabled />
-    </>
+    <div className="grid w-full max-w-2xl grid-cols-1 gap-4 sm:grid-cols-2">
+      <div className="flex flex-col gap-1.5">
+        <span className="text-pp-sm text-assist">搜索 · 可清空</span>
+        <Input
+          aria-label="搜索"
+          placeholder="搜点什么…"
+          leadingIcon={<SearchIcon />}
+          defaultValue="PalmPay"
+        />
+      </div>
+      <div className="flex flex-col gap-1.5">
+        <span className="text-pp-sm text-assist">后置图标 · 关闭清空</span>
+        <Input
+          aria-label="邮箱"
+          placeholder="name@palmpay.com"
+          trailingIcon={<EmailIcon />}
+          allowClear={false}
+        />
+      </div>
+      <div className="flex flex-col gap-1.5">
+        <span className="text-pp-sm text-assist">校验错误</span>
+        <Input aria-label="错误态" invalid defaultValue="这串内容有点不对" />
+      </div>
+      <div className="flex flex-col gap-1.5">
+        <span className="text-pp-sm text-assist">只读</span>
+        <Input aria-label="只读" readOnly defaultValue="看得到，改不了" />
+      </div>
+    </div>
   );
 }`;
 
-const SIZES_CODE = `import { Input } from "@palmpay/ui";
+const PLAYGROUND_CODE = `import { useState } from "react";
+import { SearchIcon } from "@palmpay/icons";
+import { Button, Input, type InputSize, type InputVariant } from "@palmpay/ui";
 
-export function InputSizesDemo() {
+const VARIANTS = ["outline", "filled", "borderless"] as const;
+const SIZES = ["sm", "md", "lg"] as const;
+
+export function InputPlaygroundDemo() {
+  const [variant, setVariant] = useState<InputVariant>("outline");
+  const [size, setSize] = useState<InputSize>("md");
+
   return (
-    <>
-      <Input size="lg" aria-label="Large" placeholder="Large" />
-      <Input size="md" aria-label="Medium" placeholder="Medium" />
-      <Input size="sm" aria-label="Small" placeholder="Small" />
-    </>
+    <div className="flex w-full max-w-2xl flex-col gap-4">
+      <div className="flex flex-wrap gap-4">
+        <div className="flex flex-col gap-1.5">
+          <span className="text-pp-sm text-assist">variant</span>
+          <div className="flex flex-wrap gap-1">
+            {VARIANTS.map((item) => (
+              <Button
+                key={item}
+                size="sm"
+                variant={variant === item ? "primary" : "secondary"}
+                onClick={() => setVariant(item)}
+              >
+                {item}
+              </Button>
+            ))}
+          </div>
+        </div>
+        <div className="flex flex-col gap-1.5">
+          <span className="text-pp-sm text-assist">size</span>
+          <div className="flex flex-wrap gap-1">
+            {SIZES.map((item) => (
+              <Button
+                key={item}
+                size="sm"
+                variant={size === item ? "primary" : "secondary"}
+                onClick={() => setSize(item)}
+              >
+                {item}
+              </Button>
+            ))}
+          </div>
+        </div>
+      </div>
+      <Input
+        variant={variant}
+        size={size}
+        aria-label="文本"
+        placeholder="点上面切换外观"
+        leadingIcon={<SearchIcon />}
+      />
+      <Input variant={variant} size={size} aria-label="上传文件" type="file" />
+    </div>
   );
 }`;
 
-const ICONS_CODE = `import { Input } from "@palmpay/ui";
-import { Mail, Search } from "lucide-react";
+const VARIANTS = ["outline", "filled", "borderless"] as const;
+const SIZES = ["sm", "md", "lg"] as const;
 
-export function InputIconsDemo() {
+export function InputOverviewDemo() {
   return (
-    <>
-      <Input aria-label="Search" placeholder="Please enter" leadingIcon={<Search />} />
-      <Input aria-label="Email" placeholder="Please enter" trailingIcon={<Mail />} />
-    </>
-  );
-}`;
-
-const CLEAR_CODE = `import { Input } from "@palmpay/ui";
-
-export function InputClearDemo() {
-  return (
-    <>
-      <Input aria-label="Clearable" defaultValue="Text" />
-      <Input aria-label="Plain" defaultValue="Text" allowClear={false} />
-    </>
-  );
-}`;
-
-const DENSITY_CODE = `import { ConfigProvider, Input } from "@palmpay/ui";
-
-export function InputDensityDemo() {
-  return (
-    <ConfigProvider density="compact">
-      <Input aria-label="Compact" placeholder="Please enter" />
-    </ConfigProvider>
-  );
-}`;
-
-function Stack({ children }: { children: ReactNode }) {
-  return <div className="flex w-full max-w-[400px] flex-col gap-5">{children}</div>;
-}
-
-export function InputStatesDemo() {
-  return (
-    <DemoBox code={STATES_CODE} align="top" padding="compact" minHeightClass="min-h-0">
-      <Stack>
-        <Input aria-label="Empty" placeholder="Please enter" />
-        <Input aria-label="Filled" defaultValue="Text" />
-        <Input aria-label="Disabled" defaultValue="Text" disabled />
-      </Stack>
+    <DemoBox code={OVERVIEW_CODE} align="top" padding="compact" minHeightClass="min-h-0">
+      <div className="grid w-full max-w-2xl grid-cols-1 gap-4 sm:grid-cols-2">
+        <div className="flex flex-col gap-1.5">
+          <span className="text-pp-sm text-assist">搜索 · 可清空</span>
+          <Input
+            aria-label="搜索"
+            placeholder="搜点什么…"
+            leadingIcon={<SearchIcon />}
+            defaultValue="PalmPay"
+          />
+        </div>
+        <div className="flex flex-col gap-1.5">
+          <span className="text-pp-sm text-assist">后置图标 · 关闭清空</span>
+          <Input
+            aria-label="邮箱"
+            placeholder="name@palmpay.com"
+            trailingIcon={<EmailIcon />}
+            allowClear={false}
+          />
+        </div>
+        <div className="flex flex-col gap-1.5">
+          <span className="text-pp-sm text-assist">校验错误</span>
+          <Input aria-label="错误态" invalid defaultValue="这串内容有点不对" />
+        </div>
+        <div className="flex flex-col gap-1.5">
+          <span className="text-pp-sm text-assist">只读</span>
+          <Input aria-label="只读" readOnly defaultValue="看得到，改不了" />
+        </div>
+      </div>
     </DemoBox>
   );
 }
 
-export function InputSizesDemo() {
-  return (
-    <DemoBox code={SIZES_CODE} align="top" padding="compact" minHeightClass="min-h-0">
-      <Stack>
-        <Input size="lg" aria-label="Large" placeholder="Large" />
-        <Input size="md" aria-label="Medium" placeholder="Medium" />
-        <Input size="sm" aria-label="Small" placeholder="Small" />
-      </Stack>
-    </DemoBox>
-  );
-}
+export function InputPlaygroundDemo() {
+  const [variant, setVariant] = useState<InputVariant>("outline");
+  const [size, setSize] = useState<InputSize>("md");
 
-export function InputIconsDemo() {
   return (
-    <DemoBox code={ICONS_CODE} align="top" padding="compact" minHeightClass="min-h-0">
-      <Stack>
-        <Input aria-label="Search" placeholder="Please enter" leadingIcon={<Search />} />
-        <Input aria-label="Email" placeholder="Please enter" trailingIcon={<Mail />} />
-      </Stack>
-    </DemoBox>
-  );
-}
-
-export function InputClearDemo() {
-  return (
-    <DemoBox code={CLEAR_CODE} align="top" padding="compact" minHeightClass="min-h-0">
-      <Stack>
-        <Input aria-label="Clearable" defaultValue="Text" />
-        <Input aria-label="Plain" defaultValue="Text" allowClear={false} />
-      </Stack>
-    </DemoBox>
-  );
-}
-
-export function InputDensityDemo() {
-  return (
-    <DemoBox code={DENSITY_CODE} align="top" padding="compact" minHeightClass="min-h-0">
-      <Stack>
-        <ConfigProvider density="compact">
-          <Input aria-label="Compact" placeholder="Please enter" />
-        </ConfigProvider>
-      </Stack>
+    <DemoBox code={PLAYGROUND_CODE} align="top" padding="compact" minHeightClass="min-h-0">
+      <div className="flex w-full max-w-2xl flex-col gap-4">
+        <div className="flex flex-wrap gap-4">
+          <div className="flex flex-col gap-1.5">
+            <span className="text-pp-sm text-assist">variant</span>
+            <div className="flex flex-wrap gap-1">
+              {VARIANTS.map((item) => (
+                <Button
+                  key={item}
+                  size="sm"
+                  variant={variant === item ? "primary" : "secondary"}
+                  onClick={() => setVariant(item)}
+                >
+                  {item}
+                </Button>
+              ))}
+            </div>
+          </div>
+          <div className="flex flex-col gap-1.5">
+            <span className="text-pp-sm text-assist">size</span>
+            <div className="flex flex-wrap gap-1">
+              {SIZES.map((item) => (
+                <Button
+                  key={item}
+                  size="sm"
+                  variant={size === item ? "primary" : "secondary"}
+                  onClick={() => setSize(item)}
+                >
+                  {item}
+                </Button>
+              ))}
+            </div>
+          </div>
+        </div>
+        <Input
+          variant={variant}
+          size={size}
+          aria-label="文本"
+          placeholder="点上面切换外观"
+          leadingIcon={<SearchIcon />}
+        />
+        <Input variant={variant} size={size} aria-label="上传文件" type="file" />
+      </div>
     </DemoBox>
   );
 }

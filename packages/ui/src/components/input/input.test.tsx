@@ -2,6 +2,7 @@ import { createRef } from "react";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vite-plus/test";
 import { ConfigProvider } from "../../config/config-provider";
+import { IconProvider, type IconComponentProps } from "../../config/icon-context";
 import { enUS } from "../../config/locales";
 import { expectNoA11yViolations } from "../../test/a11y";
 import { Input } from "./input";
@@ -9,6 +10,12 @@ import { Input } from "./input";
 afterEach(() => {
   cleanup();
 });
+
+function CustomClose({ size = 16, ...props }: IconComponentProps) {
+  return (
+    <svg data-testid="custom-close" width={size} height={size} viewBox="0 0 16 16" {...props} />
+  );
+}
 
 describe("Input", () => {
   it("renders a textbox with placeholder and default size", () => {
@@ -20,6 +27,46 @@ describe("Input", () => {
     expect(root?.className).toContain("custom-class");
     expect(root?.getAttribute("data-size")).toBe("md");
     expect(root?.getAttribute("data-variant")).toBe("outline");
+  });
+
+  it("exposes data-slot, data-focused, and data-readonly attributes", () => {
+    render(
+      <div>
+        <Input aria-label="Editable" defaultValue="Text" />
+        <Input aria-label="Readonly" defaultValue="Text" readOnly />
+      </div>
+    );
+
+    const editable = screen.getByRole("textbox", { name: "Editable" });
+    const editableRoot = editable.parentElement?.parentElement;
+    expect(editableRoot?.getAttribute("data-slot")).toBe("input");
+    expect(editable.getAttribute("data-slot")).toBe("input-control");
+    expect(editableRoot?.hasAttribute("data-focused")).toBe(false);
+    expect(editableRoot?.hasAttribute("data-readonly")).toBe(false);
+
+    fireEvent.focus(editable);
+    expect(editableRoot?.hasAttribute("data-focused")).toBe(true);
+
+    const readonly = screen.getByRole("textbox", { name: "Readonly" });
+    const readonlyRoot = readonly.parentElement?.parentElement;
+    expect(readonlyRoot?.getAttribute("data-slot")).toBe("input");
+    expect(readonlyRoot?.hasAttribute("data-readonly")).toBe(true);
+  });
+
+  it("focuses the input when clicking the leading icon area", () => {
+    render(
+      <Input
+        aria-label="Search"
+        leadingIcon={<span data-testid="leading-icon">icon</span>}
+        defaultValue="Query"
+      />
+    );
+
+    const input = screen.getByRole("textbox", { name: "Search" });
+    expect(document.activeElement).not.toBe(input);
+
+    fireEvent.mouseDown(screen.getByTestId("leading-icon"));
+    expect(document.activeElement).toBe(input);
   });
 
   it("inherits compact density from ConfigProvider", () => {
@@ -68,7 +115,7 @@ describe("Input", () => {
     expect(screen.getByRole("button", { name: "Clear" }).tagName).toBe("BUTTON");
   });
 
-  it("hides the clear button when allowClear is false or the field is disabled", () => {
+  it("hides the clear button when allowClear is false, disabled, or readOnly", () => {
     const { rerender } = render(
       <Input aria-label="Locked" defaultValue="Text" allowClear={false} />
     );
@@ -76,10 +123,53 @@ describe("Input", () => {
     expect(screen.queryByRole("button", { name: "清空" })).toBeNull();
 
     rerender(<Input aria-label="Locked" defaultValue="Text" disabled />);
-    const input = screen.getByRole("textbox", { name: "Locked" });
-    expect(input.hasAttribute("disabled")).toBe(true);
-    expect(input.parentElement?.parentElement?.hasAttribute("data-disabled")).toBe(true);
+    const disabledInput = screen.getByRole("textbox", { name: "Locked" });
+    expect(disabledInput.hasAttribute("disabled")).toBe(true);
+    expect(disabledInput.parentElement?.parentElement?.hasAttribute("data-disabled")).toBe(true);
     expect(screen.queryByRole("button", { name: "清空" })).toBeNull();
+
+    rerender(<Input aria-label="Locked" defaultValue="Text" readOnly />);
+    fireEvent.focus(screen.getByRole("textbox", { name: "Locked" }));
+    expect(screen.queryByRole("button", { name: "清空" })).toBeNull();
+  });
+
+  it("marks invalid state and ignores aria-invalid false", () => {
+    render(
+      <div>
+        <Input aria-label="Invalid" invalid />
+        <Input aria-label="Bool false" aria-invalid={false} />
+        <Input aria-label="String false" aria-invalid="false" />
+      </div>
+    );
+
+    const invalid = screen.getByRole("textbox", { name: "Invalid" });
+    expect(invalid.getAttribute("aria-invalid")).toBe("true");
+
+    const boolFalse = screen.getByRole("textbox", { name: "Bool false" });
+    expect(boolFalse.getAttribute("aria-invalid")).not.toBe("true");
+
+    const stringFalse = screen.getByRole("textbox", { name: "String false" });
+    expect(stringFalse.getAttribute("aria-invalid")).not.toBe("true");
+  });
+
+  it("renders a custom close icon from IconProvider", () => {
+    render(
+      <IconProvider icons={{ close: CustomClose }}>
+        <Input aria-label="Custom clear" defaultValue="Text" />
+      </IconProvider>
+    );
+
+    fireEvent.focus(screen.getByRole("textbox", { name: "Custom clear" }));
+    expect(screen.getByTestId("custom-close")).toBeTruthy();
+  });
+
+  it("renders type=file without a textbox role", () => {
+    const { container } = render(<Input aria-label="Upload" type="file" />);
+    const input = container.querySelector('input[type="file"]');
+    expect(input).toBeTruthy();
+    expect(input?.getAttribute("aria-label")).toBe("Upload");
+    expect(input?.getAttribute("data-slot")).toBe("input-control");
+    expect(screen.queryByRole("textbox")).toBeNull();
   });
 
   it("supports filled and borderless variants with data-variant", () => {
@@ -109,6 +199,9 @@ describe("Input", () => {
         <Input aria-label="Filled" variant="filled" defaultValue="Text" />
         <Input aria-label="Borderless" variant="borderless" defaultValue="Text" />
         <Input aria-label="Disabled" defaultValue="Text" disabled />
+        <Input aria-label="Readonly" defaultValue="Text" readOnly />
+        <Input aria-label="Invalid" invalid defaultValue="Text" />
+        <Input aria-label="Upload" type="file" />
       </div>
     );
 

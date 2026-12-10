@@ -1,5 +1,14 @@
-import { forwardRef, useRef, useState, type MouseEvent, type ReactNode, type Ref } from "react";
+import {
+  forwardRef,
+  useRef,
+  useState,
+  type MouseEvent as ReactMouseEvent,
+  type ReactNode,
+  type Ref,
+} from "react";
 import { Input as BaseInput } from "@base-ui/react/input";
+import { DocumentIcon } from "@palmpay/icons";
+import { IconSlot } from "../../config/icon-context";
 import { useDensity, useLocale } from "../../config/config-provider";
 import { cn } from "../../lib/cn";
 import { inputVariants } from "./theme";
@@ -42,6 +51,12 @@ export interface InputProps extends Omit<BaseInput.Props, "className" | "size" |
    * @default true
    */
   allowClear?: boolean;
+  /**
+   * Marks the input as having a validation error.
+   * @zh 标记输入框是否处于校验错误状态。
+   * @default false
+   */
+  invalid?: boolean;
 }
 
 function toText(value: InputProps["value"] | InputProps["defaultValue"]): string {
@@ -57,15 +72,9 @@ function assignRef<T>(ref: Ref<T> | undefined, value: T | null) {
   }
 }
 
-function ClearIcon() {
-  return (
-    <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-      <path
-        d="M14.6667 8C14.6667 11.6819 11.6819 14.6667 8 14.6667C4.3181 14.6667 1.33333 11.6819 1.33333 8C1.33333 4.3181 4.3181 1.33333 8 1.33333C11.6819 1.33333 14.6667 4.3181 14.6667 8ZM10.3101 5.68999C10.0758 5.45568 9.69587 5.45568 9.46155 5.68999L8.00006 7.15149L6.53871 5.69014C6.30439 5.45582 5.92449 5.45582 5.69018 5.69014C5.45586 5.92445 5.45586 6.30435 5.69018 6.53866L7.15153 8.00002L5.69032 9.46123C5.456 9.69554 5.456 10.0754 5.69032 10.3098C5.92463 10.5441 6.30453 10.5441 6.53885 10.3098L8.00006 8.84854L9.46141 10.3099C9.69572 10.5442 10.0756 10.5442 10.3099 10.3099C10.5443 10.0756 10.5443 9.69568 10.3099 9.46137L8.84859 8.00002L10.3101 6.53852C10.5444 6.30421 10.5444 5.92431 10.3101 5.68999Z"
-        fill="currentColor"
-      />
-    </svg>
-  );
+function isExplicitInvalid(invalid: boolean, ariaInvalid: InputProps["aria-invalid"]): boolean {
+  if (invalid) return true;
+  return ariaInvalid === true || ariaInvalid === "true";
 }
 
 function setNativeValue(input: HTMLInputElement, next: string) {
@@ -73,6 +82,12 @@ function setNativeValue(input: HTMLInputElement, next: string) {
   setter?.call(input, next);
   input.dispatchEvent(new Event("input", { bubbles: true }));
 }
+
+const padXClassName: Record<InputSize, string> = {
+  lg: "px-4",
+  md: "px-3",
+  sm: "px-2",
+};
 
 const Input = forwardRef<HTMLInputElement, InputProps>(
   (
@@ -83,13 +98,17 @@ const Input = forwardRef<HTMLInputElement, InputProps>(
       leadingIcon,
       trailingIcon,
       allowClear = true,
+      invalid = false,
       disabled,
       readOnly,
+      type = "text",
       value,
       defaultValue,
       onValueChange,
       onFocus,
       onBlur,
+      onChange,
+      "aria-invalid": ariaInvalid,
       ...rest
     },
     ref
@@ -100,11 +119,17 @@ const Input = forwardRef<HTMLInputElement, InputProps>(
     const rootRef = useRef<HTMLDivElement>(null);
     const inputRef = useRef<HTMLInputElement>(null);
     const [focused, setFocused] = useState(false);
+    const [hasFile, setHasFile] = useState(false);
     const [uncontrolledValue, setUncontrolledValue] = useState(() => toText(defaultValue));
     const currentValue = value !== undefined ? toText(value) : uncontrolledValue;
-    const showClear = allowClear && focused && currentValue.length > 0 && !disabled && !readOnly;
+    const isFile = type === "file";
+    const showInvalid = isExplicitInvalid(invalid, ariaInvalid);
+    const canClear = allowClear && !disabled && !readOnly && !isFile;
+    const showClear = canClear && focused && currentValue.length > 0;
+    const resolvedLeadingIcon =
+      leadingIcon ?? (isFile ? <DocumentIcon aria-hidden size={16} /> : null);
 
-    const handleClear = (event: MouseEvent<HTMLButtonElement>) => {
+    const handleClear = (event: ReactMouseEvent<HTMLButtonElement>) => {
       event.preventDefault();
       const input = inputRef.current;
       if (!input) return;
@@ -112,40 +137,57 @@ const Input = forwardRef<HTMLInputElement, InputProps>(
       input.focus();
     };
 
-    const suffix = (
-      <>
-        {trailingIcon ? (
-          <span className="inline-flex size-4 shrink-0 items-center justify-center text-icon">
-            {trailingIcon}
-          </span>
-        ) : null}
-        {showClear ? (
-          <button
-            type="button"
-            aria-label={locale.common.clear}
-            className="inline-flex size-4 shrink-0 cursor-pointer items-center justify-center border-0 bg-transparent p-0 text-icon outline-none transition-[opacity,transform,scale,color] duration-(--pp-duration-enter-fast,120ms) ease-pp-spring-fast hover:text-normal starting:opacity-0 starting:scale-75 motion-reduce:scale-100 motion-reduce:starting:scale-100"
-            onMouseDown={(event) => event.preventDefault()}
-            onClick={handleClear}
-          >
-            <ClearIcon />
-          </button>
-        ) : null}
-      </>
+    const handleFocusShieldMouseDown = (event: ReactMouseEvent<HTMLButtonElement>) => {
+      event.preventDefault();
+      inputRef.current?.focus();
+    };
+
+    const iconClassName = cn(
+      "inline-flex size-4 shrink-0 items-center justify-center",
+      "transition-colors duration-100 ease-pp-standard",
+      "group-has-disabled:text-disable",
+      isFile ? (hasFile ? "text-main" : "text-assist") : "text-icon group-focus-within:text-main"
     );
 
     return (
       <div
         ref={rootRef}
+        data-slot="input"
         data-size={resolvedSize}
         data-variant={variant}
         data-disabled={disabled ? "" : undefined}
-        className={cn(inputVariants({ variant, size: resolvedSize }), className)}
+        data-readonly={readOnly ? "" : undefined}
+        data-focused={focused ? "" : undefined}
+        className={cn(inputVariants({ variant, size: resolvedSize }), "relative px-0!", className)}
       >
-        <div className="flex min-w-0 flex-1 items-center gap-2">
-          {leadingIcon ? (
-            <span className="inline-flex size-4 shrink-0 items-center justify-center text-icon">
-              {leadingIcon}
-            </span>
+        <button
+          type="button"
+          tabIndex={-1}
+          aria-hidden
+          disabled={disabled}
+          className="absolute inset-0 z-0 cursor-text border-0 bg-transparent p-0"
+          onMouseDown={handleFocusShieldMouseDown}
+        />
+        <div
+          className={cn(
+            "pointer-events-none relative z-1 flex min-w-0 flex-1 items-center gap-2",
+            padXClassName[resolvedSize]
+          )}
+        >
+          {resolvedLeadingIcon ? (
+            <button
+              type="button"
+              tabIndex={-1}
+              aria-hidden
+              disabled={disabled}
+              className={cn(
+                iconClassName,
+                "pointer-events-auto cursor-text border-0 bg-transparent p-0"
+              )}
+              onMouseDown={handleFocusShieldMouseDown}
+            >
+              {resolvedLeadingIcon}
+            </button>
           ) : null}
           <BaseInput
             ref={(node) => {
@@ -153,12 +195,23 @@ const Input = forwardRef<HTMLInputElement, InputProps>(
               inputRef.current = input;
               assignRef(ref, input);
             }}
+            type={type}
             value={value}
             defaultValue={defaultValue}
             disabled={disabled}
             readOnly={readOnly}
+            data-slot="input-control"
+            aria-invalid={showInvalid ? true : undefined}
             {...rest}
-            className="min-w-0 flex-1 bg-transparent text-inherit outline-none caret-primary placeholder:text-assist disabled:cursor-not-allowed disabled:placeholder:text-disable pointer-coarse:text-[16px]"
+            className={cn(
+              "pointer-events-auto min-w-0 flex-1 bg-transparent text-inherit outline-none caret-primary placeholder:text-assist",
+              "disabled:cursor-not-allowed disabled:placeholder:text-disable pointer-coarse:text-[16px]",
+              isFile && [
+                "file:mr-2 file:cursor-pointer file:border-0 file:bg-transparent file:p-0 file:font-[inherit] file:text-[length:inherit] file:text-main",
+                "flex items-center",
+                hasFile ? "text-main" : "text-assist",
+              ]
+            )}
             onFocus={(event) => {
               setFocused(true);
               onFocus?.(event);
@@ -168,15 +221,64 @@ const Input = forwardRef<HTMLInputElement, InputProps>(
               if (!rootRef.current?.contains(next)) setFocused(false);
               onBlur?.(event);
             }}
+            onChange={(event) => {
+              if (isFile) setHasFile(Boolean(event.currentTarget.files?.length));
+              onChange?.(event);
+            }}
             onValueChange={(next, details) => {
               if (value === undefined) setUncontrolledValue(next);
               onValueChange?.(next, details);
             }}
           />
+          {canClear ? (
+            <span
+              className={cn(
+                "grid shrink-0 overflow-hidden",
+                showClear && "pointer-events-auto",
+                showClear
+                  ? "grid-cols-[1.25rem] transition-[grid-template-columns] duration-(--pp-duration-enter-fast,120ms) ease-pp-spring-fast"
+                  : "grid-cols-[0fr] transition-[grid-template-columns] duration-(--pp-duration-exit-fast,80ms) ease-pp-standard"
+              )}
+              aria-hidden={!showClear}
+            >
+              <span className="flex min-w-0 justify-end overflow-hidden">
+                <button
+                  type="button"
+                  tabIndex={showClear ? 0 : -1}
+                  aria-label={locale.common.clear}
+                  disabled={!showClear}
+                  className={cn(
+                    "inline-flex size-5 shrink-0 cursor-pointer items-center justify-center rounded-full border-0 bg-transparent p-0 text-icon outline-none",
+                    "hover:bg-fill-hover hover:text-normal",
+                    "motion-reduce:scale-100 motion-reduce:transition-[opacity,color,background-color]",
+                    showClear
+                      ? "scale-100 opacity-100 transition-[opacity,scale,color,background-color] duration-(--pp-duration-enter-fast,120ms) ease-pp-spring-fast"
+                      : "pointer-events-none scale-75 opacity-0 transition-[opacity,scale,color,background-color] duration-(--pp-duration-exit-fast,80ms) ease-pp-standard"
+                  )}
+                  onMouseDown={(event) => event.preventDefault()}
+                  onClick={handleClear}
+                >
+                  <IconSlot name="close" size={14} />
+                </button>
+              </span>
+            </span>
+          ) : null}
+          {trailingIcon ? (
+            <button
+              type="button"
+              tabIndex={-1}
+              aria-hidden
+              disabled={disabled}
+              className={cn(
+                iconClassName,
+                "pointer-events-auto cursor-text border-0 bg-transparent p-0"
+              )}
+              onMouseDown={handleFocusShieldMouseDown}
+            >
+              {trailingIcon}
+            </button>
+          ) : null}
         </div>
-        {trailingIcon || showClear ? (
-          <span className="inline-flex shrink-0 items-center gap-2">{suffix}</span>
-        ) : null}
       </div>
     );
   }
