@@ -45,6 +45,15 @@ describe("Steps", () => {
     });
   });
 
+  it("reserves the horizontal last connector space only when connectors are enabled", () => {
+    const { container, rerender } = render(<Steps items={stages} />);
+    const last = container.querySelector("li:last-child")!;
+    expect(last.querySelector('[data-slot="step-connector-space"]')).toBeTruthy();
+    expect(last.querySelector('[data-slot="step-connector"]')).toBeNull();
+    rerender(<Steps items={stages} showConnector={false} />);
+    expect(container.querySelector('[data-slot="step-connector-space"]')).toBeNull();
+  });
+
   it("exposes all horizontal states and only renders numbers for numbered states", () => {
     const statuses: StepStatus[] = ["completed", "inProgress", "notStarted", "error", "incomplete"];
     render(

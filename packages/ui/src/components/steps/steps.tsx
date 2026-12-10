@@ -35,6 +35,7 @@ export interface StepItem<S extends StepStatus = StepStatus> {
   /**
    * Business status supplied by the host. Incomplete is horizontal only.
    * @zh 由业务传入的状态，未完成仅用于横向步骤。
+   * @expandValues
    * @default "notStarted"
    */
   status?: S;
@@ -46,6 +47,7 @@ export interface StepItem<S extends StepStatus = StepStatus> {
   /**
    * Optional semantic text color for a numbered marker.
    * @zh 数字状态的文字颜色，可选库内语义颜色。
+   * @expandValues
    */
   numberColor?: NonNullable<VariantProps<typeof stepIconVariants>["numberColor"]>;
 }
@@ -62,6 +64,7 @@ export interface StepsProps<O extends StepsOrientation = StepsOrientation> exten
   /**
    * Layout direction. Vertical supports completed, inProgress, notStarted and error.
    * @zh 排列方向，纵向支持已完成、进行中、未开始和错误。
+   * @expandValues
    * @default "horizontal"
    */
   orientation?: O;
@@ -157,12 +160,13 @@ export interface StepProps<O extends StepsOrientation = StepsOrientation> extend
   position?: "middle" | "last";
 }
 
-const Step = forwardRef<HTMLLIElement, StepProps>(
+const Step = forwardRef<HTMLLIElement, StepProps & { grouped?: boolean }>(
   (
     {
       item,
       orientation = "vertical",
       position = "middle",
+      grouped = false,
       showDescription = true,
       showStatusLabel = true,
       showConnector = true,
@@ -207,15 +211,15 @@ const Step = forwardRef<HTMLLIElement, StepProps>(
           ) : (
             <span className="sr-only">{labels[status]}</span>
           )}
-          {connector && !vertical && (
+          {showConnector && !vertical && (
             <span
               aria-hidden="true"
-              data-slot="step-connector"
-              className={cn("h-px w-[27%] max-w-16 shrink-0", lineColor)}
+              data-slot={last ? "step-connector-space" : "step-connector"}
+              className={cn("h-px w-[27%] max-w-16 shrink-0", !last && lineColor)}
             />
           )}
         </div>
-        <div className={cn("relative", vertical && !last && "min-h-16")}>
+        <div className={cn("relative", vertical && !(grouped && last) && "min-h-16")}>
           {connector && vertical && (
             <span
               aria-hidden="true"
@@ -281,7 +285,9 @@ const StepsRoot = forwardRef<
             status: item.status ?? "notStarted",
             number: /^[0-9]{1,2}$/.test(String(item.number)) ? item.number : index + 1,
           };
-          return <Step key={item.id} {...props} orientation={orientation} item={resolved} />;
+          return (
+            <Step key={item.id} grouped {...props} orientation={orientation} item={resolved} />
+          );
         })}
       </ol>
     );
