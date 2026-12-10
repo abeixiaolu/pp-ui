@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { Button1, IconSlot, type Button1Variant, type Button1Size } from "@palmpay/ui";
+import { PlatformSelect } from "../platform-select";
 import { DemoBox } from "../demo-box";
 
 const variants: Button1Variant[] = ["primary", "secondary", "dashed", "text", "filled", "link"];
@@ -26,25 +27,32 @@ export function Button1Demo() {
       >
         <div className="flex flex-col gap-4">
           <div className="flex flex-wrap gap-4 text-pp-sm text-normal">
-            <label>
-              Size{" "}
-              <select
-                value={previewSize}
-                onChange={(e) => setPreviewSize(e.target.value as Button1Size)}
-              >
-                {sizes.map((s) => (
-                  <option key={s}>{s}</option>
-                ))}
-              </select>
-            </label>
-            <label>
-              State{" "}
-              <select value={state} onChange={(e) => setState(e.target.value)}>
-                <option value="default">Default</option>
-                <option value="disabled">Disabled</option>
-                <option value="loading">Loading</option>
-              </select>
-            </label>
+            <div className="flex items-center gap-2">
+              <span>Size</span>
+              <div className="w-32">
+                <PlatformSelect
+                  label="Size"
+                  value={previewSize}
+                  options={sizes.map((size) => ({ value: size, label: size }))}
+                  onValueChange={(value) => setPreviewSize(value as Button1Size)}
+                />
+              </div>
+            </div>
+            <div className="flex items-center gap-2">
+              <span>State</span>
+              <div className="w-32">
+                <PlatformSelect
+                  label="State"
+                  value={state}
+                  options={[
+                    { value: "default", label: "Default" },
+                    { value: "disabled", label: "Disabled" },
+                    { value: "loading", label: "Loading" },
+                  ]}
+                  onValueChange={setState}
+                />
+              </div>
+            </div>
           </div>
           <div className="flex flex-wrap items-start gap-3">
             {variants.map((variant, i) => (

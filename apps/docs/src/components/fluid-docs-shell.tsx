@@ -402,7 +402,7 @@ export function FluidDocsShell({ locale, groups, children }: FluidDocsShellProps
             aria-hidden={!rightRailOpen}
             className={`ff-rail sticky top-4 mt-4 hidden h-[calc(100svh-2rem)] shrink-0 self-start flex-col xl:flex ${
               rightRailOpen
-                ? "mr-3 w-66 translate-x-0 opacity-100"
+                ? "mr-3 w-72 translate-x-0 opacity-100"
                 : "pointer-events-none mr-0 w-0 translate-x-3 overflow-hidden opacity-0"
             }`}
           >
@@ -410,7 +410,7 @@ export function FluidDocsShell({ locale, groups, children }: FluidDocsShellProps
             className="h-full"
             viewportClassName="scroll-fade pb-4 [&>div]:block! [&>div]:min-w-0!"
             >
-              <div className="flex w-66 flex-col">
+              <div className="flex w-72 flex-col">
                 <SettingsPanel
                   locale={locale}
                   headerAction={

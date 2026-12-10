@@ -9,7 +9,8 @@ import {
 import { createPortal } from "react-dom";
 import { useLocation } from "@tanstack/react-router";
 import { Button, FluidHoverHighlight, Kbd, Switch, Tooltip, useFluidHover } from "@palmpay/ui";
-import { ChevronDown, Shuffle } from "lucide-react";
+import { PlatformSelect } from "@/components/platform-select";
+import { Shuffle } from "lucide-react";
 import { isEditableTarget, useDocsSettings } from "@/lib/docs-settings";
 import { useRightRailNode } from "@/lib/right-rail";
 
@@ -61,21 +62,15 @@ export function PlaySelect({
 }) {
   return (
     <PlayField label={label} disabled={disabled}>
-      <span className="relative inline-flex h-7 items-center">
-        <select
-          aria-label={label}
+      <div className="w-36 min-w-0">
+        <PlatformSelect
+          label={label}
           value={value}
-          onChange={(event) => onChange(event.target.value)}
-          className="h-7 cursor-pointer appearance-none bg-transparent pr-5 pl-2 text-right text-site-body text-(--ff-fg) outline-none focus-visible:ring-1 focus-visible:ring-primary"
-        >
-          {options.map((option) => (
-            <option key={option} value={option}>
-              {option}
-            </option>
-          ))}
-        </select>
-        <ChevronDown className="pointer-events-none absolute right-0 size-3.5 text-(--ff-muted)" />
-      </span>
+          options={options.map((option) => ({ value: option, label: option }))}
+          onValueChange={onChange}
+          disabled={disabled}
+        />
+      </div>
     </PlayField>
   );
 }

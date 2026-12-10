@@ -8,42 +8,7 @@ import {
   useSyncExternalStore,
   type ReactNode,
 } from "react";
-function Select({
-  options,
-  value,
-  onValueChange,
-  disabled,
-  className,
-  "aria-label": ariaLabel,
-}: {
-  options: Array<{ value: string; label: string; disabled?: boolean }>;
-  value?: string | null;
-  onValueChange?: (value: string | null) => void;
-  disabled?: boolean;
-  className?: string;
-  size?: string;
-  variant?: string;
-  allowClear?: boolean;
-  dropdownMatchTriggerWidth?: boolean;
-  align?: string;
-  "aria-label"?: string;
-}) {
-  return (
-    <select
-      aria-label={ariaLabel}
-      disabled={disabled}
-      value={value ?? ""}
-      onChange={(e) => onValueChange?.(e.target.value || null)}
-      className={`h-8 rounded-md border border-edge-normal bg-surface-primary px-2 text-sm text-main outline-none ${className ?? ""}`}
-    >
-      {options.map((opt) => (
-        <option key={opt.value} value={opt.value} disabled={opt.disabled}>
-          {opt.label}
-        </option>
-      ))}
-    </select>
-  );
-}
+import { PlatformSelect } from "@/components/platform-select";
 import {
   WEIGHT_NAMES,
   customFontVars,
@@ -336,10 +301,8 @@ export function useDocsFont(): DocsFontContextValue {
 const AUTO_WEIGHT = "auto";
 
 export function DocsFontWeightSelect({
-  className,
   "aria-label": ariaLabel = "Font weight",
 }: {
-  className?: string;
   "aria-label"?: string;
 }) {
   const { font, custom, weight, setWeight } = useDocsFont();
@@ -355,14 +318,8 @@ export function DocsFontWeightSelect({
   ];
 
   return (
-    <Select
-      size="sm"
-      variant="borderless"
-      dropdownMatchTriggerWidth={false}
-      align="end"
-      allowClear={false}
-      className={className}
-      aria-label={ariaLabel}
+    <PlatformSelect
+      label={ariaLabel}
       value={weight === null ? AUTO_WEIGHT : String(weight)}
       options={options}
       onValueChange={(v) => {
@@ -373,13 +330,7 @@ export function DocsFontWeightSelect({
   );
 }
 
-export function DocsFontSelect({
-  className,
-  "aria-label": ariaLabel = "Font",
-}: {
-  className?: string;
-  "aria-label"?: string;
-}) {
+export function DocsFontSelect({ "aria-label": ariaLabel = "Font" }: { "aria-label"?: string }) {
   const { font, fonts, custom, setFont, browse } = useDocsFont();
 
   const options = [
@@ -391,14 +342,8 @@ export function DocsFontSelect({
   ];
 
   return (
-    <Select
-      size="sm"
-      variant="borderless"
-      dropdownMatchTriggerWidth={false}
-      align="end"
-      allowClear={false}
-      className={className}
-      aria-label={ariaLabel}
+    <PlatformSelect
+      label={ariaLabel}
       value={font}
       options={options}
       onValueChange={(v) => {

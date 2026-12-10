@@ -18,42 +18,7 @@ import {
   type ThemePreset,
 } from "@palmpay/ui";
 
-function Select({
-  options,
-  value,
-  onValueChange,
-  disabled,
-  className,
-  "aria-label": ariaLabel,
-}: {
-  options: Array<{ value: string; label: string; icon?: ReactNode; disabled?: boolean }>;
-  value?: string | null;
-  onValueChange?: (value: string | null) => void;
-  disabled?: boolean;
-  className?: string;
-  size?: string;
-  variant?: string;
-  allowClear?: boolean;
-  dropdownMatchTriggerWidth?: boolean;
-  align?: string;
-  "aria-label"?: string;
-}) {
-  return (
-    <select
-      aria-label={ariaLabel}
-      disabled={disabled}
-      value={value ?? ""}
-      onChange={(e) => onValueChange?.(e.target.value || null)}
-      className={`h-8 rounded-md border border-edge-normal bg-surface-primary px-2 text-sm text-main outline-none ${className ?? ""}`}
-    >
-      {options.map((opt) => (
-        <option key={opt.value} value={opt.value} disabled={opt.disabled}>
-          {opt.label}
-        </option>
-      ))}
-    </select>
-  );
-}
+import { PlatformSelect } from "@/components/platform-select";
 import { Check, Code2, Copy, Monitor, Moon, Palette, RotateCcw, Sun } from "lucide-react";
 import { copyToClipboard } from "@/lib/clipboard";
 import { useDocsSettings, type AppearanceMode, type ShapePreset } from "@/lib/docs-settings";
@@ -169,9 +134,9 @@ function SettingsSelectRow({
   return (
     <div
       ref={ref}
-      className="relative z-10 flex items-center justify-between gap-3 rounded-[min(var(--ff-radius),8px)] px-1.5 py-1"
+      className="relative z-10 grid grid-cols-[max-content_minmax(0,1fr)] items-center gap-3 rounded-[min(var(--ff-radius),8px)] px-1.5 py-1"
     >
-      <span className="inline-flex min-w-0 items-center gap-1.5 text-[11.5px] font-medium text-(--ff-subtle)">
+      <span className="inline-flex items-center gap-1.5 whitespace-nowrap text-[11.5px] font-medium text-(--ff-subtle)">
         {label}
         {kbd ? (
           <Kbd size="sm" variant="subtle" aria-hidden="true" className="hidden sm:inline-flex">
@@ -179,7 +144,7 @@ function SettingsSelectRow({
           </Kbd>
         ) : null}
       </span>
-      <div className="min-w-0 shrink-0">{children}</div>
+      <div className="min-w-0 w-full max-w-36 justify-self-end">{children}</div>
     </div>
   );
 }
@@ -505,14 +470,8 @@ export function SettingsPanel({
               label={t.theme}
               kbd="T"
             >
-              <Select
-                size="sm"
-                variant="borderless"
-                dropdownMatchTriggerWidth={false}
-                align="end"
-                allowClear={false}
-                aria-label={t.theme}
-                className="min-w-0 justify-end"
+              <PlatformSelect
+                label={t.theme}
                 value={settings.appearance}
                 options={[
                   { value: "system", label: t.system, icon: <Monitor className="size-3.5" /> },
@@ -699,14 +658,8 @@ export function SettingsPanel({
               label={t.shape}
               kbd="R"
             >
-              <Select
-                size="sm"
-                variant="borderless"
-                dropdownMatchTriggerWidth={false}
-                align="end"
-                allowClear={false}
-                aria-label={t.shape}
-                className="min-w-0 justify-end"
+              <PlatformSelect
+                label={t.shape}
                 value={settings.shape}
                 options={[
                   { value: "sharp", label: t.shapeSharp, icon: <CornerGlyph kind="sharp" /> },
@@ -725,7 +678,7 @@ export function SettingsPanel({
               label={t.font}
               kbd="F"
             >
-              <DocsFontSelect className="min-w-0 justify-end" aria-label={t.font} />
+              <DocsFontSelect aria-label={t.font} />
             </SettingsSelectRow>
 
             {font === "custom" && custom ? (
@@ -734,7 +687,7 @@ export function SettingsPanel({
                 registerItem={selectHover.registerItem}
                 label={t.fontWeight}
               >
-                <DocsFontWeightSelect className="min-w-0 justify-end" aria-label={t.fontWeight} />
+                <DocsFontWeightSelect aria-label={t.fontWeight} />
               </SettingsSelectRow>
             ) : null}
 
@@ -744,14 +697,8 @@ export function SettingsPanel({
               label={t.language}
               kbd="L"
             >
-              <Select
-                size="sm"
-                variant="borderless"
-                dropdownMatchTriggerWidth={false}
-                align="end"
-                allowClear={false}
-                aria-label={t.language}
-                className="min-w-0 justify-end"
+              <PlatformSelect
+                label={t.language}
                 value={locale}
                 options={[
                   { value: "zh", label: "中文" },
