@@ -5,6 +5,7 @@ PalmPay 面向 Web 中后台的轻量级 React 组件库。
 - **底层原语**：[Base UI](https://base-ui.com) (`@base-ui/react`) + Tailwind CSS v4
 - **分发方式**：私有 npm 包（`@palmpay/ui`），按需 Tree-shaking
 - **文档系统**：[Fumadocs](https://fumadocs.dev) + MDX，原生支持中英文文档
+- **浏览器基线**：依赖 CSS `light-dark()` 与 `color-mix()`，支持 Chrome 123+、Safari 17.5+、Firefox 120+
 
 ## 目录结构
 
@@ -35,6 +36,7 @@ pnpm lint:fix      # 自动修复可修复的 lint 问题
 pnpm format        # 运行 vp fmt（Oxfmt 格式化全仓源码，配置在根目录 vite.config.ts）
 pnpm format:check  # 校验格式是否符合规范（不修改文件）
 pnpm test          # 运行 vp test run（Vitest 单元测试，配置在 packages/ui/vite.config.ts）
+pnpm test:browser  # 运行 Playwright 浏览器级回归测试（需先安装 @playwright/test 与浏览器）
 pnpm build:ui      # 运行 vp pack（tsdown 组件库构建，配置在 packages/ui/vite.config.ts）
 pnpm check         # 全量门禁：lint + format:check + typecheck + test + build
 ```

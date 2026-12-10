@@ -1,14 +1,21 @@
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { defineConfig } from "vite-plus";
-import { DEFAULT_THEME_PRESET, THEME_PRESET_ORDER, resolveThemeCss } from "./src/config/theme";
+import {
+  DEFAULT_THEME_PRESET,
+  THEME_PRESET_ORDER,
+  resolveOnPrimaryCss,
+  resolveThemeCss,
+} from "./src/config/theme";
 
 function buildThemePresetsCss(): string {
   const defaultAccent = resolveThemeCss(DEFAULT_THEME_PRESET);
+  const defaultOnPrimary = resolveOnPrimaryCss(DEFAULT_THEME_PRESET);
   const presetRules = THEME_PRESET_ORDER.map(
-    (preset) => `[data-pp-theme="${preset}"] {\n  --pp-accent: ${resolveThemeCss(preset)};\n}`
+    (preset) =>
+      `[data-pp-theme="${preset}"] {\n  --pp-accent: ${resolveThemeCss(preset)};\n  --pp-on-primary-accent: ${resolveOnPrimaryCss(preset)};\n}`
   ).join("\n\n");
 
-  return `:root {\n  color-scheme: light dark;\n  --pp-accent: ${defaultAccent};\n}\n\n${presetRules}`;
+  return `:root {\n  color-scheme: light dark;\n  --pp-accent: ${defaultAccent};\n  --pp-on-primary-accent: ${defaultOnPrimary};\n}\n\n${presetRules}`;
 }
 
 export default defineConfig({
@@ -27,7 +34,7 @@ export default defineConfig({
     onSuccess: async () => {
       mkdirSync("dist", { recursive: true });
       const parts = [
-        '@source "./";',
+        '@source "./index.mjs";',
         buildThemePresetsCss(),
         readFileSync("src/styles/tokens.css", "utf8").trim(),
         readFileSync("src/styles/theme.css", "utf8").trim(),

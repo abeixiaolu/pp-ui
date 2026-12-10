@@ -13,7 +13,7 @@
     color-mix(in oklab, var(--pp-primary) 68%, black)
   );
   --pp-primary-bg: color-mix(in oklab, var(--pp-primary) 14%, var(--pp-bg-container, #ffffff));
-  --pp-text-on-primary: #ffffff;
+  --pp-text-on-primary: var(--pp-on-primary-accent, #ffffff);
   --pp-focus-ring: var(--pp-primary);
 }
 
@@ -208,13 +208,15 @@
   --pp-radius-xl: 28px;
 }
 
-[data-pp-shape="pill"] :is(
-  [data-slot="select-popup"],
-  [data-slot="dialog-surface"],
-  [data-slot="command-menu"],
-  [data-slot="tooltip-popup"],
-  [data-slot="toast-surface"]
-) {
+[data-pp-shape="pill"]
+  :is(
+    [data-pp-popup-seal],
+    [data-slot="select-popup"],
+    [data-slot="dialog-surface"],
+    [data-slot="command-menu"],
+    [data-slot="tooltip-popup"],
+    [data-slot="toast-surface"]
+  ) {
   --pp-radius-xs: 4px;
   --pp-radius-sm: 6px;
   --pp-radius-md: 6px;

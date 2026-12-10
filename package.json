@@ -10,6 +10,7 @@
     "build:ui": "pnpm --filter @palmpay/ui build",
     "build:docs": "pnpm --filter docs build",
     "test": "pnpm --filter @palmpay/icons test && pnpm --filter @palmpay/ui test",
+    "test:browser": "playwright test",
     "typecheck": "pnpm -r typecheck",
     "lint": "vp lint",
     "lint:fix": "vp lint --fix",
