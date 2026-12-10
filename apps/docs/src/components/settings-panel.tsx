@@ -538,7 +538,7 @@ export function SettingsPanel({
                           />
                         }
                       >
-                        {selected ? <CheckIcon className="size-3 stroke-[2.6] text-white" /> : null}
+                        {selected ? <CheckIcon className="size-3 text-white" /> : null}
                       </TooltipTrigger>
                       <TooltipContent>{cfg.label}</TooltipContent>
                     </Tooltip>

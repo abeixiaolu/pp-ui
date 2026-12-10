@@ -956,15 +956,7 @@ export function HomeHero({ lang = "zh" }: HomeHeroProps) {
                           data-state="in"
                           aria-hidden="true"
                         >
-                          <svg viewBox="0 0 24 24" fill="none" className="size-4">
-                            <path
-                              d="M5 12.5L10 17.5L19 7.5"
-                              stroke="currentColor"
-                              strokeWidth="2.4"
-                              strokeLinecap="round"
-                              strokeLinejoin="round"
-                            />
-                          </svg>
+                          <CheckIcon className="size-4" />
                         </span>
                       ) : null}
                       {payoutState === "loading"
@@ -1004,7 +996,8 @@ export function HomeHero({ lang = "zh" }: HomeHeroProps) {
                         Ghost
                       </Button>
                       <Button size="sm" variant="link">
-                        Audit Log ↗
+                        Audit Log
+                        <ArrowUpRightIcon data-icon="inline-end" />
                       </Button>
                     </div>
                     <Button size="sm" variant="destructive">
