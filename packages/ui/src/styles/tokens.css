@@ -35,6 +35,9 @@
   --pp-fill-normal: light-dark(#f2f3f7, #27272c);
   --pp-fill-disable: light-dark(#f7f8fa, #25252a);
 
+  --pp-button-disabled-ink: #ffffff;
+  --pp-button-container: light-dark(#ffffff, #1c1c20);
+  --pp-button-radius-lg: 8px;
   --pp-bg-layout: light-dark(#f6f7fb, #09090b);
   --pp-bg-container: light-dark(#ffffff, #16161a);
   --pp-bg-elevated: light-dark(#ffffff, #1f1f25);

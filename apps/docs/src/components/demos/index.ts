@@ -28,3 +28,4 @@ export * from "./dropdown-menu-demos";
 export * from "./drawer-demos";
 export * from "./select-demos";
 export * from "./combobox-demos";
+export * from "./button1-demos";

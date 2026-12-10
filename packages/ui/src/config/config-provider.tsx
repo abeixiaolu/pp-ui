@@ -95,14 +95,17 @@ export function ConfigProvider({
 
     const root = document.documentElement;
     const prevAttr = root.getAttribute("data-pp-theme");
+    const prevSurface = root.style.getPropertyValue("--pp-accent-surface");
     const prevAccent = root.style.getPropertyValue("--pp-accent");
 
     if (presetName) {
       root.setAttribute("data-pp-theme", presetName);
+      root.style.removeProperty("--pp-accent-surface");
       root.style.removeProperty("--pp-accent");
     } else if (resolvedCss !== undefined) {
       root.removeAttribute("data-pp-theme");
       root.style.setProperty("--pp-accent", resolvedCss);
+      root.style.setProperty("--pp-accent-surface", "initial");
     }
 
     return () => {
@@ -112,6 +115,7 @@ export function ConfigProvider({
         root.setAttribute("data-pp-theme", prevAttr);
       }
 
+      root.style.setProperty("--pp-accent-surface", prevSurface);
       if (prevAccent) {
         root.style.setProperty("--pp-accent", prevAccent);
       } else {
@@ -148,7 +152,7 @@ export function ConfigProvider({
   if (scoped && (hasTheme || hasShape)) {
     const scopeStyle =
       hasTheme && !presetName && resolvedCss !== undefined
-        ? ({ "--pp-accent": resolvedCss } as CSSProperties)
+        ? ({ "--pp-accent": resolvedCss, "--pp-accent-surface": "initial" } as CSSProperties)
         : undefined;
 
     return (
