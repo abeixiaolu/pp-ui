@@ -1,2 +1,8 @@
 export { Drawer, type DrawerProps } from "./drawer";
-export { drawerVariants, type DrawerSlot, type DrawerVariants } from "./theme";
+export {
+  drawerVariants,
+  type DrawerSide,
+  type DrawerSize,
+  type DrawerSlot,
+  type DrawerVariants,
+} from "./theme";

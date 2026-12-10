@@ -244,6 +244,7 @@ export {
   checkboxVariants,
   type CheckboxGroupProps,
   type CheckboxProps,
+  type CheckboxSize,
   type CheckboxSlot,
   type CheckboxVariants,
 } from "./components/checkbox";
@@ -252,6 +253,9 @@ export {
   Textarea,
   textareaVariants,
   type TextareaProps,
+  type TextareaResize,
+  type TextareaSize,
+  type TextareaVariant,
   type TextareaVariants,
 } from "./components/textarea";
 
@@ -270,7 +274,9 @@ export {
   NumberInput,
   numberInputVariants,
   type NumberInputProps,
+  type NumberInputSize,
   type NumberInputSlot,
+  type NumberInputVariant,
   type NumberInputVariants,
 } from "./components/number-input";
 
@@ -289,6 +295,8 @@ export {
   type CardProps,
   type CardSlot,
   type CardTitleProps,
+  type CardVariant,
+  type CardVariants,
 } from "./components/card";
 
 export {
@@ -296,15 +304,24 @@ export {
   alertVariants,
   type AlertProps,
   type AlertSlot,
+  type AlertVariant,
   type AlertVariants,
 } from "./components/alert";
 
-export { Empty, emptyVariants, type EmptyProps, type EmptySlot } from "./components/empty";
+export {
+  Empty,
+  emptyVariants,
+  type EmptyProps,
+  type EmptySize,
+  type EmptySlot,
+  type EmptyVariants,
+} from "./components/empty";
 
 export {
   Skeleton,
   skeletonVariants,
   type SkeletonProps,
+  type SkeletonVariant,
   type SkeletonVariants,
 } from "./components/skeleton";
 
@@ -312,6 +329,7 @@ export {
   Pagination,
   paginationVariants,
   type PaginationProps,
+  type PaginationSize,
   type PaginationSlot,
 } from "./components/pagination";
 
@@ -341,6 +359,8 @@ export {
   Drawer,
   drawerVariants,
   type DrawerProps,
+  type DrawerSide,
+  type DrawerSize,
   type DrawerSlot,
   type DrawerVariants,
 } from "./components/drawer";
@@ -349,5 +369,7 @@ export {
   DatePicker,
   datePickerVariants,
   type DatePickerProps,
+  type DatePickerSize,
   type DatePickerSlot,
+  type DatePickerVariant,
 } from "./components/date-picker";

@@ -11,5 +11,6 @@ export {
   type CardHeaderProps,
   type CardProps,
   type CardTitleProps,
+  type CardVariant,
 } from "./card";
-export { cardVariants, type CardSlot } from "./theme";
+export { cardVariants, type CardSlot, type CardVariants } from "./theme";

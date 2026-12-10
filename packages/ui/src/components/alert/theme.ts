@@ -1,29 +1,34 @@
 import { tv, type VariantProps } from "../../lib/tv";
 
-export type AlertSlot = "root" | "icon" | "body" | "title" | "description" | "action";
+export type AlertSlot = "root" | "icon" | "body" | "title" | "description" | "action" | "close";
 
 export const alertVariants = tv({
   slots: {
-    root: "flex items-start gap-3 rounded-pp-lg border px-4 py-3 text-pp-md",
+    root: "flex items-start gap-3 border px-4 py-3 text-pp-md",
     icon: "mt-0.5 shrink-0",
     body: "flex min-w-0 flex-1 flex-col gap-0.5",
-    title: "font-medium text-pp-text-main",
-    description: "text-pp-sm text-pp-text-normal",
+    title: "font-medium text-main",
+    description: "text-pp-sm text-normal",
     action: "shrink-0",
+    close:
+      "inline-flex size-6 shrink-0 items-center justify-center rounded-pp-xs text-icon transition-colors hover:bg-fill-hover hover:text-main focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus",
   },
   variants: {
     variant: {
+      default: {
+        root: "border-edge-normal bg-surface-1 text-main",
+      },
       info: {
-        root: "border-pp-info/25 bg-pp-info-bg text-pp-info",
+        root: "border-info/25 bg-info-bg text-info",
       },
       success: {
-        root: "border-pp-success/25 bg-pp-success-bg text-pp-success",
+        root: "border-success/25 bg-success-bg text-success",
       },
       warning: {
-        root: "border-pp-warning/25 bg-pp-warning-bg text-pp-warning",
+        root: "border-warning/25 bg-warning-bg text-warning",
       },
       error: {
-        root: "border-pp-error/25 bg-pp-error-bg text-pp-error",
+        root: "border-error/25 bg-error-bg text-error",
       },
     },
   },

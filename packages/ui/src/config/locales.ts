@@ -16,6 +16,19 @@ export interface Locale {
     remove: string;
     create: string;
   };
+  numberInput: {
+    increment: string;
+    decrement: string;
+  };
+  pagination: {
+    navigation: string;
+    previousPage: string;
+    nextPage: string;
+  };
+  datePicker: {
+    previousMonth: string;
+    nextMonth: string;
+  };
 }
 
 export const zhCN: Locale = {
@@ -36,6 +49,19 @@ export const zhCN: Locale = {
     remove: "移除",
     create: "创建「{query}」",
   },
+  numberInput: {
+    increment: "增加",
+    decrement: "减少",
+  },
+  pagination: {
+    navigation: "分页导航",
+    previousPage: "上一页",
+    nextPage: "下一页",
+  },
+  datePicker: {
+    previousMonth: "上个月",
+    nextMonth: "下个月",
+  },
 };
 
 export const enUS: Locale = {
@@ -55,5 +81,18 @@ export const enUS: Locale = {
     clearAll: "Clear all",
     remove: "Remove",
     create: 'Create "{query}"',
+  },
+  numberInput: {
+    increment: "Increase value",
+    decrement: "Decrease value",
+  },
+  pagination: {
+    navigation: "Pagination",
+    previousPage: "Previous page",
+    nextPage: "Next page",
+  },
+  datePicker: {
+    previousMonth: "Previous month",
+    nextMonth: "Next month",
   },
 };

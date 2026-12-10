@@ -1,2 +1,2 @@
-export { Empty, type EmptyProps } from "./empty";
-export { emptyVariants, type EmptySlot } from "./theme";
+export { Empty, type EmptyProps, type EmptySize } from "./empty";
+export { emptyVariants, type EmptySlot, type EmptyVariants } from "./theme";

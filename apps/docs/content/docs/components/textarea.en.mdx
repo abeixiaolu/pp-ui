@@ -3,11 +3,29 @@ title: Textarea
 description: Multi-line text input component for remarks, notes, and longer form content.
 ---
 
-## Basic Usage
+## Variants & States
 
-Supports `sm`, `md`, and `lg` sizes, `invalid` error state, and disabled state:
+Supports `outline`, `filled`, and `borderless` variants, along with `invalid` error state and disabled state:
 
-<TextareaBasicDemo />
+<TextareaStatesDemo />
+
+## Sizes
+
+Provides `sm`, `md`, and `lg` size presets following the same radius and typography scale as `Input`:
+
+<TextareaSizesDemo />
+
+## Resize Control
+
+Control user resizing behavior via `resize` (`vertical`, `none`, or `both`):
+
+<TextareaResizeDemo />
+
+## Global Compact Density
+
+When `size` is omitted, `Textarea` automatically adapts to the surrounding `ConfigProvider` `density` setting:
+
+<TextareaDensityDemo />
 
 ## API Reference
 

@@ -3,11 +3,29 @@ title: Textarea 多行文本域
 description: 用于备注、说明与长文本录入的多行文本输入组件。
 ---
 
-## 基础用法
+## 变体与状态
 
-支持 `sm` / `md` / `lg` 尺寸、`invalid` 校验错误态与禁用状态：
+支持 `outline` / `filled` / `borderless` 三种视觉变体，以及 `invalid` 校验错误态与禁用状态：
 
-<TextareaBasicDemo />
+<TextareaStatesDemo />
+
+## 尺寸
+
+提供 `sm`、`md`、`lg` 三档尺寸预设，沿用与 `Input` 一致的圆角与字阶梯：
+
+<TextareaSizesDemo />
+
+## 缩放控制
+
+通过 `resize` 控制是否允许用户拖拽调整大小（`vertical` / `none` / `both`）：
+
+<TextareaResizeDemo />
+
+## 响应全局紧凑密度
+
+未显式指定 `size` 时，会自动响应外层 `ConfigProvider` 的 `density` 设置：
+
+<TextareaDensityDemo />
 
 ## API 参考
 

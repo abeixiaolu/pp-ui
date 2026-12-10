@@ -1,2 +1,2 @@
-export { Skeleton, type SkeletonProps } from "./skeleton";
+export { Skeleton, type SkeletonProps, type SkeletonVariant } from "./skeleton";
 export { skeletonVariants, type SkeletonVariants } from "./theme";

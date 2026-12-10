@@ -1,7 +1,7 @@
 import { tv, type VariantProps } from "../../lib/tv";
 
 export const skeletonVariants = tv({
-  base: "animate-pulse bg-pp-fill-normal motion-reduce:animate-none",
+  base: "animate-pulse bg-fill-normal motion-reduce:animate-none",
   variants: {
     variant: {
       text: "h-4 w-full rounded-pp-xs",
