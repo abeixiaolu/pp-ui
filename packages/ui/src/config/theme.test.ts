@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vite-plus/test";
-import { THEME_PRESET_ORDER, THEME_PRESETS, resolveOnPrimaryCss } from "./theme";
+import { THEME_PRESET_ORDER, THEME_PRESETS, resolveOnPrimaryCss, resolveThemeCss } from "./theme";
 
 function toLinear(c: number): number {
   return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
@@ -26,14 +26,27 @@ describe("THEME_PRESETS onPrimary contrast", () => {
   it("provides dark onPrimary text for fx and flexi to meet WCAG AA 4.5:1", () => {
     for (const preset of ["fx", "flexi"] as const) {
       const config = THEME_PRESETS[preset];
-      expect(getContrastRatio(config.light, config.onPrimary)).toBeGreaterThanOrEqual(4.5);
-      expect(getContrastRatio(config.dark, config.onPrimary)).toBeGreaterThanOrEqual(4.5);
+      const onPrimary = config.onPrimary as string;
+      expect(getContrastRatio(config.light, onPrimary)).toBeGreaterThanOrEqual(4.5);
+      expect(getContrastRatio(config.dark, onPrimary)).toBeGreaterThanOrEqual(4.5);
     }
+  });
+
+  it("inverts fluid onPrimary per scheme to meet WCAG AA 4.5:1", () => {
+    const { light, dark, onPrimary } = THEME_PRESETS.fluid;
+    const pair = onPrimary as { light: string; dark: string };
+    expect(getContrastRatio(light, pair.light)).toBeGreaterThanOrEqual(4.5);
+    expect(getContrastRatio(dark, pair.dark)).toBeGreaterThanOrEqual(4.5);
+    expect(resolveThemeCss("fluid")).toBe("light-dark(#171717, #F5F5F5)");
+    expect(resolveOnPrimaryCss("fluid")).toBe("light-dark(#FAFAFA, #171717)");
   });
 
   it("resolves onPrimary for all presets", () => {
     for (const preset of THEME_PRESET_ORDER) {
-      expect(resolveOnPrimaryCss(preset)).toBe(THEME_PRESETS[preset].onPrimary);
+      const { onPrimary } = THEME_PRESETS[preset];
+      if (typeof onPrimary === "string") {
+        expect(resolveOnPrimaryCss(preset)).toBe(onPrimary);
+      }
     }
     expect(resolveOnPrimaryCss("#6A35FF")).toBe("#FFFFFF");
   });

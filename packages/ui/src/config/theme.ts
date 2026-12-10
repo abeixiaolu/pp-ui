@@ -1,4 +1,4 @@
-export type ThemePreset = "business" | "oneloop" | "easeid" | "fx" | "flexi" | "logo";
+export type ThemePreset = "business" | "oneloop" | "easeid" | "fx" | "flexi" | "logo" | "fluid";
 
 export interface ThemeAccentPair {
   light: string;
@@ -11,7 +11,7 @@ export interface ThemePresetConfig {
   label: string;
   light: string;
   dark: string;
-  onPrimary: string;
+  onPrimary: string | ThemeAccentPair;
 }
 
 export const THEME_PRESETS: Record<ThemePreset, ThemePresetConfig> = {
@@ -21,6 +21,12 @@ export const THEME_PRESETS: Record<ThemePreset, ThemePresetConfig> = {
   fx: { label: "FX", light: "#1ACB2D", dark: "#40E252", onPrimary: "#17171B" },
   flexi: { label: "Flexi", light: "#19B8EA", dark: "#19B8EA", onPrimary: "#17171B" },
   logo: { label: "PalmPay Logo", light: "#8F00FF", dark: "#8F00FF", onPrimary: "#FFFFFF" },
+  fluid: {
+    label: "Fluid",
+    light: "#171717",
+    dark: "#F5F5F5",
+    onPrimary: { light: "#FAFAFA", dark: "#171717" },
+  },
 };
 
 export const THEME_PRESET_ORDER: readonly ThemePreset[] = [
@@ -30,6 +36,7 @@ export const THEME_PRESET_ORDER: readonly ThemePreset[] = [
   "fx",
   "flexi",
   "logo",
+  "fluid",
 ];
 
 export const DEFAULT_THEME_PRESET: ThemePreset = "business";
@@ -38,23 +45,27 @@ export function isThemePreset(value: unknown): value is ThemePreset {
   return typeof value === "string" && Object.prototype.hasOwnProperty.call(THEME_PRESETS, value);
 }
 
+function toLightDarkCss({ light, dark }: ThemeAccentPair): string {
+  return light === dark ? light : `light-dark(${light}, ${dark})`;
+}
+
 export function resolveThemeCss(theme: ThemeColor): string {
   if (isThemePreset(theme)) {
-    const { light, dark } = THEME_PRESETS[theme];
-    return light === dark ? light : `light-dark(${light}, ${dark})`;
+    return toLightDarkCss(THEME_PRESETS[theme]);
   }
 
   if (typeof theme === "string") {
     return theme;
   }
 
-  return theme.light === theme.dark ? theme.light : `light-dark(${theme.light}, ${theme.dark})`;
+  return toLightDarkCss(theme);
 }
 
 export function resolveOnPrimaryCss(theme: ThemeColor): string {
-  if (isThemePreset(theme)) {
-    return THEME_PRESETS[theme].onPrimary;
+  if (!isThemePreset(theme)) {
+    return "#FFFFFF";
   }
 
-  return "#FFFFFF";
+  const { onPrimary } = THEME_PRESETS[theme];
+  return typeof onPrimary === "string" ? onPrimary : toLightDarkCss(onPrimary);
 }

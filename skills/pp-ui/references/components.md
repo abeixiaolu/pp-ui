@@ -19,7 +19,7 @@ import { ConfigProvider, zhCN, enUS } from "@palmpay/ui";
 ```
 
 - **Props**:
-  - `theme?: ThemeColor` — Preset (`"business" | "oneloop" | "easeid" | "fx" | "flexi" | "logo"`), single CSS color (`"#FF5A00"`), or `{ light: string; dark: string }`.
+  - `theme?: ThemeColor` — Preset (`"business" | "oneloop" | "easeid" | "fx" | "flexi" | "logo" | "fluid"`), single CSS color (`"#FF5A00"`), or `{ light: string; dark: string }`.
   - `density?: "default" | "compact"` — When `"compact"`, components without an explicit `size` prop step down one size automatically.
   - `locale?: Locale` — Built-in `zhCN` (default) or `enUS`. Controls built-in copy (e.g. `Input` clear button aria-label, `Select` placeholder/search/empty/select-all text).
   - `scoped?: boolean` — Default `false` (syncs theme to `document.documentElement` so portalled popups inherit it). Set `true` to scope theme to a local wrapper `<div>`.

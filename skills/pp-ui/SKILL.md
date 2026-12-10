@@ -85,7 +85,7 @@ stack findings in project files.
    ```
 
    - Built-in business-line presets (`ThemePreset`): `business` (default),
-     `oneloop`, `easeid`, `fx`, `flexi`, `logo`. Custom single color
+     `oneloop`, `easeid`, `fx`, `flexi`, `logo`, `fluid`. Custom single color
      (`theme="#FF5A00"`) and light/dark pairs
      (`theme={{ light: "#1ACB2D", dark: "#40E252" }}`) are also supported.
    - By default `ConfigProvider` syncs the theme to `document.documentElement`
