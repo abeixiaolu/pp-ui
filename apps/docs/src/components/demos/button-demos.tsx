@@ -1,10 +1,18 @@
 "use client";
 
-import { useState, type ReactNode } from "react";
+import { useState } from "react";
 import { useLocation } from "@tanstack/react-router";
 import { Button, ConfigProvider, type ButtonSize, type ButtonVariant } from "@palmpay/ui";
-import { ArrowRight, ChevronDown, Plus, Search, Sparkles, Trash2 } from "lucide-react";
+import { ArrowRight, Plus, Search, Sparkles, Trash2 } from "lucide-react";
 import { DemoBox } from "../demo-box";
+import {
+  PlayDivider,
+  PlaySection,
+  PlaySelect,
+  PlaySwitch,
+  PlaygroundLayout,
+  PlaygroundPanel,
+} from "../playground";
 
 const VARIANTS_CODE = `import { Button } from "@palmpay/ui";
 
@@ -104,79 +112,11 @@ const VARIANT_OPTIONS: readonly ButtonVariant[] = [
 
 const SIZE_OPTIONS: readonly ButtonSize[] = ["xl", "lg", "md", "sm", "icon-md"];
 
-function PlayField({
-  label,
-  children,
-  disabled = false,
-}: {
-  label: string;
-  children: ReactNode;
-  disabled?: boolean;
-}) {
-  return (
-    <div
-      className={`flex min-h-9 items-center justify-between pl-2 ${disabled ? "pointer-events-none opacity-40" : ""}`}
-    >
-      <span className="text-site-body text-[var(--ff-muted)]">{label}</span>
-      {children}
-    </div>
-  );
-}
+const ICON_SLOT_OPTIONS = ["none", "leading", "trailing"] as const;
+type IconSlot = (typeof ICON_SLOT_OPTIONS)[number];
 
-function PlaySelect({
-  value,
-  options,
-  onChange,
-}: {
-  value: string;
-  options: readonly string[];
-  onChange: (value: string) => void;
-}) {
-  return (
-    <label className="relative inline-flex h-7 items-center">
-      <select
-        value={value}
-        onChange={(event) => onChange(event.target.value)}
-        className="h-7 cursor-pointer appearance-none rounded-[var(--ff-radius-control,8px)] bg-transparent pr-6 pl-2 text-right text-site-body text-[var(--ff-fg)] outline-none hover:bg-[var(--ff-hover)] focus-visible:ring-1 focus-visible:ring-primary"
-      >
-        {options.map((option) => (
-          <option key={option} value={option}>
-            {option}
-          </option>
-        ))}
-      </select>
-      <ChevronDown className="pointer-events-none absolute right-1.5 size-3.5 text-[var(--ff-muted)]" />
-    </label>
-  );
-}
-
-function PlaySwitch({
-  checked,
-  onToggle,
-  label,
-}: {
-  checked: boolean;
-  onToggle: () => void;
-  label: string;
-}) {
-  return (
-    <button
-      type="button"
-      role="switch"
-      aria-checked={checked}
-      aria-label={label}
-      onClick={onToggle}
-      className={`relative h-[18px] w-8 shrink-0 cursor-pointer rounded-full transition-colors duration-100 ${
-        checked ? "bg-primary" : "bg-[var(--ff-tint)]"
-      }`}
-    >
-      <span
-        className={`absolute top-[2px] size-3.5 rounded-full bg-white shadow-sm transition-transform duration-100 ${
-          checked ? "translate-x-4" : "translate-x-0.5"
-        }`}
-      />
-    </button>
-  );
+function pick<T>(options: readonly T[]): T {
+  return options[Math.floor(Math.random() * options.length)];
 }
 
 export function ButtonPlaygroundDemo() {
@@ -185,7 +125,7 @@ export function ButtonPlaygroundDemo() {
 
   const [variant, setVariant] = useState<ButtonVariant>("primary");
   const [size, setSize] = useState<ButtonSize>("md");
-  const [iconSlot, setIconSlot] = useState<"none" | "leading" | "trailing">("leading");
+  const [iconSlot, setIconSlot] = useState<IconSlot>("leading");
   const [loading, setLoading] = useState(false);
   const [disabled, setDisabled] = useState(false);
   const [active, setActive] = useState(false);
@@ -209,73 +149,65 @@ export function ButtonPlaygroundDemo() {
       : `<Button${propStr}>${label}</Button>`;
   })();
 
-  return (
-    <div className="not-prose flex flex-col gap-4">
-      <DemoBox code={jsxSnippet} minHeightClass="min-h-[280px]">
-        <Button
-          variant={variant}
-          size={size}
-          loading={loading}
-          active={active}
-          disabled={disabled}
-          aria-label={isIconOnly ? label : undefined}
-          leadingIcon={!isIconOnly && iconSlot === "leading" ? <Sparkles /> : undefined}
-          trailingIcon={!isIconOnly && iconSlot === "trailing" ? <ArrowRight /> : undefined}
-        >
-          {isIconOnly ? <Sparkles /> : label}
-        </Button>
-      </DemoBox>
+  const shuffle = () => {
+    setVariant(pick(VARIANT_OPTIONS));
+    setSize(pick(SIZE_OPTIONS));
+    setIconSlot(pick(ICON_SLOT_OPTIONS));
+    setLoading(Math.random() > 0.85);
+    setActive(Math.random() > 0.85);
+    setDisabled(Math.random() > 0.9);
+  };
 
-      <div>
-        <div className="flex h-8 items-center pl-2">
-          <span className="text-site-caption text-[var(--ff-fg)]">Playground</span>
-        </div>
-        <div className="mx-2 h-px bg-[var(--ff-hairline)]" />
-        <PlayField label="variant">
-          <PlaySelect
-            value={variant}
-            options={VARIANT_OPTIONS}
-            onChange={(value) => setVariant(value as ButtonVariant)}
-          />
-        </PlayField>
-        <PlayField label="size">
-          <PlaySelect
-            value={size}
-            options={SIZE_OPTIONS}
-            onChange={(value) => setSize(value as ButtonSize)}
-          />
-        </PlayField>
-        <PlayField label="icon" disabled={isIconOnly}>
-          <PlaySelect
-            value={iconSlot}
-            options={["none", "leading", "trailing"]}
-            onChange={(value) => setIconSlot(value as "none" | "leading" | "trailing")}
-          />
-        </PlayField>
-        <div className="mx-2 my-2 h-px bg-[var(--ff-hairline)]" />
-        <PlayField label="loading">
-          <PlaySwitch
-            checked={loading}
-            label="loading"
-            onToggle={() => setLoading((value) => !value)}
-          />
-        </PlayField>
-        <PlayField label="active">
-          <PlaySwitch
-            checked={active}
-            label="active"
-            onToggle={() => setActive((value) => !value)}
-          />
-        </PlayField>
-        <PlayField label="disabled">
-          <PlaySwitch
-            checked={disabled}
-            label="disabled"
-            onToggle={() => setDisabled((value) => !value)}
-          />
-        </PlayField>
-      </div>
-    </div>
+  const controls = (
+    <PlaygroundPanel onShuffle={shuffle}>
+      <PlaySection label="Button" />
+      <PlaySelect
+        label="variant"
+        value={variant}
+        options={VARIANT_OPTIONS}
+        onChange={(value) => setVariant(value as ButtonVariant)}
+      />
+      <PlaySelect
+        label="size"
+        value={size}
+        options={SIZE_OPTIONS}
+        onChange={(value) => setSize(value as ButtonSize)}
+      />
+      <PlaySelect
+        label="icon"
+        value={iconSlot}
+        options={ICON_SLOT_OPTIONS}
+        disabled={isIconOnly}
+        onChange={(value) => setIconSlot(value as IconSlot)}
+      />
+      <PlayDivider />
+      <PlaySection label={isZh ? "状态" : "State"} />
+      <PlaySwitch label="loading" checked={loading} onCheckedChange={setLoading} />
+      <PlaySwitch label="active" checked={active} onCheckedChange={setActive} />
+      <PlaySwitch label="disabled" checked={disabled} onCheckedChange={setDisabled} />
+    </PlaygroundPanel>
+  );
+
+  return (
+    <PlaygroundLayout
+      controls={controls}
+      preview={
+        <DemoBox code={jsxSnippet} minHeightClass="min-h-[280px]">
+          <Button
+            variant={variant}
+            size={size}
+            loading={loading}
+            active={active}
+            disabled={disabled}
+            aria-label={isIconOnly ? label : undefined}
+            leadingIcon={!isIconOnly && iconSlot === "leading" ? <Sparkles /> : undefined}
+            trailingIcon={!isIconOnly && iconSlot === "trailing" ? <ArrowRight /> : undefined}
+          >
+            {isIconOnly ? <Sparkles /> : label}
+          </Button>
+        </DemoBox>
+      }
+    />
   );
 }
 
