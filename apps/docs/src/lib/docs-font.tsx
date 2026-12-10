@@ -8,7 +8,42 @@ import {
   useSyncExternalStore,
   type ReactNode,
 } from "react";
-import { Select } from "@palmpay/ui";
+function Select({
+  options,
+  value,
+  onValueChange,
+  disabled,
+  className,
+  "aria-label": ariaLabel,
+}: {
+  options: Array<{ value: string; label: string; disabled?: boolean }>;
+  value?: string | null;
+  onValueChange?: (value: string | null) => void;
+  disabled?: boolean;
+  className?: string;
+  size?: string;
+  variant?: string;
+  allowClear?: boolean;
+  dropdownMatchTriggerWidth?: boolean;
+  align?: string;
+  "aria-label"?: string;
+}) {
+  return (
+    <select
+      aria-label={ariaLabel}
+      disabled={disabled}
+      value={value ?? ""}
+      onChange={(e) => onValueChange?.(e.target.value || null)}
+      className={`h-8 rounded-md border border-edge-normal bg-surface-primary px-2 text-sm text-main outline-none ${className ?? ""}`}
+    >
+      {options.map((opt) => (
+        <option key={opt.value} value={opt.value} disabled={opt.disabled}>
+          {opt.label}
+        </option>
+      ))}
+    </select>
+  );
+}
 import {
   WEIGHT_NAMES,
   customFontVars,

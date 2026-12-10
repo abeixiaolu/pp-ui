@@ -123,40 +123,6 @@ export {
 } from "./lib/shape";
 
 export {
-  Select,
-  selectTriggerVariants,
-  selectTagVariants,
-  selectOptionVariants,
-  selectTheme,
-  type SelectProps,
-  type SelectOption,
-  type SelectOptionGroup,
-  type SelectOptionItem,
-  type SelectOptionRenderState,
-  type SelectPopupPlacement,
-  type SelectSize,
-  type SelectAlign,
-  type SelectSide,
-  type SelectValue,
-  type SelectVariant,
-} from "./components/select";
-
-export {
-  Combobox,
-  comboboxTheme,
-  type ComboboxProps,
-  type ComboboxOption,
-  type ComboboxOptionItem,
-  type ComboboxOptionRenderState,
-  type ComboboxSize,
-  type ComboboxAlign,
-  type ComboboxSide,
-  type ComboboxValue,
-  type ComboboxVariant,
-} from "./components/combobox";
-
-
-export {
   Kbd,
   KbdGroup,
   kbdVariants,
