@@ -1,6 +1,138 @@
 ---
 title: Alert
-description: Alert component built on Base UI & shadcn/ui.
+description: 企业级警告提示，支持配置化与组合式双模式、语义变体、soft/solid 外观、banner 通栏、受控关闭与全局图标替换。
 ---
 
-<ComponentPlayground name="alert" />
+用于在页面中承载需要用户注意的反馈信息。中后台典型场景：
+
+- **表单校验提示**：登录失败、字段校验错误、提交结果反馈。
+- **全局公告 Banner**：系统维护、版本升级、安全提醒。
+- **操作引导**：额度不足、认证即将过期、需要补充资料等带操作入口的提示。
+
+组件默认克制：只有标题时保持单行垂直居中；存在描述时图标与标题首行顶部对齐。图标、关闭图标全部走全局 `IconSlot`，不提供局部图标替换 Prop。
+
+## 基础用法
+
+### 配置化模式
+
+适合中后台高频快捷提示，直接传 `title` / `description` / `action`。
+
+<Demo src="alert/basic-config" />
+
+### 组合式模式
+
+完全兼容 shadcn/ui 原生用法。`AlertDescription` 使用 `div` 渲染，可安全传入段落与列表。
+
+<Demo src="alert/composition" />
+
+配置化 Props 与 `children` 同时存在时，先渲染配置化标题/描述，再渲染 `children`。
+
+## 语义变体与外观风格
+
+### 语义变体
+
+`default` / `info` / `success` / `warning` / `error` 对应不同语义色。`destructive` 是 `error` 的向后兼容别名，视觉与无障碍语义完全一致。
+
+<Demo src="alert/variants" />
+
+### soft 与 solid
+
+- `soft`：浅色语义背景 + 柔和语义边框，适合页面内嵌提示。
+- `solid`：强语义色填充 + 白色文字，适合高优先级强提醒。
+
+<Demo src="alert/appearance" />
+
+### banner 通栏
+
+`banner` 去圆角、仅保留底边框并全宽展示，可与 `soft` / `solid` 自由组合。
+
+<Demo src="alert/banner" />
+
+## 尺寸与图标
+
+`sm` 适配表单内嵌、弹窗顶部、表格上方；`md` 适配常规页面区块。
+
+`showIcon` 仅控制图标显隐：非 `default` 变体默认显示，`default` 变体默认不显示。图标内容由全局 `IconSlot` 决定。
+
+<Demo src="alert/sizes" />
+
+## 操作区
+
+配置化模式使用 `action`；组合式模式使用 `<AlertAction>`。单行时操作区靠右居中，存在多行描述时自动与标题顶部对齐。
+
+<Demo src="alert/action" />
+
+## 可关闭
+
+### 非受控
+
+默认 `defaultOpen={true}`，关闭后自动进入退场动画并在动画结束后卸载。
+
+<Demo src="alert/closable" />
+
+### 受控
+
+传入 `open` 后由外部完全控制显隐，关闭按钮只触发 `onOpenChange(false)`。
+
+<Demo src="alert/controlled" />
+
+关闭动画使用 CSS Grid `1fr → 0fr`，无需读取内容高度；`transitionend` 未触发时由 250ms 兜底定时器卸载 DOM。
+
+## API
+
+### Alert
+
+| 属性名         | 说明                                                    | 类型                      | 默认值                                       |
+| -------------- | ------------------------------------------------------- | ------------------------- | -------------------------------------------- |
+| `variant`      | 语义状态；`destructive` 为 `error` 的兼容别名           | `AlertVariant`            | `'default'`                                  |
+| `appearance`   | 外观风格，浅色内嵌或实色强提醒                          | `'soft' \| 'solid'`       | `'soft'`                                     |
+| `size`         | 尺寸规格，紧凑或标准                                    | `'sm' \| 'md'`            | `'md'`                                       |
+| `banner`       | 顶部通栏形态：去圆角、仅底边框、全宽                    | `boolean`                 | `false`                                      |
+| `title`        | 配置化标题                                              | `ReactNode`               | —                                            |
+| `description`  | 配置化描述，支持多行文本与 `ul` / `ol`                  | `ReactNode`               | —                                            |
+| `showIcon`     | 是否显示语义图标；仅控制显隐，图标统一走全局 `IconSlot` | `boolean`                 | 非 `default` 为 `true`，`default` 为 `false` |
+| `action`       | 配置化操作区                                            | `ReactNode`               | —                                            |
+| `closable`     | 是否显示关闭按钮                                        | `boolean`                 | `false`                                      |
+| `open`         | 受控显隐状态                                            | `boolean`                 | —                                            |
+| `defaultOpen`  | 非受控初始显隐状态                                      | `boolean`                 | `true`                                       |
+| `onOpenChange` | 显隐状态变化回调                                        | `(open: boolean) => void` | —                                            |
+| `className`    | 合并到提示根元素的类名                                  | `string`                  | —                                            |
+| `children`     | 组合式子组件内容                                        | `ReactNode`               | —                                            |
+
+`AlertVariant`：`'default' | 'info' | 'success' | 'warning' | 'error' | 'destructive'`。其余原生 `div` 属性（`id`、`style` 等）会透传到提示根元素；`title` 已被组件占用，不再透传原生 title 属性。
+
+### AlertTitle
+
+| 属性名      | 说明                 | 类型        | 默认值 |
+| ----------- | -------------------- | ----------- | ------ |
+| `className` | 合并到标题元素的类名 | `string`    | —      |
+| `children`  | 标题内容             | `ReactNode` | —      |
+
+继承 `React.HTMLAttributes<HTMLHeadingElement>`，默认渲染 `<h5>`，字号与行高跟随根组件 `size`。
+
+### AlertDescription
+
+| 属性名      | 说明                               | 类型        | 默认值 |
+| ----------- | ---------------------------------- | ----------- | ------ |
+| `className` | 合并到描述元素的类名               | `string`    | —      |
+| `children`  | 描述内容；可放段落、列表等块级内容 | `ReactNode` | —      |
+
+继承 `React.HTMLAttributes<HTMLDivElement>`，固定使用 `<div>`，避免 `<p>` 嵌套违规与 Hydration 警告。
+
+### AlertAction
+
+| 属性名      | 说明                   | 类型        | 默认值 |
+| ----------- | ---------------------- | ----------- | ------ |
+| `className` | 合并到操作区元素的类名 | `string`    | —      |
+| `children`  | 操作按钮或链接         | `ReactNode` | —      |
+
+继承 `React.HTMLAttributes<HTMLDivElement>`，内置 `shrink-0` 与尺寸对应的间距。
+
+## 最佳实践
+
+- **选型**：固定文案、快速接入优先用配置化；需要自定义标题结构、链接、富文本或特殊布局时用组合式。
+- **不要重复标题**：同时传 `title` 与 `<AlertTitle>` 会按“配置化在前、children 在后”渲染两份内容。
+- **全局替换图标**：通过 `<IconProvider icons={{ info, success, warning, error, close }}>` 或 `ConfigProvider` 统一覆盖，业务侧不要自行传入图标组件。`Alert` 刻意不暴露 `icon` / `closeIcon`。
+- **表单防误触**：关闭按钮已内置 `type="button"`，不会在 `<form>` 中触发提交。
+- **无障碍语义**：`error` / `destructive` / `warning` 默认 `role="alert"` + `aria-live="assertive"`；`info` / `success` / `default` 默认 `role="status"` + `aria-live="polite"`。确有需要时可显式覆盖 `role` / `aria-live`，但应保持语义与提示紧急程度一致。
+- **动效偏好**：退场动画使用 `motion-reduce:transition-none` 遵循系统“减少动态效果”设置，并由 250ms 兜底定时器保证 DOM 最终卸载。

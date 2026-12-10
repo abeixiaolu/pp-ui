@@ -1,0 +1,210 @@
+import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
+import * as React from "react";
+import { afterEach, describe, expect, it, vi } from "vite-plus/test";
+
+import { Alert, AlertAction, AlertDescription, AlertTitle } from "./alert";
+import { IconProvider, type IconComponentProps } from "../config/icon-context";
+
+afterEach(() => {
+  cleanup();
+  vi.useRealTimers();
+});
+
+function CustomErrorIcon(props: IconComponentProps) {
+  return <svg data-custom="alert-error" {...props} />;
+}
+
+function ControlledAlert() {
+  const [open, setOpen] = React.useState(true);
+
+  return (
+    <div>
+      <Alert open={open} onOpenChange={setOpen} closable title="受控提示" />
+      <button type="button" onClick={() => setOpen(true)}>
+        重新打开
+      </button>
+    </div>
+  );
+}
+
+describe("Alert configuration mode", () => {
+  it("renders title, description and action from props", () => {
+    render(
+      <Alert
+        title="保存失败"
+        description="请检查网络后重试。"
+        action={<button type="button">重试</button>}
+      />
+    );
+
+    expect(screen.getByText("保存失败").tagName.toLowerCase()).toBe("h5");
+    expect(screen.getByText("请检查网络后重试。").tagName.toLowerCase()).toBe("div");
+    expect(screen.getByRole("button", { name: "重试" })).toBeTruthy();
+  });
+
+  it("renders configuration content before composed children", () => {
+    render(
+      <Alert title="配置标题">
+        <AlertDescription>组合描述</AlertDescription>
+      </Alert>
+    );
+
+    const alert = screen.getByRole("status");
+    expect(alert.textContent).toBe("配置标题组合描述");
+  });
+
+  it("uses the global IconSlot for the semantic icon and close icon", () => {
+    render(
+      <IconProvider icons={{ error: CustomErrorIcon }}>
+        <Alert variant="error" title="出错了" closable />
+      </IconProvider>
+    );
+
+    const alert = screen.getByRole("alert");
+    expect(alert.querySelector("[data-custom='alert-error']")).not.toBeNull();
+    expect(alert.querySelector("[data-slot='alert-close']")).not.toBeNull();
+  });
+});
+
+describe("Alert composition mode", () => {
+  it("keeps the shadcn composition API and aligns a multi-line description", () => {
+    render(
+      <Alert variant="warning">
+        <AlertTitle>额度不足</AlertTitle>
+        <AlertDescription>
+          <ul>
+            <li>请先充值</li>
+            <li>或调整支付方式</li>
+          </ul>
+        </AlertDescription>
+        <AlertAction>
+          <button type="button">去充值</button>
+        </AlertAction>
+      </Alert>
+    );
+
+    const alert = screen.getByRole("alert");
+    expect(alert.className).toContain("items-start");
+    expect(screen.getByRole("heading", { level: 5 }).textContent).toBe("额度不足");
+    expect(screen.getByRole("button", { name: "去充值" })).toBeTruthy();
+    expect(alert.querySelector("ul")).not.toBeNull();
+  });
+
+  it("maps destructive to error visuals", () => {
+    render(<Alert variant="destructive" title="删除失败" />);
+
+    const alert = screen.getByRole("alert");
+    expect(alert.getAttribute("data-variant")).toBe("destructive");
+    expect(alert.className).toContain("bg-destructive-subtle");
+    expect(alert.getAttribute("aria-live")).toBe("assertive");
+  });
+
+  it("allows role and aria-live overrides", () => {
+    const roleOverride = { role: "status" as const, "aria-live": "polite" as const };
+    render(<Alert variant="error" {...roleOverride} title="提示" />);
+
+    expect(screen.getByRole("status").getAttribute("aria-live")).toBe("polite");
+  });
+});
+
+describe("Alert icon and size variants", () => {
+  it("hides the icon by default for default variant and shows it for semantic variants", () => {
+    const { rerender } = render(<Alert title="默认提示" />);
+    expect(document.querySelector("[data-slot='alert-icon']")).toBeNull();
+
+    rerender(<Alert variant="success" title="保存成功" />);
+    expect(document.querySelector("[data-slot='alert-icon']")).not.toBeNull();
+  });
+
+  it("supports explicit showIcon and size classes", () => {
+    render(<Alert variant="default" showIcon size="sm" title="紧凑提示" />);
+
+    const alert = screen.getByRole("status");
+    expect(alert.className).toContain("text-xs");
+    expect(alert.getAttribute("data-size")).toBe("sm");
+    expect(document.querySelector("[data-slot='alert-icon']")).not.toBeNull();
+  });
+
+  it("applies banner geometry while keeping the semantic appearance", () => {
+    render(<Alert variant="info" appearance="solid" banner title="系统公告" />);
+
+    const alert = screen.getByRole("status");
+    expect(alert.className).toContain("rounded-none");
+    expect(alert.className).toContain("bg-info");
+    expect(alert.className).toContain("text-info-foreground");
+    expect(alert.getAttribute("data-banner")).toBe("");
+  });
+});
+
+describe("Alert open state", () => {
+  it("unmounts automatically after the 250ms fallback", () => {
+    vi.useFakeTimers();
+
+    render(<Alert title="可关闭提示" closable />);
+
+    fireEvent.click(screen.getByRole("button", { name: "关闭" }));
+
+    expect(document.querySelector("[data-slot='alert-root']")?.getAttribute("data-state")).toBe(
+      "closed"
+    );
+
+    act(() => {
+      vi.advanceTimersByTime(250);
+    });
+
+    expect(screen.queryByText("可关闭提示")).toBeNull();
+  });
+
+  it("unmounts on the grid transition end without waiting for the fallback", () => {
+    vi.useFakeTimers();
+
+    render(<Alert title="过渡结束卸载" closable />);
+
+    fireEvent.click(screen.getByRole("button", { name: "关闭" }));
+
+    const collapse = document.querySelector("[data-slot='alert-collapse']");
+    expect(collapse).not.toBeNull();
+
+    const transitionEvent = new Event("transitionend", { bubbles: true });
+    Object.defineProperty(transitionEvent, "propertyName", {
+      value: "grid-template-rows",
+    });
+    fireEvent(collapse as Element, transitionEvent);
+
+    expect(screen.queryByText("过渡结束卸载")).toBeNull();
+
+    act(() => {
+      vi.advanceTimersByTime(250);
+    });
+    expect(screen.queryByText("过渡结束卸载")).toBeNull();
+  });
+
+  it("keeps controlled open stable and clears the close fallback when reopened", () => {
+    vi.useFakeTimers();
+
+    render(<ControlledAlert />);
+
+    fireEvent.click(screen.getByRole("button", { name: "关闭" }));
+    expect(screen.getByText("受控提示")).toBeTruthy();
+
+    act(() => {
+      vi.advanceTimersByTime(100);
+    });
+
+    fireEvent.click(screen.getByRole("button", { name: "重新打开" }));
+
+    act(() => {
+      vi.advanceTimersByTime(300);
+    });
+
+    expect(screen.getByText("受控提示")).toBeTruthy();
+    expect(document.querySelector("[data-slot='alert-root']")?.getAttribute("data-state")).toBe(
+      "open"
+    );
+  });
+
+  it("does not render when defaultOpen is false", () => {
+    render(<Alert defaultOpen={false} title="初始关闭" />);
+    expect(screen.queryByText("初始关闭")).toBeNull();
+  });
+});
