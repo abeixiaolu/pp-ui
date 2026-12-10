@@ -1,12 +1,10 @@
 "use client";
 
 import { useState } from "react";
-import { useLocation } from "@tanstack/react-router";
 import { Button, ConfigProvider, enUS, Steps, type StepStatus } from "@palmpay/ui";
 import { DemoBox } from "../demo-box";
 
 export function StepsPlaygroundDemo() {
-  const zh = !useLocation().pathname.startsWith("/en");
   const [vertical, setVertical] = useState(false);
   const [count, setCount] = useState(6);
   const [active, setActive] = useState(0);
@@ -36,17 +34,17 @@ export function StepsPlaygroundDemo() {
       <div className="flex w-full min-w-0 flex-col gap-6">
         <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-pp-sm text-normal">
           <label>
-            {zh ? "方向" : "Direction"}{" "}
+            Direction{" "}
             <select
               value={vertical ? "vertical" : "horizontal"}
               onChange={(e) => setVertical(e.target.value === "vertical")}
             >
-              <option value="horizontal">{zh ? "横向" : "Horizontal"}</option>
-              <option value="vertical">{zh ? "纵向" : "Vertical"}</option>
+              <option value="horizontal">Horizontal</option>
+              <option value="vertical">Vertical</option>
             </select>
           </label>
           <label>
-            {zh ? "步数" : "Steps"}{" "}
+            Steps{" "}
             <select
               value={count}
               onChange={(e) => {
@@ -68,7 +66,7 @@ export function StepsPlaygroundDemo() {
               checked={showDescription}
               onChange={(e) => setShowDescription(e.target.checked)}
             />{" "}
-            {zh ? "辅助说明" : "Descriptions"}
+            Descriptions
           </label>
           {vertical && (
             <label>
@@ -77,7 +75,7 @@ export function StepsPlaygroundDemo() {
                 checked={showStatusLabel}
                 onChange={(e) => setShowStatusLabel(e.target.checked)}
               />{" "}
-              {zh ? "状态标签" : "Status labels"}
+              Status labels
             </label>
           )}
         </div>
@@ -96,10 +94,10 @@ export function StepsPlaygroundDemo() {
             disabled={active === 0}
             onClick={() => setActive(active - 1)}
           >
-            {zh ? "上一步" : "Previous"}
+            Previous
           </Button>
           <Button size="sm" disabled={active === count - 1} onClick={() => setActive(active + 1)}>
-            {zh ? "下一步" : "Next"}
+            Next
           </Button>
         </div>
       </div>
