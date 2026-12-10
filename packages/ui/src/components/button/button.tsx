@@ -5,7 +5,7 @@ import { useDensity, useShape } from "../../config/config-provider";
 import { getShapeRoles } from "../../lib/shape";
 import { IconSwap } from "../icon-swap";
 import { KbdGroup, formatShortcutKeys } from "../kbd";
-import { buttonVariants, type ButtonVariants } from "./theme";
+import { buttonSurfaceVariants, buttonVariants, type ButtonVariants } from "./theme";
 
 export type ButtonVariant = NonNullable<ButtonVariants["variant"]>;
 
@@ -112,14 +112,34 @@ const Button = forwardRef<HTMLButtonElement, ButtonProps>(
     const resolvedSize: ButtonSize = size ?? (density === "compact" ? "sm" : "md");
     const isIconOnly = resolvedSize.startsWith("icon");
     const iconSize = resolvedSize === "sm" || resolvedSize === "icon-sm" ? 12 : 16;
+    const hasShortcut = !isIconOnly && shortcut != null && shortcut.length > 0;
     const resolvedAriaKeyShortcuts =
-      ariaKeyShortcuts ?? (shortcut !== undefined ? formatAriaKeyShortcuts(shortcut) : undefined);
+      ariaKeyShortcuts ??
+      (shortcut != null && shortcut.length > 0 ? formatAriaKeyShortcuts(shortcut) : undefined);
     const capsuleClass = shape === "pill" ? getShapeRoles(shape).capsuleClass : undefined;
 
     const expanded = (rest as { "aria-expanded"?: boolean | "true" | "false" })["aria-expanded"];
     const haspopup = (rest as { "aria-haspopup"?: unknown })["aria-haspopup"];
     const held =
       active || (!!haspopup && haspopup !== "dialog" && (expanded === true || expanded === "true"));
+
+    const labelContent = (
+      <>
+        <span className="[text-box:trim-both_cap_alphabetic]">{children}</span>
+        {trailingIcon ? (
+          <span className="inline-flex shrink-0 items-center justify-center">{trailingIcon}</span>
+        ) : null}
+        {hasShortcut ? (
+          <KbdGroup
+            keys={shortcut}
+            size="sm"
+            variant={variant === "primary" || variant === "destructive" ? "inverse" : "subtle"}
+            aria-hidden="true"
+            className="shrink-0"
+          />
+        ) : null}
+      </>
+    );
 
     return (
       <BaseButton
@@ -137,45 +157,47 @@ const Button = forwardRef<HTMLButtonElement, ButtonProps>(
           buttonVariants({
             variant,
             size: resolvedSize,
-            iconLeft: !isIconOnly && (loading || !!leadingIcon),
-            iconRight: !isIconOnly && (!!trailingIcon || !!shortcut),
+            iconLeft: !isIconOnly && !!leadingIcon,
+            iconRight: !isIconOnly && (!!trailingIcon || hasShortcut),
           }),
           capsuleClass,
           className
         )}
         {...rest}
       >
-        {isIconOnly ? (
-          <IconSwap swapped={loading} from={children} to={<ButtonSpinner size={iconSize} />} />
-        ) : (
-          <>
-            {leadingIcon ? (
+        {variant !== "link" ? (
+          <span
+            aria-hidden="true"
+            data-slot="button-surface"
+            className={buttonSurfaceVariants({ variant })}
+          />
+        ) : null}
+        <span className="relative inline-flex items-center justify-center gap-[inherit]">
+          {isIconOnly ? (
+            <IconSwap swapped={loading} from={children} to={<ButtonSpinner size={iconSize} />} />
+          ) : leadingIcon ? (
+            <>
               <IconSwap
                 swapped={loading}
                 from={leadingIcon}
                 to={<ButtonSpinner size={iconSize} />}
                 className="shrink-0"
               />
-            ) : loading ? (
-              <ButtonSpinner size={iconSize} />
-            ) : null}
-            {children}
-            {trailingIcon ? (
-              <span className="inline-flex shrink-0 items-center justify-center">
-                {trailingIcon}
+              {labelContent}
+            </>
+          ) : loading ? (
+            <>
+              <span className="inline-flex items-center justify-center gap-[inherit] opacity-0">
+                {labelContent}
               </span>
-            ) : null}
-            {shortcut ? (
-              <KbdGroup
-                keys={shortcut}
-                size="sm"
-                variant={variant === "primary" || variant === "destructive" ? "inverse" : "subtle"}
-                aria-hidden="true"
-                className="shrink-0"
-              />
-            ) : null}
-          </>
-        )}
+              <span className="absolute inset-0 flex items-center justify-center">
+                <ButtonSpinner size={iconSize} />
+              </span>
+            </>
+          ) : (
+            labelContent
+          )}
+        </span>
       </BaseButton>
     );
   }

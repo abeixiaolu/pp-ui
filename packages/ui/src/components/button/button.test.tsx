@@ -111,6 +111,51 @@ describe("Button", () => {
     expect(iconBtn.querySelector("kbd")).toBeNull();
   });
 
+  it("renders button-surface for non-link variants and skips it for link", () => {
+    const { rerender } = render(<Button variant="primary">Primary</Button>);
+    expect(
+      screen.getByRole("button", { name: "Primary" }).querySelector('[data-slot="button-surface"]')
+    ).not.toBeNull();
+
+    rerender(<Button variant="ghost">Ghost</Button>);
+    expect(
+      screen.getByRole("button", { name: "Ghost" }).querySelector('[data-slot="button-surface"]')
+    ).not.toBeNull();
+
+    rerender(<Button variant="link">Link</Button>);
+    expect(
+      screen.getByRole("button", { name: "Link" }).querySelector('[data-slot="button-surface"]')
+    ).toBeNull();
+  });
+
+  it("keeps label in DOM and padding stable when loading without leadingIcon", () => {
+    const { rerender } = render(<Button>Submit</Button>);
+    const idle = screen.getByRole("button", { name: "Submit" });
+    expect(idle.className).not.toContain("pl-5");
+    expect(idle.className).not.toContain("pl-2.5");
+
+    rerender(<Button loading>Submit</Button>);
+    const loadingBtn = screen.getByRole("button", { name: "Submit" });
+    expect(loadingBtn.className).not.toContain("pl-5");
+    expect(loadingBtn.className).not.toContain("pl-2.5");
+
+    const placeholder = loadingBtn.querySelector(".opacity-0");
+    expect(placeholder).not.toBeNull();
+    expect(placeholder?.textContent).toContain("Submit");
+  });
+
+  it("ignores empty shortcut values for kbd and aria-keyshortcuts", () => {
+    const { rerender } = render(<Button shortcut={[]}>Empty array</Button>);
+    const emptyArrayBtn = screen.getByRole("button", { name: "Empty array" });
+    expect(emptyArrayBtn.querySelector("kbd")).toBeNull();
+    expect(emptyArrayBtn.hasAttribute("aria-keyshortcuts")).toBe(false);
+
+    rerender(<Button shortcut="">Empty string</Button>);
+    const emptyStringBtn = screen.getByRole("button", { name: "Empty string" });
+    expect(emptyStringBtn.querySelector("kbd")).toBeNull();
+    expect(emptyStringBtn.hasAttribute("aria-keyshortcuts")).toBe(false);
+  });
+
   describe("accessibility (axe)", () => {
     const variants: ButtonVariant[] = [
       "primary",

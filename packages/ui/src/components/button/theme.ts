@@ -2,56 +2,40 @@ import { tv, type VariantProps } from "../../lib/tv";
 
 export const buttonVariants = tv({
   base: [
-    "inline-flex items-center justify-center outline-none cursor-pointer select-none whitespace-nowrap font-normal",
-    "transition-[color,background-color,border-color,box-shadow] duration-100 ease-pp-standard",
+    "group relative isolate inline-flex items-center justify-center outline-none cursor-pointer select-none whitespace-nowrap font-normal",
+    "transition-colors duration-80 ease-pp-standard",
     "disabled:pointer-events-none",
     "focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2 focus-visible:ring-offset-container",
   ],
   variants: {
     variant: {
-      primary: [
-        "bg-primary text-on-primary not-data-active:hover:bg-primary-hover active:bg-primary-active data-active:bg-primary-active",
-        "shadow-[inset_0_0_0_0px_transparent] active:shadow-[inset_0_0_0_1px_var(--pp-bg-container)] data-active:shadow-[inset_0_0_0_1px_var(--pp-bg-container)]",
-        "disabled:not-aria-busy:bg-primary-bg disabled:not-aria-busy:shadow-none",
-      ],
+      primary: "text-on-primary",
       secondary: [
-        "border border-solid border-edge bg-container text-main",
-        "not-data-active:hover:border-primary-hover not-data-active:hover:text-primary-hover",
-        "active:border-primary-active active:text-primary-active data-active:border-primary-active data-active:text-primary-active",
-        "shadow-[inset_0_0_0_0px_transparent] active:shadow-[inset_0_0_0_1px_color-mix(in_oklab,var(--pp-primary-active)_22%,transparent)] data-active:shadow-[inset_0_0_0_1px_color-mix(in_oklab,var(--pp-primary-active)_22%,transparent)]",
-        "disabled:not-aria-busy:border-edge-normal disabled:not-aria-busy:bg-fill-normal disabled:not-aria-busy:text-disable disabled:not-aria-busy:shadow-none",
+        "text-main not-data-loading:hover:text-primary-hover",
+        "active:text-primary-active data-active:text-primary-active",
+        "disabled:not-aria-busy:text-disable",
       ],
       dashed: [
-        "border border-dashed border-edge bg-fill-normal text-main",
-        "not-data-active:hover:border-primary-hover not-data-active:hover:text-primary-hover",
-        "active:border-primary-active active:text-primary-active data-active:border-primary-active data-active:text-primary-active",
-        "shadow-[inset_0_0_0_0px_transparent] active:shadow-[inset_0_0_0_1px_color-mix(in_oklab,var(--pp-primary-active)_22%,transparent)] data-active:shadow-[inset_0_0_0_1px_color-mix(in_oklab,var(--pp-primary-active)_22%,transparent)]",
-        "disabled:not-aria-busy:border-edge-normal disabled:not-aria-busy:text-disable disabled:not-aria-busy:shadow-none",
+        "text-main not-data-loading:hover:text-primary-hover",
+        "active:text-primary-active data-active:text-primary-active",
+        "disabled:not-aria-busy:text-disable",
       ],
-      filled: [
-        "bg-fill-normal text-main not-data-active:hover:bg-fill-hover active:bg-fill-active data-active:bg-fill-active",
-        "shadow-[inset_0_0_0_0px_transparent] active:shadow-[inset_0_0_0_1px_var(--pp-bg-container)] data-active:shadow-[inset_0_0_0_1px_var(--pp-bg-container)]",
-        "disabled:not-aria-busy:text-disable disabled:not-aria-busy:shadow-none",
-      ],
+      filled: "text-main disabled:not-aria-busy:text-disable",
       text: [
-        "bg-transparent text-main not-data-active:hover:bg-fill-hover active:bg-fill-active data-active:bg-fill-active aria-busy:text-primary",
+        "bg-transparent text-main aria-busy:text-primary",
         "disabled:not-aria-busy:text-disable",
       ],
       ghost: [
-        "bg-transparent text-assist not-data-active:hover:bg-fill-hover not-data-active:hover:text-main",
-        "active:bg-fill-active active:text-main data-active:bg-fill-active data-active:text-main",
+        "bg-transparent text-assist not-data-loading:hover:text-main",
+        "active:text-main data-active:text-main",
         "disabled:not-aria-busy:text-disable",
       ],
       link: [
-        "bg-transparent text-primary not-data-active:hover:text-primary-hover active:text-primary-active data-active:text-primary-active",
+        "bg-transparent text-primary not-data-loading:hover:text-primary-hover",
+        "active:text-primary-active data-active:text-primary-active",
         "disabled:not-aria-busy:text-disable",
       ],
-      destructive: [
-        "bg-error text-on-primary not-data-active:hover:bg-[color-mix(in_oklab,var(--pp-error)_88%,black)]",
-        "active:bg-[color-mix(in_oklab,var(--pp-error)_76%,black)] data-active:bg-[color-mix(in_oklab,var(--pp-error)_76%,black)]",
-        "shadow-[inset_0_0_0_0px_transparent] active:shadow-[inset_0_0_0_1px_var(--pp-bg-container)] data-active:shadow-[inset_0_0_0_1px_var(--pp-bg-container)]",
-        "disabled:not-aria-busy:bg-error-bg disabled:not-aria-busy:shadow-none",
-      ],
+      destructive: "text-on-primary",
     },
     size: {
       xl: "h-12 min-h-12 px-6 text-pp-lg gap-2 rounded-pp-lg [&_svg]:size-4",
@@ -79,6 +63,89 @@ export const buttonVariants = tv({
   defaultVariants: {
     variant: "primary",
     size: "md",
+  },
+});
+
+export const buttonSurfaceVariants = tv({
+  base: [
+    "pointer-events-none absolute inset-px rounded-[inherit]",
+    "transition-[box-shadow,background-color,border-color] [transition-duration:180ms,80ms,80ms]",
+    "[transition-timing-function:var(--pp-ease-out,ease-out),var(--pp-ease-standard),var(--pp-ease-standard)]",
+    "group-active:[transition-duration:80ms,80ms,80ms]",
+    "motion-reduce:transition-colors motion-reduce:[transition-duration:80ms]",
+  ],
+  variants: {
+    variant: {
+      primary: [
+        "[--btn-bg:var(--pp-primary)]",
+        "group-not-data-loading:group-hover:[--btn-bg:var(--pp-primary-hover)]",
+        "group-active:[--btn-bg:var(--pp-primary-active)]",
+        "group-data-active:[--btn-bg:var(--pp-primary-active)]",
+        "group-disabled:group-not-aria-busy:[--btn-bg:var(--pp-primary-bg)]",
+        "bg-(--btn-bg) shadow-[0_0_0_1px_var(--btn-bg)]",
+        "group-active:shadow-[0_0_0_0px_var(--btn-bg)]",
+        "motion-reduce:group-active:shadow-[0_0_0_1px_var(--btn-bg)]",
+      ],
+      secondary: [
+        "bg-container shadow-[0_0_0_1px_var(--pp-border-main),inset_0_0_0_0px_var(--pp-border-main)]",
+        "group-not-data-loading:group-hover:shadow-[0_0_0_1px_var(--pp-primary-hover),inset_0_0_0_0px_var(--pp-primary-hover)]",
+        "group-active:shadow-[0_0_0_0px_var(--pp-primary-active),inset_0_0_0_1px_var(--pp-primary-active)]",
+        "group-data-active:shadow-[0_0_0_1px_var(--pp-primary-active),inset_0_0_0_0px_var(--pp-primary-active)]",
+        "group-data-active:group-active:shadow-[0_0_0_0px_var(--pp-primary-active),inset_0_0_0_1px_var(--pp-primary-active)]",
+        "group-disabled:group-not-aria-busy:bg-fill-normal group-disabled:group-not-aria-busy:shadow-[0_0_0_1px_var(--pp-border-normal)]",
+        "motion-reduce:group-active:shadow-[0_0_0_1px_var(--pp-primary-active),inset_0_0_0_0px_var(--pp-primary-active)]",
+        "motion-reduce:group-data-active:group-active:shadow-[0_0_0_1px_var(--pp-primary-active),inset_0_0_0_0px_var(--pp-primary-active)]",
+      ],
+      dashed: [
+        "inset-0 border border-dashed border-edge bg-fill-normal",
+        "group-not-data-loading:group-hover:border-primary-hover",
+        "group-active:border-primary-active group-data-active:border-primary-active",
+        "group-active:inset-px motion-reduce:group-active:inset-0",
+        "group-disabled:group-not-aria-busy:border-edge-normal",
+      ],
+      filled: [
+        "[--btn-bg:var(--pp-fill-normal)]",
+        "group-not-data-loading:group-hover:[--btn-bg:var(--pp-fill-hover)]",
+        "group-active:[--btn-bg:var(--pp-fill-active)]",
+        "group-data-active:[--btn-bg:var(--pp-fill-active)]",
+        "group-disabled:group-not-aria-busy:[--btn-bg:var(--pp-fill-normal)]",
+        "bg-(--btn-bg) shadow-[0_0_0_1px_var(--btn-bg)]",
+        "group-active:shadow-[0_0_0_0px_var(--btn-bg)]",
+        "motion-reduce:group-active:shadow-[0_0_0_1px_var(--btn-bg)]",
+      ],
+      text: [
+        "bg-transparent shadow-[0_0_0_1px_transparent]",
+        "group-not-data-loading:group-hover:bg-fill-hover group-not-data-loading:group-hover:shadow-[0_0_0_1px_var(--pp-fill-hover)]",
+        "group-active:bg-fill-active group-active:shadow-[0_0_0_0px_var(--pp-fill-active)]",
+        "group-data-active:bg-fill-active group-data-active:shadow-[0_0_0_1px_var(--pp-fill-active)]",
+        "group-data-active:group-active:shadow-[0_0_0_0px_var(--pp-fill-active)]",
+        "motion-reduce:group-active:shadow-[0_0_0_1px_var(--pp-fill-active)]",
+        "motion-reduce:group-data-active:group-active:shadow-[0_0_0_1px_var(--pp-fill-active)]",
+      ],
+      ghost: [
+        "bg-transparent shadow-[0_0_0_1px_transparent]",
+        "group-not-data-loading:group-hover:bg-fill-hover group-not-data-loading:group-hover:shadow-[0_0_0_1px_var(--pp-fill-hover)]",
+        "group-active:bg-fill-active group-active:shadow-[0_0_0_0px_var(--pp-fill-active)]",
+        "group-data-active:bg-fill-active group-data-active:shadow-[0_0_0_1px_var(--pp-fill-active)]",
+        "group-data-active:group-active:shadow-[0_0_0_0px_var(--pp-fill-active)]",
+        "motion-reduce:group-active:shadow-[0_0_0_1px_var(--pp-fill-active)]",
+        "motion-reduce:group-data-active:group-active:shadow-[0_0_0_1px_var(--pp-fill-active)]",
+      ],
+      link: "hidden",
+      destructive: [
+        "[--btn-bg:var(--pp-error)]",
+        "group-not-data-loading:group-hover:[--btn-bg:color-mix(in_oklab,var(--pp-error)_88%,black)]",
+        "group-active:[--btn-bg:color-mix(in_oklab,var(--pp-error)_76%,black)]",
+        "group-data-active:[--btn-bg:color-mix(in_oklab,var(--pp-error)_76%,black)]",
+        "group-disabled:group-not-aria-busy:[--btn-bg:var(--pp-error-bg)]",
+        "bg-(--btn-bg) shadow-[0_0_0_1px_var(--btn-bg)]",
+        "group-active:shadow-[0_0_0_0px_var(--btn-bg)]",
+        "motion-reduce:group-active:shadow-[0_0_0_1px_var(--btn-bg)]",
+      ],
+    },
+  },
+  defaultVariants: {
+    variant: "primary",
   },
 });
 
