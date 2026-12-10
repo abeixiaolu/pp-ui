@@ -1,4 +1,4 @@
-import { lazy, Suspense, type ComponentType } from "react";
+import { createElement, lazy, Suspense, type ComponentType } from "react";
 import { DemoBox } from "@/components/demo-box";
 
 const demoModules = import.meta.glob<{ default: ComponentType }>("../demos/**/*.tsx");
@@ -74,14 +74,11 @@ export function Demo({ src }: { src: string }) {
     );
   }
 
-  const DemoComponent = getLazyDemo(path, loader);
   const code = extractDemoCode(source);
 
   return (
     <DemoBox code={code}>
-      <Suspense fallback={null}>
-        <DemoComponent />
-      </Suspense>
+      <Suspense fallback={null}>{createElement(getLazyDemo(path, loader))}</Suspense>
     </DemoBox>
   );
 }
