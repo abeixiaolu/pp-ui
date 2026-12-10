@@ -1,48 +1,23 @@
-import { forwardRef, useMemo, useRef, useState } from "react";
+import { forwardRef, useMemo, useRef, useState, type ReactNode } from "react";
 import { Combobox } from "@base-ui/react/combobox";
 import { useDensity, useLocale } from "../../config/config-provider";
 import { PopupShield } from "../../lib/popup";
 import { SelectPopup } from "./select-popup";
 import { SelectTrigger } from "./select-trigger";
 import {
-  isOptionGroup,
+  SELECT_CREATE_VALUE,
+  buildFilteredItems,
+  flattenOptions,
+  formatCreateLabel,
+  isSelectCreateValue,
+  normalizeSelectedList,
+} from "./select-utils";
+import {
   type SelectOption,
-  type SelectOptionItem,
   type SelectProps,
   type SelectSize,
   type SelectValue,
 } from "./types";
-
-function flattenOptions(items: SelectOptionItem[]): SelectOption[] {
-  const result: SelectOption[] = [];
-  for (const item of items) {
-    if (isOptionGroup(item)) {
-      result.push(...item.options);
-    } else {
-      result.push(item);
-    }
-  }
-  return result;
-}
-
-function defaultFilterOption(option: SelectOption, query: string): boolean {
-  const normalized = query.trim().toLowerCase();
-  if (!normalized) return true;
-  return (
-    option.label.toLowerCase().includes(normalized) ||
-    option.value.toLowerCase().includes(normalized) ||
-    (option.description?.toLowerCase().includes(normalized) ?? false)
-  );
-}
-
-function normalizeSelectedList(value: SelectValue | undefined, multiple: boolean): string[] {
-  if (multiple) {
-    if (Array.isArray(value)) return value;
-    return typeof value === "string" ? [value] : [];
-  }
-  if (typeof value === "string") return [value];
-  return [];
-}
 
 const Select = forwardRef<HTMLButtonElement, SelectProps>(
   (
@@ -80,6 +55,14 @@ const Select = forwardRef<HTMLButtonElement, SelectProps>(
       dropdownHeader,
       dropdownFooter,
       dropdownMatchTriggerWidth = true,
+      onCreate,
+      createLabel,
+      hideSelected = false,
+      side,
+      align,
+      sideOffset,
+      collisionBoundary,
+      collisionPadding,
       name,
       id,
       "aria-label": ariaLabel,
@@ -114,36 +97,9 @@ const Select = forwardRef<HTMLButtonElement, SelectProps>(
     const allOptions = useMemo(() => flattenOptions(options), [options]);
     const optionMap = useMemo(() => {
       const map = new Map<string, SelectOption>();
-      for (const option of allOptions) {
-        map.set(option.value, option);
-      }
+      for (const option of allOptions) map.set(option.value, option);
       return map;
     }, [allOptions]);
-
-    const filteredItems = useMemo<SelectOptionItem[]>(() => {
-      if (!searchable || filterOption === false || !currentSearch.trim()) {
-        return options;
-      }
-      const predicate = typeof filterOption === "function" ? filterOption : defaultFilterOption;
-      const result: SelectOptionItem[] = [];
-      for (const item of options) {
-        if (isOptionGroup(item)) {
-          const matched = item.options.filter((opt) => predicate(opt, currentSearch));
-          if (matched.length > 0) {
-            result.push({ label: item.label, options: matched });
-          }
-        } else if (predicate(item, currentSearch)) {
-          result.push(item);
-        }
-      }
-      return result;
-    }, [options, searchable, filterOption, currentSearch]);
-
-    const flatFilteredOptions = useMemo(() => flattenOptions(filteredItems), [filteredItems]);
-    const flatFilteredValues = useMemo(
-      () => flatFilteredOptions.map((opt) => opt.value),
-      [flatFilteredOptions]
-    );
 
     const selectedValues = useMemo(
       () => normalizeSelectedList(currentValue, multiple),
@@ -154,6 +110,38 @@ const Select = forwardRef<HTMLButtonElement, SelectProps>(
       () => selectedValues.map((val) => optionMap.get(val) ?? { value: val, label: val }),
       [selectedValues, optionMap]
     );
+
+    const filteredItems = useMemo(
+      () =>
+        buildFilteredItems(options, {
+          hideSelected,
+          multiple,
+          selectedValueSet,
+          searchable,
+          filterOption,
+          currentSearch,
+        }),
+      [options, hideSelected, multiple, selectedValueSet, searchable, filterOption, currentSearch]
+    );
+
+    const flatFilteredOptions = useMemo(() => flattenOptions(filteredItems), [filteredItems]);
+    const query = currentSearch.trim();
+    const createOption = useMemo<SelectOption | null>(() => {
+      if (!onCreate || !searchable || query === "") return null;
+      const lower = query.toLocaleLowerCase();
+      if (allOptions.some((opt) => opt.label.toLocaleLowerCase() === lower)) return null;
+      return { value: SELECT_CREATE_VALUE, label: query };
+    }, [onCreate, searchable, query, allOptions]);
+
+    const resolvedCreateLabel: ReactNode | undefined = createOption
+      ? (createLabel?.(query) ?? formatCreateLabel(locale.select.create, query))
+      : undefined;
+
+    const flatFilteredValues = useMemo(() => {
+      const values = flatFilteredOptions.map((opt) => opt.value);
+      if (createOption) values.push(createOption.value);
+      return values;
+    }, [flatFilteredOptions, createOption]);
 
     const selectableVisibleOptions = useMemo(
       () => flatFilteredOptions.filter((opt) => !opt.disabled),
@@ -166,40 +154,50 @@ const Select = forwardRef<HTMLButtonElement, SelectProps>(
       selectableVisibleOptions.every((opt) => selectedValueSet.has(opt.value));
 
     const commitValue = (nextValue: SelectValue) => {
-      if (!isValueControlled) {
-        setUncontrolledValue(nextValue);
-      }
+      if (!isValueControlled) setUncontrolledValue(nextValue);
       onValueChange?.(nextValue);
     };
 
     const handleOpenChange = (nextOpen: boolean) => {
-      if (!isOpenControlled) {
-        setUncontrolledOpen(nextOpen);
-      }
+      if (!isOpenControlled) setUncontrolledOpen(nextOpen);
       onOpenChange?.(nextOpen);
       if (!nextOpen && searchable) {
-        if (!isSearchControlled) {
-          setUncontrolledSearch("");
-        }
+        if (!isSearchControlled) setUncontrolledSearch("");
         onSearchChange?.("");
       }
     };
 
     const handleSearchChange = (nextQuery: string) => {
-      if (!isSearchControlled) {
-        setUncontrolledSearch(nextQuery);
-      }
+      if (!isSearchControlled) setUncontrolledSearch(nextQuery);
       onSearchChange?.(nextQuery);
+    };
+
+    const resolveCreated = (raw: SelectOption | string | void): string | null => {
+      if (raw == null) return null;
+      return typeof raw === "string" ? raw : raw.value;
     };
 
     const handleComboboxValueChange = (nextValue: string | string[] | null) => {
       if (multiple) {
         const nextList = Array.isArray(nextValue) ? nextValue : [];
-        if (maxCount !== undefined && maxCount >= 0 && nextList.length > maxCount) {
-          commitValue(nextList.slice(0, maxCount));
+        if (nextList.some(isSelectCreateValue)) {
+          const made = resolveCreated(onCreate?.(query));
+          const without = nextList.filter((item) => !isSelectCreateValue(item));
+          const merged = made == null ? without : [...without, made];
+          commitValue(
+            maxCount !== undefined && maxCount >= 0 && merged.length > maxCount
+              ? merged.slice(0, maxCount)
+              : merged
+          );
           return;
         }
-        commitValue(nextList);
+        commitValue(
+          maxCount !== undefined && maxCount >= 0 && nextList.length > maxCount
+            ? nextList.slice(0, maxCount)
+            : nextList
+        );
+      } else if (typeof nextValue === "string" && isSelectCreateValue(nextValue)) {
+        commitValue(resolveCreated(onCreate?.(query)));
       } else {
         commitValue(typeof nextValue === "string" ? nextValue : null);
       }
@@ -240,7 +238,10 @@ const Select = forwardRef<HTMLButtonElement, SelectProps>(
         onValueChange={handleComboboxValueChange}
         inputValue={currentSearch}
         onInputValueChange={handleSearchChange}
-        itemToStringLabel={(val) => optionMap.get(val)?.label ?? val}
+        highlightItemOnHover={false}
+        itemToStringLabel={(val) =>
+          isSelectCreateValue(val) ? query : (optionMap.get(val)?.label ?? val)
+        }
       >
         <PopupShield open={currentOpen} anchor={anchorRef} />
         <SelectTrigger
@@ -290,12 +291,19 @@ const Select = forwardRef<HTMLButtonElement, SelectProps>(
           allSelectableSelected={allSelectableSelected}
           hasSelectableOptions={selectableVisibleOptions.length > 0}
           hasSelection={selectedValues.length > 0}
+          createOption={createOption}
+          createLabel={resolvedCreateLabel}
           renderOption={renderOption}
           locale={locale}
           listLabel={ariaLabel}
           listLabelledBy={ariaLabelledBy}
           onSelectAll={handleSelectAll}
           onClearAll={handleClear}
+          side={side}
+          align={align}
+          sideOffset={sideOffset}
+          collisionBoundary={collisionBoundary}
+          collisionPadding={collisionPadding}
         />
       </Combobox.Root>
     );
@@ -311,8 +319,11 @@ export type {
   SelectOptionGroup,
   SelectOptionItem,
   SelectOptionRenderState,
+  SelectPopupPlacement,
   SelectProps,
   SelectSize,
+  SelectAlign,
+  SelectSide,
   SelectValue,
   SelectVariant,
 } from "./types";

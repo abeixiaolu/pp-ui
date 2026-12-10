@@ -1,20 +1,21 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { useLocation, useNavigate } from "@tanstack/react-router";
 import {
   Badge,
   Button,
   DEFAULT_THEME_PRESET,
+  FluidHoverHighlight,
   IconSwap,
   Input,
   Kbd,
-  Tabs,
-  TabsList,
-  TabsTrigger,
+  Select,
   THEME_PRESETS,
   THEME_PRESET_ORDER,
   Tooltip,
   TooltipProvider,
   resolveThemeCss,
+  useFluidHover,
+  useRegisterFluidHoverItem,
   type ThemePreset,
 } from "@palmpay/ui";
 import { Check, Code2, Copy, Monitor, Moon, Palette, RotateCcw, Sun } from "lucide-react";
@@ -114,12 +115,45 @@ function CornerGlyph({ kind }: { kind: ShapePreset }) {
   );
 }
 
+function SettingsSelectRow({
+  index,
+  registerItem,
+  label,
+  kbd,
+  children,
+}: {
+  index: number;
+  registerItem: (index: number, element: HTMLElement | null) => void;
+  label: ReactNode;
+  kbd?: string;
+  children: ReactNode;
+}) {
+  const ref = useRef<HTMLDivElement>(null);
+  useRegisterFluidHoverItem(registerItem, index, ref);
+  return (
+    <div
+      ref={ref}
+      className="relative z-10 flex items-center justify-between gap-3 rounded-[min(var(--ff-radius),8px)] px-1.5 py-1"
+    >
+      <span className="inline-flex min-w-0 items-center gap-1.5 text-[11.5px] font-medium text-(--ff-subtle)">
+        {label}
+        {kbd ? (
+          <Kbd size="sm" variant="subtle" aria-hidden="true" className="hidden sm:inline-flex">
+            {kbd}
+          </Kbd>
+        ) : null}
+      </span>
+      <div className="min-w-0 shrink-0">{children}</div>
+    </div>
+  );
+}
+
 export function SettingsPanel({
   locale,
   headerAction,
 }: {
   locale: DocLocale;
-  headerAction?: React.ReactNode;
+  headerAction?: ReactNode;
 }) {
   const {
     settings,
@@ -162,6 +196,9 @@ export function SettingsPanel({
   const customRef = useRef(custom);
   const promptTimerRef = useRef<number | null>(null);
   const configTimerRef = useRef<number | null>(null);
+  const selectListRef = useRef<HTMLDivElement>(null);
+  const selectHover = useFluidHover(selectListRef);
+
 
   useEffect(() => {
     settingsRef.current = settings;
@@ -399,41 +436,46 @@ export function SettingsPanel({
         <div aria-hidden="true" className="mb-1 ml-2 mr-3 h-px shrink-0 bg-(--ff-hairline)" />
 
         <div className="flex flex-col gap-3 px-2 pt-1 select-none">
-          <div className="space-y-1.5">
-            <div className="flex items-center justify-between px-0.5">
-              <span className="text-[11.5px] font-medium text-(--ff-subtle)">{t.theme}</span>
-              <Kbd size="sm" variant="subtle" aria-hidden="true" className="hidden sm:inline-flex">
-                T
-              </Kbd>
-            </div>
-            <Tabs
-              variant="pill"
-              size="sm"
-              value={settings.appearance}
-              onValueChange={(value) => setAppearance(value as AppearanceMode)}
-            >
-              <TabsList className="grid w-full grid-cols-3">
-                {(
-                  [
-                    { value: "system", label: t.system, Icon: Monitor },
-                    { value: "light", label: t.light, Icon: Sun },
-                    { value: "dark", label: t.dark, Icon: Moon },
-                  ] as const
-                ).map(({ value, label, Icon }) => (
-                  <TabsTrigger
-                    key={value}
-                    value={value}
-                    icon={<Icon className="size-3!" />}
-                    className="min-w-0 px-1.5 text-[11.5px]"
-                  >
-                    <span className="truncate">{label}</span>
-                  </TabsTrigger>
-                ))}
-              </TabsList>
-            </Tabs>
-          </div>
+          <div
+            ref={selectListRef}
+            className="relative flex flex-col gap-0.5"
+            {...selectHover.handlers}
+          >
+            <FluidHoverHighlight
+              activeIndex={selectHover.activeIndex}
+              itemRects={selectHover.itemRects}
+              isMeasured={selectHover.isMeasured}
+              session={selectHover.session}
+              className="z-0 rounded-[min(var(--ff-radius),8px)] bg-(--ff-hover)"
+            />
 
-          <div className="space-y-1.5">
+            <SettingsSelectRow
+              index={0}
+              registerItem={selectHover.registerItem}
+              label={t.theme}
+              kbd="T"
+            >
+              <Select
+                size="sm"
+                variant="borderless"
+                dropdownMatchTriggerWidth={false}
+                align="end"
+                allowClear={false}
+                aria-label={t.theme}
+                className="min-w-0 justify-end"
+                value={settings.appearance}
+                options={[
+                  { value: "system", label: t.system, icon: <Monitor className="size-3.5" /> },
+                  { value: "light", label: t.light, icon: <Sun className="size-3.5" /> },
+                  { value: "dark", label: t.dark, icon: <Moon className="size-3.5" /> },
+                ]}
+                onValueChange={(value) => {
+                  if (typeof value === "string") setAppearance(value as AppearanceMode);
+                }}
+              />
+            </SettingsSelectRow>
+
+<div className="space-y-1.5">
             <div className="flex items-center justify-between px-0.5">
               <span className="inline-flex items-center gap-1.5 text-[11.5px] font-medium text-(--ff-subtle)">
                 <span>{t.accent}</span>
@@ -598,107 +640,80 @@ export function SettingsPanel({
             )}
           </div>
 
-          <div className="space-y-1.5">
-            <div className="flex items-center justify-between px-0.5">
-              <span className="text-[11.5px] font-medium text-(--ff-subtle)">{t.shape}</span>
-              <Kbd size="sm" variant="subtle" aria-hidden="true" className="hidden sm:inline-flex">
-                R
-              </Kbd>
-            </div>
-            <div className="grid grid-cols-3 gap-0.5 rounded-[min(var(--ff-radius),8px)] bg-(--ff-surface-1) p-0.5">
-              {(
-                [
-                  { value: "sharp", label: t.shapeSharp },
-                  { value: "default", label: t.shapeDefault },
-                  { value: "pill", label: t.shapePill },
-                ] as const
-              ).map(({ value, label }) => {
-                const active = settings.shape === value;
-                return (
-                  <button
-                    key={value}
-                    type="button"
-                    aria-pressed={active}
-                    onClick={() => setShape(value)}
-                    className={`inline-flex h-7 cursor-pointer items-center justify-center gap-1 rounded-[min(var(--ff-radius),6px)] px-1 text-[11px] transition-all duration-150 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-primary ${
-                      active
-                        ? "bg-(--ff-surface-2) font-medium text-(--ff-fg) shadow-(--ff-shadow-surface-2)"
-                        : "text-(--ff-muted) hover:text-(--ff-fg)"
-                    }`}
-                  >
-                    <CornerGlyph kind={value} />
-                    <span className="truncate">{label}</span>
-                  </button>
-                );
-              })}
-            </div>
-          </div>
 
-          <div className="space-y-1.5">
-            <div className="flex items-center justify-between px-0.5">
-              <span className="inline-flex items-center gap-1.5 text-[11.5px] font-medium text-(--ff-subtle)">
-                <span>{t.font}</span>
-                <span className="text-[11px] font-normal text-(--ff-fg)">
-                  · {docsFontLabel(font, custom)}
-                </span>
-              </span>
-              <Kbd size="sm" variant="subtle" aria-hidden="true" className="hidden sm:inline-flex">
-                F
-              </Kbd>
-            </div>
-            <div className="flex items-center justify-end rounded-[min(var(--ff-radius),8px)] bg-(--ff-surface-1) px-1 py-0.5">
-              <DocsFontSelect className="min-w-0 w-full justify-end" aria-label={t.font} />
-            </div>
-            <div className="ff-collapse" data-open={font === "custom" && custom ? "true" : "false"}>
-              <div>
-                <div className="mt-1.5 space-y-1.5">
-                  <div className="flex items-center justify-between px-0.5">
-                    <span className="text-[11.5px] font-medium text-(--ff-subtle)">
-                      {t.fontWeight}
-                    </span>
-                  </div>
-                  <div className="flex items-center justify-end rounded-[min(var(--ff-radius),8px)] bg-(--ff-surface-1) px-1 py-0.5">
-                    <DocsFontWeightSelect
-                      className="min-w-0 w-full justify-end"
-                      aria-label={t.fontWeight}
-                    />
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <div className="space-y-1.5">
-            <div className="flex items-center justify-between px-0.5">
-              <span className="text-[11.5px] font-medium text-(--ff-subtle)">{t.language}</span>
-              <Kbd size="sm" variant="subtle" aria-hidden="true" className="hidden sm:inline-flex">
-                L
-              </Kbd>
-            </div>
-            <Tabs
-              variant="pill"
-              size="sm"
-              value={locale}
-              onValueChange={(value) => {
-                const nextLang = value as DocLocale;
-                if (nextLang !== locale) {
-                  void navigate({ to: switchLangPath(nextLang) as never });
-                }
-              }}
+            <SettingsSelectRow
+              index={1}
+              registerItem={selectHover.registerItem}
+              label={t.shape}
+              kbd="R"
             >
-              <TabsList className="grid w-full grid-cols-2">
-                {(
-                  [
-                    { value: "zh" as DocLocale, label: "中文" },
-                    { value: "en" as DocLocale, label: "EN" },
-                  ] as const
-                ).map(({ value, label }) => (
-                  <TabsTrigger key={value} value={value} className="min-w-0 px-1 text-[11px]">
-                    {label}
-                  </TabsTrigger>
-                ))}
-              </TabsList>
-            </Tabs>
+              <Select
+                size="sm"
+                variant="borderless"
+                dropdownMatchTriggerWidth={false}
+                align="end"
+                allowClear={false}
+                aria-label={t.shape}
+                className="min-w-0 justify-end"
+                value={settings.shape}
+                options={[
+                  { value: "sharp", label: t.shapeSharp, icon: <CornerGlyph kind="sharp" /> },
+                  { value: "default", label: t.shapeDefault, icon: <CornerGlyph kind="default" /> },
+                  { value: "pill", label: t.shapePill, icon: <CornerGlyph kind="pill" /> },
+                ]}
+                onValueChange={(value) => {
+                  if (typeof value === "string") setShape(value as ShapePreset);
+                }}
+              />
+            </SettingsSelectRow>
+
+            <SettingsSelectRow
+              index={2}
+              registerItem={selectHover.registerItem}
+              label={t.font}
+              kbd="F"
+            >
+              <DocsFontSelect className="min-w-0 justify-end" aria-label={t.font} />
+            </SettingsSelectRow>
+
+            {font === "custom" && custom ? (
+              <SettingsSelectRow
+                index={3}
+                registerItem={selectHover.registerItem}
+                label={t.fontWeight}
+              >
+                <DocsFontWeightSelect className="min-w-0 justify-end" aria-label={t.fontWeight} />
+              </SettingsSelectRow>
+            ) : null}
+
+            <SettingsSelectRow
+              index={font === "custom" && custom ? 4 : 3}
+              registerItem={selectHover.registerItem}
+              label={t.language}
+              kbd="L"
+            >
+              <Select
+                size="sm"
+                variant="borderless"
+                dropdownMatchTriggerWidth={false}
+                align="end"
+                allowClear={false}
+                aria-label={t.language}
+                className="min-w-0 justify-end"
+                value={locale}
+                options={[
+                  { value: "zh", label: "中文" },
+                  { value: "en", label: "EN" },
+                ]}
+                onValueChange={(value) => {
+                  if (typeof value !== "string") return;
+                  const nextLang = value as DocLocale;
+                  if (nextLang !== locale) {
+                    void navigate({ to: switchLangPath(nextLang) as never });
+                  }
+                }}
+              />
+            </SettingsSelectRow>
           </div>
         </div>
 
@@ -718,9 +733,9 @@ export function SettingsPanel({
                 to={<Check className="size-3.5! shrink-0" />}
                 className="shrink-0"
               />
-              <span className="truncate">{promptCopied ? t.copiedPrompt : t.copyPrompt}</span>
+              <span className="truncate">{t.copyPrompt}</span>
             </span>
-            {isModified && !promptCopied && (
+            {isModified && (
               <Badge
                 tone="primary"
                 variant="subtle"
@@ -748,7 +763,7 @@ export function SettingsPanel({
                   className="shrink-0"
                 />
                 <span className={configCopied ? "text-primary" : undefined}>
-                  {configCopied ? t.copiedConfig : t.copyConfig}
+                  {t.copyConfig}
                 </span>
               </Button>
             </div>

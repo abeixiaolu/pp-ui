@@ -29,6 +29,7 @@ const { join, relative, resolve } = nodeProcess.getBuiltinModule<PathModule>("no
 const metaDirname = (import.meta as unknown as { dirname?: string }).dirname;
 const SRC_DIR = metaDirname ? resolve(metaDirname, "..") : resolve(nodeProcess.cwd(), "src");
 const COMPONENTS_DIR = join(SRC_DIR, "components");
+const LIB_DIR = join(SRC_DIR, "lib");
 const TOKENS_CSS_PATH = join(SRC_DIR, "styles/tokens.css");
 const THEME_CSS_PATH = join(SRC_DIR, "styles/theme.css");
 const CN_TS_PATH = join(SRC_DIR, "lib/cn.ts");
@@ -89,6 +90,14 @@ function extractCnGroupTokens(source: string, key: "text" | "rounded" | "shadow"
 
 const componentSourceFiles = walkFiles(
   COMPONENTS_DIR,
+  (filePath) =>
+    /\.(ts|tsx)$/.test(filePath) &&
+    !filePath.endsWith(".test.tsx") &&
+    !filePath.endsWith(".test.ts")
+);
+
+const libSourceFiles = walkFiles(
+  LIB_DIR,
   (filePath) =>
     /\.(ts|tsx)$/.test(filePath) &&
     !filePath.endsWith(".test.tsx") &&
@@ -166,9 +175,9 @@ describe("UI architecture and polish guards", () => {
     expect(popover).toBeLessThan(tooltip);
   });
 
-  it("forbids deprecated Tailwind v3 syntax in component source files", () => {
+  it("forbids deprecated Tailwind v3 syntax in component and lib source files", () => {
     const violations: string[] = [];
-    for (const file of componentSourceFiles) {
+    for (const file of [...componentSourceFiles, ...libSourceFiles]) {
       const lines = getLines(readFileSync(file, "utf8"));
       lines.forEach((line, index) => {
         for (const pattern of FORBIDDEN_V3_SYNTAX) {

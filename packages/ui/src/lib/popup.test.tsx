@@ -15,11 +15,11 @@ describe("popup utilities", () => {
   });
 
   it("exports adaptive origin, slide, and slow-enter/fast-exit motion classes", () => {
-    expect(popupMotionClass).toContain("data-[side=top]:origin-bottom");
-    expect(popupMotionClass).toContain("data-[side=bottom]:origin-top");
-    expect(popupMotionClass).toContain("data-[side=left]:origin-right");
-    expect(popupMotionClass).toContain("data-[side=right]:origin-left");
-    expect(popupMotionClass).toContain("in-data-[side=top]:origin-bottom");
+    expect(popupMotionClass).toContain("data-side=top:origin-bottom");
+    expect(popupMotionClass).toContain("data-side=bottom:origin-top");
+    expect(popupMotionClass).toContain("data-side=left:origin-right");
+    expect(popupMotionClass).toContain("data-side=right:origin-left");
+    expect(popupMotionClass).toContain("in-data-side=top:origin-bottom");
     expect(popupMotionClass).toContain("duration-(--pp-duration-enter-normal,160ms)");
     expect(popupMotionClass).toContain(
       "data-ending-style:duration-(--pp-duration-exit-normal,120ms)"
@@ -28,6 +28,7 @@ describe("popup utilities", () => {
     expect(popupMotionClass).toContain("data-ending-style:opacity-0");
     expect(popupMotionClass).toContain("data-starting-style:translate-y-(--popup-enter-y)");
     expect(popupMotionClass).toContain("data-ending-style:translate-y-(--popup-enter-y)");
+    expect(popupMotionClass).toContain("motion-reduce:transition-opacity");
   });
 
   it("detects disabled rows via aria-disabled or data-disabled", () => {

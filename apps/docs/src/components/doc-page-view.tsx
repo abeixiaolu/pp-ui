@@ -299,7 +299,7 @@ export function DocPageView({ locale, slug }: { locale: DocLocale; slug: string 
                 from={<Copy className="size-3.5" />}
                 to={<Check className="size-3.5" />}
               />
-              {copiedInstall ? (isZh ? "已复制" : "Copied") : isZh ? "复制提示词" : "Copy prompt"}
+              {isZh ? "复制提示词" : "Copy prompt"}
             </Button>
           </div>
 

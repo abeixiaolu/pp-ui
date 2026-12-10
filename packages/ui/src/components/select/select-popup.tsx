@@ -2,107 +2,23 @@ import { useMemo, useRef, type ReactNode, type RefObject } from "react";
 import { Combobox } from "@base-ui/react/combobox";
 import { IconSlot } from "../../config/icon-context";
 import type { Locale } from "../../config/locales";
-import { useFluidHover, useRegisterFluidHoverItem } from "../../hooks/use-fluid-hover";
+import { useFluidHover } from "../../hooks/use-fluid-hover";
 import { cn } from "../../lib/cn";
 import { isDisabledRow, popupMotionClass, popupPositionerClass } from "../../lib/popup";
 import { FluidHoverHighlight } from "../fluid-hover-highlight";
+import { SelectOptionRow } from "./select-option-row";
 import { SelectSelectionFills, buildSelectionRuns } from "./select-selection-fills";
+import { isSelectCreateValue } from "./select-utils";
 import {
   isOptionGroup,
   type SelectOption,
   type SelectOptionItem,
   type SelectOptionRenderState,
+  type SelectPopupPlacement,
   type SelectSize,
 } from "./types";
-import { selectOptionVariants } from "./variants";
 
-function CheckIcon() {
-  return (
-    <svg
-      width="16"
-      height="16"
-      viewBox="0 0 16 16"
-      fill="none"
-      aria-hidden="true"
-      className="shrink-0 text-primary"
-    >
-      <path
-        d="M3.5 8.2L6.6 11.3L12.5 5"
-        pathLength={1}
-        stroke="currentColor"
-        strokeWidth="1.75"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        className="pp-check-draw"
-      />
-    </svg>
-  );
-}
-
-interface SelectOptionRowProps {
-  option: SelectOption;
-  index: number;
-  size: SelectSize;
-  selected: boolean;
-  disabled: boolean;
-  registerItem: (index: number, element: HTMLElement | null) => void;
-  renderOption?: (option: SelectOption, state: SelectOptionRenderState) => ReactNode;
-}
-
-function SelectOptionRow({
-  option,
-  index,
-  size,
-  selected,
-  disabled,
-  registerItem,
-  renderOption,
-}: SelectOptionRowProps) {
-  const itemRef = useRef<HTMLDivElement>(null);
-  useRegisterFluidHoverItem(registerItem, index, itemRef);
-
-  return (
-    <Combobox.Item
-      ref={itemRef}
-      value={option.value}
-      disabled={disabled}
-      data-slot="select-option"
-      className={selectOptionVariants({ size })}
-    >
-      {renderOption ? (
-        renderOption(option, { selected, highlighted: false, disabled })
-      ) : (
-        <>
-          <span className="flex min-w-0 flex-1 items-center gap-2">
-            {option.icon ? (
-              <span aria-hidden="true" className="inline-flex shrink-0 items-center [&>svg]:size-4">
-                {option.icon}
-              </span>
-            ) : null}
-            <span className="flex min-w-0 flex-1 flex-col">
-              <span className="truncate">{option.label}</span>
-              {option.description ? (
-                <span className="truncate text-pp-sm font-normal text-assist">
-                  {option.description}
-                </span>
-              ) : null}
-            </span>
-          </span>
-          <span className="inline-flex shrink-0 items-center gap-2">
-            {option.meta ? (
-              <span className="text-pp-sm font-normal text-assist tabular-nums">{option.meta}</span>
-            ) : null}
-            <Combobox.ItemIndicator className="inline-flex items-center">
-              <CheckIcon />
-            </Combobox.ItemIndicator>
-          </span>
-        </>
-      )}
-    </Combobox.Item>
-  );
-}
-
-export interface SelectPopupProps {
+export interface SelectPopupProps extends SelectPopupPlacement {
   anchorRef: RefObject<HTMLDivElement | null>;
   popupClassName?: string;
   size: SelectSize;
@@ -122,6 +38,8 @@ export interface SelectPopupProps {
   allSelectableSelected: boolean;
   hasSelectableOptions: boolean;
   hasSelection: boolean;
+  createOption?: SelectOption | null;
+  createLabel?: ReactNode;
   renderOption?: (option: SelectOption, state: SelectOptionRenderState) => ReactNode;
   locale: Locale;
   listLabel?: string;
@@ -150,12 +68,19 @@ export function SelectPopup({
   allSelectableSelected,
   hasSelectableOptions,
   hasSelection,
+  createOption,
+  createLabel,
   renderOption,
   locale,
   listLabel,
   listLabelledBy,
   onSelectAll,
   onClearAll,
+  side = "bottom",
+  align = "start",
+  sideOffset = 4,
+  collisionBoundary,
+  collisionPadding,
 }: SelectPopupProps) {
   const listRef = useRef<HTMLDivElement>(null);
   const hover = useFluidHover(listRef, { isItemDisabled: isDisabledRow });
@@ -171,8 +96,11 @@ export function SelectPopup({
         list.push({ option: item, groupKey: null });
       }
     }
+    if (createOption) {
+      list.push({ option: createOption, groupKey: null });
+    }
     return list;
-  }, [filteredItems]);
+  }, [filteredItems, createOption]);
 
   const optionIndexMap = useMemo(() => {
     const map = new Map<string, number>();
@@ -211,21 +139,29 @@ export function SelectPopup({
         option={option}
         index={index}
         size={size}
-        selected={selected}
         disabled={disabled}
+        fitContent={!dropdownMatchTriggerWidth}
         registerItem={hover.registerItem}
-        renderOption={renderOption}
+        renderOption={
+          isSelectCreateValue(option.value) && createLabel !== undefined
+            ? () => createLabel
+            : renderOption
+        }
       />
     );
   };
+
+  const showEmpty = !loading && visibleOptionCount === 0 && !createOption;
 
   return (
     <Combobox.Portal>
       <Combobox.Positioner
         anchor={anchorRef}
-        side="bottom"
-        align="start"
-        sideOffset={4}
+        side={side}
+        align={align}
+        sideOffset={sideOffset}
+        collisionBoundary={collisionBoundary ?? undefined}
+        collisionPadding={collisionPadding}
         className={popupPositionerClass}
       >
         <Combobox.Popup
@@ -235,7 +171,7 @@ export function SelectPopup({
           className={cn(
             "flex max-h-80 flex-col overflow-hidden rounded-pp-lg border border-solid border-edge-normal bg-elevated shadow-pp-lg outline-none",
             popupMotionClass,
-            dropdownMatchTriggerWidth ? "w-(--anchor-width)" : "min-w-(--anchor-width)",
+            dropdownMatchTriggerWidth ? "w-(--anchor-width)" : "w-max min-w-(--anchor-width) max-w-(--available-width)",
             popupClassName
           )}
         >
@@ -286,6 +222,26 @@ export function SelectPopup({
             </div>
           ) : null}
 
+          <Combobox.Status
+            data-slot="select-loading"
+            className={cn(
+              "flex items-center justify-center gap-2 text-pp-sm text-assist",
+              loading && visibleOptionCount === 0 && !createOption && "px-3 py-6"
+            )}
+          >
+            {loading && visibleOptionCount === 0 && !createOption ? (
+              <>
+                <IconSlot name="spinner" size={16} className="text-primary" />
+                <span>{locale.common.loading}</span>
+              </>
+            ) : null}
+          </Combobox.Status>
+          <Combobox.Empty
+            data-slot="select-empty"
+            className={cn("text-center text-pp-sm text-assist", showEmpty && "px-3 py-6")}
+          >
+            {showEmpty ? (emptyContent ?? locale.common.empty) : null}
+          </Combobox.Empty>
           <Combobox.List
             ref={listRef}
             aria-label={listLabel}
@@ -306,42 +262,28 @@ export function SelectPopup({
               session={hover.session}
               className="rounded-pp-xs bg-fill-hover"
             />
-            {loading && visibleOptionCount === 0 ? (
-              <div
-                data-slot="select-loading"
-                className="flex items-center justify-center gap-2 px-3 py-6 text-pp-sm text-assist"
-              >
-                <IconSlot name="spinner" size={16} className="text-primary" />
-                <span>{locale.common.loading}</span>
-              </div>
-            ) : visibleOptionCount === 0 ? (
-              <div
-                data-slot="select-empty"
-                className="px-3 py-6 text-center text-pp-sm text-assist"
-              >
-                {emptyContent ?? locale.common.empty}
-              </div>
-            ) : (
-              filteredItems.map((item) =>
-                isOptionGroup(item) ? (
-                  <Combobox.Group
-                    key={item.label}
-                    data-slot="select-group"
-                    className="flex flex-col gap-0.5 py-1 first:pt-0"
-                  >
-                    <Combobox.GroupLabel
-                      data-slot="select-group-label"
-                      className="px-2.5 py-1 text-pp-sm font-medium text-assist"
+            {visibleOptionCount > 0 || createOption
+              ? filteredItems.map((item) =>
+                  isOptionGroup(item) ? (
+                    <Combobox.Group
+                      key={item.label}
+                      data-slot="select-group"
+                      className="flex flex-col gap-0.5 py-1 first:pt-0"
                     >
-                      {item.label}
-                    </Combobox.GroupLabel>
-                    {item.options.map(renderOptionRow)}
-                  </Combobox.Group>
-                ) : (
-                  renderOptionRow(item)
+                      <Combobox.GroupLabel
+                        data-slot="select-group-label"
+                        className="px-2.5 py-1 text-pp-sm font-medium text-assist"
+                      >
+                        {item.label}
+                      </Combobox.GroupLabel>
+                      {item.options.map(renderOptionRow)}
+                    </Combobox.Group>
+                  ) : (
+                    renderOptionRow(item)
+                  )
                 )
-              )
-            )}
+              : null}
+            {createOption ? renderOptionRow(createOption) : null}
           </Combobox.List>
 
           {dropdownFooter ? (

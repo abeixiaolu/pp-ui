@@ -14,6 +14,7 @@ export interface Locale {
     selectAll: string;
     clearAll: string;
     remove: string;
+    create: string;
   };
 }
 
@@ -33,6 +34,7 @@ export const zhCN: Locale = {
     selectAll: "全选",
     clearAll: "清空已选",
     remove: "移除",
+    create: "创建「{query}」",
   },
 };
 
@@ -52,5 +54,6 @@ export const enUS: Locale = {
     selectAll: "Select all",
     clearAll: "Clear all",
     remove: "Remove",
+    create: 'Create "{query}"',
   },
 };

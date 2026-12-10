@@ -1,6 +1,41 @@
 import type { ReactNode } from "react";
 
 export type SelectSize = "lg" | "md" | "sm";
+
+export type SelectSide = "top" | "bottom" | "left" | "right";
+export type SelectAlign = "start" | "center" | "end";
+
+export interface SelectPopupPlacement {
+  /**
+   * Preferred side of the trigger to place the dropdown.
+   * @zh 下拉面板相对触发器的首选方位。
+   * @default "bottom"
+   */
+  side?: SelectSide;
+  /**
+   * Alignment of the dropdown along the chosen side.
+   * @zh 下拉面板在所选方位上的对齐方式。
+   * @default "start"
+   */
+  align?: SelectAlign;
+  /**
+   * Distance in pixels between the trigger and the dropdown.
+   * @zh 触发器与下拉面板之间的间距（像素）。
+   * @default 4
+   */
+  sideOffset?: number;
+  /**
+   * Element or clipping context that confines dropdown positioning.
+   * @zh 限制下拉面板定位边界的元素或裁剪上下文。
+   */
+  collisionBoundary?: "clipping-ancestors" | Element | Element[] | null;
+  /**
+   * Extra space maintained from the collision boundary edges.
+   * @zh 与碰撞边界边缘保持的额外间距。
+   */
+  collisionPadding?: number | Partial<Record<SelectSide, number>>;
+}
+
 export type SelectVariant = "outline" | "borderless";
 export type SelectValue = string | string[] | null;
 
@@ -236,6 +271,51 @@ export interface SelectProps {
    * @default true
    */
   dropdownMatchTriggerWidth?: boolean;
+  /**
+   * Called when the search query matches no option label exactly; selecting the create row invokes this with the trimmed query.
+   * Return a new option (or its value string) to select it; the caller should also append it to options.
+   * @zh 搜索词未能精确匹配任一选项 label 时，可展示创建项；选中创建项时回调，并应把新选项加入 options。
+   */
+  onCreate?: (query: string) => SelectOption | string | void;
+  /**
+   * Custom label for the create row. Receives the trimmed query. Defaults to locale select.create with {query}.
+   * @zh 自定义创建项文案；默认使用语言包 select.create（含 {query} 占位）。
+   */
+  createLabel?: (query: string) => ReactNode;
+  /**
+   * In multiple mode, hide already-selected options from the dropdown list.
+   * @zh 多选时是否从下拉列表中隐藏已选项（取消选择请通过标签）。
+   * @default false
+   */
+  hideSelected?: boolean;
+  /**
+   * Preferred side of the trigger to place the dropdown.
+   * @zh 下拉面板相对触发器的首选方位。
+   * @default "bottom"
+   */
+  side?: SelectSide;
+  /**
+   * Alignment of the dropdown along the chosen side.
+   * @zh 下拉面板在所选方位上的对齐方式。
+   * @default "start"
+   */
+  align?: SelectAlign;
+  /**
+   * Distance in pixels between the trigger and the dropdown.
+   * @zh 触发器与下拉面板之间的间距（像素）。
+   * @default 4
+   */
+  sideOffset?: number;
+  /**
+   * Element or clipping context that confines dropdown positioning.
+   * @zh 限制下拉面板定位边界的元素或裁剪上下文。
+   */
+  collisionBoundary?: "clipping-ancestors" | Element | Element[] | null;
+  /**
+   * Extra space maintained from the collision boundary edges.
+   * @zh 与碰撞边界边缘保持的额外间距。
+   */
+  collisionPadding?: number | Partial<Record<SelectSide, number>>;
   /**
    * Form field name used for hidden input submission.
    * @zh 表单提交时使用的字段名。

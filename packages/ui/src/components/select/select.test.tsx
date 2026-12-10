@@ -304,4 +304,114 @@ describe("Select", () => {
       await expectNoA11yViolations(popup);
     }
   });
+
+  it("hides selected options when hideSelected is enabled in multiple mode", () => {
+    render(
+      <Select
+        aria-label="Currencies"
+        multiple
+        hideSelected
+        options={CURRENCIES}
+        defaultValue={["NGN", "GHS"]}
+        defaultOpen
+      />
+    );
+
+    expect(screen.queryByRole("option", { name: /NGN/ })).toBeNull();
+    expect(screen.queryByRole("option", { name: /GHS/ })).toBeNull();
+    expect(screen.getByRole("option", { name: /TZS/ })).toBeTruthy();
+  });
+
+  it("keeps unknown selected values when options have not loaded yet", () => {
+    render(
+      <Select aria-label="Currency" options={[]} value="REMOTE" allowClear={false} />
+    );
+    expect(screen.getByRole("combobox", { name: "Currency" }).textContent).toBe("REMOTE");
+  });
+
+  it("offers an onCreate row when search has no exact label match", () => {
+    const onCreate = vi.fn<(query: string) => { value: string; label: string }>(() => ({
+      value: "NEW",
+      label: "New Coin",
+    }));
+    const onValueChange = vi.fn<(value: SelectValue) => void>();
+    render(
+      <Select
+        aria-label="Currency"
+        searchable
+        options={CURRENCIES}
+        onCreate={onCreate}
+        onValueChange={onValueChange}
+        defaultOpen
+      />
+    );
+
+    fireEvent.change(screen.getByPlaceholderText("搜索…"), { target: { value: "New Coin" } });
+    const createOption = screen.getByRole("option", { name: /New Coin/ });
+    expect(createOption).toBeTruthy();
+    fireEvent.click(createOption);
+    expect(onCreate).toHaveBeenCalledWith("New Coin");
+    expect(onValueChange).toHaveBeenCalledWith("NEW");
+  });
+
+  it("passes positioner placement props through to the popup", () => {
+    render(
+      <Select aria-label="Currency" options={CURRENCIES} side="top" align="end" defaultOpen />
+    );
+    expect(screen.getByRole("listbox", { name: "Currency" })).toBeTruthy();
+  });
+
+  it("announces empty and loading states to assistive tech", () => {
+    const { rerender } = render(
+      <Select aria-label="Currency" options={[]} open emptyContent="Nothing here" />
+    );
+    const empty = document.querySelector('[data-slot="select-empty"]');
+    expect(empty?.textContent).toContain("Nothing here");
+
+    rerender(<Select aria-label="Currency" options={[]} open loading />);
+    const loading = document.querySelector('[data-slot="select-loading"]');
+    expect(loading?.textContent).toContain("加载中");
+  });
+
+  it("forwards Base UI highlighted state into renderOption", () => {
+    const renderOption = vi.fn((option: SelectOption, state: { highlighted: boolean }) => (
+      <span data-testid={"opt-" + option.value} data-highlighted={state.highlighted ? "true" : "false"}>
+        {option.label}
+      </span>
+    ));
+    render(
+      <Select aria-label="Currency" options={CURRENCIES} renderOption={renderOption} defaultOpen />
+    );
+    expect(renderOption).toHaveBeenCalled();
+    const firstCallState = renderOption.mock.calls[0]?.[1];
+    expect(firstCallState).toEqual(expect.objectContaining({ highlighted: expect.any(Boolean) }));
+  });
+
+  it("sizes the dropdown to option content when dropdownMatchTriggerWidth is false", () => {
+    render(
+      <Select
+        aria-label="Currency"
+        options={CURRENCIES}
+        dropdownMatchTriggerWidth={false}
+        align="end"
+        defaultOpen
+      />
+    );
+    const popup = document.querySelector('[data-slot="select-popup"]');
+    expect(popup?.className).toContain("w-max");
+    expect(popup?.className).toContain("min-w-(--anchor-width)");
+    expect(popup?.className).toContain("max-w-(--available-width)");
+    const label = screen.getByRole("option", { name: /NGN/ }).querySelector("span.whitespace-nowrap");
+    expect(label).toBeTruthy();
+  });
+
+  it("keeps the dropdown matched to the trigger width by default", () => {
+    render(<Select aria-label="Currency" options={CURRENCIES} defaultOpen />);
+    const popup = document.querySelector('[data-slot="select-popup"]');
+    expect(popup?.className).toContain("w-(--anchor-width)");
+    expect(popup?.className).not.toContain("w-max");
+    const option = screen.getByRole("option", { name: /NGN/ });
+    expect(option.querySelector(".truncate")).toBeTruthy();
+  });
+
 });

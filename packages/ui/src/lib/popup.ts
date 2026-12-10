@@ -12,18 +12,18 @@ export const popupPositionerClass = "z-(--pp-z-popover) outline-none";
 
 export const popupMotionClass = [
   "origin-top [--popup-enter-x:0px] [--popup-enter-y:-4px]",
-  "data-[side=bottom]:origin-top data-[side=bottom]:[--popup-enter-x:0px] data-[side=bottom]:[--popup-enter-y:-4px]",
-  "in-data-[side=bottom]:origin-top in-data-[side=bottom]:[--popup-enter-x:0px] in-data-[side=bottom]:[--popup-enter-y:-4px]",
-  "data-[side=top]:origin-bottom data-[side=top]:[--popup-enter-x:0px] data-[side=top]:[--popup-enter-y:4px]",
-  "in-data-[side=top]:origin-bottom in-data-[side=top]:[--popup-enter-x:0px] in-data-[side=top]:[--popup-enter-y:4px]",
-  "data-[side=left]:origin-right data-[side=left]:[--popup-enter-x:4px] data-[side=left]:[--popup-enter-y:0px]",
-  "in-data-[side=left]:origin-right in-data-[side=left]:[--popup-enter-x:4px] in-data-[side=left]:[--popup-enter-y:0px]",
-  "data-[side=right]:origin-left data-[side=right]:[--popup-enter-x:-4px] data-[side=right]:[--popup-enter-y:0px]",
-  "in-data-[side=right]:origin-left in-data-[side=right]:[--popup-enter-x:-4px] in-data-[side=right]:[--popup-enter-y:0px]",
+  "data-side=bottom:origin-top data-side=bottom:[--popup-enter-x:0px] data-side=bottom:[--popup-enter-y:-4px]",
+  "in-data-side=bottom:origin-top in-data-side=bottom:[--popup-enter-x:0px] in-data-side=bottom:[--popup-enter-y:-4px]",
+  "data-side=top:origin-bottom data-side=top:[--popup-enter-x:0px] data-side=top:[--popup-enter-y:4px]",
+  "in-data-side=top:origin-bottom in-data-side=top:[--popup-enter-x:0px] in-data-side=top:[--popup-enter-y:4px]",
+  "data-side=left:origin-right data-side=left:[--popup-enter-x:4px] data-side=left:[--popup-enter-y:0px]",
+  "in-data-side=left:origin-right in-data-side=left:[--popup-enter-x:4px] in-data-side=left:[--popup-enter-y:0px]",
+  "data-side=right:origin-left data-side=right:[--popup-enter-x:-4px] data-side=right:[--popup-enter-y:0px]",
+  "in-data-side=right:origin-left in-data-side=right:[--popup-enter-x:-4px] in-data-side=right:[--popup-enter-y:0px]",
   "transition-[opacity,transform,scale,translate] duration-(--pp-duration-enter-normal,160ms) ease-pp-standard",
   "data-starting-style:translate-x-(--popup-enter-x) data-starting-style:translate-y-(--popup-enter-y) data-starting-style:scale-98 data-starting-style:opacity-0",
   "data-ending-style:translate-x-(--popup-enter-x) data-ending-style:translate-y-(--popup-enter-y) data-ending-style:scale-98 data-ending-style:opacity-0 data-ending-style:duration-(--pp-duration-exit-normal,120ms)",
-  "motion-reduce:transition-none",
+  "motion-reduce:transition-opacity motion-reduce:data-starting-style:translate-x-0 motion-reduce:data-starting-style:translate-y-0 motion-reduce:data-starting-style:scale-100 motion-reduce:data-ending-style:translate-x-0 motion-reduce:data-ending-style:translate-y-0 motion-reduce:data-ending-style:scale-100",
 ].join(" ");
 
 export function isDisabledRow(el: HTMLElement): boolean {

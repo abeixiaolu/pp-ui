@@ -8,7 +8,10 @@ export {
   type SelectOptionGroup,
   type SelectOptionItem,
   type SelectOptionRenderState,
+  type SelectPopupPlacement,
   type SelectSize,
+  type SelectAlign,
+  type SelectSide,
   type SelectValue,
   type SelectVariant,
 } from "./select";

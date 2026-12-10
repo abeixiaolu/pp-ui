@@ -326,6 +326,8 @@ export function DocsFontWeightSelect({
     <Select
       size="sm"
       variant="borderless"
+      dropdownMatchTriggerWidth={false}
+      align="end"
       allowClear={false}
       className={className}
       aria-label={ariaLabel}
@@ -360,6 +362,8 @@ export function DocsFontSelect({
     <Select
       size="sm"
       variant="borderless"
+      dropdownMatchTriggerWidth={false}
+      align="end"
       allowClear={false}
       className={className}
       aria-label={ariaLabel}
