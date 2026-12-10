@@ -2,8 +2,9 @@ import type { ComponentPropsWithoutRef, ComponentType } from "react";
 import { Link } from "@tanstack/react-router";
 import { ScrollArea } from "@palmpay/ui";
 import { ApiTable, type ApiTableProps } from "@/components/api-table";
+import { Demo } from "@/components/demo";
 import { DemoBox } from "@/components/demo-box";
-import { ButtonExamples, ComponentPlayground, IconGallery, TokenSwatches } from "@/components/demos";
+import { ComponentPlayground, IconGallery, TokenSwatches } from "@/components/demos";
 import { copyToClipboard } from "@/lib/clipboard";
 import { useDocsSettings } from "@/lib/docs-settings";
 import { CodeBlock } from "@/mdx/code-block";
@@ -101,9 +102,9 @@ export function createMdxComponents(locale: "zh" | "en"): Record<string, Compone
     a: MdxLink,
     pre: (props: ComponentPropsWithoutRef<"pre">) => <CodeBlock {...props} locale={locale} />,
     table: MdxTable,
+    Demo,
     DemoBox,
     ComponentPlayground,
-    ButtonExamples,
     IconGallery,
     TokenSwatches,
     AutoTypeTable: (props: ApiTableProps) => <ApiTable {...props} lang={locale} />,

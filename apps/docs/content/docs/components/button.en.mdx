@@ -3,7 +3,55 @@ title: Button
 description: Button component built on Base UI & shadcn/ui.
 ---
 
-<ButtonExamples />
+These demos cover what Button supports today: hierarchy, size, icons, loading, block, links, disabled, and grouping.
+
+## Variants
+
+<Demo src="button/variants" />
+
+## Sizes
+
+Heights map to `--control-lg` 40px, `--control-md` 34px, and `--control-sm` 24px. Default is `md`.
+
+<Demo src="button/sizes" />
+
+## Icon only
+
+Icon-only buttons reuse the same heights and become square. Provide an accessible name.
+
+<Demo src="button/icon-only" />
+
+## Leading / trailing icons
+
+<Demo src="button/with-icon" />
+
+## Loading
+
+Use the toggle above. Text-only expands and collapses with a transition; leading-icon and icon-only keep width; trailing icons stay.
+
+<Demo src="button/loading" />
+
+## Full width
+
+Use `block` for full-width primary actions in forms or narrow columns.
+
+<Demo src="button/block" />
+
+## Render as link
+
+When `disabled` or `loading`, navigation is removed and Enter / Space do nothing.
+
+<Demo src="button/link" />
+
+## Disabled
+
+<Demo src="button/disabled" />
+
+## Button group
+
+Side-by-side buttons stay on `ButtonGroup`. It is not part of the Button API.
+
+<Demo src="button/group" />
 
 ## API
 

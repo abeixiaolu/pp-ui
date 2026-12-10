@@ -3,7 +3,55 @@ title: Button
 description: Button component built on Base UI & shadcn/ui.
 ---
 
-<ButtonExamples />
+下面覆盖 Button 当前支持的能力：层级、尺寸、图标、loading、block、链接、禁用与成组。
+
+## 变体
+
+<Demo src="button/variants" />
+
+## 尺寸
+
+高度对应 `--control-lg` 40px、`--control-md` 34px、`--control-sm` 24px，默认 `md`。
+
+<Demo src="button/sizes" />
+
+## 纯图标
+
+纯图标按钮沿用同一套高度，并呈正方形；需提供可访问名称。
+
+<Demo src="button/icon-only" />
+
+## 前置 / 后置图标
+
+<Demo src="button/with-icon" />
+
+## 加载中
+
+用上方按钮切换 loading。纯文字会过渡变宽再收回；有前置图标或纯图标时宽度不变；后置图标保留。
+
+<Demo src="button/loading" />
+
+## 撑满宽度
+
+表单底部或窄栏主按钮可用 `block` 撑满容器。
+
+<Demo src="button/block" />
+
+## 渲染为链接
+
+`disabled` 或 `loading` 时去掉跳转，键盘 Enter / Space 也不会触发。
+
+<Demo src="button/link" />
+
+## 禁用
+
+<Demo src="button/disabled" />
+
+## 按钮组
+
+并排按钮继续用 `ButtonGroup`，不塞进 Button API。
+
+<Demo src="button/group" />
 
 ## API
 
