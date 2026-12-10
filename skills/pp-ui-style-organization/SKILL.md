@@ -28,7 +28,7 @@ description: >-
 3. 品牌主题预设唯一源：`packages/ui/src/config/theme.ts` + `ConfigProvider`
 4. 全局圆角 `shape` / `rounded-pp-*` / `shapeMap`（`packages/ui/src/lib/shape.ts`）
 5. 有 Base UI 原语就用 Base UI，禁止手写状态机
-6. 单文件 ≤ **350** 行；样式拆出后组件实现应更短，而不是更长
+6. 按职责组织文件；拆分时被拆出的部分必须是独立职责且单独阅读时仍有意义；样式拆出后组件实现应更短，而不是更长
 7. 变体样式收口在该组件的 `tailwind-variants` recipe（`slots` / `variants` / `compoundVariants`）内，用 `data-*` / `not-data-*` 表达状态
 8. 包管理 / 脚本只用 **viteplus**
 
@@ -185,7 +185,7 @@ Select 现有的 `variants.ts` 在改造该组件时并入 `theme.ts` 的 slots�
 验收：
 
 - TSX 中不再出现超过 ~3 行的裸 class 字符串（`cn` 入参除外）
-- 样式文件可被单测 import；组件文件行数下降且 ≤ 350
+- 样式文件可被单测 import；组件文件行数下降，职责清晰
 - typecheck 通过
 
 ### Step 3 — 接线与 `data-slot`
@@ -227,7 +227,7 @@ ui?: Partial<{ base: string; leadingIcon: string; /* slots */ }>;
 - [ ] Token：无硬编码色值 / 无 v3 语法 / 无散落 `rounded-[Npx]`
 - [ ] Shape：仍走 `rounded-pp-*` 与 shape roles
 - [ ] 测试：组件测 + 相关 popup/守卫测
-- [ ] 行数：单文件 ≤ 350；样式与行为分离
+- [ ] 职责分离：样式与行为分离；文件按职责组织，不因行数机械拆分
 - [ ] 未引入 Nuxt/Vue 构建耦合（`#build`、`app.config`、`defu` 非必须）
 
 ---
