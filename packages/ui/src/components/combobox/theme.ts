@@ -1,8 +1,6 @@
 import { tv } from "../../lib/tv";
-import { pickerListTheme } from "../select/picker-theme";
 
 export const comboboxTheme = tv({
-  extend: pickerListTheme,
   slots: {
     root: [
       "group relative flex w-full min-w-0 cursor-text items-center border border-solid font-normal text-main outline-none",

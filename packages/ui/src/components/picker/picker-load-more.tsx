@@ -2,7 +2,7 @@ import { useEffect, useRef } from "react";
 import { IconSlot } from "../../config/icon-context";
 import { useLocale } from "../../config/config-provider";
 import { pickerListTheme } from "./picker-theme";
-import type { SelectSize } from "./types";
+import type { PickerSize } from "./types";
 
 export function PickerLoadMore({
   size,
@@ -11,7 +11,7 @@ export function PickerLoadMore({
   loadingMore,
   onLoadMore,
 }: {
-  size: SelectSize;
+  size: PickerSize;
   slotPrefix: string;
   enabled: boolean;
   loadingMore: boolean;
@@ -31,8 +31,9 @@ export function PickerLoadMore({
     if (!node) return;
 
     const root =
-      node.closest<HTMLElement>('[data-slot$="-scroll-viewport"], [data-slot="scroll-area-viewport"]') ??
-      null;
+      node.closest<HTMLElement>(
+        '[data-slot$="-scroll-viewport"], [data-slot="scroll-area-viewport"]'
+      ) ?? null;
 
     const observer = new IntersectionObserver(
       (entries) => {

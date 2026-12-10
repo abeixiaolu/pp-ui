@@ -1,6 +1,6 @@
 import { cleanup, render } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vite-plus/test";
-import { SelectSelectionFills, buildSelectionRuns } from "./select-selection-fills";
+import { PickerSelectionFills, buildSelectionRuns } from "../picker";
 
 afterEach(() => {
   cleanup();
@@ -28,10 +28,10 @@ describe("buildSelectionRuns", () => {
   });
 });
 
-describe("SelectSelectionFills", () => {
+describe("PickerSelectionFills", () => {
   it("renders one fill covering a contiguous run including inter-item gaps", () => {
     const { container } = render(
-      <SelectSelectionFills
+      <PickerSelectionFills
         isMeasured
         runs={[{ start: 0, end: 1 }]}
         itemRects={[
@@ -41,7 +41,7 @@ describe("SelectSelectionFills", () => {
       />
     );
 
-    const fill = container.querySelector("[data-slot='select-selection-fill']") as HTMLElement;
+    const fill = container.querySelector("[data-slot='picker-selection-fill']") as HTMLElement;
     expect(fill).toBeTruthy();
     expect(fill.style.height).toBe("74px");
     expect(fill.style.transform).toContain("4px, 4px");

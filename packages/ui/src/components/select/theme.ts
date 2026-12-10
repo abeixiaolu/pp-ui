@@ -1,8 +1,6 @@
 import { tv } from "../../lib/tv";
-import { pickerListTheme } from "./picker-theme";
 
 export const selectTheme = tv({
-  extend: pickerListTheme,
   slots: {
     root: [
       "group relative flex w-full min-w-0 cursor-pointer items-center border border-solid font-normal text-main outline-none",
@@ -109,19 +107,4 @@ type SizeVariantProps = {
 export function selectTriggerVariants(props: TriggerVariantProps = {}) {
   const { variant, size, className, class: classProp } = props;
   return selectTheme({ variant, size }).root({ class: classProp ?? className });
-}
-
-export function selectTagVariants(props: SizeVariantProps = {}) {
-  const { size, className, class: classProp } = props;
-  return selectTheme({ size }).tag({ class: classProp ?? className });
-}
-
-export function selectTagRemoveVariants(props: SizeVariantProps = {}) {
-  const { size, className, class: classProp } = props;
-  return selectTheme({ size }).tagRemove({ class: classProp ?? className });
-}
-
-export function selectOptionVariants(props: SizeVariantProps = {}) {
-  const { size, className, class: classProp } = props;
-  return selectTheme({ size }).option({ class: classProp ?? className });
 }

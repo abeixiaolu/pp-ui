@@ -2,16 +2,16 @@ import { forwardRef, useMemo, useRef, useState, type ReactNode } from "react";
 import { Combobox } from "@base-ui/react/combobox";
 import { useDensity, useLocale } from "../../config/config-provider";
 import { PopupShield } from "../../lib/popup";
-import { SelectPopup } from "./select-popup";
-import { SelectTrigger } from "./select-trigger";
 import {
-  SELECT_CREATE_VALUE,
+  PICKER_CREATE_VALUE,
   buildFilteredItems,
   flattenOptions,
   formatCreateLabel,
-  isSelectCreateValue,
+  isPickerCreateValue,
   normalizeSelectedList,
-} from "./select-utils";
+  PickerPopup,
+} from "../picker";
+import { SelectTrigger } from "./select-trigger";
 import {
   type SelectOption,
   type SelectProps,
@@ -120,8 +120,8 @@ const Select = forwardRef<HTMLButtonElement, SelectProps>(
           hideSelected,
           multiple,
           selectedValueSet,
-          searchable,
-          filterOption,
+          enableFilter: searchable,
+          filterPredicate: typeof filterOption === "function" ? filterOption : undefined,
           currentSearch,
         }),
       [options, hideSelected, multiple, selectedValueSet, searchable, filterOption, currentSearch]
@@ -133,7 +133,7 @@ const Select = forwardRef<HTMLButtonElement, SelectProps>(
       if (!onCreate || !searchable || query === "") return null;
       const lower = query.toLocaleLowerCase();
       if (allOptions.some((opt) => opt.label.toLocaleLowerCase() === lower)) return null;
-      return { value: SELECT_CREATE_VALUE, label: query };
+      return { value: PICKER_CREATE_VALUE, label: query };
     }, [onCreate, searchable, query, allOptions]);
 
     const resolvedCreateLabel: ReactNode | undefined = createOption
@@ -183,9 +183,9 @@ const Select = forwardRef<HTMLButtonElement, SelectProps>(
     const handleComboboxValueChange = (nextValue: string | string[] | null) => {
       if (multiple) {
         const nextList = Array.isArray(nextValue) ? nextValue : [];
-        if (nextList.some(isSelectCreateValue)) {
+        if (nextList.some(isPickerCreateValue)) {
           const made = resolveCreated(onCreate?.(query));
-          const without = nextList.filter((item) => !isSelectCreateValue(item));
+          const without = nextList.filter((item) => !isPickerCreateValue(item));
           const merged = made == null ? without : [...without, made];
           commitValue(
             maxCount !== undefined && maxCount >= 0 && merged.length > maxCount
@@ -199,7 +199,7 @@ const Select = forwardRef<HTMLButtonElement, SelectProps>(
             ? nextList.slice(0, maxCount)
             : nextList
         );
-      } else if (typeof nextValue === "string" && isSelectCreateValue(nextValue)) {
+      } else if (typeof nextValue === "string" && isPickerCreateValue(nextValue)) {
         commitValue(resolveCreated(onCreate?.(query)));
       } else {
         commitValue(typeof nextValue === "string" ? nextValue : null);
@@ -243,7 +243,7 @@ const Select = forwardRef<HTMLButtonElement, SelectProps>(
         onInputValueChange={handleSearchChange}
         highlightItemOnHover={false}
         itemToStringLabel={(val) =>
-          isSelectCreateValue(val) ? query : (optionMap.get(val)?.label ?? val)
+          isPickerCreateValue(val) ? query : (optionMap.get(val)?.label ?? val)
         }
       >
         <PopupShield open={currentOpen} anchor={anchorRef} />
@@ -274,12 +274,12 @@ const Select = forwardRef<HTMLButtonElement, SelectProps>(
           onRemoveTag={handleRemoveTag}
           onClear={handleClear}
         />
-        <SelectPopup
+        <PickerPopup
           anchorRef={anchorRef}
           popupClassName={popupClassName}
           size={resolvedSize}
           multiple={multiple}
-          searchable={searchable}
+          withSearch={searchable}
           searchPlaceholder={resolvedSearchPlaceholder}
           loading={loading}
           emptyContent={emptyContent}
@@ -300,6 +300,7 @@ const Select = forwardRef<HTMLButtonElement, SelectProps>(
           locale={locale}
           listLabel={ariaLabel}
           listLabelledBy={ariaLabelledBy}
+          slotPrefix="select"
           hasMore={hasMore}
           loadingMore={loadingMore}
           onLoadMore={onLoadMore}
@@ -319,12 +320,7 @@ const Select = forwardRef<HTMLButtonElement, SelectProps>(
 Select.displayName = "Select";
 
 export { Select };
-export {
-  selectTriggerVariants,
-  selectTagVariants,
-  selectOptionVariants,
-  selectTheme,
-} from "./theme";
+export { selectTriggerVariants, selectTheme } from "./theme";
 export type {
   SelectOption,
   SelectOptionGroup,

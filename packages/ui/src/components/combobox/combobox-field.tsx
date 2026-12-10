@@ -4,13 +4,13 @@ import { motion } from "motion/react";
 import type { Locale } from "../../config/locales";
 import { cn } from "../../lib/cn";
 import { SelectTags } from "../select/select-tags";
-import type { SelectOption, SelectSize, SelectVariant } from "../select/types";
 import { useChipRowHeight } from "../select/use-chip-row-height";
 import { comboboxTheme } from "./theme";
+import type { ComboboxOption, ComboboxSize, ComboboxVariant } from "./types";
 
 const CHIP_BORDER_Y = 2;
 
-const CHIP_PAD_Y: Record<SelectSize, number> = {
+const CHIP_PAD_Y: Record<ComboboxSize, number> = {
   lg: 12,
   md: 12,
   sm: 8,
@@ -76,8 +76,8 @@ export interface ComboboxFieldProps {
   anchorRef: Ref<HTMLDivElement>;
   inputRef: Ref<HTMLInputElement>;
   className?: string;
-  size: SelectSize;
-  variant: SelectVariant;
+  size: ComboboxSize;
+  variant: ComboboxVariant;
   open: boolean;
   multiple: boolean;
   disabled: boolean;
@@ -86,9 +86,9 @@ export interface ComboboxFieldProps {
   allowClear: boolean;
   placeholder: string;
   leadingIcon?: ReactNode;
-  selectedOptions: SelectOption[];
+  selectedOptions: ComboboxOption[];
   maxTagCount?: number;
-  maxTagPlaceholder?: (omittedOptions: SelectOption[]) => ReactNode;
+  maxTagPlaceholder?: (omittedOptions: ComboboxOption[]) => ReactNode;
   locale: Locale;
   id?: string;
   "aria-label"?: string;

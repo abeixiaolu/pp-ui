@@ -2,8 +2,8 @@ import type { ReactNode } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import type { Locale } from "../../config/locales";
 import { spring } from "../../lib/springs";
+import { tagRemoveVariants, tagVariants } from "../picker";
 import type { SelectOption, SelectSize } from "./types";
-import { selectTagRemoveVariants, selectTagVariants } from "./variants";
 
 function CloseSmallIcon({ size }: { size: SelectSize }) {
   const px = size === "sm" ? 10 : 12;
@@ -60,7 +60,7 @@ export function SelectTags({
           <span
             data-slot={`${slotPrefix}-tag`}
             data-disabled={disabled ? "" : undefined}
-            className={selectTagVariants({ size })}
+            className={tagVariants({ size })}
           >
             <span className="truncate">{opt.label}</span>
             {!disabled ? (
@@ -71,7 +71,7 @@ export function SelectTags({
                   event.stopPropagation();
                   onRemoveTag(opt.value);
                 }}
-                className={selectTagRemoveVariants({ size })}
+                className={tagRemoveVariants({ size })}
               >
                 <CloseSmallIcon size={size} />
               </button>
@@ -102,7 +102,7 @@ export function SelectTags({
           <span
             data-slot={`${slotPrefix}-tag-overflow`}
             data-disabled={disabled ? "" : undefined}
-            className={selectTagVariants({ size })}
+            className={tagVariants({ size })}
           >
             {overflowContent ?? `+${overflowCount}`}
           </span>

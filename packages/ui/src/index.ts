@@ -125,8 +125,6 @@ export {
 export {
   Select,
   selectTriggerVariants,
-  selectTagVariants,
-  selectOptionVariants,
   selectTheme,
   type SelectProps,
   type SelectOption,

@@ -1,7 +1,1 @@
-export {
-  selectTriggerVariants,
-  selectTagVariants,
-  selectTagRemoveVariants,
-  selectOptionVariants,
-  selectTheme,
-} from "./theme";
+export { selectTriggerVariants, selectTheme } from "./theme";

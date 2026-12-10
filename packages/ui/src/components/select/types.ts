@@ -1,98 +1,33 @@
 import type { ReactNode } from "react";
+import type {
+  PickerSize,
+  PickerSide,
+  PickerAlign,
+  PickerOption,
+  PickerOptionGroup,
+  PickerOptionItem,
+  PickerOptionRenderState,
+} from "../picker";
 
-export type SelectSize = "lg" | "md" | "sm";
-
-export type SelectSide = "top" | "bottom" | "left" | "right";
-export type SelectAlign = "start" | "center" | "end";
+export type SelectSize = PickerSize;
+export type SelectSide = PickerSide;
+export type SelectAlign = PickerAlign;
 
 export interface SelectPopupPlacement {
-  /**
-   * Preferred side of the trigger to place the dropdown.
-   * @zh 下拉面板相对触发器的首选方位。
-   * @default "bottom"
-   */
   side?: SelectSide;
-  /**
-   * Alignment of the dropdown along the chosen side.
-   * @zh 下拉面板在所选方位上的对齐方式。
-   * @default "start"
-   */
   align?: SelectAlign;
-  /**
-   * Distance in pixels between the trigger and the dropdown.
-   * @zh 触发器与下拉面板之间的间距（像素）。
-   * @default 4
-   */
   sideOffset?: number;
-  /**
-   * Element or clipping context that confines dropdown positioning.
-   * @zh 限制下拉面板定位边界的元素或裁剪上下文。
-   */
   collisionBoundary?: "clipping-ancestors" | Element | Element[] | null;
-  /**
-   * Extra space maintained from the collision boundary edges.
-   * @zh 与碰撞边界边缘保持的额外间距。
-   */
   collisionPadding?: number | Partial<Record<SelectSide, number>>;
 }
 
 export type SelectVariant = "outline" | "borderless";
 export type SelectValue = string | string[] | null;
 
-export interface SelectOption {
-  /**
-   * Unique value submitted and stored when this option is selected.
-   * @zh 选项的唯一值，选中时提交并存储。
-   */
-  value: string;
-  /**
-   * Primary display text for the option.
-   * @zh 选项主文案。
-   */
-  label: string;
-  /**
-   * Optional secondary description shown below the label.
-   * @zh 选项副标题描述，显示在主文案下方。
-   */
-  description?: string;
-  /**
-   * Prevents selecting or highlighting this option.
-   * @zh 是否禁用该选项。
-   * @default false
-   */
-  disabled?: boolean;
-  /**
-   * Optional leading icon rendered before the label.
-   * @zh 选项左侧的前缀图标。
-   */
-  icon?: ReactNode;
-  /**
-   * Optional trailing metadata rendered before the checkmark.
-   * @zh 选项右侧的辅助信息（显示在勾选图标左侧）。
-   */
-  meta?: ReactNode;
-}
-
-export interface SelectOptionGroup {
-  /**
-   * Group heading displayed above its options.
-   * @zh 选项分组标题。
-   */
-  label: string;
-  /**
-   * Options belonging to this group.
-   * @zh 该分组下的选项列表。
-   */
-  options: SelectOption[];
-}
-
-export type SelectOptionItem = SelectOption | SelectOptionGroup;
-
-export interface SelectOptionRenderState {
-  selected: boolean;
-  highlighted: boolean;
-  disabled: boolean;
-}
+export type SelectOption = PickerOption;
+export type SelectOptionGroup = PickerOptionGroup;
+export type SelectOptionItem = PickerOptionItem;
+export type SelectOptionRenderState = PickerOptionRenderState;
 
 export interface SelectProps {
   /**
@@ -363,8 +298,4 @@ export interface SelectProps {
    * @zh 触发器元素的 ID。
    */
   id?: string;
-}
-
-export function isOptionGroup(item: SelectOptionItem): item is SelectOptionGroup {
-  return "options" in item;
 }

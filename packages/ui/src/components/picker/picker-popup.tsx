@@ -8,25 +8,25 @@ import { isDisabledRow, popupMotionClass, popupPositionerClass } from "../../lib
 import { FluidHoverHighlight } from "../fluid-hover-highlight";
 import { ScrollArea } from "../scroll-area";
 import { PickerLoadMore } from "./picker-load-more";
-import { SelectOptionRow } from "./select-option-row";
-import { SelectSelectionFills, buildSelectionRuns } from "./select-selection-fills";
-import { isSelectCreateValue } from "./select-utils";
-import { selectTheme } from "./theme";
+import { PickerOptionRow } from "./picker-option-row";
+import { PickerSelectionFills, buildSelectionRuns } from "./picker-selection-fills";
+import { isPickerCreateValue } from "./utils";
+import { pickerListTheme } from "./picker-theme";
 import {
   isOptionGroup,
-  type SelectOption,
-  type SelectOptionItem,
-  type SelectOptionRenderState,
-  type SelectPopupPlacement,
-  type SelectSize,
+  type PickerOption,
+  type PickerOptionItem,
+  type PickerOptionRenderState,
+  type PickerPopupPlacement,
+  type PickerSize,
 } from "./types";
 
-export interface SelectPopupProps extends SelectPopupPlacement {
-  anchorRef: RefObject<HTMLDivElement | null>;
+export interface PickerPopupProps extends PickerPopupPlacement {
+  anchorRef: RefObject<HTMLElement | null>;
   popupClassName?: string;
-  size: SelectSize;
+  size: PickerSize;
   multiple: boolean;
-  searchable: boolean;
+  withSearch: boolean;
   searchPlaceholder: string;
   loading: boolean;
   emptyContent?: ReactNode;
@@ -34,20 +34,20 @@ export interface SelectPopupProps extends SelectPopupPlacement {
   dropdownHeader?: ReactNode;
   dropdownFooter?: ReactNode;
   dropdownMatchTriggerWidth: boolean;
-  filteredItems: SelectOptionItem[];
+  filteredItems: PickerOptionItem[];
   visibleOptionCount: number;
   selectedValueSet: Set<string>;
   maxReached: boolean;
   allSelectableSelected: boolean;
   hasSelectableOptions: boolean;
   hasSelection: boolean;
-  createOption?: SelectOption | null;
+  createOption?: PickerOption | null;
   createLabel?: ReactNode;
-  renderOption?: (option: SelectOption, state: SelectOptionRenderState) => ReactNode;
+  renderOption?: (option: PickerOption, state: PickerOptionRenderState) => ReactNode;
   locale: Locale;
   listLabel?: string;
   listLabelledBy?: string;
-  slotPrefix?: string;
+  slotPrefix: string;
   hasMore?: boolean;
   loadingMore?: boolean;
   onLoadMore?: () => void;
@@ -55,12 +55,12 @@ export interface SelectPopupProps extends SelectPopupPlacement {
   onClearAll: () => void;
 }
 
-export function SelectPopup({
+export function PickerPopup({
   anchorRef,
   popupClassName,
   size,
   multiple,
-  searchable,
+  withSearch,
   searchPlaceholder,
   loading,
   emptyContent,
@@ -81,7 +81,7 @@ export function SelectPopup({
   locale,
   listLabel,
   listLabelledBy,
-  slotPrefix = "select",
+  slotPrefix,
   hasMore = false,
   loadingMore = false,
   onLoadMore,
@@ -92,13 +92,13 @@ export function SelectPopup({
   sideOffset = 4,
   collisionBoundary,
   collisionPadding,
-}: SelectPopupProps) {
+}: PickerPopupProps) {
   const listRef = useRef<HTMLDivElement>(null);
   const hover = useFluidHover(listRef, { isItemDisabled: isDisabledRow });
-  const slots = selectTheme({ size, matchTriggerWidth: dropdownMatchTriggerWidth });
+  const slots = pickerListTheme({ size, matchTriggerWidth: dropdownMatchTriggerWidth });
 
   const flatVisibleOptions = useMemo(() => {
-    const list: Array<{ option: SelectOption; groupKey: string | null }> = [];
+    const list: Array<{ option: PickerOption; groupKey: string | null }> = [];
     for (const item of filteredItems) {
       if (isOptionGroup(item)) {
         for (const opt of item.options) {
@@ -140,13 +140,13 @@ export function SelectPopup({
     [selectedIndices, groupKeys]
   );
 
-  const renderOptionRow = (option: SelectOption) => {
+  const renderOptionRow = (option: PickerOption) => {
     const index = optionIndexMap.get(option.value) ?? 0;
     const selected = selectedValueSet.has(option.value);
     const disabled = Boolean(option.disabled) || (multiple && maxReached && !selected);
 
     return (
-      <SelectOptionRow
+      <PickerOptionRow
         key={option.value}
         option={option}
         index={index}
@@ -155,7 +155,7 @@ export function SelectPopup({
         fitContent={!dropdownMatchTriggerWidth}
         registerItem={hover.registerItem}
         renderOption={
-          isSelectCreateValue(option.value) && createLabel !== undefined
+          isPickerCreateValue(option.value) && createLabel !== undefined
             ? () => createLabel
             : renderOption
         }
@@ -177,25 +177,19 @@ export function SelectPopup({
         className={popupPositionerClass}
       >
         <Combobox.Popup
-          aria-label={listLabelledBy ? undefined : (listLabel ?? locale.select.placeholder)}
+          aria-label={listLabelledBy ? undefined : listLabel ?? locale.select.placeholder}
           aria-labelledby={listLabelledBy}
           data-slot={`${slotPrefix}-popup`}
           className={cn(slots.popup(), popupMotionClass, popupClassName)}
         >
           {dropdownHeader ? (
-            <div
-              data-slot={`${slotPrefix}-header`}
-              className={slots.header()}
-            >
+            <div data-slot={`${slotPrefix}-header`} className={slots.header()}>
               {dropdownHeader}
             </div>
           ) : null}
 
-          {searchable ? (
-            <div
-              data-slot={`${slotPrefix}-search`}
-              className={slots.search()}
-            >
+          {withSearch ? (
+            <div data-slot={`${slotPrefix}-search`} className={slots.search()}>
               <IconSlot name="search" size={14} className="text-assist" />
               <Combobox.Input
                 placeholder={searchPlaceholder}
@@ -206,10 +200,7 @@ export function SelectPopup({
           ) : null}
 
           {multiple && showSelectAll ? (
-            <div
-              data-slot={`${slotPrefix}-actions`}
-              className={slots.actions()}
-            >
+            <div data-slot={`${slotPrefix}-actions`} className={slots.actions()}>
               <button
                 type="button"
                 disabled={!hasSelectableOptions || allSelectableSelected}
@@ -247,7 +238,7 @@ export function SelectPopup({
             data-slot={`${slotPrefix}-empty`}
             className={cn(slots.empty(), showEmpty && "px-3 py-6")}
           >
-            {showEmpty ? (emptyContent ?? locale.common.empty) : null}
+            {showEmpty ? emptyContent ?? locale.common.empty : null}
           </Combobox.Empty>
           <div data-slot={`${slotPrefix}-scroll`} className={slots.scrollArea()}>
             <ScrollArea
@@ -262,7 +253,7 @@ export function SelectPopup({
                 className={slots.list()}
                 {...hover.handlers}
               >
-                <SelectSelectionFills
+                <PickerSelectionFills
                   runs={selectionRuns}
                   itemRects={hover.itemRects}
                   isMeasured={hover.isMeasured}
@@ -308,10 +299,7 @@ export function SelectPopup({
           </div>
 
           {dropdownFooter ? (
-            <div
-              data-slot={`${slotPrefix}-footer`}
-              className={slots.footer()}
-            >
+            <div data-slot={`${slotPrefix}-footer`} className={slots.footer()}>
               {dropdownFooter}
             </div>
           ) : null}

@@ -1,23 +1,23 @@
 import type { ReactNode } from "react";
 import type {
-  SelectAlign,
-  SelectOption,
-  SelectOptionItem,
-  SelectOptionRenderState,
-  SelectSide,
-  SelectSize,
-  SelectValue,
-  SelectVariant,
-} from "../select/types";
+  PickerAlign,
+  PickerOption,
+  PickerOptionGroup,
+  PickerOptionItem,
+  PickerOptionRenderState,
+  PickerSide,
+  PickerSize,
+} from "../picker";
 
-export type ComboboxSize = SelectSize;
-export type ComboboxVariant = SelectVariant;
-export type ComboboxValue = SelectValue;
-export type ComboboxAlign = SelectAlign;
-export type ComboboxSide = SelectSide;
-export type ComboboxOption = SelectOption;
-export type ComboboxOptionItem = SelectOptionItem;
-export type ComboboxOptionRenderState = SelectOptionRenderState;
+export type ComboboxSize = PickerSize;
+export type ComboboxSide = PickerSide;
+export type ComboboxAlign = PickerAlign;
+export type ComboboxVariant = "outline" | "borderless";
+export type ComboboxValue = string | string[] | null;
+export type ComboboxOption = PickerOption;
+export type ComboboxOptionGroup = PickerOptionGroup;
+export type ComboboxOptionItem = PickerOptionItem;
+export type ComboboxOptionRenderState = PickerOptionRenderState;
 
 export interface ComboboxProps {
   /**

@@ -2,18 +2,22 @@ import { forwardRef, useMemo, useRef, useState, type ReactNode } from "react";
 import { Combobox as BaseCombobox } from "@base-ui/react/combobox";
 import { useDensity, useLocale } from "../../config/config-provider";
 import { PopupShield } from "../../lib/popup";
-import { SelectPopup } from "../select/select-popup";
 import {
-  SELECT_CREATE_VALUE,
+  PICKER_CREATE_VALUE,
   buildFilteredItems,
   flattenOptions,
   formatCreateLabel,
-  isSelectCreateValue,
+  isPickerCreateValue,
   normalizeSelectedList,
-} from "../select/select-utils";
-import type { SelectOption, SelectSize, SelectValue } from "../select/types";
+  PickerPopup,
+} from "../picker";
 import { ComboboxField } from "./combobox-field";
-import type { ComboboxProps } from "./types";
+import type {
+  ComboboxOption,
+  ComboboxProps,
+  ComboboxSize,
+  ComboboxValue,
+} from "./types";
 
 const Combobox = forwardRef<HTMLInputElement, ComboboxProps>(
   (
@@ -70,7 +74,7 @@ const Combobox = forwardRef<HTMLInputElement, ComboboxProps>(
   ) => {
     const density = useDensity();
     const locale = useLocale();
-    const resolvedSize: SelectSize = size ?? (density === "compact" ? "sm" : "md");
+    const resolvedSize: ComboboxSize = size ?? (density === "compact" ? "sm" : "md");
     const resolvedPlaceholder = placeholder ?? locale.select.placeholder;
     const anchorRef = useRef<HTMLDivElement>(null);
 
@@ -78,7 +82,7 @@ const Combobox = forwardRef<HTMLInputElement, ComboboxProps>(
     const isOpenControlled = open !== undefined;
     const currentOpen = isOpenControlled ? open : uncontrolledOpen;
 
-    const [uncontrolledValue, setUncontrolledValue] = useState<SelectValue>(() => {
+    const [uncontrolledValue, setUncontrolledValue] = useState<ComboboxValue>(() => {
       if (defaultValue !== undefined) return defaultValue;
       return multiple ? [] : null;
     });
@@ -91,7 +95,7 @@ const Combobox = forwardRef<HTMLInputElement, ComboboxProps>(
 
     const allOptions = useMemo(() => flattenOptions(options), [options]);
     const optionMap = useMemo(() => {
-      const map = new Map<string, SelectOption>();
+      const map = new Map<string, ComboboxOption>();
       for (const option of allOptions) map.set(option.value, option);
       return map;
     }, [allOptions]);
@@ -101,7 +105,7 @@ const Combobox = forwardRef<HTMLInputElement, ComboboxProps>(
       [currentValue, multiple]
     );
     const selectedValueSet = useMemo(() => new Set(selectedValues), [selectedValues]);
-    const selectedOptions = useMemo<SelectOption[]>(
+    const selectedOptions = useMemo<ComboboxOption[]>(
       () => selectedValues.map((val) => optionMap.get(val) ?? { value: val, label: val }),
       [selectedValues, optionMap]
     );
@@ -112,8 +116,8 @@ const Combobox = forwardRef<HTMLInputElement, ComboboxProps>(
           hideSelected,
           multiple,
           selectedValueSet,
-          searchable: true,
-          filterOption,
+          enableFilter: filterOption !== false,
+          filterPredicate: typeof filterOption === "function" ? filterOption : undefined,
           currentSearch,
         }),
       [options, hideSelected, multiple, selectedValueSet, filterOption, currentSearch]
@@ -121,11 +125,11 @@ const Combobox = forwardRef<HTMLInputElement, ComboboxProps>(
 
     const flatFilteredOptions = useMemo(() => flattenOptions(filteredItems), [filteredItems]);
     const query = currentSearch.trim();
-    const createOption = useMemo<SelectOption | null>(() => {
+    const createOption = useMemo<ComboboxOption | null>(() => {
       if (!onCreate || query === "") return null;
       const lower = query.toLocaleLowerCase();
       if (allOptions.some((opt) => opt.label.toLocaleLowerCase() === lower)) return null;
-      return { value: SELECT_CREATE_VALUE, label: query };
+      return { value: PICKER_CREATE_VALUE, label: query };
     }, [onCreate, query, allOptions]);
 
     const resolvedCreateLabel: ReactNode | undefined = createOption
@@ -148,7 +152,7 @@ const Combobox = forwardRef<HTMLInputElement, ComboboxProps>(
       selectableVisibleOptions.length > 0 &&
       selectableVisibleOptions.every((opt) => selectedValueSet.has(opt.value));
 
-    const commitValue = (nextValue: SelectValue) => {
+    const commitValue = (nextValue: ComboboxValue) => {
       if (!isValueControlled) setUncontrolledValue(nextValue);
       onValueChange?.(nextValue);
     };
@@ -167,7 +171,7 @@ const Combobox = forwardRef<HTMLInputElement, ComboboxProps>(
       onSearchChange?.(nextQuery);
     };
 
-    const resolveCreated = (raw: SelectOption | string | void): string | null => {
+    const resolveCreated = (raw: ComboboxOption | string | void): string | null => {
       if (raw == null) return null;
       return typeof raw === "string" ? raw : raw.value;
     };
@@ -175,9 +179,9 @@ const Combobox = forwardRef<HTMLInputElement, ComboboxProps>(
     const handleComboboxValueChange = (nextValue: string | string[] | null) => {
       if (multiple) {
         const nextList = Array.isArray(nextValue) ? nextValue : [];
-        if (nextList.some(isSelectCreateValue)) {
+        if (nextList.some(isPickerCreateValue)) {
           const made = resolveCreated(onCreate?.(query));
-          const without = nextList.filter((item) => !isSelectCreateValue(item));
+          const without = nextList.filter((item) => !isPickerCreateValue(item));
           const merged = made == null ? without : [...without, made];
           commitValue(
             maxCount !== undefined && maxCount >= 0 && merged.length > maxCount
@@ -191,7 +195,7 @@ const Combobox = forwardRef<HTMLInputElement, ComboboxProps>(
             ? nextList.slice(0, maxCount)
             : nextList
         );
-      } else if (typeof nextValue === "string" && isSelectCreateValue(nextValue)) {
+      } else if (typeof nextValue === "string" && isPickerCreateValue(nextValue)) {
         commitValue(resolveCreated(onCreate?.(query)));
       } else {
         commitValue(typeof nextValue === "string" ? nextValue : null);
@@ -237,7 +241,7 @@ const Combobox = forwardRef<HTMLInputElement, ComboboxProps>(
         onInputValueChange={handleSearchChange}
         highlightItemOnHover={false}
         itemToStringLabel={(val) =>
-          isSelectCreateValue(val) ? query : (optionMap.get(val)?.label ?? val)
+          isPickerCreateValue(val) ? query : (optionMap.get(val)?.label ?? val)
         }
       >
         <PopupShield open={currentOpen} anchor={anchorRef} />
@@ -267,12 +271,12 @@ const Combobox = forwardRef<HTMLInputElement, ComboboxProps>(
           onRemoveTag={handleRemoveTag}
           onClear={handleClear}
         />
-        <SelectPopup
+        <PickerPopup
           anchorRef={anchorRef}
           popupClassName={popupClassName}
           size={resolvedSize}
           multiple={multiple}
-          searchable={false}
+          withSearch={false}
           searchPlaceholder={locale.common.searchPlaceholder}
           loading={loading}
           emptyContent={emptyContent}

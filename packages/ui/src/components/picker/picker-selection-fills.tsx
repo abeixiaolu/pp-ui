@@ -16,16 +16,14 @@ export function buildSelectionRuns(
   for (const idx of sorted) {
     const last = runs[runs.length - 1];
     const sameGroup =
-      !groupKeys ||
-      last === undefined ||
-      groupKeys[idx] === groupKeys[last.end];
+      !groupKeys || last === undefined || groupKeys[idx] === groupKeys[last.end];
     if (last && idx === last.end + 1 && sameGroup) last.end = idx;
     else runs.push({ start: idx, end: idx });
   }
   return runs;
 }
 
-export function SelectSelectionFills({
+export function PickerSelectionFills({
   runs,
   itemRects,
   isMeasured,
@@ -62,7 +60,7 @@ export function SelectSelectionFills({
         <span
           key={block.key}
           aria-hidden="true"
-          data-slot="select-selection-fill"
+          data-slot="picker-selection-fill"
           className={cn(
             "pointer-events-none absolute top-0 left-0 z-0 rounded-pp-xs bg-primary-bg",
             "transition-[transform,width,height,opacity] duration-(--pp-duration-enter-fast,120ms)",
