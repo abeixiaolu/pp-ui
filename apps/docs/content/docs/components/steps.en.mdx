@@ -1,0 +1,30 @@
+---
+title: Steps
+description: Show progress and outcomes across two to six stages.
+---
+
+## Merchant onboarding
+
+Change the orientation and stage count to preview the same flow across a page or down a sidebar. Use Previous and Next to simulate the host updating the current stage. Titles wrap and descriptions can be hidden across the group.
+
+<StepsPlaygroundDemo />
+
+## Status reference
+
+Horizontal steps support five states. A numbered Not Started marker means work has yet to begin. A gray Incomplete check means work started and stopped before reaching its goal. Vertical steps support In Progress, Completed, Not Started and Failed, with optional status labels.
+
+<StepsStatesDemo />
+
+## Integration
+
+Build the ordered `items` from application state and assign a stable `id` to each stage. The item count determines the step count. Set the current stage to `inProgress` and pass the actual outcome of earlier stages. The host handles navigation, return and retry actions. The last step automatically omits its connector.
+
+## API
+
+<AutoTypeTable path="../../packages/ui/src/components/steps/steps.tsx" name="StepsProps" />
+
+### Step item
+
+<AutoTypeTable path="../../packages/ui/src/components/steps/steps.tsx" name="StepItem" />
+
+[Open the final Figma design guide](https://www.figma.com/design/eHy7q53wrWXLZOmMsrP4nY?node-id=12516-54811)

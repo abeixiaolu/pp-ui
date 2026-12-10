@@ -1,0 +1,30 @@
+---
+title: Steps 步骤条
+description: 展示 2 至 6 个业务阶段、当前进度与处理结果。
+---
+
+## 商户入驻流程
+
+切换方向和步数，查看同一组资料在页面顶部或侧栏中的布局。用“上一步”和“下一步”模拟业务进度。标题可以换行，整组辅助说明可以一起隐藏。
+
+<StepsPlaygroundDemo />
+
+## 状态对照
+
+横向支持以下五种状态。“未开始”使用序号，表示尚未进入该环节。“未完成”使用灰色对勾，表示该环节已经开始、随后中止。纵向支持进行中、已完成、未开始和错误，可在标题旁显示状态标签。
+
+<StepsStatesDemo />
+
+## 接入业务
+
+从页面状态生成有序的 `items`，每项提供稳定的 `id`。步数取自数组长度。当前项设为 `inProgress`，前序步骤的实际结果由业务传入。步骤条用于展示，跳转、返回及重试由页面操作控制。末步自动收起连接线。
+
+## API
+
+<AutoTypeTable path="../../packages/ui/src/components/steps/steps.tsx" name="StepsProps" />
+
+### 单步数据
+
+<AutoTypeTable path="../../packages/ui/src/components/steps/steps.tsx" name="StepItem" />
+
+[查看 Figma 最终设计指南](https://www.figma.com/design/eHy7q53wrWXLZOmMsrP4nY?node-id=12516-54811)

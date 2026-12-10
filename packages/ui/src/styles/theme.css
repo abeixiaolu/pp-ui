@@ -3,6 +3,8 @@
   --color-primary-hover: var(--pp-primary-hover);
   --color-primary-active: var(--pp-primary-active);
   --color-primary-bg: var(--pp-primary-bg);
+  --color-step-completed: var(--pp-accent-surface, var(--pp-primary-bg));
+  --color-on-status: var(--pp-text-on-status);
   --color-on-primary: var(--pp-text-on-primary);
   --color-focus: var(--pp-focus-ring);
 

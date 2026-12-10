@@ -422,3 +422,12 @@ export {
   type ComboboxValue,
   type ComboboxVariant,
 } from "./components/combobox";
+
+export {
+  Steps,
+  stepsVariants,
+  type StepsProps,
+  type StepsOrientation,
+  type StepItem,
+  type StepStatus,
+} from "./components/steps";

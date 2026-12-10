@@ -20,6 +20,7 @@
 :root,
 .light,
 .dark {
+  --pp-text-on-status: #ffffff;
   --pp-text-main: light-dark(#1d2129, #f5f4f7);
   --pp-text-normal: light-dark(#4e5969, #c7c5ce);
   --pp-text-assist: light-dark(#86909c, #aaa8b2);

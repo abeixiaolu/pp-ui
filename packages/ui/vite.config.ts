@@ -3,19 +3,26 @@ import { defineConfig } from "vite-plus";
 import {
   DEFAULT_THEME_PRESET,
   THEME_PRESET_ORDER,
+  THEME_PRESETS,
+  type ThemePreset,
   resolveOnPrimaryCss,
   resolveThemeCss,
 } from "./src/config/theme";
+
+function presetSurface(preset: ThemePreset): string {
+  const surface = THEME_PRESETS[preset].primarySurface;
+  return surface ? resolveThemeCss(surface) : "initial";
+}
 
 function buildThemePresetsCss(): string {
   const defaultAccent = resolveThemeCss(DEFAULT_THEME_PRESET);
   const defaultOnPrimary = resolveOnPrimaryCss(DEFAULT_THEME_PRESET);
   const presetRules = THEME_PRESET_ORDER.map(
     (preset) =>
-      `[data-pp-theme="${preset}"] {\n  --pp-accent: ${resolveThemeCss(preset)};\n  --pp-on-primary-accent: ${resolveOnPrimaryCss(preset)};\n}`
+      `[data-pp-theme="${preset}"] {\n  --pp-accent: ${resolveThemeCss(preset)};\n  --pp-on-primary-accent: ${resolveOnPrimaryCss(preset)};\n  --pp-accent-surface: ${presetSurface(preset)};\n}`
   ).join("\n\n");
 
-  return `:root {\n  color-scheme: light dark;\n  --pp-accent: ${defaultAccent};\n  --pp-on-primary-accent: ${defaultOnPrimary};\n}\n\n${presetRules}`;
+  return `:root {\n  color-scheme: light dark;\n  --pp-accent: ${defaultAccent};\n  --pp-on-primary-accent: ${defaultOnPrimary};\n  --pp-accent-surface: ${presetSurface(DEFAULT_THEME_PRESET)};\n}\n\n${presetRules}`;
 }
 
 export default defineConfig({

@@ -1,5 +1,6 @@
 export interface Locale {
   code: string;
+  steps?: typeof enSteps;
   common: {
     confirm: string;
     cancel: string;
@@ -33,7 +34,25 @@ export interface Locale {
   };
 }
 
+export const enSteps = {
+  list: "Progress",
+  inProgress: "In Progress",
+  notStarted: "Not Started",
+  completed: "Completed",
+  incomplete: "Incomplete",
+  error: "Failed",
+};
+export const zhSteps: typeof enSteps = {
+  list: "流程进度",
+  inProgress: "进行中",
+  notStarted: "未开始",
+  completed: "已完成",
+  incomplete: "未完成",
+  error: "失败",
+};
+
 export const zhCN: Locale = {
+  steps: zhSteps,
   code: "zh-CN",
   common: {
     confirm: "确定",
@@ -69,6 +88,7 @@ export const zhCN: Locale = {
 };
 
 export const enUS: Locale = {
+  steps: enSteps,
   code: "en-US",
   common: {
     confirm: "Confirm",
