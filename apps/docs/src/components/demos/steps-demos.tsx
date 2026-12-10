@@ -2,37 +2,22 @@
 
 import { useState } from "react";
 import { useLocation } from "@tanstack/react-router";
-import { Button, Steps, type StepItem, type StepStatus } from "@palmpay/ui";
+import { Button, ConfigProvider, enUS, Steps, type StepStatus } from "@palmpay/ui";
 import { DemoBox } from "../demo-box";
-
-const stages = [
-  [
-    "company",
-    "企业资料",
-    "填写企业名称及行业",
-    "Corporate info",
-    "Enter the registered name and industry",
-  ],
-  ["directors", "董事信息", "至少添加一位董事", "Directors", "Add at least one director"],
-  ["owners", "股东信息", "核对股东持股比例", "Shareholders", "Check each ownership share"],
-  ["pin", "支付密码", "设置六位支付密码", "Payment PIN", "Set a six-digit payment PIN"],
-  ["review", "核对资料", "确认已提交的资料", "Review", "Check the application details"],
-  ["submit", "提交申请", "发送并等待审核", "Submit", "Send the application for review"],
-] as const;
 
 export function StepsPlaygroundDemo() {
   const zh = !useLocation().pathname.startsWith("/en");
   const [vertical, setVertical] = useState(false);
-  const [count, setCount] = useState(3);
-  const [active, setActive] = useState(1);
+  const [count, setCount] = useState(6);
+  const [active, setActive] = useState(0);
   const [showDescription, setShowDescription] = useState(true);
   const [showStatusLabel, setShowStatusLabel] = useState(true);
-  const items = stages.slice(0, count).map(([id, titleZh, descZh, titleEn, descEn], index) => {
+  const items = Array.from({ length: count }, (_, index) => {
     const status = index < active ? "completed" : index === active ? "inProgress" : "notStarted";
     return {
-      id,
-      title: zh ? titleZh : titleEn,
-      description: zh ? descZh : descEn,
+      id: String(index + 1),
+      title: vertical ? "Title" : "Title Title Title Title",
+      description: "This is a description",
       status,
     } as const;
   });
@@ -96,12 +81,14 @@ export function StepsPlaygroundDemo() {
             </label>
           )}
         </div>
-        <Steps
-          items={items}
-          orientation={vertical ? "vertical" : "horizontal"}
-          showDescription={showDescription}
-          showStatusLabel={showStatusLabel}
-        />
+        <ConfigProvider locale={enUS}>
+          <Steps
+            items={items}
+            orientation={vertical ? "vertical" : "horizontal"}
+            showDescription={showDescription}
+            showStatusLabel={showStatusLabel}
+          />
+        </ConfigProvider>
         <div className="flex gap-2">
           <Button
             size="sm"
@@ -120,25 +107,76 @@ export function StepsPlaygroundDemo() {
   );
 }
 
-export function StepsStatesDemo() {
-  const zh = !useLocation().pathname.startsWith("/en");
-  const examples: readonly [StepStatus, string, string][] = [
-    ["completed", "已完成", "Completed"],
-    ["inProgress", "进行中", "In Progress"],
-    ["notStarted", "未开始", "Not Started"],
-    ["error", "错误", "Failed"],
-    ["incomplete", "未完成", "Incomplete"],
-  ];
-  const items: StepItem[] = examples.map(([status, chinese, english]) => ({
-    id: status,
-    title: zh ? chinese : english,
-    status,
-  }));
+const iconStates = ["inProgress", "notStarted", "completed", "incomplete", "error"] as const;
+const verticalStates = ["inProgress", "completed", "notStarted", "error"] as const;
+const horizontalStates = ["completed", "incomplete", "inProgress", "notStarted", "error"] as const;
+
+export function StepsIconDemo() {
   return (
-    <DemoBox padding="compact">
-      <div className="w-full min-w-0">
-        <Steps aria-label={zh ? "五种状态示例" : "Five example states"} items={items} />
+    <DemoBox
+      padding="compact"
+      code={'<Steps.StepIcon status="inProgress" number={1} aria-label="In Progress" />'}
+    >
+      <div className="grid grid-cols-2 gap-x-5 gap-y-3">
+        {iconStates.map((status) => (
+          <Steps.StepIcon key={status} status={status} aria-label={enUS.steps?.[status]} />
+        ))}
       </div>
+    </DemoBox>
+  );
+}
+
+export function StepsSingleDemo() {
+  const groups = [
+    { orientation: "vertical", position: "middle", states: verticalStates },
+    { orientation: "horizontal", position: "last", states: horizontalStates },
+    { orientation: "horizontal", position: "middle", states: horizontalStates },
+    { orientation: "vertical", position: "last", states: verticalStates },
+  ] as const;
+  return (
+    <DemoBox
+      padding="compact"
+      code={
+        '<ol>\n  <Steps.Step orientation="vertical" position="middle" item={{ id: "1", title: "Title", status: "inProgress", description: "This is a description" }} />\n</ol>'
+      }
+    >
+      <ConfigProvider locale={enUS}>
+        <div className="w-full min-w-0 space-y-5 overflow-x-auto">
+          {groups.map((group) => (
+            <ol
+              key={group.orientation + group.position}
+              data-slot="steps"
+              aria-label={group.orientation + " / " + group.position}
+              className="flex w-max gap-3"
+            >
+              {group.states.map((status: StepStatus) => {
+                const item = {
+                  id: status,
+                  number: status === "notStarted" ? 2 : 1,
+                  description: "This is a description",
+                };
+                return group.orientation === "vertical" && status !== "incomplete" ? (
+                  <Steps.Step
+                    key={status}
+                    className="w-60"
+                    orientation="vertical"
+                    position={group.position}
+                    item={{ ...item, status, title: "Title" }}
+                  />
+                ) : (
+                  <Steps.Step
+                    key={status}
+                    className="w-[239px] flex-none"
+                    orientation="horizontal"
+                    position={group.position}
+                    item={{ ...item, status, title: "Title Title Title Title" }}
+                  />
+                );
+              })}
+            </ol>
+          ))}
+        </div>
+      </ConfigProvider>
     </DemoBox>
   );
 }

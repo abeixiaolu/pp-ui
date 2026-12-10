@@ -1,4 +1,9 @@
-import { forwardRef, type HTMLAttributes } from "react";
+import {
+  forwardRef,
+  type ForwardRefExoticComponent,
+  type RefAttributes,
+  type HTMLAttributes,
+} from "react";
 import { useLocale } from "../../config/config-provider";
 import { enSteps, zhSteps } from "../../config/locales";
 import { cn } from "../../lib/cn";
@@ -84,7 +89,159 @@ const checkPath =
   "M8.66667 14L12.2391 17.5724C12.2911 17.6245 12.3755 17.6245 12.4276 17.5724L19.3333 10.6667";
 const errorPath = "M9.66898 18.331L18.331 9.66897M18.331 18.331L9.66897 9.66897";
 
-const Steps = forwardRef<
+export interface StepIconProps
+  extends
+    Pick<StepItem, "status" | "number" | "numberColor">,
+    Omit<HTMLAttributes<HTMLSpanElement>, "children"> {}
+
+const StepIcon = forwardRef<HTMLSpanElement, StepIconProps>(
+  (
+    {
+      status = "inProgress",
+      number = status === "notStarted" ? 2 : 1,
+      numberColor,
+      className,
+      ...props
+    },
+    ref
+  ) => {
+    const numbered = status === "inProgress" || status === "notStarted";
+    return (
+      <span
+        ref={ref}
+        aria-hidden={props["aria-label"] ? undefined : true}
+        role={props["aria-label"] ? "img" : undefined}
+        {...props}
+        data-slot="step-icon"
+        data-state={status}
+        className={cn(
+          stepIconVariants({
+            status,
+            numberColor: numbered ? numberColor : undefined,
+          }),
+          className
+        )}
+      >
+        {numbered ? (
+          number
+        ) : (
+          <svg viewBox="0 0 28 28" fill="none" className="size-full" focusable="false">
+            <path
+              d={status === "error" ? errorPath : checkPath}
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+            />
+          </svg>
+        )}
+      </span>
+    );
+  }
+);
+StepIcon.displayName = "Steps / Step Icon";
+
+export interface StepProps<O extends StepsOrientation = StepsOrientation> extends Pick<
+  StepsProps<O>,
+  "orientation" | "showDescription" | "showStatusLabel" | "showConnector" | "className"
+> {
+  /**
+   * Content and status of this stage.
+   * @zh 当前单步的标题、说明、序号与状态。
+   */
+  item: StepItem<StatusFor<O>>;
+  /**
+   * Position within the group.
+   * @zh 在组合中的位置。
+   * @default "middle"
+   */
+  position?: "middle" | "last";
+}
+
+const Step = forwardRef<HTMLLIElement, StepProps>(
+  (
+    {
+      item,
+      orientation = "vertical",
+      position = "middle",
+      showDescription = true,
+      showStatusLabel = true,
+      showConnector = true,
+      className,
+    },
+    ref
+  ) => {
+    const locale = useLocale();
+    const labels = locale.steps ?? (locale.code.startsWith("zh") ? zhSteps : enSteps);
+    const status = item.status ?? "inProgress";
+    const vertical = orientation === "vertical";
+    const last = position === "last";
+    const connector = !last && showConnector;
+    const labelVisible = vertical && showStatusLabel && status !== "incomplete";
+    const number = item.number;
+    const lineColor = status === "completed" ? "bg-primary" : "bg-separate-line";
+    return (
+      <li
+        ref={ref}
+        data-slot="step"
+        data-orientation={orientation}
+        data-state={status}
+        data-position={last ? "last" : "middle"}
+        aria-current={status === "inProgress" ? "step" : undefined}
+        className={cn(vertical ? "relative min-w-0" : "min-w-32 max-w-[239px] flex-1", className)}
+      >
+        <div className="flex min-h-7 items-center gap-2">
+          <StepIcon status={status} number={number} numberColor={item.numberColor} />
+          <span
+            data-slot="step-title"
+            className={cn(
+              "min-w-0 wrap-anywhere text-pp-md font-medium text-main",
+              (!vertical || last) && "flex-1"
+            )}
+          >
+            {item.title}
+          </span>
+          {labelVisible ? (
+            <span data-slot="step-status" className={stepLabelVariants({ status })}>
+              {labels[status]}
+            </span>
+          ) : (
+            <span className="sr-only">{labels[status]}</span>
+          )}
+          {connector && !vertical && (
+            <span
+              aria-hidden="true"
+              data-slot="step-connector"
+              className={cn("h-px w-[27%] max-w-16 shrink-0", lineColor)}
+            />
+          )}
+        </div>
+        <div className={cn("relative", vertical && !last && "min-h-16")}>
+          {connector && vertical && (
+            <span
+              aria-hidden="true"
+              data-slot="step-connector"
+              className={cn("absolute inset-y-1 start-3.5 w-px -translate-x-1/2", lineColor)}
+            />
+          )}
+          {showDescription && item.description && (
+            <p
+              data-slot="step-description"
+              className={cn(
+                "m-0 wrap-anywhere py-1 text-pp-sm text-normal",
+                vertical ? "ps-10" : "ps-9"
+              )}
+            >
+              {item.description}
+            </p>
+          )}
+        </div>
+      </li>
+    );
+  }
+);
+Step.displayName = "Steps / Step";
+
+const StepsRoot = forwardRef<
   HTMLOListElement,
   StepsProps<"horizontal"> | (StepsProps<"vertical"> & { orientation: "vertical" })
 >(
@@ -102,7 +259,7 @@ const Steps = forwardRef<
   ) => {
     const locale = useLocale();
     const labels = locale.steps ?? (locale.code.startsWith("zh") ? zhSteps : enSteps);
-    const vertical = orientation === "vertical";
+
     return (
       <ol
         ref={ref}
@@ -113,99 +270,27 @@ const Steps = forwardRef<
         {...rest}
       >
         {items.map((item, index) => {
-          const status = item.status ?? "notStarted";
-          const last = index === items.length - 1;
-          const connector = !last && showConnector;
-          const numbered = status === "inProgress" || status === "notStarted";
-          const labelVisible = vertical && showStatusLabel && status !== "incomplete";
-          return (
-            <li
-              key={item.id}
-              data-slot="step"
-              data-state={status}
-              data-position={last ? "last" : "middle"}
-              aria-current={status === "inProgress" ? "step" : undefined}
-              className={
-                vertical ? "relative min-w-0 not-last:min-h-23" : "min-w-32 max-w-[239px] flex-1"
-              }
-            >
-              <div className="flex min-h-7 items-center gap-2">
-                <span
-                  aria-hidden="true"
-                  data-slot="step-icon"
-                  className={stepIconVariants({
-                    status,
-                    numberColor: numbered ? item.numberColor : undefined,
-                  })}
-                >
-                  {numbered ? (
-                    /^[0-9]{1,2}$/.test(String(item.number)) ? (
-                      item.number
-                    ) : (
-                      index + 1
-                    )
-                  ) : (
-                    <svg viewBox="0 0 28 28" fill="none" className="size-full" focusable="false">
-                      <path
-                        d={status === "error" ? errorPath : checkPath}
-                        stroke="currentColor"
-                        strokeWidth="2"
-                        strokeLinecap="round"
-                      />
-                    </svg>
-                  )}
-                </span>
-                <span
-                  data-slot="step-title"
-                  className={cn(
-                    "min-w-0 wrap-anywhere text-pp-md font-medium text-main",
-                    !vertical && "flex-1"
-                  )}
-                >
-                  {item.title}
-                </span>
-                {labelVisible ? (
-                  <span data-slot="step-status" className={stepLabelVariants({ status })}>
-                    {labels[status]}
-                  </span>
-                ) : (
-                  <span className="sr-only">{labels[status]}</span>
-                )}
-                {connector && !vertical && (
-                  <span
-                    aria-hidden="true"
-                    data-slot="step-connector"
-                    className="h-px w-[27%] max-w-16 shrink-0 bg-separate-line"
-                  />
-                )}
-              </div>
-              <div className={cn("relative", vertical && !last && "min-h-16")}>
-                {connector && vertical && (
-                  <span
-                    aria-hidden="true"
-                    data-slot="step-connector"
-                    className="absolute inset-y-1 start-3.5 w-px -translate-x-1/2 bg-separate-line"
-                  />
-                )}
-                {showDescription && item.description && (
-                  <p
-                    data-slot="step-description"
-                    className={cn(
-                      "m-0 wrap-anywhere py-1 text-pp-sm text-normal",
-                      vertical ? "ps-10" : "ps-9"
-                    )}
-                  >
-                    {item.description}
-                  </p>
-                )}
-              </div>
-            </li>
-          );
+          const props = {
+            position: index === items.length - 1 ? ("last" as const) : ("middle" as const),
+            showDescription,
+            showStatusLabel,
+            showConnector,
+          };
+          const resolved = {
+            ...item,
+            status: item.status ?? "notStarted",
+            number: /^[0-9]{1,2}$/.test(String(item.number)) ? item.number : index + 1,
+          };
+          return <Step key={item.id} {...props} orientation={orientation} item={resolved} />;
         })}
       </ol>
     );
   }
 );
-Steps.displayName = "Steps";
-
+StepsRoot.displayName = "Steps";
+const publicStep: ForwardRefExoticComponent<
+  ((StepProps<"horizontal"> & { orientation: "horizontal" }) | StepProps<"vertical">) &
+    RefAttributes<HTMLLIElement>
+> = Step;
+const Steps = Object.assign(StepsRoot, { Step: publicStep, StepIcon });
 export { Steps, stepsVariants };

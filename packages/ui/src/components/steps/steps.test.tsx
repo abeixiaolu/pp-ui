@@ -14,6 +14,25 @@ const stages = Array.from({ length: 6 }, (_, index) => ({
   description: "Description " + (index + 1),
 }));
 describe("Steps", () => {
+  it("exposes the Figma icon and step as independently renderable components", () => {
+    render(
+      <>
+        <Steps.StepIcon status="notStarted" aria-label="Not Started" />
+        <ol>
+          <Steps.Step position="last" item={{ id: "end", title: "Title", status: "completed" }} />
+        </ol>
+      </>
+    );
+    expect(screen.getByRole("img", { name: "Not Started" }).textContent).toBe("2");
+    const step = screen.getByRole("listitem");
+    expect(step.dataset.orientation).toBe("vertical");
+    expect(step.dataset.position).toBe("last");
+    expect(step.querySelector('[data-slot="step-icon"]')?.getAttribute("data-state")).toBe(
+      "completed"
+    );
+    expect(step.querySelector('[data-slot="step-connector"]')).toBeNull();
+  });
+
   describe.each(["horizontal", "vertical"] as const)("%s", (orientation) => {
     it.each([2, 3, 4, 5, 6])("connects %i ordered stages with no trailing line", (count) => {
       render(<Steps orientation={orientation} items={stages.slice(0, count)} />);
