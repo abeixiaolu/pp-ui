@@ -3,70 +3,31 @@ import { useLocation, useNavigate } from "@tanstack/react-router";
 import {
   Badge,
   Button,
+  Collapsible,
+  CollapsibleContent,
+  CollapsibleTrigger,
   DEFAULT_THEME_PRESET,
   Input,
   Kbd,
+  Label,
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+  Separator,
+  Switch,
   THEME_PRESETS,
   THEME_PRESET_ORDER,
-  Tooltip as ShadcnTooltip,
+  ToggleGroup,
+  ToggleGroupItem,
+  Tooltip,
   TooltipContent,
   TooltipProvider,
   TooltipTrigger,
   resolveThemeCss,
   type ThemePreset,
 } from "@palmpay/ui";
-
-function Tooltip({
-  content,
-  children,
-}: {
-  content: ReactNode;
-  children: React.ReactElement;
-}) {
-  return (
-    <ShadcnTooltip>
-      <TooltipTrigger render={children} />
-      <TooltipContent>{content}</TooltipContent>
-    </ShadcnTooltip>
-  );
-}
-
-function Select({
-  options,
-  value,
-  onValueChange,
-  disabled,
-  className,
-  "aria-label": ariaLabel,
-}: {
-  options: Array<{ value: string; label: string; icon?: ReactNode; disabled?: boolean }>;
-  value?: string | null;
-  onValueChange?: (value: string | null) => void;
-  disabled?: boolean;
-  className?: string;
-  size?: string;
-  variant?: string;
-  allowClear?: boolean;
-  dropdownMatchTriggerWidth?: boolean;
-  align?: string;
-  "aria-label"?: string;
-}) {
-  return (
-    <select
-      aria-label={ariaLabel}
-      disabled={disabled}
-      value={value ?? ""}
-      onChange={(e) => onValueChange?.(e.target.value || null)}
-      className={`h-8 rounded-md border border-edge-normal bg-surface-primary px-2 text-sm text-main outline-none ${className ?? ""}`}
-    >
-      {options.map((opt) => (
-        <option key={opt.value} value={opt.value} disabled={opt.disabled}>
-          {opt.label}
-        </option>
-      ))}
-    </select>
-  );
-}
 import { Check, Code2, Copy, Monitor, Moon, Palette, RotateCcw, Sun } from "lucide-react";
 import { copyToClipboard } from "@/lib/clipboard";
 import { useDocsSettings, type AppearanceMode, type ShapePreset } from "@/lib/docs-settings";
@@ -84,7 +45,9 @@ import {
   extractComponentNameFromPath,
 } from "@/lib/install-prompt";
 import { expandHex, HEX_COLOR_RE, useDocTheme, type StoredTheme } from "@/lib/theme-store";
-import { useAnimatedPresence } from "@/lib/use-animated-presence";
+
+const SELECT_TRIGGER_CLASS =
+  "h-auto min-w-0 w-auto justify-end border-0 bg-transparent px-1.5 py-1 text-xs shadow-none hover:bg-transparent dark:bg-transparent dark:hover:bg-transparent";
 
 const COPY = {
   zh: {
@@ -169,15 +132,13 @@ function SettingsSelectRow({
   kbd,
   children,
 }: {
-  index?: number;
-  registerItem?: (index: number, element: HTMLElement | null) => void;
   label: ReactNode;
   kbd?: string;
   children: ReactNode;
 }) {
   return (
     <div className="relative z-10 flex items-center justify-between gap-3 rounded-[min(var(--ff-radius),8px)] px-1.5 py-1 transition-colors hover:bg-(--ff-hover)">
-      <span className="inline-flex min-w-0 items-center gap-1.5 text-[11.5px] font-medium text-(--ff-subtle)">
+      <span className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap text-[11.5px] font-medium text-(--ff-subtle)">
         {label}
         {kbd ? (
           <Kbd aria-hidden="true" className="hidden sm:inline-flex">
@@ -219,7 +180,6 @@ export function SettingsPanel({
   const [promptCopied, setPromptCopied] = useState(false);
   const [configCopied, setConfigCopied] = useState(false);
   const [customExpanded, setCustomExpanded] = useState(false);
-  const customDrawerPresence = useAnimatedPresence(customExpanded, 220);
   const [dualMode, setDualMode] = useState(themeState.type === "custom" ? themeState.dual : false);
   const [lightInput, setLightInput] = useState(
     themeState.type === "custom" ? themeState.light : THEME_PRESETS[themeState.value].light
@@ -238,7 +198,6 @@ export function SettingsPanel({
   const customRef = useRef(custom);
   const promptTimerRef = useRef<number | null>(null);
   const configTimerRef = useRef<number | null>(null);
-  const selectListRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     settingsRef.current = settings;
@@ -446,6 +405,7 @@ export function SettingsPanel({
 
   const pickerLight = HEX_COLOR_RE.test(lightInput) ? expandHex(lightInput) : "#6A35FF";
   const pickerDark = HEX_COLOR_RE.test(darkInput) ? expandHex(darkInput) : pickerLight;
+  const accentValue = themeState.type === "preset" ? [themeState.value] : [];
 
   return (
     <TooltipProvider>
@@ -470,53 +430,59 @@ export function SettingsPanel({
           </div>
           <div className="flex items-center gap-0.5">
             {isModified && (
-              <Tooltip content={t.reset}>
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="icon-sm"
-                  onClick={resetAll}
-                  aria-label={t.reset}
+              <Tooltip>
+                <TooltipTrigger
+                  render={
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="icon-sm"
+                      onClick={resetAll}
+                      aria-label={t.reset}
+                    />
+                  }
                 >
                   <RotateCcw className="size-3.5!" />
-                </Button>
+                </TooltipTrigger>
+                <TooltipContent>{t.reset}</TooltipContent>
               </Tooltip>
             )}
             {headerAction}
           </div>
         </div>
 
-        <div aria-hidden="true" className="mb-1 ml-2 mr-3 h-px shrink-0 bg-(--ff-hairline)" />
+        <Separator className="mb-1 ml-2 mr-3 w-auto" />
 
         <div className="flex flex-col gap-3 px-2 pt-1 select-none">
-          <div ref={selectListRef} className="relative flex flex-col gap-0.5">
-
-            <SettingsSelectRow
-              index={0}
-              label={t.theme}
-              kbd="T"
-            >
+          <div className="relative flex flex-col gap-0.5">
+            <SettingsSelectRow label={t.theme} kbd="T">
               <Select
-                size="sm"
-                variant="borderless"
-                dropdownMatchTriggerWidth={false}
-                align="end"
-                allowClear={false}
-                aria-label={t.theme}
-                className="min-w-0 justify-end"
                 value={settings.appearance}
-                options={[
-                  { value: "system", label: t.system, icon: <Monitor className="size-3.5" /> },
-                  { value: "light", label: t.light, icon: <Sun className="size-3.5" /> },
-                  { value: "dark", label: t.dark, icon: <Moon className="size-3.5" /> },
-                ]}
                 onValueChange={(value) => {
-                  if (typeof value === "string") setAppearance(value as AppearanceMode);
+                  if (value) setAppearance(value as AppearanceMode);
                 }}
-              />
+              >
+                <SelectTrigger size="sm" aria-label={t.theme} className={SELECT_TRIGGER_CLASS}>
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent align="end" alignItemWithTrigger={false}>
+                  <SelectItem value="system">
+                    <Monitor className="size-3.5" />
+                    {t.system}
+                  </SelectItem>
+                  <SelectItem value="light">
+                    <Sun className="size-3.5" />
+                    {t.light}
+                  </SelectItem>
+                  <SelectItem value="dark">
+                    <Moon className="size-3.5" />
+                    {t.dark}
+                  </SelectItem>
+                </SelectContent>
+              </Select>
             </SettingsSelectRow>
 
-            <div className="space-y-1.5">
+            <Collapsible open={customExpanded} onOpenChange={setCustomExpanded} className="space-y-1.5">
               <div className="flex items-center justify-between px-0.5">
                 <span className="inline-flex items-center gap-1.5 text-[11.5px] font-medium text-(--ff-subtle)">
                   <span>{t.accent}</span>
@@ -525,222 +491,211 @@ export function SettingsPanel({
                   </span>
                 </span>
                 <div className="flex items-center gap-1">
-                  <button
-                    type="button"
-                    aria-expanded={customExpanded}
-                    onClick={() => setCustomExpanded((v) => !v)}
-                    className={`inline-flex h-[19px] cursor-pointer items-center gap-1 rounded-sm border px-1.5 font-mono text-[9.5px] transition-colors ${
-                      customExpanded || themeState.type === "custom"
-                        ? "border-primary/45 bg-primary/12 text-primary"
-                        : "border-(--ff-hairline) bg-(--ff-surface-1) text-(--ff-subtle) hover:text-(--ff-fg)"
-                    }`}
+                  <CollapsibleTrigger
+                    render={
+                      <Button
+                        type="button"
+                        size="xs"
+                        variant={customExpanded || themeState.type === "custom" ? "secondary" : "outline"}
+                        className="h-5 gap-1 px-1.5 font-mono text-[10px]"
+                      />
+                    }
                   >
                     <Palette className="size-2.5" />
                     <span>{t.customToggle}</span>
-                  </button>
+                  </CollapsibleTrigger>
                   <Kbd aria-hidden="true" className="hidden sm:inline-flex">
                     A
                   </Kbd>
                 </div>
               </div>
 
-              <div className="flex items-center justify-between rounded-[min(var(--ff-radius),8px)] bg-(--ff-surface-1) px-2.5 py-2">
+              <ToggleGroup
+                value={accentValue}
+                onValueChange={(values) => {
+                  const next = values[0] as ThemePreset | undefined;
+                  if (next) handleSelectPreset(next);
+                }}
+                className="w-full justify-between rounded-[min(var(--ff-radius),8px)] bg-(--ff-surface-1) px-2.5 py-2"
+                spacing={0}
+              >
                 {THEME_PRESET_ORDER.map((preset) => {
                   const cfg = THEME_PRESETS[preset];
                   const selected = themeState.type === "preset" && themeState.value === preset;
                   return (
-                    <Tooltip key={preset} content={cfg.label}>
-                      <button
-                        type="button"
-                        aria-label={cfg.label}
-                        aria-pressed={selected}
-                        onClick={() => handleSelectPreset(preset)}
-                        className={`flex size-6 cursor-pointer items-center justify-center rounded-full transition-transform duration-150 hover:scale-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${
-                          selected
-                            ? "scale-105 ring-2 ring-(--ff-fg) ring-offset-2 ring-offset-(--ff-surface-1)"
-                            : "shadow-[inset_0_0_0_1px_rgba(0,0,0,0.14)]"
-                        }`}
-                        style={{ backgroundColor: resolveThemeCss(preset) }}
+                    <Tooltip key={preset}>
+                      <TooltipTrigger
+                        render={
+                          <ToggleGroupItem
+                            value={preset}
+                            aria-label={cfg.label}
+                            className={`size-6 min-w-0 rounded-full p-0 shadow-none transition-transform duration-150 hover:scale-110 hover:bg-transparent focus-visible:ring-2 focus-visible:ring-primary aria-pressed:bg-transparent ${
+                              selected
+                                ? "scale-105 ring-2 ring-(--ff-fg) ring-offset-2 ring-offset-(--ff-surface-1)"
+                                : "shadow-[inset_0_0_0_1px_rgba(0,0,0,0.14)]"
+                            }`}
+                            style={{ backgroundColor: resolveThemeCss(preset) }}
+                          />
+                        }
                       >
-                        {selected && <Check className="size-3 stroke-[2.6] text-white" />}
-                      </button>
+                        {selected ? <Check className="size-3 stroke-[2.6] text-white" /> : null}
+                      </TooltipTrigger>
+                      <TooltipContent>{cfg.label}</TooltipContent>
                     </Tooltip>
                   );
                 })}
-              </div>
+              </ToggleGroup>
 
-              {customDrawerPresence.mounted && (
-                <div className="ff-collapse" data-open={customExpanded ? "true" : "false"}>
-                  <div>
-                    <div className="mt-1 rounded-[min(var(--ff-radius),8px)] border border-(--ff-hairline) bg-(--ff-surface-1)/75 p-2">
-                      <label className="mb-2 flex cursor-pointer items-center justify-between gap-2 text-[11px] text-(--ff-muted)">
-                        <span>{t.dualMode}</span>
-                        <input
-                          type="checkbox"
-                          checked={dualMode}
-                          onChange={() => {
-                            const nextDual = !dualMode;
-                            setDualMode(nextDual);
-                            const validLight = HEX_COLOR_RE.test(lightInput)
-                              ? expandHex(lightInput)
-                              : "#6A35FF";
-                            const validDark = nextDual
-                              ? HEX_COLOR_RE.test(darkInput)
-                                ? expandHex(darkInput)
-                                : validLight
-                              : validLight;
-                            if (!nextDual) setDarkInput(validLight);
-                            commitTheme({
-                              type: "custom",
-                              light: validLight,
-                              dark: validDark,
-                              dual: nextDual,
-                            });
-                          }}
-                          className="size-3.5 cursor-pointer accent-primary"
-                        />
-                      </label>
+              <CollapsibleContent>
+                <div className="mt-1 rounded-[min(var(--ff-radius),8px)] border border-(--ff-hairline) bg-(--ff-surface-1)/75 p-2">
+                  <Label className="mb-2 flex cursor-pointer items-center justify-between gap-2 text-[11px] font-normal text-(--ff-muted)">
+                    <span>{t.dualMode}</span>
+                    <Switch
+                      size="sm"
+                      checked={dualMode}
+                      onCheckedChange={(checked) => {
+                        const nextDual = Boolean(checked);
+                        setDualMode(nextDual);
+                        const validLight = HEX_COLOR_RE.test(lightInput)
+                          ? expandHex(lightInput)
+                          : "#6A35FF";
+                        const validDark = nextDual
+                          ? HEX_COLOR_RE.test(darkInput)
+                            ? expandHex(darkInput)
+                            : validLight
+                          : validLight;
+                        if (!nextDual) setDarkInput(validLight);
+                        commitTheme({
+                          type: "custom",
+                          light: validLight,
+                          dark: validDark,
+                          dual: nextDual,
+                        });
+                      }}
+                    />
+                  </Label>
 
-                      <div
-                        className={`t-input-wrap space-y-1.5 ${hexErrorChannel ? "is-error" : ""}`}
-                      >
-                        <div className="flex items-center gap-1.5">
-                          {dualMode && <Sun className="size-3.5 shrink-0 text-(--ff-subtle)" />}
-                          <input
-                            type="color"
-                            aria-label="Light accent color"
-                            value={pickerLight}
-                            onChange={(e) => handleCustomColorChange("light", e.target.value)}
-                            className="size-6 shrink-0 cursor-pointer rounded-sm border border-(--ff-hairline) bg-transparent p-0.5"
-                          />
-                          <Input
-                            ref={lightInputRef}
-                            type="text"
-                            aria-label="Light accent hex"
-                            aria-invalid={hexErrorChannel === "light" || undefined}
-                            value={lightInput}
-                            onChange={(e) => handleCustomColorChange("light", e.target.value)}
-                            onBlur={() => handleHexBlurOrEnter("light")}
-                            onKeyDown={(e) => {
-                              if (e.key === "Enter") handleHexBlurOrEnter("light");
-                            }}
-                            placeholder="#6A35FF"
-                            className={`t-input pp-tabular-nums h-6 flex-1 font-mono text-[11px] ${
-                              hexErrorChannel === "light" ? "is-error" : ""
-                            }`}
-                          />
-                        </div>
-
-                        {dualMode && (
-                          <div className="flex items-center gap-1.5">
-                            <Moon className="size-3.5 shrink-0 text-(--ff-subtle)" />
-                            <input
-                              type="color"
-                              aria-label="Dark accent color"
-                              value={pickerDark}
-                              onChange={(e) => handleCustomColorChange("dark", e.target.value)}
-                              className="size-6 shrink-0 cursor-pointer rounded-sm border border-(--ff-hairline) bg-transparent p-0.5"
-                            />
-                            <Input
-                              ref={darkInputRef}
-                              type="text"
-                              aria-label="Dark accent hex"
-                              aria-invalid={hexErrorChannel === "dark" || undefined}
-                              value={darkInput}
-                              onChange={(e) => handleCustomColorChange("dark", e.target.value)}
-                              onBlur={() => handleHexBlurOrEnter("dark")}
-                              onKeyDown={(e) => {
-                                if (e.key === "Enter") handleHexBlurOrEnter("dark");
-                              }}
-                              placeholder="#8B5CF6"
-                              className={`t-input pp-tabular-nums h-6 flex-1 font-mono text-[11px] ${
-                                hexErrorChannel === "dark" ? "is-error" : ""
-                              }`}
-                            />
-                          </div>
-                        )}
-
-                        <p
-                          role="alert"
-                          className="t-error-msg text-[10.5px] leading-3.5 text-error"
-                        >
-                          {t.hexError}
-                        </p>
-                      </div>
+                  <div className={`t-input-wrap space-y-1.5 ${hexErrorChannel ? "is-error" : ""}`}>
+                    <div className="flex items-center gap-1.5">
+                      {dualMode && <Sun className="size-3.5 shrink-0 text-(--ff-subtle)" />}
+                      <Input
+                        type="color"
+                        aria-label="Light accent color"
+                        value={pickerLight}
+                        onChange={(e) => handleCustomColorChange("light", e.target.value)}
+                        className="size-6 shrink-0 cursor-pointer rounded-sm border border-(--ff-hairline) bg-transparent p-0.5 shadow-none"
+                      />
+                      <Input
+                        ref={lightInputRef}
+                        type="text"
+                        aria-label="Light accent hex"
+                        aria-invalid={hexErrorChannel === "light" || undefined}
+                        value={lightInput}
+                        onChange={(e) => handleCustomColorChange("light", e.target.value)}
+                        onBlur={() => handleHexBlurOrEnter("light")}
+                        onKeyDown={(e) => {
+                          if (e.key === "Enter") handleHexBlurOrEnter("light");
+                        }}
+                        placeholder="#6A35FF"
+                        className={`t-input pp-tabular-nums h-6 flex-1 font-mono text-[11px] ${
+                          hexErrorChannel === "light" ? "is-error" : ""
+                        }`}
+                      />
                     </div>
+
+                    {dualMode && (
+                      <div className="flex items-center gap-1.5">
+                        <Moon className="size-3.5 shrink-0 text-(--ff-subtle)" />
+                        <Input
+                          type="color"
+                          aria-label="Dark accent color"
+                          value={pickerDark}
+                          onChange={(e) => handleCustomColorChange("dark", e.target.value)}
+                          className="size-6 shrink-0 cursor-pointer rounded-sm border border-(--ff-hairline) bg-transparent p-0.5 shadow-none"
+                        />
+                        <Input
+                          ref={darkInputRef}
+                          type="text"
+                          aria-label="Dark accent hex"
+                          aria-invalid={hexErrorChannel === "dark" || undefined}
+                          value={darkInput}
+                          onChange={(e) => handleCustomColorChange("dark", e.target.value)}
+                          onBlur={() => handleHexBlurOrEnter("dark")}
+                          onKeyDown={(e) => {
+                            if (e.key === "Enter") handleHexBlurOrEnter("dark");
+                          }}
+                          placeholder="#8B5CF6"
+                          className={`t-input pp-tabular-nums h-6 flex-1 font-mono text-[11px] ${
+                            hexErrorChannel === "dark" ? "is-error" : ""
+                          }`}
+                        />
+                      </div>
+                    )}
+
+                    <p role="alert" className="t-error-msg text-[10.5px] leading-3.5 text-error">
+                      {t.hexError}
+                    </p>
                   </div>
                 </div>
-              )}
-            </div>
+              </CollapsibleContent>
+            </Collapsible>
 
-            <SettingsSelectRow
-              index={1}
-              label={t.shape}
-              kbd="R"
-            >
+            <SettingsSelectRow label={t.shape} kbd="R">
               <Select
-                size="sm"
-                variant="borderless"
-                dropdownMatchTriggerWidth={false}
-                align="end"
-                allowClear={false}
-                aria-label={t.shape}
-                className="min-w-0 justify-end"
                 value={settings.shape}
-                options={[
-                  { value: "sharp", label: t.shapeSharp, icon: <CornerGlyph kind="sharp" /> },
-                  { value: "default", label: t.shapeDefault, icon: <CornerGlyph kind="default" /> },
-                  { value: "pill", label: t.shapePill, icon: <CornerGlyph kind="pill" /> },
-                ]}
                 onValueChange={(value) => {
-                  if (typeof value === "string") setShape(value as ShapePreset);
+                  if (value) setShape(value as ShapePreset);
                 }}
-              />
+              >
+                <SelectTrigger size="sm" aria-label={t.shape} className={SELECT_TRIGGER_CLASS}>
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent align="end" alignItemWithTrigger={false}>
+                  <SelectItem value="sharp">
+                    <CornerGlyph kind="sharp" />
+                    {t.shapeSharp}
+                  </SelectItem>
+                  <SelectItem value="default">
+                    <CornerGlyph kind="default" />
+                    {t.shapeDefault}
+                  </SelectItem>
+                  <SelectItem value="pill">
+                    <CornerGlyph kind="pill" />
+                    {t.shapePill}
+                  </SelectItem>
+                </SelectContent>
+              </Select>
             </SettingsSelectRow>
 
-            <SettingsSelectRow
-              index={2}
-              label={t.font}
-              kbd="F"
-            >
-              <DocsFontSelect className="min-w-0 justify-end" aria-label={t.font} />
+            <SettingsSelectRow label={t.font} kbd="F">
+              <DocsFontSelect className={SELECT_TRIGGER_CLASS} aria-label={t.font} />
             </SettingsSelectRow>
 
             {font === "custom" && custom ? (
-              <SettingsSelectRow
-                index={3}
-                  label={t.fontWeight}
-              >
-                <DocsFontWeightSelect className="min-w-0 justify-end" aria-label={t.fontWeight} />
+              <SettingsSelectRow label={t.fontWeight}>
+                <DocsFontWeightSelect className={SELECT_TRIGGER_CLASS} aria-label={t.fontWeight} />
               </SettingsSelectRow>
             ) : null}
 
-            <SettingsSelectRow
-              index={font === "custom" && custom ? 4 : 3}
-              label={t.language}
-              kbd="L"
-            >
+            <SettingsSelectRow label={t.language} kbd="L">
               <Select
-                size="sm"
-                variant="borderless"
-                dropdownMatchTriggerWidth={false}
-                align="end"
-                allowClear={false}
-                aria-label={t.language}
-                className="min-w-0 justify-end"
                 value={locale}
-                options={[
-                  { value: "zh", label: "中文" },
-                  { value: "en", label: "EN" },
-                ]}
                 onValueChange={(value) => {
-                  if (typeof value !== "string") return;
+                  if (!value) return;
                   const nextLang = value as DocLocale;
                   if (nextLang !== locale) {
                     void navigate({ to: switchLangPath(nextLang) as never });
                   }
                 }}
-              />
+              >
+                <SelectTrigger size="sm" aria-label={t.language} className={SELECT_TRIGGER_CLASS}>
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent align="end" alignItemWithTrigger={false}>
+                  <SelectItem value="zh">中文</SelectItem>
+                  <SelectItem value="en">EN</SelectItem>
+                </SelectContent>
+              </Select>
             </SettingsSelectRow>
           </div>
         </div>
@@ -772,8 +727,8 @@ export function SettingsPanel({
             )}
           </Button>
 
-          <div className="ff-collapse" data-open={isModified ? "true" : "false"}>
-            <div>
+          <Collapsible open={isModified}>
+            <CollapsibleContent>
               <Button
                 type="button"
                 variant="secondary"
@@ -788,8 +743,8 @@ export function SettingsPanel({
                 )}
                 <span className={configCopied ? "text-primary" : undefined}>{t.copyConfig}</span>
               </Button>
-            </div>
-          </div>
+            </CollapsibleContent>
+          </Collapsible>
         </div>
       </div>
     </TooltipProvider>

@@ -8,42 +8,13 @@ import {
   useSyncExternalStore,
   type ReactNode,
 } from "react";
-function Select({
-  options,
-  value,
-  onValueChange,
-  disabled,
-  className,
-  "aria-label": ariaLabel,
-}: {
-  options: Array<{ value: string; label: string; disabled?: boolean }>;
-  value?: string | null;
-  onValueChange?: (value: string | null) => void;
-  disabled?: boolean;
-  className?: string;
-  size?: string;
-  variant?: string;
-  allowClear?: boolean;
-  dropdownMatchTriggerWidth?: boolean;
-  align?: string;
-  "aria-label"?: string;
-}) {
-  return (
-    <select
-      aria-label={ariaLabel}
-      disabled={disabled}
-      value={value ?? ""}
-      onChange={(e) => onValueChange?.(e.target.value || null)}
-      className={`h-8 rounded-md border border-edge-normal bg-surface-primary px-2 text-sm text-main outline-none ${className ?? ""}`}
-    >
-      {options.map((opt) => (
-        <option key={opt.value} value={opt.value} disabled={opt.disabled}>
-          {opt.label}
-        </option>
-      ))}
-    </select>
-  );
-}
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@palmpay/ui";
 import {
   WEIGHT_NAMES,
   customFontVars,
@@ -346,30 +317,28 @@ export function DocsFontWeightSelect({
   if (font !== "custom" || !custom) return null;
 
   const weights = googleFontWeights(custom);
-  const options = [
-    { value: AUTO_WEIGHT, label: "Auto" },
-    ...weights.map((w) => ({
-      value: String(w),
-      label: `${WEIGHT_NAMES[w] ?? "Weight"} ${w}`,
-    })),
-  ];
+  const value = weight === null ? AUTO_WEIGHT : String(weight);
 
   return (
     <Select
-      size="sm"
-      variant="borderless"
-      dropdownMatchTriggerWidth={false}
-      align="end"
-      allowClear={false}
-      className={className}
-      aria-label={ariaLabel}
-      value={weight === null ? AUTO_WEIGHT : String(weight)}
-      options={options}
+      value={value}
       onValueChange={(v) => {
-        if (typeof v !== "string") return;
+        if (!v) return;
         setWeight(v === AUTO_WEIGHT ? null : Number(v));
       }}
-    />
+    >
+      <SelectTrigger size="sm" aria-label={ariaLabel} className={`w-auto max-w-32 text-xs ${className ?? ""}`}>
+        <SelectValue />
+      </SelectTrigger>
+      <SelectContent align="end" alignItemWithTrigger={false}>
+        <SelectItem value={AUTO_WEIGHT}>Auto</SelectItem>
+        {weights.map((w) => (
+          <SelectItem key={w} value={String(w)}>
+            {`${WEIGHT_NAMES[w] ?? "Weight"} ${w}`}
+          </SelectItem>
+        ))}
+      </SelectContent>
+    </Select>
   );
 }
 
@@ -382,34 +351,31 @@ export function DocsFontSelect({
 }) {
   const { font, fonts, custom, setFont, browse } = useDocsFont();
 
-  const options = [
-    ...fonts.map((f) => ({
-      value: f,
-      label: docsFontLabel(f, custom),
-    })),
-    { value: BROWSE, label: "Browse Google Fonts…" },
-  ];
-
   return (
     <Select
-      size="sm"
-      variant="borderless"
-      dropdownMatchTriggerWidth={false}
-      align="end"
-      allowClear={false}
-      className={className}
-      aria-label={ariaLabel}
       value={font}
-      options={options}
       onValueChange={(v) => {
-        if (typeof v !== "string") return;
-        if (v === BROWSE) {
+        const next = String(v ?? "");
+        if (!next) return;
+        if (next === BROWSE) {
           browse();
           return;
         }
-        setFont(v as DocsFont);
+        setFont(next as DocsFont);
       }}
-    />
+    >
+      <SelectTrigger size="sm" aria-label={ariaLabel} className={`w-auto max-w-32 text-xs ${className ?? ""}`}>
+        <SelectValue />
+      </SelectTrigger>
+      <SelectContent align="end" alignItemWithTrigger={false}>
+        {fonts.map((f) => (
+          <SelectItem key={f} value={f}>
+            {docsFontLabel(f, custom)}
+          </SelectItem>
+        ))}
+        <SelectItem value={BROWSE}>Browse Google Fonts…</SelectItem>
+      </SelectContent>
+    </Select>
   );
 }
 
