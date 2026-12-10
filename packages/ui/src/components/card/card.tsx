@@ -42,7 +42,9 @@ export const CardHeader = forwardRef<HTMLDivElement, CardHeaderProps>(function C
   ref
 ) {
   const styles = cardVariants();
-  return <div ref={ref} data-slot="card-header" className={cn(styles.header(), className)} {...props} />;
+  return (
+    <div ref={ref} data-slot="card-header" className={cn(styles.header(), className)} {...props} />
+  );
 });
 
 CardHeader.displayName = "CardHeader";
@@ -89,7 +91,12 @@ export const CardContent = forwardRef<HTMLDivElement, CardContentProps>(function
 ) {
   const styles = cardVariants();
   return (
-    <div ref={ref} data-slot="card-content" className={cn(styles.content(), className)} {...props} />
+    <div
+      ref={ref}
+      data-slot="card-content"
+      className={cn(styles.content(), className)}
+      {...props}
+    />
   );
 });
 

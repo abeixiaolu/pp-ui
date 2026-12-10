@@ -57,95 +57,86 @@ export interface SelectContentProps {
   container?: SelectPrimitive.Portal.Props["container"];
 }
 
-export const SelectContent = forwardRef<HTMLDivElement, SelectContentProps>(
-  function SelectContent(
-    {
-      children,
-      className,
-      side = "bottom",
-      align = "start",
-      sideOffset = 6,
-      container,
-    },
-    ref
-  ) {
-    const { open, size } = useSelectContext();
-    const { shape } = useConfig();
-    const shapeRoles = getPopupShapeRoles(shape);
-    const styles = selectPopupVariants({ size });
+export const SelectContent = forwardRef<HTMLDivElement, SelectContentProps>(function SelectContent(
+  { children, className, side = "bottom", align = "start", sideOffset = 6, container },
+  ref
+) {
+  const { open, size } = useSelectContext();
+  const { shape } = useConfig();
+  const shapeRoles = getPopupShapeRoles(shape);
+  const styles = selectPopupVariants({ size });
 
-    const listRef = useRef<HTMLDivElement>(null);
-    const indexCounterRef = useRef(0);
-    const fluidHover = useFluidHover(listRef, {
-      axis: "y",
-      isItemDisabled: isDisabledRow,
-    });
-    const { remeasure, setActiveIndex, registerItem } = fluidHover;
+  const listRef = useRef<HTMLDivElement>(null);
+  const indexCounterRef = useRef(0);
+  const fluidHover = useFluidHover(listRef, {
+    axis: "y",
+    isItemDisabled: isDisabledRow,
+  });
+  const { remeasure, setActiveIndex, registerItem } = fluidHover;
 
-    const allocateIndex = useCallback(() => indexCounterRef.current++, []);
+  const allocateIndex = useCallback(() => indexCounterRef.current++, []);
 
-    useEffect(() => {
-      if (open) {
-        remeasure();
-      } else {
-        setActiveIndex(null);
-      }
-    }, [open, remeasure, setActiveIndex]);
+  useEffect(() => {
+    if (open) {
+      remeasure();
+    } else {
+      setActiveIndex(null);
+    }
+  }, [open, remeasure, setActiveIndex]);
 
-    const contentCtx = useMemo(
-      () => ({
-        registerItem,
-        allocateIndex,
-        itemShapeClass: shapeRoles.itemClass,
-      }),
-      [registerItem, allocateIndex, shapeRoles.itemClass]
-    );
+  const contentCtx = useMemo(
+    () => ({
+      registerItem,
+      allocateIndex,
+      itemShapeClass: shapeRoles.itemClass,
+    }),
+    [registerItem, allocateIndex, shapeRoles.itemClass]
+  );
 
-    return (
-      <SelectPrimitive.Portal container={container}>
-        <SelectPrimitive.Positioner
-          side={side}
-          align={align}
-          sideOffset={sideOffset}
-          alignItemWithTrigger={false}
-          className={popupPositionerClass}
+  return (
+    <SelectPrimitive.Portal container={container}>
+      <SelectPrimitive.Positioner
+        side={side}
+        align={align}
+        sideOffset={sideOffset}
+        alignItemWithTrigger={false}
+        className={popupPositionerClass}
+      >
+        <SelectPrimitive.Popup
+          ref={ref}
+          data-slot="select-popup"
+          data-pp-popup-seal=""
+          data-size={size}
+          render={<Elevated offset={1} shadowLevel="lg" />}
+          className={cn(popupMotionClass, shapeRoles.containerClass, styles.popup(), className)}
         >
-          <SelectPrimitive.Popup
-            ref={ref}
-            data-slot="select-popup"
-            data-pp-popup-seal=""
-            data-size={size}
-            render={<Elevated offset={1} shadowLevel="lg" />}
-            className={cn(popupMotionClass, shapeRoles.containerClass, styles.popup(), className)}
-          >
-            <SelectContentContext.Provider value={contentCtx}>
-              <ScrollArea
-                className="flex min-h-0 flex-1 flex-col"
-                viewportClassName="max-h-[min(292px,var(--available-height))] scroll-fade"
+          <SelectContentContext.Provider value={contentCtx}>
+            <ScrollArea
+              className="flex min-h-0 flex-1 flex-col"
+              viewportClassName="max-h-[min(292px,var(--available-height))] scroll-fade"
+            >
+              <div
+                ref={listRef}
+                data-slot="select-list"
+                className={styles.list()}
+                {...fluidHover.handlers}
               >
-                <div
-                  ref={listRef}
-                  data-slot="select-list"
-                  className={styles.list()}
-                  {...fluidHover.handlers}
-                >
-                  <FluidHoverHighlight
-                    activeIndex={fluidHover.activeIndex}
-                    itemRects={fluidHover.itemRects}
-                    isMeasured={fluidHover.isMeasured}
-                    session={fluidHover.session}
-                    className={shapeRoles.itemClass}
-                  />
-                  {children}
-                </div>
-              </ScrollArea>
-            </SelectContentContext.Provider>
-          </SelectPrimitive.Popup>
-        </SelectPrimitive.Positioner>
-      </SelectPrimitive.Portal>
-    );
-  }
-);
+                <FluidHoverHighlight
+                  activeIndex={fluidHover.activeIndex}
+                  itemRects={fluidHover.itemRects}
+                  isMeasured={fluidHover.isMeasured}
+                  session={fluidHover.session}
+                  className={shapeRoles.itemClass}
+                />
+                {children}
+              </div>
+            </ScrollArea>
+          </SelectContentContext.Provider>
+        </SelectPrimitive.Popup>
+      </SelectPrimitive.Positioner>
+    </SelectPrimitive.Portal>
+  );
+});
 
 SelectContent.displayName = "SelectContent";
 

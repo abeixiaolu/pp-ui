@@ -11,11 +11,7 @@ import {
 import { useLocale } from "../../config/config-provider";
 import { useRegisterFluidHoverItem } from "../../hooks/use-fluid-hover";
 import { cn } from "../../lib/cn";
-import {
-  ComboboxContentContext,
-  ComboboxItemIndexContext,
-  useComboboxContext,
-} from "./context";
+import { ComboboxContentContext, ComboboxItemIndexContext, useComboboxContext } from "./context";
 import { comboboxPopupVariants } from "./theme";
 
 export interface ComboboxItemProps extends Omit<ComponentPropsWithoutRef<"div">, "children"> {

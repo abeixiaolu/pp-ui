@@ -29,6 +29,7 @@ export default defineConfig({
     rules: {
       "react/react-in-jsx-scope": "off",
       "import/no-unassigned-import": ["warn", { allow: ["**/*.css"] }],
+      "no-underscore-dangle": ["warn", { allow: ["_splat"] }],
     },
     overrides: [
       {

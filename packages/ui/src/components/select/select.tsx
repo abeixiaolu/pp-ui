@@ -4,6 +4,7 @@ import {
   forwardRef,
   isValidElement,
   useCallback,
+  useContext,
   useMemo,
   useState,
   type ComponentPropsWithoutRef,
@@ -178,8 +179,10 @@ export function Select({
 
 Select.displayName = "Select";
 
-export interface SelectTriggerProps
-  extends Omit<ComponentPropsWithoutRef<"button">, "children" | "color"> {
+export interface SelectTriggerProps extends Omit<
+  ComponentPropsWithoutRef<"button">,
+  "children" | "color"
+> {
   /**
    * Visual surface variant of the trigger button.
    * @zh 触发按钮的视觉变体（描边、填充或无边框）。
@@ -222,61 +225,53 @@ export const SelectTrigger = forwardRef<HTMLButtonElement, SelectTriggerProps>(
     },
     ref
   ) {
-    const ctx = SelectContext;
-    const selectCtx = useMemo(() => ctx, [ctx]);
+    const parent = useContext(SelectContext);
     const { shape } = useConfig();
     const locale = useLocale();
     const shapeRoles = getShapeRoles(shape);
     const popupStyles = selectPopupVariants();
+    const resolvedSize = size ?? parent?.size ?? "md";
+    const isDisabled = disabledProp ?? parent?.disabled ?? false;
+    const resolvedPlaceholder = placeholder ?? locale.select.placeholder;
 
     return (
-      <selectCtx.Consumer>
-        {(parent) => {
-          const resolvedSize = size ?? parent?.size ?? "md";
-          const isDisabled = disabledProp ?? parent?.disabled ?? false;
-          const resolvedPlaceholder = placeholder ?? locale.select.placeholder;
-
-          return (
-            <div className="flex w-full flex-col gap-1" data-slot="select-trigger-wrapper">
-              <SelectPrimitive.Trigger
-                ref={ref}
-                disabled={isDisabled}
-                aria-invalid={error ? true : undefined}
-                data-slot="select-trigger"
-                data-variant={variant}
-                data-size={resolvedSize}
-                data-disabled={isDisabled ? "" : undefined}
-                className={cn(
-                  selectTriggerVariants({ variant, size: resolvedSize }),
-                  shapeRoles.inputClass,
-                  className
-                )}
-                {...props}
-              >
-                <span className="flex min-w-0 flex-1 items-center gap-2">
-                  {leadingIcon ? (
-                    <span className="inline-flex size-4 shrink-0 items-center justify-center text-icon">
-                      {leadingIcon}
-                    </span>
-                  ) : null}
-                  <SelectPrimitive.Value
-                    placeholder={resolvedPlaceholder}
-                    className="min-w-0 flex-1 truncate text-left data-placeholder:text-assist"
-                  />
-                </span>
-                <SelectPrimitive.Icon className="inline-flex shrink-0 items-center justify-center text-icon transition-transform duration-(--pp-duration-enter-fast,120ms) ease-pp-spring-fast group-data-popup-open:rotate-180 motion-reduce:transition-none">
-                  <IconSlot name="chevron-down" size={resolvedSize === "sm" ? 14 : 16} />
-                </SelectPrimitive.Icon>
-              </SelectPrimitive.Trigger>
-              {error ? (
-                <span data-slot="select-error" className={popupStyles.error()}>
-                  {error}
-                </span>
-              ) : null}
-            </div>
-          );
-        }}
-      </selectCtx.Consumer>
+      <div className="flex w-full flex-col gap-1" data-slot="select-trigger-wrapper">
+        <SelectPrimitive.Trigger
+          ref={ref}
+          disabled={isDisabled}
+          aria-invalid={error ? true : undefined}
+          data-slot="select-trigger"
+          data-variant={variant}
+          data-size={resolvedSize}
+          data-disabled={isDisabled ? "" : undefined}
+          className={cn(
+            selectTriggerVariants({ variant, size: resolvedSize }),
+            shapeRoles.inputClass,
+            className
+          )}
+          {...props}
+        >
+          <span className="flex min-w-0 flex-1 items-center gap-2">
+            {leadingIcon ? (
+              <span className="inline-flex size-4 shrink-0 items-center justify-center text-icon">
+                {leadingIcon}
+              </span>
+            ) : null}
+            <SelectPrimitive.Value
+              placeholder={resolvedPlaceholder}
+              className="min-w-0 flex-1 truncate text-left data-placeholder:text-assist"
+            />
+          </span>
+          <SelectPrimitive.Icon className="inline-flex shrink-0 items-center justify-center text-icon transition-transform duration-(--pp-duration-enter-fast,120ms) ease-pp-spring-fast group-data-popup-open:rotate-180 motion-reduce:transition-none">
+            <IconSlot name="chevron-down" size={resolvedSize === "sm" ? 14 : 16} />
+          </SelectPrimitive.Icon>
+        </SelectPrimitive.Trigger>
+        {error ? (
+          <span data-slot="select-error" className={popupStyles.error()}>
+            {error}
+          </span>
+        ) : null}
+      </div>
     );
   }
 );

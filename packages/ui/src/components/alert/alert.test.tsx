@@ -34,7 +34,12 @@ describe("Alert", () => {
 
   it("has no accessibility violations", async () => {
     const { container } = render(
-      <Alert variant="info" title="Notice" description="System maintenance at 02:00 UTC." closable />
+      <Alert
+        variant="info"
+        title="Notice"
+        description="System maintenance at 02:00 UTC."
+        closable
+      />
     );
     await expectNoA11yViolations(container);
   });

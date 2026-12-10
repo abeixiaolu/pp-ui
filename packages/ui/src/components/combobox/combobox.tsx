@@ -188,9 +188,7 @@ export function Combobox<
 
   const hideChecked = hideSelected && isMultiple;
   const listItems = useMemo<readonly ComboboxItemData[]>(() => {
-    const visible = hideChecked
-      ? items.filter((item) => !values.includes(itemValue(item)))
-      : items;
+    const visible = hideChecked ? items.filter((item) => !values.includes(itemValue(item))) : items;
     return createItem ? [...visible, createItem] : visible;
   }, [items, hideChecked, values, createItem]);
 
@@ -226,9 +224,7 @@ export function Combobox<
       if (value === undefined) {
         setInternalValues(nextValues);
       }
-      onValueChange?.(
-        (isMultiple ? nextValues : (nextValues[0] ?? "")) as ComboboxValue<Multiple>
-      );
+      onValueChange?.((isMultiple ? nextValues : (nextValues[0] ?? "")) as ComboboxValue<Multiple>);
     },
     [value, onValueChange, isMultiple, values, itemsByValue]
   );

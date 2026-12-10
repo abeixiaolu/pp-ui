@@ -12,11 +12,10 @@ import {
   type ComboboxVariant,
 } from "./theme";
 
-export interface ComboboxFieldProps
-  extends Omit<
-    InputHTMLAttributes<HTMLInputElement>,
-    "size" | "value" | "defaultValue" | "onChange"
-  > {
+export interface ComboboxFieldProps extends Omit<
+  InputHTMLAttributes<HTMLInputElement>,
+  "size" | "value" | "defaultValue" | "onChange"
+> {
   /**
    * Visual surface variant of the combobox field.
    * @zh 输入容器的视觉变体（描边、填充或无边框）。
@@ -69,7 +68,10 @@ function FieldControls({ clearable, size }: { clearable: boolean; size: Combobox
             size === "sm" ? "size-5" : "size-6"
           )}
         >
-          <ComboboxPrimitive.Clear aria-label={locale.common.clear} className={styles.clearButton()}>
+          <ComboboxPrimitive.Clear
+            aria-label={locale.common.clear}
+            className={styles.clearButton()}
+          >
             <IconSlot name="close" size={iconSize} />
           </ComboboxPrimitive.Clear>
         </span>

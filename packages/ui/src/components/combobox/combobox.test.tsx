@@ -24,6 +24,41 @@ const CURRENCIES = [
   { value: "eur", label: "EUR - Euro" },
 ];
 
+function MultiHarness() {
+  const [items, setItems] = useState<ComboboxItemData[]>(["NGN", "USD"]);
+  const [values, setValues] = useState<string[]>(["NGN"]);
+
+  return (
+    <ConfigProvider density="compact">
+      <Combobox
+        multiple
+        items={items}
+        value={values}
+        onValueChange={setValues}
+        onCreate={(query) => {
+          setItems((prev) => [...prev, query]);
+          return query;
+        }}
+      >
+        <ComboboxChips aria-label="Currencies" clearable />
+        <ComboboxContent>
+          <ComboboxEmpty />
+          <ComboboxList>
+            {(item) => {
+              const val = typeof item === "string" ? item : item.value;
+              return (
+                <ComboboxItem key={val} value={val}>
+                  {val}
+                </ComboboxItem>
+              );
+            }}
+          </ComboboxList>
+        </ComboboxContent>
+      </Combobox>
+    </ConfigProvider>
+  );
+}
+
 describe("Combobox", () => {
   it("filters items as the user types and selects an option", async () => {
     const onValueChange = vi.fn<(value: string) => void>();
@@ -66,41 +101,6 @@ describe("Combobox", () => {
   });
 
   it("supports multiple selection with chips and create option", async () => {
-    function MultiHarness() {
-      const [items, setItems] = useState<ComboboxItemData[]>(["NGN", "USD"]);
-      const [values, setValues] = useState<string[]>(["NGN"]);
-
-      return (
-        <ConfigProvider density="compact">
-          <Combobox
-            multiple
-            items={items}
-            value={values}
-            onValueChange={setValues}
-            onCreate={(query) => {
-              setItems((prev) => [...prev, query]);
-              return query;
-            }}
-          >
-            <ComboboxChips aria-label="Currencies" clearable />
-            <ComboboxContent>
-              <ComboboxEmpty />
-              <ComboboxList>
-                {(item) => {
-                  const val = typeof item === "string" ? item : item.value;
-                  return (
-                    <ComboboxItem key={val} value={val}>
-                      {val}
-                    </ComboboxItem>
-                  );
-                }}
-              </ComboboxList>
-            </ComboboxContent>
-          </Combobox>
-        </ConfigProvider>
-      );
-    }
-
     render(<MultiHarness />);
 
     const chips = document.querySelector('[data-slot="combobox-chips"]') as HTMLElement;

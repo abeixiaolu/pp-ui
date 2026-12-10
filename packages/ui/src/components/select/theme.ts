@@ -1,13 +1,6 @@
 import { tv, type VariantProps } from "../../lib/tv";
 
-export type SelectSlot =
-  | "trigger"
-  | "popup"
-  | "list"
-  | "item"
-  | "label"
-  | "separator"
-  | "error";
+export type SelectSlot = "trigger" | "popup" | "list" | "item" | "label" | "separator" | "error";
 
 export const selectTriggerVariants = tv({
   base: [

@@ -4,6 +4,8 @@ import { cn } from "@palmpay/ui";
 import { spring } from "@/lib/springs";
 import type { ItemRect, UseFluidHoverReturn } from "@/lib/use-fluid-hover";
 
+const n = (v: unknown, d: number) => (typeof v === "number" ? v : d);
+
 /** 高亮从 hook 上读的字段：当前项、测量矩形、是否量完、指针进入次数。 */
 export type FluidHoverSource = Pick<
   UseFluidHoverReturn,
@@ -95,7 +97,6 @@ export function FluidHoverHighlight(props: FluidHoverHighlightProps) {
           onUpdate={
             onFrame
               ? (latest) => {
-                  const n = (v: unknown, d: number) => (typeof v === "number" ? v : d);
                   onFrame({
                     y: n(latest.y, rect.top),
                     height: n(latest.height, rect.height),

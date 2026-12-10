@@ -203,7 +203,10 @@ export const DatePicker = forwardRef<HTMLButtonElement, DatePickerProps>(functio
               shadowLevel="lg"
               className={cn(popupShape.containerClass, styles.popup(), classNames?.popup)}
             >
-              <div data-slot="date-picker-header" className={cn(styles.header(), classNames?.header)}>
+              <div
+                data-slot="date-picker-header"
+                className={cn(styles.header(), classNames?.header)}
+              >
                 <button
                   type="button"
                   aria-label={locale.datePicker.previousMonth}
@@ -232,7 +235,10 @@ export const DatePicker = forwardRef<HTMLButtonElement, DatePickerProps>(functio
                 classNames={classNames}
               />
               {selected ? (
-                <div data-slot="date-picker-footer" className={cn(styles.footer(), classNames?.footer)}>
+                <div
+                  data-slot="date-picker-footer"
+                  className={cn(styles.footer(), classNames?.footer)}
+                >
                   <button
                     type="button"
                     onClick={handleClear}

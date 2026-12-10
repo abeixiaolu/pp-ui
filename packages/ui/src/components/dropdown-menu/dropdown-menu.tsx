@@ -120,12 +120,7 @@ export const DropdownMenu = forwardRef<HTMLDivElement, DropdownMenuProps>(functi
   };
 
   return (
-    <BaseMenu.Root
-      open={open}
-      defaultOpen={defaultOpen}
-      onOpenChange={handleOpenChange}
-      {...props}
-    >
+    <BaseMenu.Root open={open} defaultOpen={defaultOpen} onOpenChange={handleOpenChange} {...props}>
       {trigger ? <BaseMenu.Trigger render={trigger as never} /> : null}
       <PopupShield open={isOpen} />
       <BaseMenu.Portal container={container} keepMounted={keepMounted}>

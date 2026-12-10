@@ -119,12 +119,7 @@ export const Pagination = forwardRef<HTMLElement, PaginationProps>(function Pagi
             onClick={() => handlePageChange(currentPage - 1)}
             className={cn(styles.item(), classNames?.item)}
           >
-            <svg
-              aria-hidden="true"
-              viewBox="0 0 16 16"
-              fill="none"
-              className="size-4"
-            >
+            <svg aria-hidden="true" viewBox="0 0 16 16" fill="none" className="size-4">
               <path
                 d="M10 12L6 8L10 4"
                 stroke="currentColor"
@@ -169,12 +164,7 @@ export const Pagination = forwardRef<HTMLElement, PaginationProps>(function Pagi
             onClick={() => handlePageChange(currentPage + 1)}
             className={cn(styles.item(), classNames?.item)}
           >
-            <svg
-              aria-hidden="true"
-              viewBox="0 0 16 16"
-              fill="none"
-              className="size-4"
-            >
+            <svg aria-hidden="true" viewBox="0 0 16 16" fill="none" className="size-4">
               <path
                 d="M6 12L10 8L6 4"
                 stroke="currentColor"

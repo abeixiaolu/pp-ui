@@ -8,8 +8,10 @@ export type NumberInputSize = "lg" | "md" | "sm";
 
 export type NumberInputVariant = "outline" | "filled" | "borderless";
 
-export interface NumberInputProps
-  extends Omit<BaseNumberField.Root.Props, "className" | "format" | "prefix"> {
+export interface NumberInputProps extends Omit<
+  BaseNumberField.Root.Props,
+  "className" | "format" | "prefix"
+> {
   /**
    * Currency or unit prefix rendered before the input.
    * @zh 渲染在输入框左侧的货币或单位前缀。

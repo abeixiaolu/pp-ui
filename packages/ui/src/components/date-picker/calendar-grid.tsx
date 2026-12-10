@@ -78,9 +78,7 @@ export function CalendarGrid({
     if (targetDay === null) return;
     e.preventDefault();
     const clamped = Math.max(1, Math.min(daysInMonth, targetDay));
-    const btn = gridRef.current?.querySelector<HTMLButtonElement>(
-      `button[data-day="${clamped}"]`
-    );
+    const btn = gridRef.current?.querySelector<HTMLButtonElement>(`button[data-day="${clamped}"]`);
     btn?.focus();
   };
 
