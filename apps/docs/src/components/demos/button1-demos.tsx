@@ -1,7 +1,6 @@
 "use client";
 
 import { useState } from "react";
-import { useLocation } from "@tanstack/react-router";
 import { Button1, IconSlot, type Button1Variant, type Button1Size } from "@palmpay/ui";
 import { DemoBox } from "../demo-box";
 
@@ -9,10 +8,7 @@ const variants: Button1Variant[] = ["primary", "secondary", "dashed", "text", "f
 const sizes: Button1Size[] = ["xl", "lg", "md", "sm"];
 
 export function Button1Demo() {
-  const zh = !useLocation().pathname.startsWith("/en");
-  const titles = zh
-    ? ["查询", "重置", "添加条件", "取消", "导出", "查看详情"]
-    : ["Search", "Reset", "Add filter", "Cancel", "Export", "View details"];
+  const titles = ["Search", "Reset", "Add filter", "Cancel", "Export", "View details"];
   const query = titles[0]!;
   const [state, setState] = useState("default");
   const [previewSize, setPreviewSize] = useState<Button1Size>("lg");
@@ -31,7 +27,7 @@ export function Button1Demo() {
         <div className="flex flex-col gap-4">
           <div className="flex flex-wrap gap-4 text-pp-sm text-normal">
             <label>
-              {zh ? "尺寸" : "Size"}{" "}
+              Size{" "}
               <select
                 value={previewSize}
                 onChange={(e) => setPreviewSize(e.target.value as Button1Size)}
@@ -42,11 +38,11 @@ export function Button1Demo() {
               </select>
             </label>
             <label>
-              {zh ? "状态" : "State"}{" "}
+              State{" "}
               <select value={state} onChange={(e) => setState(e.target.value)}>
-                <option value="default">{zh ? "默认" : "Default"}</option>
-                <option value="disabled">{zh ? "禁用" : "Disabled"}</option>
-                <option value="loading">{zh ? "加载" : "Loading"}</option>
+                <option value="default">Default</option>
+                <option value="disabled">Disabled</option>
+                <option value="loading">Loading</option>
               </select>
             </label>
           </div>
@@ -96,16 +92,14 @@ export function Button1Demo() {
           '<Button1 leadingIcon={<IconSlot name="search" />}>' +
           query +
           '</Button1>\n<Button1 className="w-39">' +
-          (zh ? "查询全部交易明细记录" : "Search all transaction details") +
+          "Search all transaction details" +
           "</Button1>"
         }
       >
         <div className="flex flex-wrap items-center gap-3">
-          <Button1>{zh ? "查询全部交易" : "Search all transactions"}</Button1>
+          <Button1>Search all transactions</Button1>
           <Button1 leadingIcon={<IconSlot name="search" />}>{query}</Button1>
-          <Button1 className="w-39">
-            {zh ? "查询全部交易明细记录" : "Search all transaction details"}
-          </Button1>
+          <Button1 className="w-39">Search all transaction details</Button1>
         </div>
       </DemoBox>
       <DemoBox
@@ -121,14 +115,12 @@ export function Button1Demo() {
               setBusy(true);
             }}
           >
-            {zh ? "提交查询" : "Submit query"}
+            Submit query
           </Button1>
           <Button1 variant="secondary" disabled={!busy} onClick={() => setBusy(false)}>
-            {zh ? "结束加载" : "Finish loading"}
+            Finish loading
           </Button1>
-          <output className="text-pp-sm text-normal">
-            {zh ? "提交次数" : "Submissions"} · {calls}
-          </output>
+          <output className="text-pp-sm text-normal">Submissions · {calls}</output>
         </div>
       </DemoBox>
     </div>
