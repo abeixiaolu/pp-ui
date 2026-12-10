@@ -2,6 +2,7 @@
   "title": "组件",
   "pages": [
     "button",
+    "button1",
     "input",
     "textarea",
     "number-input",

@@ -12,14 +12,57 @@ export interface ThemePresetConfig {
   light: string;
   dark: string;
   onPrimary: string | ThemeAccentPair;
+  primarySurface?: ThemeAccentPair;
+  primaryHover?: ThemeAccentPair;
+  primaryActive?: ThemeAccentPair;
 }
 
 export const THEME_PRESETS: Record<ThemePreset, ThemePresetConfig> = {
-  business: { label: "Business", light: "#6A35FF", dark: "#6A35FF", onPrimary: "#FFFFFF" },
-  oneloop: { label: "Oneloop", light: "#2D7FFB", dark: "#2D7FFB", onPrimary: "#FFFFFF" },
-  easeid: { label: "EaseID", light: "#221DFF", dark: "#221DFF", onPrimary: "#FFFFFF" },
-  fx: { label: "FX", light: "#1ACB2D", dark: "#40E252", onPrimary: "#17171B" },
-  flexi: { label: "Flexi", light: "#19B8EA", dark: "#19B8EA", onPrimary: "#17171B" },
+  business: {
+    primaryHover: { light: "#8F5EFF", dark: "#5420E6" },
+    primaryActive: { light: "#4D23D9", dark: "#4515C5" },
+    primarySurface: { light: "#E7DEFF", dark: "#2A2048" },
+    label: "Business",
+    light: "#6A35FF",
+    dark: "#6A35FF",
+    onPrimary: "#FFFFFF",
+  },
+  oneloop: {
+    primaryHover: { light: "#57A0FF", dark: "#57A0FF" },
+    primaryActive: { light: "#1C5FD4", dark: "#1C5FD4" },
+    primarySurface: { light: "#CFE1FF", dark: "#1B3459" },
+    label: "Oneloop",
+    light: "#2D7FFB",
+    dark: "#2D7FFB",
+    onPrimary: "#FFFFFF",
+  },
+  easeid: {
+    primaryHover: { light: "#4E45FF", dark: "#4E45FF" },
+    primaryActive: { light: "#0D10D9", dark: "#0D10D9" },
+    primarySurface: { light: "#EEFAFF", dark: "#EEFAFF" },
+    label: "EaseID",
+    light: "#221DFF",
+    dark: "#221DFF",
+    onPrimary: "#FFFFFF",
+  },
+  fx: {
+    primaryHover: { light: "#3FD949", dark: "#4CF157" },
+    primaryActive: { light: "#0DA622", dark: "#188B24" },
+    primarySurface: { light: "#E4F7F0", dark: "#213223" },
+    label: "FX",
+    light: "#1ACB2D",
+    dark: "#40E252",
+    onPrimary: "#17171B",
+  },
+  flexi: {
+    primaryHover: { light: "#43D3F7", dark: "#43D3F7" },
+    primaryActive: { light: "#0C93C4", dark: "#0C93C4" },
+    primarySurface: { light: "#E8FDFF", dark: "#E8FDFF" },
+    label: "Flexi",
+    light: "#19B8EA",
+    dark: "#19B8EA",
+    onPrimary: "#17171B",
+  },
   logo: { label: "PalmPay Logo", light: "#8F00FF", dark: "#8F00FF", onPrimary: "#FFFFFF" },
   fluid: {
     label: "Fluid",
