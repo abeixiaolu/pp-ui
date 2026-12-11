@@ -10,21 +10,21 @@ import {
   type SVGProps,
 } from "react";
 import {
-  AlertCircleIcon,
+  AlertCircleFillIcon,
   CheckIcon,
   ChevronDownIcon,
   ChevronLeftIcon,
   ChevronRightIcon,
   ChevronUpIcon,
-  CircleCheckIcon,
+  CircleCheckFillIcon,
   CloseIcon,
-  InfoIcon,
+  InfoFillIcon,
   LoaderCircleIcon,
   MinusIcon,
   MoreHorizontalIcon,
   SearchIcon,
   SidebarLeftIcon,
-  XCircleIcon,
+  XCircleFillIcon,
 } from "@palmpay/icons";
 import { cn } from "../lib/cn";
 
@@ -78,10 +78,10 @@ export const defaultIcons: IconSlotMap = {
   "more-horizontal": MoreHorizontalIcon,
   minus: MinusIcon,
   spinner: SpinnerIcon,
-  info: InfoIcon,
-  success: CircleCheckIcon,
-  warning: AlertCircleIcon,
-  error: XCircleIcon,
+  info: InfoFillIcon,
+  success: CircleCheckFillIcon,
+  warning: AlertCircleFillIcon,
+  error: XCircleFillIcon,
   "sidebar-left": SidebarLeftIcon,
 };
 

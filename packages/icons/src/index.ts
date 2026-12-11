@@ -6,6 +6,7 @@ export {
   type IconNode,
   type IconProps,
 } from "./create-icon";
+export { AlertCircleFillIcon } from "./icons/alert-circle-fill";
 export { AlertCircleIcon } from "./icons/alert-circle";
 export { ArrowLeftIcon } from "./icons/arrow-left";
 export { ArrowRightIcon } from "./icons/arrow-right";
@@ -17,12 +18,14 @@ export { ChevronDownIcon } from "./icons/chevron-down";
 export { ChevronLeftIcon } from "./icons/chevron-left";
 export { ChevronRightIcon } from "./icons/chevron-right";
 export { ChevronUpIcon } from "./icons/chevron-up";
+export { CircleCheckFillIcon } from "./icons/circle-check-fill";
 export { CircleCheckIcon } from "./icons/circle-check";
 export { CloseIcon } from "./icons/close";
 export { CodeChevronsIcon } from "./icons/code-chevrons";
 export { CopyIcon } from "./icons/copy";
 export { FileTextIcon } from "./icons/file-text";
 export { HomeIcon } from "./icons/home";
+export { InfoFillIcon } from "./icons/info-fill";
 export { InfoIcon } from "./icons/info";
 export { ItalicIcon } from "./icons/italic";
 export { KeyboardIcon } from "./icons/keyboard";
@@ -47,5 +50,6 @@ export { SparklesIcon } from "./icons/sparkles";
 export { SunIcon } from "./icons/sun";
 export { TrashIcon } from "./icons/trash";
 export { UnderlineIcon } from "./icons/underline";
+export { XCircleFillIcon } from "./icons/x-circle-fill";
 export { XCircleIcon } from "./icons/x-circle";
 export { ZoomScanIcon } from "./icons/zoom-scan";

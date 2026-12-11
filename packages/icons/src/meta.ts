@@ -25,6 +25,12 @@ export interface IconMeta {
 
 export const ICONS_META: readonly IconMeta[] = [
   {
+    "name": "AlertCircleFillIcon",
+    "slug": "alert-circle",
+    "category": "filled",
+    "viewBox": "0 0 16 16"
+  },
+  {
     "name": "AlertCircleIcon",
     "slug": "alert-circle",
     "category": "outline",
@@ -91,6 +97,12 @@ export const ICONS_META: readonly IconMeta[] = [
     "viewBox": "0 0 16 16"
   },
   {
+    "name": "CircleCheckFillIcon",
+    "slug": "circle-check",
+    "category": "filled",
+    "viewBox": "0 0 16 16"
+  },
+  {
     "name": "CircleCheckIcon",
     "slug": "circle-check",
     "category": "outline",
@@ -124,6 +136,12 @@ export const ICONS_META: readonly IconMeta[] = [
     "name": "HomeIcon",
     "slug": "home",
     "category": "outline",
+    "viewBox": "0 0 16 16"
+  },
+  {
+    "name": "InfoFillIcon",
+    "slug": "info",
+    "category": "filled",
     "viewBox": "0 0 16 16"
   },
   {
@@ -268,6 +286,12 @@ export const ICONS_META: readonly IconMeta[] = [
     "name": "UnderlineIcon",
     "slug": "underline",
     "category": "outline",
+    "viewBox": "0 0 16 16"
+  },
+  {
+    "name": "XCircleFillIcon",
+    "slug": "x-circle",
+    "category": "filled",
     "viewBox": "0 0 16 16"
   },
   {
