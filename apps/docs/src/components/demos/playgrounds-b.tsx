@@ -321,14 +321,6 @@ export const PLAYGROUNDS_B: Record<string, PlaygroundEntry> = {
     render: () => <Slider defaultValue={[50]} max={100} step={1} className="w-64" />,
     code: `<Slider defaultValue={[50]} max={100} step={1} />`,
   },
-  sonner: {
-    render: () => (
-      <Button variant="outline" onClick={() => toast.add({ title: "Event created" })}>
-        Trigger Sonner
-      </Button>
-    ),
-    code: `<Button onClick={() => toast("Event created")}>Trigger Sonner</Button>`,
-  },
   spinner: {
     render: () => <Spinner className="size-5" />,
     code: `<Spinner className="size-5" />`,
@@ -387,16 +379,13 @@ export const PLAYGROUNDS_B: Record<string, PlaygroundEntry> = {
   toast: {
     render: () => (
       <>
-        <Toaster />
-        <Button
-          variant="outline"
-          onClick={() => toast.add({ title: "Scheduled", description: "Friday at 5:00 PM" })}
-        >
-          Show Toast
+        <Toaster position="top" />
+        <Button variant="outline" onClick={() => toast.success({ title: "保存成功" })}>
+          显示 Toast
         </Button>
       </>
     ),
-    code: `<Button onClick={() => toast.add({ title: "Scheduled" })}>Show Toast</Button>`,
+    code: `<Toaster position="top" />\n<Button onClick={() => toast.success({ title: "保存成功" })}>显示 Toast</Button>`,
   },
   toggle: {
     render: () => (

@@ -1,6 +1,104 @@
 ---
 title: Toast
-description: Toast component built on Base UI & shadcn/ui.
+description: 中后台全局轻反馈。仅有标题时为 Message 形态，有描述或操作时为 Notification 形态；基于 Base UI Toast，图标统一走 IconSlot。
 ---
 
-<ComponentPlayground name="toast" />
+用于页面级、非阻断的操作反馈。中后台典型场景：
+
+- **表单提交结果**：保存成功、校验失败、正在提交。
+- **异步任务进度**：导出报表、对账、批量审核的 Promise 状态。
+- **待办提醒**：带描述与操作入口的结算、库存、审核通知。
+
+一个 `Toast` 同时覆盖 antd Message 与 Notification：只有标题、没有描述和操作按钮时走 **Message** 形态；有描述或操作按钮时走 **Notification** 形态。不提供外观切换 Prop，也不拆成两个组件。
+
+图标一律由全局 `IconSlot` 渲染，局部组件不提供图标替换 Props。
+
+## 基础用法
+
+在应用根节点挂载 `Toaster`，然后调用 `toast.add` 或语义快捷方法。
+
+<Demo src="toast/basic" padding="compact" align="top" />
+
+## 类型
+
+`toast` 与 `createToastManager()` 返回的 manager 都提供 `success` / `error` / `info` / `warning` / `loading`。参数与 `add` 相同，只是固定 `type`，并返回 toast id。
+
+<Demo src="toast/types" padding="compact" align="top" />
+
+## Message 形态
+
+仅传 `title` 时为 Message：宽度随内容、图标与文字单行居中、标题即正文、不显示关闭按钮。
+
+<Demo src="toast/message" padding="compact" align="top" />
+
+## Notification 形态
+
+存在 `description` 或 `actionProps` 时为 Notification：保留阴影、去掉边框，图标与正文顶部对齐，标题比描述大一档，关闭按钮在右上角，操作按钮在内容下方靠右。未设置 `position` 时出现在右上角。
+
+<Demo src="toast/notification" padding="compact" align="top" />
+
+## 时长
+
+`Toaster` 的 `timeout` 控制默认自动关闭时长；单条可通过 `timeout` 覆盖。`0` 表示不自动关闭。
+
+<Demo src="toast/duration" padding="compact" align="top" />
+
+## 更新与 Promise
+
+用返回的 id 调用 `update` 切换文案与类型；或用 `promise` 绑定异步流程的 loading / success / error。
+
+<Demo src="toast/update-promise" padding="compact" align="top" />
+
+## 位置
+
+`position` 同时移动 Message 和 Notification，不能给单条 Toast 单独设位置。不传时 Message 在顶部居中，Notification 在右上角。顶部位置从上往下堆叠并从上方进出；底部位置从下往上堆叠。
+
+<Demo src="toast/position" padding="compact" align="top" />
+
+## 关闭与关闭全部
+
+Notification 形态可通过右上角关闭按钮关闭单条。`toast.close(id)` 关闭指定项；`toast.close()` 不传 id 时关闭全部。
+
+<Demo src="toast/close-all" padding="compact" align="top" />
+
+## 堆叠
+
+`limit` 控制同时展示数量，超出的标记为 limited 并隐藏。悬停或聚焦 Viewport 可展开堆叠。
+
+<Demo src="toast/stack" padding="compact" align="top" />
+
+## API
+
+### toast / createToastManager()
+
+| 方法名    | 说明                                           | 类型                                   | 默认值 |
+| --------- | ---------------------------------------------- | -------------------------------------- | ------ |
+| `add`     | 新增一条 Toast，返回 id                        | `(options: ToastAddOptions) => string` | —      |
+| `success` | 快捷方法，固定 `type: 'success'`               | `(options: ToastAddOptions) => string` | —      |
+| `error`   | 快捷方法，固定 `type: 'error'`                 | `(options: ToastAddOptions) => string` | —      |
+| `info`    | 快捷方法，固定 `type: 'info'`                  | `(options: ToastAddOptions) => string` | —      |
+| `warning` | 快捷方法，固定 `type: 'warning'`               | `(options: ToastAddOptions) => string` | —      |
+| `loading` | 快捷方法，固定 `type: 'loading'`               | `(options: ToastAddOptions) => string` | —      |
+| `update`  | 按 id 更新文案、类型、时长等                   | `(id: string, updates) => void`        | —      |
+| `close`   | 关闭指定 id；不传 id 时关闭全部                | `(id?: string) => void`                | —      |
+| `promise` | 绑定 Promise 的 loading / success / error 状态 | `(promise, options) => Promise`        | —      |
+
+`ToastAddOptions` 常用字段：`title`、`description`、`type`、`timeout`、`actionProps`、`onClose`。
+
+### Toaster
+
+| 属性名         | 说明                                         | 类型                                                                                | 默认值                                  |
+| -------------- | -------------------------------------------- | ----------------------------------------------------------------------------------- | --------------------------------------- |
+| `position`     | 两种形态共用的摆放位置                       | `'top' \| 'top-left' \| 'top-right' \| 'bottom' \| 'bottom-left' \| 'bottom-right'` | Message `top`，Notification `top-right` |
+| `timeout`      | 默认自动关闭时长（毫秒）；`0` 表示不自动关闭 | `number`                                                                            | `5000`                                  |
+| `limit`        | 同时展示的最大数量                           | `number`                                                                            | `3`                                     |
+| `toastManager` | 外部创建的 manager；默认使用模块级 `toast`   | `ToastManager`                                                                      | `toast`                                 |
+| `children`     | 应用内容                                     | `ReactNode`                                                                         | —                                       |
+
+## 最佳实践
+
+- **选型**：短反馈只用标题（Message）；需要补充说明或操作入口时再加描述 / `actionProps`（Notification）。
+- **图标**：通过 `IconProvider` 或 `ConfigProvider` 的全局 `icons` 统一替换，业务侧不要给 Toast 传局部图标。Toast 刻意不暴露图标替换 Props。
+- **位置**：在应用根 `Toaster` 上设一次 `position`。不传时 Message 顶部居中，Notification 右上角。不要给单条 Toast 设位置。
+- **关闭全部**：批量场景用 `toast.close()`；单条用返回的 id。
+- **动效偏好**：堆叠与进出动画遵循 `prefers-reduced-motion`，系统开启“减少动态效果”时降级过渡。
