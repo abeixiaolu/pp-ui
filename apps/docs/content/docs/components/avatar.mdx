@@ -1,9 +1,9 @@
 ---
 title: Avatar
-description: 用户与实体的圆形标识，支持图片、文字与图标回退、状态角标和头像组。
+description: 用户与实体的头像标识，支持图片、文字与图标回退、状态角标和头像组。
 ---
 
-Avatar 用于在表格、审批流、成员列表、评论和操作日志中标识用户或实体。组件保持组合式：`Avatar` 只负责圆形容器与尺寸，内容由 `AvatarImage` / `AvatarFallback` 组合，状态角标用 `AvatarBadge`，多个头像用 `AvatarGroup` 与 `AvatarGroupCount`。
+Avatar 用于在表格、审批流、成员列表、评论和操作日志中标识用户或实体。组件保持组合式：`Avatar` 只负责容器形状与尺寸，内容由 `AvatarImage` / `AvatarFallback` 组合，状态角标用 `AvatarBadge`，多个头像用 `AvatarGroup` 与 `AvatarGroupCount`。
 
 中后台的典型场景：
 
@@ -34,19 +34,19 @@ Avatar 用于在表格、审批流、成员列表、评论和操作日志中标�
 
 ## 尺寸
 
-`sm` 为 24px、`default` 为 32px、`lg` 为 40px，默认 `default`。尺寸只影响大小，不改变形状；在三档全局 shape（`sharp`、`default`、`pill`）下，头像始终保持圆形。
+`sm` 为 24px、`default` 为 32px、`lg` 为 40px，默认 `default`。尺寸只影响大小，不改变形状；外框圆角跟随全局 shape：`sharp` 为直角，`default` 使用 `--radius-lg`（10px），`pill` 为圆形。图片、回退内容和头像组计数沿用同一形状。
 
 <Demo src="avatar/sizes" />
 
 ## 状态角标
 
-`AvatarBadge` 绝对定位在头像右下角，尺寸随头像档位变化；`sm` 档下隐藏内部 `svg`，只保留色点。角标位于圆形裁切层之外，不会被头像的圆形边缘切掉。
+`AvatarBadge` 绝对定位在头像右下角，尺寸随头像档位变化；`sm` 档下隐藏内部 `svg`，只保留色点。角标位于头像裁切层之外，不会被头像外框切掉；它保持独立的圆形状态点，不跟随 shape 变成直角或圆角方形。
 
 <Demo src="avatar/badge" />
 
 ## 头像组与计数
 
-`AvatarGroup` 用负间距叠放头像，并为每个头像加上 `ring-background` 分隔环。`AvatarGroupCount` 的尺寸跟随组内头像，用于展示调用方自己截取后的剩余数量；组件不做 `max.count` 自动收起，也不提供浮层。
+`AvatarGroup` 用负间距叠放头像，并为每个头像加上 `ring-background` 分隔环；分隔环跟随头像外框形状，方形头像不会留下圆形环。`AvatarGroupCount` 的尺寸跟随组内头像，用于展示调用方自己截取后的剩余数量；组件不做 `max.count` 自动收起，也不提供浮层。
 
 <Demo src="avatar/group" />
 
@@ -66,7 +66,7 @@ Avatar 用于在表格、审批流、成员列表、评论和操作日志中标�
 | `className` | 合并到根元素的类名                                              | `string`                    | —           |
 | `children`  | 组合内容，通常是 `AvatarImage`、`AvatarFallback`、`AvatarBadge` | `ReactNode`                 | —           |
 
-其余属性继承 Base UI `Avatar.Root`，例如 `render`；根元素固定为圆形，不提供 `shape` prop。
+其余属性继承 Base UI `Avatar.Root`，例如 `render`；根元素跟随全局 shape 切换，不提供 `shape` prop。
 
 ### AvatarImage
 
@@ -124,7 +124,7 @@ Avatar 用于在表格、审批流、成员列表、评论和操作日志中标�
 ## 最佳实践
 
 - **图标走全局 `IconSlot`**：`AvatarFallback` 需要图标时，在内部放 `IconSlot`，由 `ConfigProvider` 的 `icons` 统一替换；不要给 Avatar 增加局部图标 props。
-- **头像始终为圆形**：Avatar、AvatarImage、AvatarFallback、AvatarBadge、AvatarGroupCount 都不跟随全局 shape 切换，也不提供 `shape` prop；不要用 `className` 改成方形。
+- **形状跟随全局 shape**：Avatar、AvatarImage、AvatarFallback、AvatarGroupCount 的外框与裁切形状由全局 shape 决定（`sharp` 直角、`default` 圆角方形、`pill` 圆形），组件不提供 `shape` prop；AvatarBadge 保持圆形状态点。
 - **图片提供 `alt`**：`AvatarImage` 的 `alt` 与 fallback 文案共同保证加载失败、读屏和弱网场景下的可读性。
 - **回退文案保持短**：组件不做 antd 式的文字自动缩小；姓名缩写建议 1–2 个字符，超出时由调用方自行截取。
 - **头像组由调用方控制数量**：需要「+N」时先截取子头像，再在末尾放 `AvatarGroupCount`；组件不会自动收起或弹出浮层。

@@ -16,7 +16,7 @@ function Avatar({
       data-slot="avatar"
       data-size={size}
       className={cn(
-        "size-8 rounded-full data-[size=lg]:size-10 data-[size=sm]:size-6 group/avatar relative flex shrink-0 select-none",
+        "size-8 rounded-lg data-[size=lg]:size-10 data-[size=sm]:size-6 group/avatar relative flex shrink-0 select-none",
         className
       )}
       {...props}
@@ -24,24 +24,28 @@ function Avatar({
   );
 }
 
-function AvatarImage({ className, ...props }: AvatarPrimitive.Image.Props) {
+function AvatarImage({ className, style, ...props }: AvatarPrimitive.Image.Props) {
   return (
     <AvatarPrimitive.Image
       data-slot="avatar-image"
-      className={cn("rounded-full aspect-square size-full overflow-hidden object-cover", className)}
+      className={cn("aspect-square size-full object-cover", className)}
+      // 用 inherit 跟随根元素的外框圆角：内联样式不会被宿主页面的 `img { border-radius }` 覆盖，
+      // 保证图片与头像外框的裁切形状始终一致。
+      style={{ borderRadius: "inherit", ...style }}
       {...props}
     />
   );
 }
 
-function AvatarFallback({ className, ...props }: AvatarPrimitive.Fallback.Props) {
+function AvatarFallback({ className, style, ...props }: AvatarPrimitive.Fallback.Props) {
   return (
     <AvatarPrimitive.Fallback
       data-slot="avatar-fallback"
       className={cn(
-        "bg-muted text-muted-foreground rounded-full flex size-full items-center justify-center overflow-hidden text-sm group-data-[size=sm]/avatar:text-xs",
+        "bg-muted text-muted-foreground flex size-full items-center justify-center overflow-hidden text-sm group-data-[size=sm]/avatar:text-xs",
         className
       )}
+      style={{ borderRadius: "inherit", ...style }}
       {...props}
     />
   );
@@ -81,7 +85,7 @@ function AvatarGroupCount({ className, ...props }: React.ComponentProps<"div">) 
     <div
       data-slot="avatar-group-count"
       className={cn(
-        "bg-muted text-muted-foreground size-8 rounded-full text-sm group-has-data-[size=lg]/avatar-group:size-10 group-has-data-[size=sm]/avatar-group:size-6 [&>svg]:size-4 group-has-data-[size=lg]/avatar-group:[&>svg]:size-5 group-has-data-[size=sm]/avatar-group:[&>svg]:size-3 relative flex shrink-0 items-center justify-center ring-2 ring-background",
+        "bg-muted text-muted-foreground size-8 rounded-lg text-sm group-has-data-[size=lg]/avatar-group:size-10 group-has-data-[size=sm]/avatar-group:size-6 [&>svg]:size-4 group-has-data-[size=lg]/avatar-group:[&>svg]:size-5 group-has-data-[size=sm]/avatar-group:[&>svg]:size-3 relative flex shrink-0 items-center justify-center ring-2 ring-background",
         "",
         className
       )}

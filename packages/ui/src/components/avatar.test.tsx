@@ -77,7 +77,6 @@ describe("Avatar behavior", () => {
     expect(badge.parentElement).toBe(root);
     expect(root?.className).not.toContain("overflow-hidden");
     expect(fallback?.className).toContain("overflow-hidden");
-    expect(fallback?.className).toContain("rounded-full");
   });
 
   it("keeps the separator ring rules on the avatar group", () => {
@@ -101,7 +100,36 @@ describe("Avatar behavior", () => {
     expect(screen.getByText("+5")).toBeTruthy();
   });
 
-  it("keeps every avatar layer circular", () => {
+  it("clips the image to the inherited frame radius", async () => {
+    class LoadedImage {
+      onload: (() => void) | null = null;
+      onerror: (() => void) | null = null;
+      complete = true;
+      naturalWidth = 96;
+
+      set src(_value: string) {
+        this.onload?.();
+      }
+    }
+
+    vi.stubGlobal("Image", LoadedImage);
+
+    const { container } = render(
+      <Avatar>
+        <AvatarImage src="/avatar/lin-xiaoyu.svg" alt="林晓雨" />
+        <AvatarFallback>林</AvatarFallback>
+      </Avatar>
+    );
+
+    await waitFor(() =>
+      expect(container.querySelector('[data-slot="avatar-image"]')).not.toBeNull()
+    );
+    expect(container.querySelector('[data-slot="avatar-image"]')?.getAttribute("style")).toContain(
+      "border-radius: inherit"
+    );
+  });
+
+  it("follows the global shape on every avatar layer", () => {
     const { container } = render(
       <AvatarGroup>
         <Avatar>
@@ -112,10 +140,19 @@ describe("Avatar behavior", () => {
       </AvatarGroup>
     );
 
-    for (const slot of ["avatar", "avatar-fallback", "avatar-badge", "avatar-group-count"]) {
+    for (const slot of ["avatar", "avatar-group-count"]) {
       const element = container.querySelector(`[data-slot="${slot}"]`);
       expect(element).not.toBeNull();
-      expect(element?.className).toContain("rounded-full");
+      expect(element?.className).toContain("rounded-lg");
+      expect(element?.className).not.toContain("rounded-full");
     }
+
+    const fallback = container.querySelector('[data-slot="avatar-fallback"]');
+    expect(fallback?.getAttribute("style")).toContain("border-radius: inherit");
+    expect(fallback?.className).toContain("overflow-hidden");
+
+    // 角标是独立的状态点，保持圆形，不跟随 shape 变成直角/圆角方形。
+    const badge = container.querySelector('[data-slot="avatar-badge"]');
+    expect(badge?.className).toContain("rounded-full");
   });
 });

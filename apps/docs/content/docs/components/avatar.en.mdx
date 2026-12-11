@@ -1,9 +1,9 @@
 ---
 title: Avatar
-description: Circular identity for people and entities, with image, text and icon fallbacks, status badges and avatar groups.
+description: Identity surface for people and entities, with image, text and icon fallbacks, status badges and avatar groups.
 ---
 
-Avatar identifies a person or entity in tables, approval flows, member lists, comments and audit logs. The component stays composable: `Avatar` only provides the circular container and size, content comes from `AvatarImage` / `AvatarFallback`, status uses `AvatarBadge`, and multiple avatars use `AvatarGroup` with `AvatarGroupCount`.
+Avatar identifies a person or entity in tables, approval flows, member lists, comments and audit logs. The component stays composable: `Avatar` only provides the container shape and size, content comes from `AvatarImage` / `AvatarFallback`, status uses `AvatarBadge`, and multiple avatars use `AvatarGroup` with `AvatarGroupCount`.
 
 Typical admin-console scenarios:
 
@@ -34,19 +34,19 @@ System accounts, bots or entities without a photo can use an icon. Icons go thro
 
 ## Sizes
 
-`sm` is 24px, `default` is 32px and `lg` is 40px; `default` is used when omitted. Size only changes the dimensions, never the shape. Under all three global shapes (`sharp`, `default`, `pill`), avatars stay circular.
+`sm` is 24px, `default` is 32px and `lg` is 40px; `default` is used when omitted. Size only changes the dimensions, never the shape. The frame follows the global shape: `sharp` is square, `default` uses `--radius-lg` (10px), and `pill` is circular. The image, fallback and group count share the same shape.
 
 <Demo src="avatar/sizes" />
 
 ## Status badge
 
-`AvatarBadge` is anchored to the bottom-right corner and scales with the avatar size. At `sm`, an inner `svg` is hidden and only the color dot remains. The badge sits outside the circular clipping layer, so it is never cut by the avatar edge.
+`AvatarBadge` is anchored to the bottom-right corner and scales with the avatar size. At `sm`, an inner `svg` is hidden and only the color dot remains. The badge sits outside the avatar clipping layer, so it is never cut by the frame; it stays an independent circular status dot and does not turn square or rounded-square with the shape.
 
 <Demo src="avatar/badge" />
 
 ## Avatar group and count
 
-`AvatarGroup` overlaps avatars with negative spacing and adds a `ring-background` separator ring to each one. `AvatarGroupCount` follows the size of the avatars in the group and shows the remainder that the caller has already sliced off. The component does not auto-collapse with `max.count` and provides no popover.
+`AvatarGroup` overlaps avatars with negative spacing and adds a `ring-background` separator ring to each one; the ring follows the avatar frame shape, so square avatars never get a circular ring. `AvatarGroupCount` follows the size of the avatars in the group and shows the remainder that the caller has already sliced off. The component does not auto-collapse with `max.count` and provides no popover.
 
 <Demo src="avatar/group" />
 
@@ -66,7 +66,7 @@ When the request fails, Base UI moves the loading status to `error` and `AvatarF
 | `className` | Classes merged into the root element                             | `string`                    | —           |
 | `children`  | Composed content: `AvatarImage`, `AvatarFallback`, `AvatarBadge` | `ReactNode`                 | —           |
 
-Other props are inherited from Base UI `Avatar.Root`, such as `render`. The root is always circular and has no `shape` prop.
+Other props are inherited from Base UI `Avatar.Root`, such as `render`. The root follows the global shape and has no `shape` prop.
 
 ### AvatarImage
 
@@ -124,7 +124,7 @@ Other props are inherited from the native `div` element. Its size follows the av
 ## Best practices
 
 - **Use the global `IconSlot` for icons**: put `IconSlot` inside `AvatarFallback` and replace icons through `ConfigProvider`'s `icons`; do not add local icon props to Avatar.
-- **Avatars are always circular**: Avatar, AvatarImage, AvatarFallback, AvatarBadge and AvatarGroupCount do not follow the global shape and have no `shape` prop; do not turn them square with `className`.
+- **Follow the global shape**: the frame and clipping shape of Avatar, AvatarImage, AvatarFallback and AvatarGroupCount are driven by the global shape (`sharp` square, `default` rounded square, `pill` circular); the component has no `shape` prop. AvatarBadge stays a circular status dot.
 - **Provide `alt` on images**: `AvatarImage`'s `alt` and the fallback text keep the avatar readable on failures, with screen readers and on slow networks.
 - **Keep fallback text short**: the component does not auto-shrink text like antd; use 1–2 characters for initials and truncate longer text in the caller.
 - **The caller controls the group size**: to show "+N", slice the children first and append `AvatarGroupCount`; the component does not auto-collapse or open a popover.
