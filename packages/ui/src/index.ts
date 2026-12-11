@@ -57,11 +57,9 @@ export * from "./components/tooltip";
 export {
   ConfigProvider,
   useConfig,
-  useDensity,
   useLocale,
   useShape,
   useTheme,
-  type ComponentDensity,
   type ComponentShape,
   type ConfigContextValue,
   type ConfigProviderProps,

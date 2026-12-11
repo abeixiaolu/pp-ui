@@ -76,7 +76,7 @@ export function buildInstallPrompt(ctx?: PromptContext): string {
   if (ctx?.componentName) {
     const slug = toComponentSlug(ctx.componentName);
     lines.push(
-      `${nextStep}. Read \`/llms/components/${slug}.md\` (or \`/llms/en/components/${slug}.md\`) for full \`${ctx.componentName}\` usage and props. Import \`${ctx.componentName}\` directly from \`@palmpay/ui\`, prefer built-in semantic variants and \`<ConfigProvider>\` (\`theme\`, \`density\`, \`locale\`), and do not override internal DOM styles.`
+      `${nextStep}. Read \`/llms/components/${slug}.md\` (or \`/llms/en/components/${slug}.md\`) for full \`${ctx.componentName}\` usage and props. Import \`${ctx.componentName}\` directly from \`@palmpay/ui\`, prefer built-in semantic variants and \`<ConfigProvider>\` (\`theme\`, \`locale\`), and do not override internal DOM styles.`
     );
     nextStep += 1;
   }
