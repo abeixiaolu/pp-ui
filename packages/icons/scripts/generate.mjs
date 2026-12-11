@@ -228,6 +228,8 @@ function generateIconFile(entry) {
   };
 
   return [
+    '"use client";',
+    "",
     'import { createIcon } from "../create-icon";',
     "",
     `export const ${entry.name} = createIcon(${JSON.stringify(options)});`,
