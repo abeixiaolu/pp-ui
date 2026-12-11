@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import {
-  Button,
   DEFAULT_THEME_PRESET,
   THEME_PRESETS,
   THEME_PRESET_ORDER,
@@ -14,14 +13,13 @@ import {
   CheckIcon,
   CopyIcon,
   MoonIcon,
-  PlusIcon,
-  RefreshIcon,
   SearchIcon,
   ShieldCheckIcon,
   SparklesIcon,
   SunIcon,
   BoltIcon,
 } from "@palmpay/icons";
+import { AiBuildStage } from "@/components/ai-build-stage";
 import { FluidLatticeBg } from "@/components/fluid-lattice-bg";
 import { PalmLogoMark } from "@/components/palm-logo";
 import { copyToClipboard } from "@/lib/clipboard";
@@ -40,6 +38,7 @@ interface CopyText {
   eyebrow: string;
   headlineSub: string;
   desc: string;
+  internalBadge: string;
   copyIdle: string;
   copyDone: string;
   copyFailed: string;
@@ -49,26 +48,18 @@ interface CopyText {
   navComponents: string;
   navTokens: string;
   commandCta: string;
-  specBase: string;
-  specTheme: string;
-  specOklab: string;
+  specInternal: string;
+  specLlms: string;
+  specTokens: string;
   switchLangLabel: string;
-  consoleTag: string;
-  consoleTitle: string;
-  payoutBtnIdle: string;
-  payoutBtnLoading: string;
-  payoutBtnDone: string;
-  batchBtn: string;
-  auditBtn: string;
-  themeEngineTitle: string;
-  themeEngineSub: string;
 }
 
 const COPY: Record<"zh" | "en", CopyText> = {
   zh: {
-    eyebrow: "AI-Ready Design System · Base UI + Tailwind v4",
-    headlineSub: "为现代金融中后台而生的精密组件体系",
-    desc: "依托无头 Base UI 原语、oklab 感知色彩引擎与 6 套业务线语义 Token。将下方安装提示词交给 AI 编程助手，一步完成依赖、主题与无障碍接入。",
+    eyebrow: "公司内部组件库 · 为 AI 编程助手而建",
+    headlineSub: "面向 AI 编程助手的内部组件库",
+    desc: "由设计系统团队维护，仅供公司内部产品使用。把下方安装提示词交给 Cursor、Claude 等 AI 编程助手，它就能按 @palmpay/ui 的组件与 Token 直接生成一致的中后台页面。",
+    internalBadge: "内部",
     copyIdle: "复制 AI 安装提示词",
     copyDone: "已复制提示词",
     copyFailed: "复制失败，请手动复制",
@@ -78,24 +69,16 @@ const COPY: Record<"zh" | "en", CopyText> = {
     navComponents: "组件",
     navTokens: "设计 Token",
     commandCta: "搜索与指令",
-    specBase: "Base UI 无障碍原语",
-    specTheme: "6 套业务线品牌色",
-    specOklab: "oklab 原生亮暗双模",
+    specInternal: "内部维护，非公开包",
+    specLlms: "llms.txt 供 AI 直接读取",
+    specTokens: "组件与语义 Token 同源",
     switchLangLabel: "EN",
-    consoleTag: "LIVE COMPONENT STAGE",
-    consoleTitle: "跨境商户实时清算台",
-    payoutBtnIdle: "批准清算",
-    payoutBtnLoading: "清算签名中...",
-    payoutBtnDone: "已完成清算",
-    batchBtn: "新建批次",
-    auditBtn: "风控校验",
-    themeEngineTitle: "oklab 实时感知色彩矩阵",
-    themeEngineSub: "点击切换业务线品牌色，全站组件、阴影高光与背景晶格同步响应",
   },
   en: {
-    eyebrow: "AI-Ready Design System · Base UI + Tailwind v4",
-    headlineSub: "Precision React primitives for modern fintech consoles",
-    desc: "Built on headless Base UI primitives, an oklab perceptual color engine, and 6 business accent tokens. Hand the install prompt below to your AI coding agent for one-step setup.",
+    eyebrow: "Internal component library · Built for AI coding agents",
+    headlineSub: "The internal component library for AI coding agents",
+    desc: "Maintained by the design systems team for internal products only. Hand the install prompt below to an AI coding agent such as Cursor or Claude and it will build consistent console pages from @palmpay/ui components and tokens.",
+    internalBadge: "Internal",
     copyIdle: "Copy install prompt",
     copyDone: "Prompt copied",
     copyFailed: "Copy failed — please copy manually",
@@ -105,20 +88,10 @@ const COPY: Record<"zh" | "en", CopyText> = {
     navComponents: "Components",
     navTokens: "Tokens",
     commandCta: "Search",
-    specBase: "Headless Base UI",
-    specTheme: "6 Business Accents",
-    specOklab: "oklab Light & Dark",
+    specInternal: "Internal only, not public",
+    specLlms: "llms.txt readable by agents",
+    specTokens: "Components share semantic tokens",
     switchLangLabel: "中文",
-    consoleTag: "LIVE COMPONENT STAGE",
-    consoleTitle: "Merchant Settlement Console",
-    payoutBtnIdle: "Approve Payout",
-    payoutBtnLoading: "Signing batch...",
-    payoutBtnDone: "Payout Settled",
-    batchBtn: "New Batch",
-    auditBtn: "Risk Check",
-    themeEngineTitle: "oklab Perceptual Accent Matrix",
-    themeEngineSub:
-      "Switch business accents live — components, specular shadows, and lattice adapt",
   },
 };
 
@@ -126,12 +99,6 @@ const MODE_TABS: readonly { id: SnippetMode; label: string; keyHint: string }[] 
   { id: "prompt", label: "AI Prompt", keyHint: "1" },
   { id: "cli", label: "pnpm", keyHint: "2" },
   { id: "css", label: "tokens.css", keyHint: "3" },
-];
-
-const SHAPE_CYCLE: readonly { id: ShapePreset; labelZh: string; labelEn: string }[] = [
-  { id: "sharp", labelZh: "0", labelEn: "0" },
-  { id: "default", labelZh: "6px", labelEn: "6px" },
-  { id: "pill", labelZh: "全圆角", labelEn: "Pill" },
 ];
 
 const APPEARANCE_ORDER: AppearanceMode[] = ["system", "light", "dark"];
@@ -163,15 +130,11 @@ export function HomeHero({ lang = "zh" }: HomeHeroProps) {
   const [miniCopied, setMiniCopied] = useState(false);
   const [cardPulse, setCardPulse] = useState(false);
   const [pulseCount, setPulseCount] = useState(0);
-  const [payoutState, setPayoutState] = useState<"idle" | "loading" | "settled">("idle");
-  const [ledgerStep, setLedgerStep] = useState(0);
 
   const instrumentRef = useRef<HTMLDivElement>(null);
-  const stageCardRef = useRef<HTMLDivElement>(null);
   const tabGroupRef = useRef<HTMLDivElement>(null);
   const hoverPillRef = useRef<HTMLDivElement>(null);
   const activePillRef = useRef<HTMLDivElement>(null);
-  const successCheckRef = useRef<HTMLSpanElement>(null);
   const tabButtonRefs = useRef<Record<SnippetMode, HTMLButtonElement | null>>({
     prompt: null,
     cli: null,
@@ -181,12 +144,8 @@ export function HomeHero({ lang = "zh" }: HomeHeroProps) {
   const primaryTimerRef = useRef<number | null>(null);
   const miniTimerRef = useRef<number | null>(null);
   const pulseTimerRef = useRef<number | null>(null);
-  const payoutTimerRef = useRef<number | null>(null);
 
   const installPromptText = buildInstallPrompt({ settings, themeState });
-
-  const LEDGER_AMOUNTS = ["₦ 12,480,950.00", "₦ 18,905,400.00", "₦ 24,112,880.50"] as const;
-  const LEDGER_RATES = ["1,542.09", "1,538.45", "1,546.80"] as const;
 
   // Spatial continuity: glide active pill under selected tab
   useLayoutEffect(() => {
@@ -230,30 +189,6 @@ export function HomeHero({ lang = "zh" }: HomeHeroProps) {
       typeof document !== "undefined" && document.documentElement.classList.contains("dark");
     setAppearance(isCurrentlyDark ? "light" : "dark");
   }, [setAppearance]);
-
-  const handleApprovePayout = useCallback(() => {
-    if (payoutState === "loading") return;
-    if (payoutState === "settled") {
-      setPayoutState("idle");
-      setLedgerStep((s) => (s + 1) % LEDGER_AMOUNTS.length);
-      return;
-    }
-    setPayoutState("loading");
-    if (payoutTimerRef.current !== null) {
-      window.clearTimeout(payoutTimerRef.current);
-    }
-    payoutTimerRef.current = window.setTimeout(() => {
-      setPayoutState("settled");
-      setPulseCount((c) => c + 1);
-      window.requestAnimationFrame(() => {
-        const el = successCheckRef.current;
-        if (!el) return;
-        el.setAttribute("data-state", "out");
-        void el.offsetWidth;
-        el.setAttribute("data-state", "in");
-      });
-    }, 820);
-  }, [LEDGER_AMOUNTS.length, payoutState]);
 
   const handlePrimaryCopy = useCallback(async () => {
     const ok = await copyToClipboard(installPromptText);
@@ -356,7 +291,6 @@ export function HomeHero({ lang = "zh" }: HomeHeroProps) {
       if (primaryTimerRef.current !== null) window.clearTimeout(primaryTimerRef.current);
       if (miniTimerRef.current !== null) window.clearTimeout(miniTimerRef.current);
       if (pulseTimerRef.current !== null) window.clearTimeout(pulseTimerRef.current);
-      if (payoutTimerRef.current !== null) window.clearTimeout(payoutTimerRef.current);
     };
   }, []);
 
@@ -577,6 +511,12 @@ export function HomeHero({ lang = "zh" }: HomeHeroProps) {
               }}
             >
               <span>Palm UI</span>
+              <span
+                className="ml-2.5 inline-flex translate-y-[-6px] items-center rounded-full border border-primary/30 bg-primary-bg px-2 py-[3px] align-middle font-mono text-[10.5px] font-medium tracking-[0.02em] text-primary"
+                style={{ fontVariationSettings: "'wght' 500, 'opsz' 12" }}
+              >
+                {t.internalBadge}
+              </span>
               <span
                 className="mt-2 block text-[22px] leading-[1.28] tracking-[-0.024em] text-[var(--ff-muted)] sm:text-[26px]"
                 style={{ fontVariationSettings: "'wght' 560, 'opsz' 24" }}
@@ -876,211 +816,30 @@ export function HomeHero({ lang = "zh" }: HomeHeroProps) {
             >
               <span className="inline-flex items-center gap-1.5">
                 <ShieldCheckIcon className="size-3.5 text-primary" />
-                <span>{t.specBase}</span>
+                <span>{t.specInternal}</span>
               </span>
               <span aria-hidden="true" className="size-[3px] rounded-full bg-assist/50" />
               <span className="inline-flex items-center gap-1.5">
                 <BoltIcon className="size-3.5 text-primary" />
-                <span>{t.specTheme}</span>
+                <span>{t.specLlms}</span>
               </span>
               <span aria-hidden="true" className="size-[3px] rounded-full bg-assist/50" />
-              <span>{t.specOklab}</span>
+              <span>{t.specTokens}</span>
             </div>
           </div>
 
-          {/* RIGHT COLUMN: Live Interactive Component & Fintech Theme Studio */}
+          {/* RIGHT COLUMN: Three AI agents assembling a page from real @palmpay/ui components */}
           <div
-            className="ff-reveal flex flex-col gap-3.5 lg:col-span-5"
+            className="ff-reveal flex flex-col gap-3 lg:col-span-5"
             style={{ animationDelay: "150ms" }}
           >
-            {/* Card 1: Live Fintech Settlement Console showcasing real @palmpay/ui Components */}
-            <div
-              ref={stageCardRef}
-              onPointerMove={(e) => updateSpotlight(stageCardRef.current, e)}
-              onPointerLeave={() => clearSpotlight(stageCardRef.current)}
-              className="ff-instrument"
-            >
-              <div className="ff-instrument-inner overflow-hidden bg-[var(--ff-surface-3)] backdrop-blur-xl">
-                {/* Console Top Bar */}
-                <div className="flex items-center justify-between border-b border-[var(--ff-hairline)] bg-[var(--ff-surface-1)]/85 px-4 py-2.5">
-                  <div className="flex items-center gap-2">
-                    <span className="size-2 rounded-full bg-success" />
-                    <span className="font-mono text-[10.5px] font-medium tracking-[0.05em] text-[var(--ff-subtle)]">
-                      {t.consoleTag}
-                    </span>
-                  </div>
+            <AiBuildStage lang={locale} />
 
-                  <div className="flex items-center gap-1">
-                    <button
-                      type="button"
-                      onClick={() => {
-                        const order: ShapePreset[] = ["sharp", "default", "pill"];
-                        const next = order[(order.indexOf(settings.shape) + 1) % order.length];
-                        setShape(next);
-                      }}
-                      title={isZh ? "循环切换圆角 (R)" : "Cycle border radius (R)"}
-                      className="inline-flex h-6 cursor-pointer items-center gap-1 rounded-[min(var(--ff-radius),6px)] border border-[var(--ff-hairline)] bg-[var(--ff-surface-2)] px-2 text-[11px] text-[var(--ff-muted)] transition-colors hover:border-[var(--ff-hairline-strong)] hover:text-[var(--ff-fg)]"
-                    >
-                      <span>
-                        {
-                          SHAPE_CYCLE.find((s) => s.id === settings.shape)?.[
-                            isZh ? "labelZh" : "labelEn"
-                          ]
-                        }
-                      </span>
-                    </button>
-                  </div>
-                </div>
-
-                {/* Live Component Pedestal Stage */}
-                <div className="pp-demo-stage space-y-5 p-5">
-                  {/* Fintech Telemetry Metric Block */}
-                  <div className="flex items-start justify-between gap-3">
-                    <div>
-                      <div className="text-[12px] font-medium text-[var(--ff-subtle)]">
-                        {t.consoleTitle}
-                      </div>
-                      <div className="pp-tabular-nums mt-1 text-[26px] leading-tight font-bold tracking-[-0.028em] text-[var(--ff-fg)]">
-                        {LEDGER_AMOUNTS[ledgerStep]}
-                      </div>
-                      <div className="pp-tabular-nums mt-1 flex items-center gap-2 font-mono text-[11px] text-[var(--ff-subtle)]">
-                        <span>BATCH #PP-8094</span>
-                        <span>·</span>
-                        <span>USD/NGN {LEDGER_RATES[ledgerStep]}</span>
-                      </div>
-                    </div>
-
-                    <span className="pp-tabular-nums inline-flex items-center gap-1 rounded-pp-full bg-success-bg px-2.5 py-1 font-mono text-[11px] font-semibold text-success">
-                      <span>+14.8%</span>
-                    </span>
-                  </div>
-
-                  {/* Real @palmpay/ui Buttons Showcase */}
-                  <div className="flex flex-wrap items-center gap-2">
-                    <Button
-                      variant="default"
-                      disabled={payoutState === "loading"}
-                      onClick={handleApprovePayout}
-                    >
-                      {payoutState === "settled" ? (
-                        <span
-                          ref={successCheckRef}
-                          className="t-success-check size-4"
-                          data-state="in"
-                          aria-hidden="true"
-                        >
-                          <CheckIcon className="size-4" />
-                        </span>
-                      ) : null}
-                      {payoutState === "loading"
-                        ? t.payoutBtnLoading
-                        : payoutState === "settled"
-                          ? t.payoutBtnDone
-                          : t.payoutBtnIdle}
-                    </Button>
-
-                    <Button variant="secondary">
-                      <PlusIcon />
-                      {t.batchBtn}
-                    </Button>
-
-                    <Button variant="outline">{t.auditBtn}</Button>
-
-                    <Button
-                      variant="secondary"
-                      size="md"
-                      aria-label="Refresh ledger"
-                      onClick={() => {
-                        setLedgerStep((s) => (s + 1) % LEDGER_AMOUNTS.length);
-                        setPayoutState("idle");
-                      }}
-                    >
-                      <RefreshIcon />
-                    </Button>
-                  </div>
-
-                  {/* Secondary Variant Strip */}
-                  <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[var(--ff-hairline)] pt-3.5">
-                    <div className="flex flex-wrap items-center gap-1.5">
-                      <Button size="sm" variant="secondary">
-                        Secondary
-                      </Button>
-                      <Button size="sm" variant="ghost">
-                        Ghost
-                      </Button>
-                      <Button size="sm" variant="link">
-                        Audit Log
-                        <ArrowUpRightIcon data-icon="inline-end" />
-                      </Button>
-                    </div>
-                    <Button size="sm" variant="destructive">
-                      Freeze
-                    </Button>
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            {/* Card 2: Interactive 6-Brand Perceptual oklab Accent Matrix */}
-            <div className="rounded-[calc(min(var(--ff-radius),14px)+1px)] border border-[var(--ff-hairline)] bg-[var(--ff-surface-3)] p-4 shadow-[var(--ff-shadow-card)] backdrop-blur-xl">
-              <div className="flex items-center justify-between gap-2">
-                <div>
-                  <div className="text-[12.5px] font-semibold text-[var(--ff-fg)]">
-                    {t.themeEngineTitle}
-                  </div>
-                  <p className="mt-0.5 text-[11.5px] text-[var(--ff-subtle)]">{t.themeEngineSub}</p>
-                </div>
-                <kbd className="ff-kbd shrink-0">A</kbd>
-              </div>
-
-              {/* 6 Business Brand Pills */}
-              <div className="mt-3 grid grid-cols-3 gap-1.5 sm:grid-cols-6 lg:grid-cols-3">
-                {THEME_PRESET_ORDER.map((preset) => {
-                  const cfg = THEME_PRESETS[preset];
-                  const selected = themeState.type === "preset" && themeState.value === preset;
-                  return (
-                    <button
-                      key={preset}
-                      type="button"
-                      onClick={() => handleSelectAccent(preset)}
-                      aria-pressed={selected}
-                      className={`flex h-8 cursor-pointer items-center gap-2 rounded-[min(var(--ff-radius),8px)] border px-2.5 text-left text-[11.5px] transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${
-                        selected
-                          ? "border-primary/50 bg-primary-bg/75 font-medium text-[var(--ff-fg)] shadow-[0_1px_2px_rgba(0,0,0,0.04)]"
-                          : "border-[var(--ff-hairline)] bg-[var(--ff-surface-2)]/70 text-[var(--ff-muted)] hover:border-[var(--ff-hairline-strong)] hover:text-[var(--ff-fg)]"
-                      }`}
-                    >
-                      <span
-                        aria-hidden="true"
-                        className="size-2.5 shrink-0 rounded-full shadow-[inset_0_0_0_1px_rgba(0,0,0,0.12)]"
-                        style={{ backgroundColor: resolveThemeCss(preset) }}
-                      />
-                      <span className="truncate">{cfg.label.replace("PalmPay ", "")}</span>
-                    </button>
-                  );
-                })}
-              </div>
-
-              {/* Auto-derived oklab perceptual ramp preview */}
-              <div className="mt-3 grid grid-cols-4 gap-1.5">
-                {(
-                  [
-                    { label: "primary", bg: "var(--pp-primary)", fg: "#fff" },
-                    { label: "hover", bg: "var(--pp-primary-hover)", fg: "#fff" },
-                    { label: "active", bg: "var(--pp-primary-active)", fg: "#fff" },
-                    { label: "14% tint", bg: "var(--pp-primary-bg)", fg: "var(--pp-primary)" },
-                  ] as const
-                ).map((swatch) => (
-                  <div
-                    key={swatch.label}
-                    className="flex h-7 items-center justify-center rounded-[min(var(--ff-radius),6px)] border border-black/5 px-1.5 font-mono text-[10px] font-medium transition-colors duration-200 dark:border-white/10"
-                    style={{ backgroundColor: swatch.bg, color: swatch.fg }}
-                  >
-                    {swatch.label}
-                  </div>
-                ))}
-              </div>
-            </div>
+            <p className="px-0.5 text-[11.5px] leading-[18px] text-[var(--ff-subtle)]">
+              {isZh
+                ? "Cursor、Claude 与 Hanako 各负责一段界面，落点处生成的都是 @palmpay/ui 的真实组件。"
+                : "Cursor, Claude and Hanako each own a slice of the UI — every block they drop is a real @palmpay/ui component."}
+            </p>
           </div>
         </div>
       </main>
