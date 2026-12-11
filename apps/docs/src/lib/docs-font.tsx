@@ -19,11 +19,16 @@ import {
 } from "@/lib/google-fonts";
 import { GoogleFontPicker } from "@/components/google-font-picker";
 
-export type DocsFont = "inter" | "geist-serif" | "custom";
+export type DocsFont = "geist" | "inter" | "system" | "custom";
 
-export const DOCS_FONTS = ["inter", "geist-serif", "custom"] as const satisfies readonly DocsFont[];
+export const DOCS_FONTS = [
+  "geist",
+  "inter",
+  "system",
+  "custom",
+] as const satisfies readonly DocsFont[];
 
-export const DEFAULT_DOCS_FONT: DocsFont = "inter";
+export const DEFAULT_DOCS_FONT: DocsFont = "geist";
 
 export interface DocsFontState {
   font: DocsFont;
@@ -42,8 +47,9 @@ const FONT_EVENT = "palm-ui-docs-font-change";
 const BROWSE = "__browse__";
 
 const BUILT_IN_LABELS = {
+  geist: "Geist Sans",
   inter: "Inter",
-  "geist-serif": "Geist Serif",
+  system: "System",
 } as const satisfies Partial<Record<DocsFont, string>>;
 
 let memoryFontSnapshot: string | null = null;
@@ -66,7 +72,10 @@ function parseStoredFont(raw: string | null): DocsFontState {
   try {
     const parsed = JSON.parse(raw) as Partial<DocsFontState>;
     const font =
-      parsed.font === "inter" || parsed.font === "geist-serif" || parsed.font === "custom"
+      parsed.font === "geist" ||
+      parsed.font === "inter" ||
+      parsed.font === "system" ||
+      parsed.font === "custom"
         ? parsed.font
         : DEFAULT_DOCS_FONT;
     const customFamily =
@@ -397,7 +406,7 @@ export function useStoredDocsFontState(): DocsFontState {
 export function commitDocsFontState(next: DocsFontState) {
   commitFontState(next);
   if (typeof document !== "undefined") {
-    if (next.font === "inter" || next.font === "geist-serif") {
+    if (next.font === "geist" || next.font === "inter" || next.font === "system") {
       applyFontToRoot(next, null);
       return;
     }

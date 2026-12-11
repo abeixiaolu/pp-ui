@@ -19,7 +19,7 @@ var t=JSON.parse(localStorage.getItem("palm-ui-theme")||"null");
 if(t&&t.type==="preset"&&t.value){root.setAttribute("data-pp-theme",t.value);}
 else if(t&&t.type==="custom"&&t.light){root.style.setProperty("--primary",t.dual&&t.dark?"light-dark("+t.light+","+t.dark+")":t.light);}
 var f=JSON.parse(localStorage.getItem("palm-ui-docs-font")||"null");
-if(f&&(f.font==="inter"||f.font==="geist-serif"||f.font==="custom")){
+if(f&&(f.font==="geist"||f.font==="inter"||f.font==="system"||f.font==="custom")){
 root.dataset.font=f.font;
 if(f.font==="custom"&&f.customFamily){
 root.style.setProperty("--font-custom",'"'+String(f.customFamily).replace(/"/g,"")+'"');
@@ -53,7 +53,7 @@ export const Route = createRootRoute({
       },
       {
         rel: "stylesheet",
-        href: "https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300..700&family=JetBrains+Mono:wght@400;500;600&display=swap",
+        href: "https://fonts.googleapis.com/css2?family=Geist:wght@100..900&family=Geist+Mono:wght@100..900&family=Inter:opsz,wght@14..32,300..700&display=swap",
       },
     ],
   }),

@@ -90,9 +90,7 @@ export function buildInstallPrompt(ctx?: PromptContext): string {
   }
 
   const fontState = ctx?.fontState;
-  if (fontState?.font === "geist-serif") {
-    extras.push("global UI font: Geist Serif");
-  } else if (fontState?.font === "custom" && fontState.customFamily) {
+  if (fontState?.font === "custom" && fontState.customFamily) {
     extras.push(
       fontState.customWeight
         ? `global UI font: ${fontState.customFamily} (weight ${fontState.customWeight})`
