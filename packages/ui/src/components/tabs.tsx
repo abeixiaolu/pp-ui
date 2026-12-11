@@ -88,37 +88,43 @@ function TabsList({
           const rest = omitMotionProps(indicatorProps as React.HTMLAttributes<HTMLSpanElement>);
           const pos = state.activeTabPosition;
           const size = state.activeTabSize;
-          if (!pos || !size) {
-            return <span {...rest} hidden />;
-          }
-
+          const ready = Boolean(pos && size);
           const horizontal = state.orientation === "horizontal";
-          const lineAnimate = horizontal
-            ? {
-                left: pos.left,
-                width: size.width,
-                top: pos.top + size.height + 5,
-                height: 2,
-              }
-            : {
-                left: pos.left + size.width + 4,
-                width: 2,
-                top: pos.top,
-                height: size.height,
-              };
 
-          const pillAnimate = {
-            left: pos.left,
-            top: pos.top,
-            width: size.width,
-            height: size.height,
-          };
+          // 始终渲染同一 motion 节点，避免 ready 前后卸载重建；用 transform 驱动位置
+          const lineAnimate =
+            ready && pos && size
+              ? horizontal
+                ? {
+                    x: pos.left,
+                    y: pos.top + size.height - 2,
+                    width: size.width,
+                    height: 2,
+                  }
+                : {
+                    x: pos.left + size.width - 2,
+                    y: pos.top,
+                    width: 2,
+                    height: size.height,
+                  }
+              : { x: 0, y: 0, width: 0, height: 0 };
+
+          const pillAnimate =
+            ready && pos && size
+              ? {
+                  x: pos.left,
+                  y: pos.top,
+                  width: size.width,
+                  height: size.height,
+                }
+              : { x: 0, y: 0, width: 0, height: 0 };
 
           return (
             <motion.span
               {...rest}
+              hidden={!ready}
               className={cn(
-                "pointer-events-none absolute z-0",
+                "pointer-events-none absolute top-0 left-0 z-0",
                 isLine
                   ? "rounded-none bg-foreground"
                   : "rounded-[max(0px,calc(var(--radius-lg)-3px))] bg-background shadow-sm dark:bg-input/30"

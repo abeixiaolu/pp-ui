@@ -2,7 +2,14 @@
 
 import * as React from "react";
 import { cva } from "class-variance-authority";
-import { motion, useReducedMotion, type Transition } from "motion/react";
+import {
+  animate,
+  motion,
+  useMotionValue,
+  useReducedMotion,
+  useTransform,
+  type ValueAnimationTransition,
+} from "motion/react";
 
 import { IconSlot, type IconName } from "../config/icon-context";
 import { cn } from "../lib/cn";
@@ -337,45 +344,149 @@ const alertCloseVariants = cva(
  * Helpers
  * -----------------------------------------------------------------------------------------------*/
 
-const ALERT_CLOSE_FALLBACK_MS = exitFallbackMs(spring.moderate);
-
-const SNAP: Transition = { duration: 0 };
-const OPACITY_ENTER: Transition = {
-  type: "tween",
-  duration: spring.moderate.duration,
-  ease: "easeOut",
+/**
+ * 展开 / 收起参数，全部由动效 Token 派生。
+ * 占位行（单行 grid，轨道在 0fr ~ 1fr 间变化）与提示本体分开运动：
+ * - 展开：行先打开，本体晚一个 fast 档再淡入，并带 slow 档回弹从 40% 长到 100%；
+ * - 收起：行立即开始收起，本体随行缩到 60% 并淡出，可见高度始终等于行高，不会被裁切。
+ */
+const alertMotion = {
+  appear: {
+    row: { type: "spring", duration: spring.moderate.duration * 2, bounce: 0 },
+    body: {
+      type: "spring",
+      duration: spring.slow.duration,
+      bounce: spring.slow.bounce,
+      delay: spring.fast.duration,
+    },
+    fromScale: 0.4,
+  },
+  dismiss: {
+    row: { duration: spring.moderate.exit.duration * 2, ease: "easeInOut" },
+    shrinkTo: 0.6,
+  },
+} satisfies {
+  appear: { row: ValueAnimationTransition; body: ValueAnimationTransition; fromScale: number };
+  dismiss: { row: ValueAnimationTransition; shrinkTo: number };
 };
-const OPACITY_LEAVE: Transition = {
-  type: "tween",
-  ...spring.moderate.exit,
-  ease: "easeIn",
-};
 
-function alertCollapseTransition(expanded: boolean, reduceMotion: boolean): Transition {
-  if (reduceMotion) {
-    return {
-      height: SNAP,
-      scale: SNAP,
-      opacity: expanded ? OPACITY_ENTER : OPACITY_LEAVE,
+const ALERT_CLOSE_FALLBACK_MS = exitFallbackMs({ exit: alertMotion.dismiss.row });
+
+const useIsoLayoutEffect = typeof window !== "undefined" ? React.useLayoutEffect : React.useEffect;
+
+interface AlertMotionProps {
+  open: boolean;
+  /** 挂载时是否播放展开动画；首次渲染即展开时直接就位 */
+  appear: boolean;
+  /** 通栏横幅无法从两端缩放，改为随行滑入滑出 */
+  slide: boolean;
+  reduceMotion: boolean;
+  onExited: () => void;
+  children: React.ReactNode;
+}
+
+function AlertMotion({ open, appear, slide, reduceMotion, onExited, children }: AlertMotionProps) {
+  const scaled = !slide && !reduceMotion;
+  const slides = slide && !reduceMotion;
+
+  // 所有样式都由这几个值派生，行与本体在同一帧渲染
+  const row = useMotionValue(appear ? 0 : 1);
+  const shown = useMotionValue(appear ? 0 : 1);
+  const scale = useMotionValue(appear && scaled ? alertMotion.appear.fromScale : 1);
+  // flex 纵向父容器的 gap，随行收起一并扣回，挂载 / 卸载时下方内容不跳
+  const gap = useMotionValue(0);
+  // 展开时本体的回弹会略超出行，不裁切；收起时本体不会大于行，裁切无代价
+  const overflow = useMotionValue(slide ? "hidden" : "visible");
+
+  const gridTemplateRows = useTransform(row, (v) => `${v}fr`);
+  const marginBottom = useTransform([row, gap], ([r, g]: number[]) => (r - 1) * g);
+  const y = useTransform(row, (v) => (slides ? `${(v - 1) * 100}%` : "0%"));
+  const pointerEvents = useTransform(shown, (v) => (v > 0.5 ? "auto" : "none"));
+
+  const rootRef = React.useRef<HTMLDivElement>(null);
+  const onExitedRef = React.useRef(onExited);
+  React.useEffect(() => {
+    onExitedRef.current = onExited;
+  });
+
+  // 在布局副作用里测量：ref 回调早于 useTransform 订阅，首帧会丢失 gap；
+  // 每次切换都重测，兄弟节点可能随显隐一起增减（如关闭后出现的“重新打开”按钮）
+  useIsoLayoutEffect(() => {
+    const parent = rootRef.current?.parentElement;
+    if (!parent) return;
+    const style = getComputedStyle(parent);
+    const column =
+      parent.children.length > 1 &&
+      style.display.endsWith("flex") &&
+      style.flexDirection.startsWith("column");
+    gap.set(column ? parseFloat(style.rowGap) || 0 : 0);
+  }, [gap, open]);
+
+  React.useEffect(() => {
+    const { appear: enter, dismiss: leave } = alertMotion;
+
+    if (open) {
+      // 展开（或收起途中重新打开，从当前位置继续）
+      overflow.set(slide ? "hidden" : "visible");
+      const openRow = animate(row, 1, reduceMotion ? { duration: 0 } : enter.row);
+      if (slides) {
+        const follow = row.on("change", (v) => shown.set(v));
+        return () => {
+          follow();
+          openRow.stop();
+        };
+      }
+      const show = animate(shown, 1, reduceMotion ? spring.fast : enter.body);
+      const grow = scaled ? animate(scale, 1, enter.body) : undefined;
+      return () => {
+        openRow.stop();
+        show.stop();
+        grow?.stop();
+      };
+    }
+
+    if (reduceMotion) {
+      const hide = animate(shown, 0, spring.fast.exit);
+      hide.then(() => onExitedRef.current());
+      return () => hide.stop();
+    }
+
+    // 收起：行从头开始收，本体随行；在行收到 shrinkTo 时本体已完全消失。
+    // 均从当前值出发，展开途中收起不会跳变
+    overflow.set("hidden");
+    const end = slide ? 0 : Math.min(leave.shrinkTo, 0.99);
+    const rowFrom = row.get();
+    const shownFrom = shown.get();
+    const scaleFrom = scale.get();
+    const unfollow = row.on("change", (v) => {
+      const left = rowFrom > end ? (v - end) / (rowFrom - end) : rowFrom > 0 ? v / rowFrom : 0;
+      shown.set(shownFrom * Math.min(1, Math.max(0, left)));
+      if (scaled) scale.set(Math.min(scaleFrom, Math.max(v, end)));
+    });
+    const close = animate(row, 0, leave.row);
+    close.then(() => onExitedRef.current());
+    return () => {
+      unfollow();
+      close.stop();
     };
-  }
-  if (expanded) {
-    return {
-      height: spring.moderate,
-      opacity: spring.moderate,
-      scale: spring.moderate,
-    };
-  }
-  const exitHeight: Transition = {
-    type: "spring",
-    duration: spring.moderate.exit.duration,
-    bounce: 0,
-  };
-  return {
-    height: exitHeight,
-    opacity: OPACITY_LEAVE,
-    scale: OPACITY_LEAVE,
-  };
+  }, [open, reduceMotion, slide, slides, scaled, row, shown, scale, overflow]);
+
+  return (
+    <motion.div
+      ref={rootRef}
+      data-slot="alert-root"
+      data-state={open ? "open" : "closed"}
+      // 裁切放在 grid 上而非轨道项：低于 1fr 时 Chrome 按 f² 计算轨道高度
+      className="grid w-full"
+      style={{ gridTemplateRows, marginBottom, overflow }}
+    >
+      <div data-slot="alert-collapse" className="min-h-0">
+        <motion.div style={{ opacity: shown, scale, y, pointerEvents, transformOrigin: "top" }}>
+          {children}
+        </motion.div>
+      </div>
+    </motion.div>
+  );
 }
 
 /** 将 `destructive` 归一化为 `error`，确保视觉与语义完全一致。 */
@@ -464,8 +575,8 @@ const Alert = React.forwardRef<HTMLDivElement, AlertProps>(function Alert(
 
   const [mounted, setMounted] = React.useState(isOpen);
   const closeTimerRef = React.useRef<ReturnType<typeof setTimeout> | null>(null);
-  const frameRef = React.useRef<number | null>(null);
-  const openTimerRef = React.useRef<ReturnType<typeof setTimeout> | null>(null);
+  // 记录是否经历过关闭；用于区分「首次挂载即展开」与「关闭后重新打开」
+  const wasClosedRef = React.useRef(!isOpen);
 
   const clearCloseTimer = React.useCallback(() => {
     if (closeTimerRef.current !== null) {
@@ -474,38 +585,25 @@ const Alert = React.forwardRef<HTMLDivElement, AlertProps>(function Alert(
     }
   }, []);
 
+  // 打开时同步挂载，避免 rAF 延迟导致重新打开无动画 / 高度锁死
+  if (isOpen && !mounted) {
+    setMounted(true);
+  }
+
   React.useEffect(() => {
     if (isOpen) {
       clearCloseTimer();
-
-      if (typeof requestAnimationFrame === "function") {
-        frameRef.current = requestAnimationFrame(() => {
-          frameRef.current = null;
-          setMounted(true);
-        });
-      } else {
-        openTimerRef.current = setTimeout(() => {
-          openTimerRef.current = null;
-          setMounted(true);
-        }, 0);
-      }
-    } else {
-      clearCloseTimer();
-      closeTimerRef.current = setTimeout(() => {
-        closeTimerRef.current = null;
-        setMounted(false);
-      }, ALERT_CLOSE_FALLBACK_MS);
+      return;
     }
 
+    wasClosedRef.current = true;
+    clearCloseTimer();
+    closeTimerRef.current = setTimeout(() => {
+      closeTimerRef.current = null;
+      setMounted(false);
+    }, ALERT_CLOSE_FALLBACK_MS);
+
     return () => {
-      if (frameRef.current !== null) {
-        cancelAnimationFrame(frameRef.current);
-        frameRef.current = null;
-      }
-      if (openTimerRef.current !== null) {
-        clearTimeout(openTimerRef.current);
-        openTimerRef.current = null;
-      }
       clearCloseTimer();
     };
   }, [clearCloseTimer, isOpen]);
@@ -519,34 +617,6 @@ const Alert = React.forwardRef<HTMLDivElement, AlertProps>(function Alert(
 
   const hasDescription = description != null || hasAlertDescription(children);
   const reduceMotion = useReducedMotion() ?? false;
-  const measureRef = React.useRef<HTMLDivElement>(null);
-  const [contentHeight, setContentHeight] = React.useState(0);
-
-  React.useLayoutEffect(() => {
-    const el = measureRef.current;
-    if (!el) return;
-
-    const measure = () => {
-      setContentHeight(el.offsetHeight);
-    };
-
-    measure();
-    if (typeof ResizeObserver === "undefined") return;
-    const observer = new ResizeObserver(measure);
-    observer.observe(el);
-    return () => observer.disconnect();
-  }, [
-    children,
-    title,
-    description,
-    size,
-    banner,
-    closable,
-    action,
-    resolvedVariant,
-    appearance,
-    hasDescription,
-  ]);
 
   const handleCollapseAnimationComplete = () => {
     if (isOpen) return;
@@ -559,6 +629,8 @@ const Alert = React.forwardRef<HTMLDivElement, AlertProps>(function Alert(
   }
 
   const expanded = isOpen;
+  // 仅首次挂载即为展开时跳过进入动画；关闭后再打开需完整展开
+  const skipEnterAnimation = expanded && !wasClosedRef.current;
   const iconName: IconName = resolvedVariant === "default" ? "info" : resolvedVariant;
   const shouldShowIcon = showIcon ?? resolvedVariant !== "default";
   const { content, actions } = splitAlertChildren(children);
@@ -579,111 +651,99 @@ const Alert = React.forwardRef<HTMLDivElement, AlertProps>(function Alert(
     <AlertContext.Provider
       value={{ variant: resolvedVariant, size, appearance, withDescription: hasDescription }}
     >
-      <div data-slot="alert-root" data-state={isOpen ? "open" : "closed"} className="w-full">
-        <motion.div
-          data-slot="alert-collapse"
-          initial={false}
-          animate={{
-            height: expanded ? contentHeight : 0,
-            opacity: expanded ? 1 : 0,
-            scale: expanded ? 1 : 0.98,
-          }}
-          style={{ overflow: "hidden", transformOrigin: "top center" }}
-          transition={alertCollapseTransition(expanded, reduceMotion)}
-          onAnimationComplete={handleCollapseAnimationComplete}
-        >
+      <AlertMotion
+        open={expanded}
+        appear={!skipEnterAnimation}
+        slide={banner}
+        reduceMotion={reduceMotion}
+        onExited={handleCollapseAnimationComplete}
+      >
+        <div data-slot="alert-body" aria-hidden={!expanded || undefined}>
           <div
-            ref={measureRef}
-            data-slot="alert-body"
-            aria-hidden={!expanded || undefined}
-            className="min-h-0"
+            ref={ref}
+            data-slot="alert"
+            data-variant={variant}
+            data-appearance={appearance}
+            data-size={size}
+            data-banner={banner ? "" : undefined}
+            role={role ?? defaultRole}
+            aria-live={ariaLive ?? defaultAriaLive}
+            className={cn(
+              alertVariants({
+                variant: resolvedVariant,
+                appearance,
+                size,
+                banner,
+                withDescription: hasDescription,
+              }),
+              "has-data-[slot=alert-description]:items-start",
+              hasDescription ? "items-start" : "items-center",
+              className
+            )}
+            {...props}
           >
-            <div
-              ref={ref}
-              data-slot="alert"
-              data-variant={variant}
-              data-appearance={appearance}
-              data-size={size}
-              data-banner={banner ? "" : undefined}
-              role={role ?? defaultRole}
-              aria-live={ariaLive ?? defaultAriaLive}
-              className={cn(
-                alertVariants({
-                  variant: resolvedVariant,
-                  appearance,
-                  size,
-                  banner,
-                  withDescription: hasDescription,
-                }),
-                "has-data-[slot=alert-description]:items-start",
-                hasDescription ? "items-start" : "items-center",
-                className
-              )}
-              {...props}
-            >
-              {shouldShowIcon ? (
-                <span
-                  data-slot="alert-icon"
-                  aria-hidden="true"
-                  className={cn(
-                    alertIconVariants({
-                      variant: resolvedVariant,
-                      appearance,
-                      size,
-                      withDescription: hasDescription,
-                    }),
-                    "group-has-data-[slot=alert-description]/alert:mt-0.5",
-                    hasDescription ? "mt-0.5" : "mt-0"
-                  )}
-                >
-                  <IconSlot name={iconName} aria-hidden="true" />
-                </span>
-              ) : null}
-
-              <div
-                data-slot="alert-content"
-                className={cn("flex min-w-0 flex-1 flex-col", contentGap)}
+            {shouldShowIcon ? (
+              <span
+                data-slot="alert-icon"
+                aria-hidden="true"
+                className={cn(
+                  alertIconVariants({
+                    variant: resolvedVariant,
+                    appearance,
+                    size,
+                    withDescription: hasDescription,
+                  }),
+                  "group-has-data-[slot=alert-description]/alert:mt-0.5",
+                  hasDescription ? "mt-0.5" : "mt-0"
+                )}
               >
-                {title != null ? <AlertTitle>{title}</AlertTitle> : null}
-                {description != null ? <AlertDescription>{description}</AlertDescription> : null}
-                {content}
-              </div>
+                <IconSlot name={iconName} aria-hidden="true" />
+              </span>
+            ) : null}
 
-              {hasAction ? (
-                <div
-                  data-slot="alert-actions"
-                  className={cn(
-                    "shrink-0",
-                    // 有描述时顶对齐标题首行；勿加 mt，避免比标题行高的操作钮被整体下推
-                    "group-has-data-[slot=alert-description]/alert:self-start",
-                    hasDescription ? "self-start" : "self-center"
-                  )}
-                >
-                  {action != null ? <AlertAction>{action}</AlertAction> : null}
-                  {actions}
-                </div>
-              ) : null}
-
-              {closable ? (
-                <button
-                  type="button"
-                  data-slot="alert-close"
-                  aria-label="关闭"
-                  className={cn(
-                    alertCloseVariants({ variant: resolvedVariant, appearance, size }),
-                    // 关闭钮尺寸对齐标题行高，与操作区同样不加 mt
-                    "group-has-data-[slot=alert-description]/alert:self-start",
-                    hasDescription ? "self-start" : "self-center"
-                  )}
-                  onClick={() => handleOpenChange(false)}
-                >
-                  <IconSlot name="close" aria-hidden="true" />
-                </button>
-              ) : null}
+            <div
+              data-slot="alert-content"
+              className={cn("flex min-w-0 flex-1 flex-col", contentGap)}
+            >
+              {title != null ? <AlertTitle>{title}</AlertTitle> : null}
+              {description != null ? <AlertDescription>{description}</AlertDescription> : null}
+              {content}
             </div>
+
+            {hasAction ? (
+              <div
+                data-slot="alert-actions"
+                className={cn(
+                  "shrink-0",
+                  // 有描述时顶对齐标题首行；勿加 mt，避免比标题行高的操作钮被整体下推
+                  "group-has-data-[slot=alert-description]/alert:self-start",
+                  hasDescription ? "self-start" : "self-center"
+                )}
+              >
+                {action != null ? <AlertAction>{action}</AlertAction> : null}
+                {actions}
+              </div>
+            ) : null}
+
+            {closable ? (
+              <button
+                type="button"
+                data-slot="alert-close"
+                aria-label="关闭"
+                className={cn(
+                  alertCloseVariants({ variant: resolvedVariant, appearance, size }),
+                  // 关闭钮尺寸对齐标题行高，与操作区同样不加 mt
+                  "group-has-data-[slot=alert-description]/alert:self-start",
+                  hasDescription ? "self-start" : "self-center"
+                )}
+                onClick={() => handleOpenChange(false)}
+              >
+                <IconSlot name="close" aria-hidden="true" />
+              </button>
+            ) : null}
           </div>
-        </motion.div>
-      </div>
+        </div>
+      </AlertMotion>
     </AlertContext.Provider>
   );
 });

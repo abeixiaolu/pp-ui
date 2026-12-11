@@ -19,9 +19,7 @@ function RadioGroup({ className, ...props }: RadioGroupPrimitive.Props) {
 function RadioGroupItem({ className, ...props }: RadioPrimitive.Root.Props) {
   const reduceMotion = useReducedMotion() ?? false;
   const enter = reduceMotion ? { duration: 0 } : spring.fast;
-  const leave = reduceMotion
-    ? { duration: 0 }
-    : { scale: 0.3, opacity: 0, transition: { duration: 0.04 } };
+  const leave = reduceMotion ? { duration: 0 } : spring.fast.exit;
 
   return (
     <RadioPrimitive.Root
@@ -40,14 +38,19 @@ function RadioGroupItem({ className, ...props }: RadioPrimitive.Root.Props) {
           <span {...indicatorProps}>
             <AnimatePresence initial={false}>
               {state.checked && (
-                <motion.span
+                // 居中位移放在非 motion 外层，避免 Motion 接管 transform 抹掉 -translate
+                <span
                   key="dot"
-                  className="bg-primary-foreground absolute top-1/2 left-1/2 size-2 -translate-x-1/2 -translate-y-1/2 rounded-full"
-                  initial={{ opacity: 0, scale: 0 }}
-                  animate={{ opacity: 1, scale: 1 }}
-                  exit={{ opacity: 0, scale: 0.3, transition: leave }}
-                  transition={enter}
-                />
+                  className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2"
+                >
+                  <motion.span
+                    className="bg-primary-foreground block size-2 rounded-full"
+                    initial={{ opacity: 0, scale: 0 }}
+                    animate={{ opacity: 1, scale: 1 }}
+                    exit={{ opacity: 0, scale: 0.3, transition: leave }}
+                    transition={enter}
+                  />
+                </span>
               )}
             </AnimatePresence>
           </span>

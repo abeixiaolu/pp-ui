@@ -76,7 +76,7 @@ description: 企业级警告提示，支持配置化与组合式双模式、语�
 
 <Demo src="alert/controlled" padding="compact" align="top" />
 
-关闭动画使用 CSS Grid `1fr → 0fr`，无需读取内容高度；`transitionend` 未触发时由 250ms 兜底定时器卸载 DOM。
+占位行使用 CSS Grid `0fr ↔ 1fr` 过渡，无需读取内容高度，并在 flex 纵向容器中同步扣回一个 gap，前后内容不跳动。展开时行先打开，提示稍后淡入并带轻微回弹长出；收起时提示随行缩小淡出。动画被节流未完成时由 340ms 兜底定时器卸载 DOM。
 
 ## API
 
@@ -135,4 +135,4 @@ description: 企业级警告提示，支持配置化与组合式双模式、语�
 - **全局替换图标**：通过 `<IconProvider icons={{ info, success, warning, error, close }}>` 或 `ConfigProvider` 统一覆盖，业务侧不要自行传入图标组件。`Alert` 刻意不暴露 `icon` / `closeIcon`。
 - **表单防误触**：关闭按钮已内置 `type="button"`，不会在 `<form>` 中触发提交。
 - **无障碍语义**：`error` / `destructive` / `warning` 默认 `role="alert"` + `aria-live="assertive"`；`info` / `success` / `default` 默认 `role="status"` + `aria-live="polite"`。确有需要时可显式覆盖 `role` / `aria-live`，但应保持语义与提示紧急程度一致。
-- **动效偏好**：退场动画使用 `motion-reduce:transition-none` 遵循系统“减少动态效果”设置，并由 250ms 兜底定时器保证 DOM 最终卸载。
+- **动效偏好**：遵循系统“减少动态效果”设置：只保留淡入淡出，占位行直接就位；并由 340ms 兜底定时器保证 DOM 最终卸载。

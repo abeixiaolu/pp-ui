@@ -174,7 +174,9 @@ describe("Alert icon and size variants", () => {
   });
 });
 
-const ALERT_CLOSE_FALLBACK_MS = exitFallbackMs(spring.moderate);
+const ALERT_CLOSE_FALLBACK_MS = exitFallbackMs({
+  exit: { duration: spring.moderate.exit.duration * 2 },
+});
 
 describe("Alert open state", () => {
   it("unmounts automatically after the exit fallback", () => {
@@ -237,5 +239,57 @@ describe("Alert open state", () => {
   it("does not render when defaultOpen is false", () => {
     render(<Alert defaultOpen={false} title="初始关闭" />);
     expect(screen.queryByText("初始关闭")).toBeNull();
+  });
+
+  it("remounts after controlled close and keeps expanded content visible", () => {
+    vi.useFakeTimers();
+
+    render(<ControlledAlert />);
+
+    fireEvent.click(screen.getByRole("button", { name: "关闭" }));
+    act(() => {
+      vi.advanceTimersByTime(ALERT_CLOSE_FALLBACK_MS);
+    });
+    expect(screen.queryByText("受控提示")).toBeNull();
+
+    fireEvent.click(screen.getByRole("button", { name: "重新打开" }));
+
+    expect(screen.getByText("受控提示")).toBeTruthy();
+    expect(document.querySelector("[data-slot='alert-root']")?.getAttribute("data-state")).toBe(
+      "open"
+    );
+    expect(document.querySelector("[data-slot='alert-collapse']")).not.toBeNull();
+    // 展开态 body 不应被 aria-hidden 锁死（此前 contentHeight=0 会卡在收起视觉）
+    expect(
+      document.querySelector("[data-slot='alert-body']")?.getAttribute("aria-hidden")
+    ).toBeNull();
+  });
+
+  it("opens from controlled open={false} and remounts expanded content", () => {
+    function InitiallyClosedAlert() {
+      const [open, setOpen] = React.useState(false);
+      return (
+        <div>
+          <Alert open={open} onOpenChange={setOpen} closable title="稍后打开" />
+          <button type="button" onClick={() => setOpen(true)}>
+            打开
+          </button>
+        </div>
+      );
+    }
+
+    render(<InitiallyClosedAlert />);
+    expect(screen.queryByText("稍后打开")).toBeNull();
+
+    fireEvent.click(screen.getByRole("button", { name: "打开" }));
+
+    expect(screen.getByText("稍后打开")).toBeTruthy();
+    expect(document.querySelector("[data-slot='alert-collapse']")).not.toBeNull();
+    expect(document.querySelector("[data-slot='alert-root']")?.getAttribute("data-state")).toBe(
+      "open"
+    );
+    expect(
+      document.querySelector("[data-slot='alert-body']")?.getAttribute("aria-hidden")
+    ).toBeNull();
   });
 });

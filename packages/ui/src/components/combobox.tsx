@@ -5,8 +5,16 @@ import { Combobox as ComboboxPrimitive } from "@base-ui/react";
 import { motion, useReducedMotion } from "motion/react";
 import { cn } from "../lib/cn";
 import { spring, exitFallbackMs } from "../lib/springs";
-import { popupMotionClass } from "../lib/popup";
+import { mergeRefs } from "../lib/merge-refs";
+import { isDisabledRow, popupMotionClass } from "../lib/popup";
 import { usePopupExit } from "../hooks/use-popup-exit";
+import { useFluidHover } from "../hooks/use-fluid-hover";
+import { useFluidHoverKeyboard } from "../hooks/use-fluid-hover-keyboard";
+import {
+  FluidHoverListProvider,
+  useFluidHoverListItem,
+} from "../hooks/use-fluid-hover-list-context";
+import { FluidHoverHighlight } from "./fluid-hover-highlight";
 
 import { Button } from "./button";
 import { InputGroup, InputGroupAddon, InputGroupButton, InputGroupInput } from "./input-group";
@@ -40,6 +48,7 @@ function Combobox<Value, Multiple extends boolean | undefined = false, Item = Va
   open: openProp,
   defaultOpen = false,
   onOpenChange,
+  actionsRef: actionsRefProp,
   ...rest
 }: ComboboxPrimitive.Root.Props<Value, Multiple, Item>) {
   const [uncontrolledOpen, setUncontrolledOpen] = React.useState(defaultOpen);
@@ -51,10 +60,15 @@ function Combobox<Value, Multiple extends boolean | undefined = false, Item = Va
     },
     [openProp, onOpenChange]
   );
-  const { actionsRef, rootOpen, onOpenChange: handleOpenChange } = usePopupExit<
-    ComboboxActions,
-    ComboboxPrimitive.Root.OpenChangeEventDetails
-  >(open, setOpen);
+  const {
+    actionsRef,
+    rootOpen,
+    onOpenChange: handleOpenChange,
+  } = usePopupExit<ComboboxActions, ComboboxPrimitive.Root.OpenChangeEventDetails>(
+    open,
+    setOpen,
+    actionsRefProp
+  );
   const exit = React.useMemo(() => ({ open, actionsRef }), [open]);
 
   return (
@@ -133,7 +147,7 @@ function ComboboxInput({
 }
 
 const comboboxPopupClass =
-  "bg-popover text-popover-foreground ring-foreground/10 *:data-[slot=input-group]:rounded-[max(0px,calc(var(--radius-md)-4px))] *:data-[slot=input-group]:bg-input/30 *:data-[slot=input-group]:border-input/30 max-h-72 min-w-36 overflow-hidden rounded-md shadow-md ring-1 *:data-[slot=input-group]:m-1 *:data-[slot=input-group]:mb-0 *:data-[slot=input-group]:h-8 *:data-[slot=input-group]:shadow-none relative bg-popover/70 before:pointer-events-none before:absolute before:inset-0 before:-z-1 before:rounded-[inherit] before:backdrop-blur-2xl before:backdrop-saturate-150 **:data-[slot$=-item]:focus:bg-foreground/10 **:data-[slot$=-item]:data-highlighted:bg-foreground/10 **:data-[slot$=-separator]:bg-foreground/5 **:data-[slot$=-trigger]:focus:bg-foreground/10 **:data-[slot$=-trigger]:aria-expanded:bg-foreground/10! **:data-[variant=destructive]:focus:bg-foreground/10! **:data-[variant=destructive]:text-accent-foreground! **:data-[variant=destructive]:**:text-accent-foreground! group/combobox-content relative max-h-(--available-height) w-(--anchor-width) max-w-(--available-width) min-w-[calc(var(--anchor-width)+--spacing(7))] data-[chips=true]:min-w-(--anchor-width)";
+  "bg-popover text-popover-foreground ring-foreground/10 *:data-[slot=input-group]:rounded-[max(0px,calc(var(--radius-md)-4px))] *:data-[slot=input-group]:bg-input/30 *:data-[slot=input-group]:border-input/30 max-h-72 min-w-36 overflow-hidden rounded-md shadow-md ring-1 *:data-[slot=input-group]:m-1 *:data-[slot=input-group]:mb-0 *:data-[slot=input-group]:h-8 *:data-[slot=input-group]:shadow-none relative bg-popover/70 before:pointer-events-none before:absolute before:inset-0 before:-z-1 before:rounded-[inherit] before:backdrop-blur-2xl before:backdrop-saturate-150 **:data-[slot$=-separator]:bg-foreground/5 **:data-[slot$=-trigger]:aria-expanded:bg-foreground/10! **:data-[variant=destructive]:text-accent-foreground! **:data-[variant=destructive]:**:text-accent-foreground! group/combobox-content relative max-h-(--available-height) w-(--anchor-width) max-w-(--available-width) min-w-[calc(var(--anchor-width)+--spacing(7))] data-[chips=true]:min-w-(--anchor-width)";
 
 function ComboboxContent({
   className,
@@ -156,10 +170,7 @@ function ComboboxContent({
 
   React.useEffect(() => {
     if (exitOpen) return;
-    const id = setTimeout(
-      () => exitActionsRef?.current?.unmount(),
-      exitFallbackMs(spring.fast)
-    );
+    const id = setTimeout(() => exitActionsRef?.current?.unmount(), exitFallbackMs(spring.fast));
     return () => clearTimeout(id);
   }, [exitOpen, exitActionsRef]);
 
@@ -176,26 +187,26 @@ function ComboboxContent({
         <ComboboxPrimitive.Popup
           data-slot="combobox-content"
           data-chips={!!anchor}
+          {...props}
           render={(popupProps, state) => {
-            const ending = state.transitionStatus === "ending";
-            const openOrNotEnding = exitOpen && !ending;
-            const { style: baseStyle, ...baseProps } =
-              popupProps as React.HTMLAttributes<HTMLDivElement>;
+            const ending = state.transitionStatus === "ending" || !exitOpen;
+            const openOrNotEnding = !ending;
+            const {
+              style: baseStyle,
+              ref: popupRef,
+              ...baseProps
+            } = popupProps as React.HTMLAttributes<HTMLDivElement> & {
+              ref?: React.Ref<HTMLDivElement>;
+            };
             const rest = omitMotionProps(baseProps);
-            const consumerProps = omitMotionProps(
-              props as React.HTMLAttributes<HTMLDivElement>
-            );
             const enterY = reduceMotion ? 0 : "var(--popup-enter-y)";
             const scaleY = reduceMotion ? 1 : 0.96;
             return (
               <motion.div
                 {...rest}
-                {...consumerProps}
+                ref={popupRef}
                 className={cn(comboboxPopupClass, popupMotionClass, className)}
-                style={{
-                  ...(baseStyle as React.CSSProperties | undefined),
-                  ...(props.style as React.CSSProperties | undefined),
-                }}
+                style={baseStyle as React.CSSProperties | undefined}
                 initial={{ opacity: 0, y: enterY, scaleY }}
                 animate={
                   openOrNotEnding
@@ -203,11 +214,7 @@ function ComboboxContent({
                     : { opacity: 0, y: enterY, scaleY }
                 }
                 transition={
-                  reduceMotion
-                    ? { duration: 0 }
-                    : exitOpen
-                      ? spring.fast
-                      : spring.fast.exit
+                  reduceMotion ? { duration: 0 } : exitOpen ? spring.fast : spring.fast.exit
                 }
                 onAnimationComplete={() => {
                   if (!exitOpen) exitActionsRef?.current?.unmount();
@@ -223,25 +230,56 @@ function ComboboxContent({
   );
 }
 
-function ComboboxList({ className, ...props }: ComboboxPrimitive.List.Props) {
+function ComboboxList({ className, ref, ...props }: ComboboxPrimitive.List.Props) {
+  const exitOpen = React.useContext(ComboboxExitContext)?.open ?? true;
+  // 列表自身是滚动容器，高亮放在其内部才会随内容滚动
+  const listRef = React.useRef<HTMLDivElement>(null);
+  const hover = useFluidHover(listRef, { isItemDisabled: isDisabledRow, gapClick: true });
+  const { handlers, registerItem, remeasure } = hover;
+  const keyboardRef = useFluidHoverKeyboard(hover.setActiveIndex);
+
+  React.useEffect(() => {
+    if (!exitOpen) return;
+    remeasure();
+  }, [exitOpen, remeasure]);
+
   return (
     <ComboboxPrimitive.List
+      ref={mergeRefs(listRef, keyboardRef, ref)}
       data-slot="combobox-list"
       className={cn(
-        "no-scrollbar max-h-[min(calc(--spacing(72)---spacing(9)),calc(var(--available-height)---spacing(9)))] scroll-py-1 overflow-y-auto p-1 data-empty:p-0 overflow-y-auto overscroll-contain",
+        "no-scrollbar max-h-[min(calc(--spacing(72)---spacing(9)),calc(var(--available-height)---spacing(9)))] scroll-py-1 overflow-y-auto p-1 data-empty:p-0 overflow-y-auto overscroll-contain relative",
         className
       )}
+      onMouseEnter={handlers.onMouseEnter}
+      onMouseMove={handlers.onMouseMove}
+      onMouseLeave={handlers.onMouseLeave}
+      onClick={handlers.onClick}
       {...props}
+      render={({ children, ...listProps }) => (
+        <div {...listProps}>
+          <FluidHoverHighlight
+            hover={hover}
+            hidden={!exitOpen}
+            className="rounded-[max(0px,calc(var(--radius-md)-4px))] z-0"
+          />
+          <FluidHoverListProvider registerItem={registerItem}>{children}</FluidHoverListProvider>
+        </div>
+      )}
     />
   );
 }
 
-function ComboboxItem({ className, children, ...props }: ComboboxPrimitive.Item.Props) {
+function ComboboxItem({ className, children, ref, ...props }: ComboboxPrimitive.Item.Props) {
+  const itemRef = React.useRef<HTMLDivElement>(null);
+  const index = useFluidHoverListItem(itemRef);
   return (
     <ComboboxPrimitive.Item
+      ref={mergeRefs(itemRef, ref)}
       data-slot="combobox-item"
+      data-fluid-hover-index={index}
       className={cn(
-        "data-highlighted:bg-accent data-highlighted:text-accent-foreground not-data-[variant=destructive]:data-highlighted:**:text-accent-foreground gap-2 rounded-[max(0px,calc(var(--radius-md)-4px))] py-1.5 pr-8 pl-2 text-sm [&_svg:not([class*='size-'])]:size-4 relative flex w-full cursor-default items-center outline-hidden select-none data-disabled:pointer-events-none data-disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0",
+        "gap-2 rounded-[max(0px,calc(var(--radius-md)-4px))] py-1.5 pr-8 pl-2 text-sm [&_svg:not([class*='size-'])]:size-4 relative z-10 flex w-full cursor-default items-center outline-hidden select-none data-disabled:pointer-events-none data-disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0",
         className
       )}
       {...props}

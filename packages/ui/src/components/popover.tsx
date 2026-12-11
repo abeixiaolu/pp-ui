@@ -36,6 +36,7 @@ function Popover({
   open: openProp,
   defaultOpen = false,
   onOpenChange,
+  actionsRef: actionsRefProp,
   ...rest
 }: PopoverPrimitive.Root.Props) {
   const [uncontrolledOpen, setUncontrolledOpen] = React.useState(defaultOpen);
@@ -50,7 +51,7 @@ function Popover({
   const { actionsRef, rootOpen, onOpenChange: handleOpenChange } = usePopupExit<
     PopoverActions,
     PopoverPrimitive.Root.ChangeEventDetails
-  >(open, setOpen);
+  >(open, setOpen, actionsRefProp);
   const exit = React.useMemo(() => ({ open, actionsRef }), [open]);
 
   return (
@@ -105,30 +106,27 @@ function PopoverContent({
       >
         <PopoverPrimitive.Popup
           data-slot="popover-content"
+          {...props}
           render={(popupProps, state) => {
-            const ending = state.transitionStatus === "ending";
-            const openOrNotEnding = exitOpen && !ending;
-            const { style: baseStyle, ...baseProps } =
-              popupProps as React.HTMLAttributes<HTMLDivElement>;
+            const ending = state.transitionStatus === "ending" || !exitOpen;
+            const openOrNotEnding = !ending;
+            const { style: baseStyle, ref: popupRef, ...baseProps } =
+              popupProps as React.HTMLAttributes<HTMLDivElement> & {
+                ref?: React.Ref<HTMLDivElement>;
+              };
             const rest = omitMotionProps(baseProps);
-            const consumerProps = omitMotionProps(
-              props as React.HTMLAttributes<HTMLDivElement>
-            );
             const enterY = reduceMotion ? 0 : "var(--popup-enter-y)";
             const scaleY = reduceMotion ? 1 : 0.96;
             return (
               <motion.div
                 {...rest}
-                {...consumerProps}
+                ref={popupRef}
                 className={cn(
                   "bg-popover text-popover-foreground ring-foreground/10 flex flex-col gap-4 rounded-md p-4 text-sm shadow-md ring-1 z-50 w-72 outline-hidden",
                   popupMotionClass,
                   className
                 )}
-                style={{
-                  ...(baseStyle as React.CSSProperties | undefined),
-                  ...(props.style as React.CSSProperties | undefined),
-                }}
+                style={baseStyle as React.CSSProperties | undefined}
                 initial={{ opacity: 0, y: enterY, scaleY }}
                 animate={
                   openOrNotEnding

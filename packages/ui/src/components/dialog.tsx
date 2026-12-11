@@ -38,6 +38,7 @@ function Dialog({
   open: openProp,
   defaultOpen = false,
   onOpenChange,
+  actionsRef: actionsRefProp,
   ...rest
 }: DialogPrimitive.Root.Props) {
   const [uncontrolledOpen, setUncontrolledOpen] = React.useState(defaultOpen);
@@ -52,7 +53,7 @@ function Dialog({
   const { actionsRef, rootOpen, onOpenChange: handleOpenChange } = usePopupExit<
     DialogActions,
     DialogPrimitive.Root.ChangeEventDetails
-  >(open, setOpen);
+  >(open, setOpen, actionsRefProp);
   const exit = React.useMemo(() => ({ open, actionsRef }), [open]);
 
   return (
@@ -89,12 +90,18 @@ function DialogOverlay({ className, ...props }: DialogPrimitive.Backdrop.Props) 
       {...props}
       render={(backdropProps, state) => {
         const exiting = state.transitionStatus === "ending";
-        const rest = omitMotionProps(backdropProps as React.HTMLAttributes<HTMLDivElement>);
+        const { ref: backdropRef, ...backdropRest } =
+          backdropProps as React.HTMLAttributes<HTMLDivElement> & {
+            ref?: React.Ref<HTMLDivElement>;
+          };
+        const rest = omitMotionProps(backdropRest);
         return (
           <motion.div
             {...rest}
+            ref={backdropRef}
             className={cn(
               "bg-black/10 supports-backdrop-filter:backdrop-blur-xs fixed inset-0 isolate z-50",
+              exiting && "pointer-events-none",
               className
             )}
             initial={{ opacity: 0 }}
@@ -140,27 +147,24 @@ function DialogContent({
       <DialogOverlay />
       <DialogPrimitive.Popup
         data-slot="dialog-content"
+        {...props}
         render={(popupProps, state) => {
-          const exiting = state.transitionStatus === "ending";
-          const { style: baseStyle, ...baseProps } =
-            popupProps as React.HTMLAttributes<HTMLDivElement>;
+          const exiting = state.transitionStatus === "ending" || !exitOpen;
+          const { style: baseStyle, ref: popupRef, ...baseProps } =
+            popupProps as React.HTMLAttributes<HTMLDivElement> & {
+              ref?: React.Ref<HTMLDivElement>;
+            };
           const rest = omitMotionProps(baseProps);
-          const consumerProps = omitMotionProps(
-            props as React.HTMLAttributes<HTMLDivElement>
-          );
           const scale = reduceMotion ? 1 : exiting ? 0.97 : 1;
           return (
             <motion.div
               {...rest}
-              {...consumerProps}
+              ref={popupRef}
               className={cn(
                 "bg-popover text-popover-foreground ring-foreground/10 grid max-w-[calc(100%-2rem)] gap-6 rounded-xl p-6 text-sm ring-1 sm:max-w-md fixed top-1/2 left-1/2 z-50 w-full outline-none",
                 className
               )}
-              style={{
-                ...(baseStyle as React.CSSProperties | undefined),
-                ...(props.style as React.CSSProperties | undefined),
-              }}
+              style={baseStyle as React.CSSProperties | undefined}
               initial={{ opacity: 0, scale: reduceMotion ? 1 : 0.97, x: "-50%", y: "-50%" }}
               animate={{
                 opacity: exiting ? 0 : 1,

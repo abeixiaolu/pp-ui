@@ -1,8 +1,18 @@
 "use client";
 
+import * as React from "react";
 import { NavigationMenu as NavigationMenuPrimitive } from "@base-ui/react/navigation-menu";
 import { cva } from "class-variance-authority";
 import { cn } from "../lib/cn";
+import { mergeRefs } from "../lib/merge-refs";
+import { isDisabledRow } from "../lib/popup";
+import { useFluidHover } from "../hooks/use-fluid-hover";
+import { focusFluidHoverItem, useFluidHoverTriggerBar } from "../hooks/use-fluid-hover-keyboard";
+import {
+  FluidHoverListProvider,
+  useFluidHoverListItem,
+} from "../hooks/use-fluid-hover-list-context";
+import { FluidHoverHighlight } from "./fluid-hover-highlight";
 
 import { IconSlot } from "../config/icon-context";
 
@@ -29,14 +39,26 @@ function NavigationMenu({
 
 function NavigationMenuList({
   className,
+  children,
   ...props
 }: React.ComponentPropsWithRef<typeof NavigationMenuPrimitive.List>) {
+  const barRef = React.useRef<HTMLDivElement>(null);
+  const hover = useFluidHover(barRef, { axis: "x", isItemDisabled: isDisabledRow });
+  const { ref: barSyncRef, ...barHandlers } = useFluidHoverTriggerBar(barRef, hover);
+  // 高亮放在 ul 外的包裹层里，保持 ul 只含 li
   return (
-    <NavigationMenuPrimitive.List
-      data-slot="navigation-menu-list"
-      className={cn("gap-0 group flex flex-1 list-none items-center justify-center", className)}
-      {...props}
-    />
+    <div ref={mergeRefs(barRef, barSyncRef)} className="relative" {...barHandlers}>
+      <FluidHoverHighlight hover={hover} className="rounded-md bg-muted z-0" />
+      <FluidHoverListProvider registerItem={hover.registerItem}>
+        <NavigationMenuPrimitive.List
+          data-slot="navigation-menu-list"
+          className={cn("gap-0 group flex flex-1 list-none items-center justify-center", className)}
+          {...props}
+        >
+          {children}
+        </NavigationMenuPrimitive.List>
+      </FluidHoverListProvider>
+    </div>
   );
 }
 
@@ -54,17 +76,22 @@ function NavigationMenuItem({
 }
 
 const navigationMenuTriggerStyle = cva(
-  "hover:bg-muted focus:bg-muted data-open:hover:bg-muted data-open:focus:bg-muted data-open:bg-muted/50 focus-visible:ring-ring/50 data-popup-open:bg-muted/50 data-popup-open:hover:bg-muted rounded-md px-4 py-2 text-sm font-medium transition-all focus-visible:ring-3 focus-visible:outline-1 disabled:opacity-50 group/navigation-menu-trigger inline-flex h-9 w-max items-center justify-center outline-none disabled:pointer-events-none"
+  "focus-visible:ring-ring/50 rounded-md px-4 py-2 text-sm font-medium transition-all focus-visible:ring-3 focus-visible:outline-1 disabled:opacity-50 group/navigation-menu-trigger relative z-10 inline-flex h-9 w-max items-center justify-center outline-none disabled:pointer-events-none"
 );
 
 function NavigationMenuTrigger({
   className,
   children,
+  ref,
   ...props
 }: NavigationMenuPrimitive.Trigger.Props) {
+  const itemRef = React.useRef<HTMLButtonElement>(null);
+  const index = useFluidHoverListItem(itemRef);
   return (
     <NavigationMenuPrimitive.Trigger
+      ref={mergeRefs(itemRef, ref)}
       data-slot="navigation-menu-trigger"
+      data-fluid-hover-index={index}
       className={cn(navigationMenuTriggerStyle(), "group", className)}
       {...props}
     >
@@ -78,16 +105,37 @@ function NavigationMenuTrigger({
   );
 }
 
-function NavigationMenuContent({ className, ...props }: NavigationMenuPrimitive.Content.Props) {
+function NavigationMenuContent({
+  className,
+  children,
+  ref,
+  ...props
+}: NavigationMenuPrimitive.Content.Props) {
+  // 内容在 React 树上位于顶栏列表之内，需自建列表，链接才不会注册到顶栏
+  const contentRef = React.useRef<HTMLDivElement>(null);
+  const hover = useFluidHover(contentRef, {
+    axis: "xy",
+    isItemDisabled: isDisabledRow,
+    gapClick: false,
+  });
+  const { handlers } = hover;
   return (
     <NavigationMenuPrimitive.Content
+      ref={mergeRefs(contentRef, ref)}
+      onMouseEnter={handlers.onMouseEnter}
+      onMouseMove={handlers.onMouseMove}
+      onMouseLeave={handlers.onMouseLeave}
+      onFocus={focusFluidHoverItem(hover.setActiveIndex)}
       data-slot="navigation-menu-content"
       className={cn(
-        "data-[motion^=from-]:animate-in data-[motion^=to-]:animate-out data-[motion^=from-]:fade-in data-[motion^=to-]:fade-out data-[motion=from-end]:slide-in-from-right-52 data-[motion=from-start]:slide-in-from-left-52 data-[motion=to-end]:slide-out-to-right-52 data-[motion=to-start]:slide-out-to-left-52 group-data-[viewport=false]/navigation-menu:bg-popover group-data-[viewport=false]/navigation-menu:text-popover-foreground group-data-[viewport=false]/navigation-menu:data-open:animate-in group-data-[viewport=false]/navigation-menu:data-closed:animate-out group-data-[viewport=false]/navigation-menu:data-closed:zoom-out-95 group-data-[viewport=false]/navigation-menu:data-open:zoom-in-95 group-data-[viewport=false]/navigation-menu:data-open:fade-in-0 group-data-[viewport=false]/navigation-menu:data-closed:fade-out-0 group-data-[viewport=false]/navigation-menu:ring-foreground/10 p-2 pr-2.5 ease-[cubic-bezier(0.22,1,0.36,1)] group-data-[viewport=false]/navigation-menu:rounded-md group-data-[viewport=false]/navigation-menu:shadow group-data-[viewport=false]/navigation-menu:ring-1 group-data-[viewport=false]/navigation-menu:duration-300 data-ending-style:data-activation-direction=left:translate-x-[50%] data-ending-style:data-activation-direction=right:translate-x-[-50%] data-starting-style:data-activation-direction=left:translate-x-[-50%] data-starting-style:data-activation-direction=right:translate-x-[50%] h-full w-auto transition-[opacity,transform,translate] duration-[0.35s] data-ending-style:opacity-0 data-starting-style:opacity-0 **:data-[slot=navigation-menu-link]:focus:ring-0 **:data-[slot=navigation-menu-link]:focus:outline-none",
+        "data-[motion^=from-]:animate-in data-[motion^=to-]:animate-out data-[motion^=from-]:fade-in data-[motion^=to-]:fade-out data-[motion=from-end]:slide-in-from-right-52 data-[motion=from-start]:slide-in-from-left-52 data-[motion=to-end]:slide-out-to-right-52 data-[motion=to-start]:slide-out-to-left-52 group-data-[viewport=false]/navigation-menu:bg-popover group-data-[viewport=false]/navigation-menu:text-popover-foreground group-data-[viewport=false]/navigation-menu:data-open:animate-in group-data-[viewport=false]/navigation-menu:data-closed:animate-out group-data-[viewport=false]/navigation-menu:data-closed:zoom-out-95 group-data-[viewport=false]/navigation-menu:data-open:zoom-in-95 group-data-[viewport=false]/navigation-menu:data-open:fade-in-0 group-data-[viewport=false]/navigation-menu:data-closed:fade-out-0 group-data-[viewport=false]/navigation-menu:ring-foreground/10 p-2 pr-2.5 ease-[cubic-bezier(0.22,1,0.36,1)] group-data-[viewport=false]/navigation-menu:rounded-md group-data-[viewport=false]/navigation-menu:shadow group-data-[viewport=false]/navigation-menu:ring-1 group-data-[viewport=false]/navigation-menu:duration-300 data-ending-style:data-activation-direction=left:translate-x-[50%] data-ending-style:data-activation-direction=right:translate-x-[-50%] data-starting-style:data-activation-direction=left:translate-x-[-50%] data-starting-style:data-activation-direction=right:translate-x-[50%] h-full w-auto transition-[opacity,transform,translate] duration-[0.35s] data-ending-style:opacity-0 data-starting-style:opacity-0 **:data-[slot=navigation-menu-link]:focus:ring-0 **:data-[slot=navigation-menu-link]:focus:outline-none relative",
         className
       )}
       {...props}
-    />
+    >
+      <FluidHoverHighlight hover={hover} className="rounded-sm bg-muted z-0" />
+      <FluidHoverListProvider registerItem={hover.registerItem}>{children}</FluidHoverListProvider>
+    </NavigationMenuPrimitive.Content>
   );
 }
 
@@ -120,12 +168,16 @@ function NavigationMenuPositioner({
   );
 }
 
-function NavigationMenuLink({ className, ...props }: NavigationMenuPrimitive.Link.Props) {
+function NavigationMenuLink({ className, ref, ...props }: NavigationMenuPrimitive.Link.Props) {
+  const itemRef = React.useRef<HTMLAnchorElement>(null);
+  const index = useFluidHoverListItem(itemRef);
   return (
     <NavigationMenuPrimitive.Link
+      ref={mergeRefs(itemRef, ref)}
       data-slot="navigation-menu-link"
+      data-fluid-hover-index={index}
       className={cn(
-        "data-[active=true]:focus:bg-muted data-[active=true]:hover:bg-muted data-[active=true]:bg-muted/50 focus-visible:ring-ring/50 hover:bg-muted focus:bg-muted flex items-center gap-1.5 rounded-md p-2 text-sm transition-all outline-none focus-visible:ring-3 focus-visible:outline-1 [&_svg:not([class*='size-'])]:size-4 in-data-[slot=navigation-menu-content]:rounded-sm",
+        "data-[active=true]:bg-muted/50 focus-visible:ring-ring/50 relative z-10 flex items-center gap-1.5 rounded-md p-2 text-sm transition-all outline-none focus-visible:ring-3 focus-visible:outline-1 [&_svg:not([class*='size-'])]:size-4 in-data-[slot=navigation-menu-content]:rounded-sm",
         className
       )}
       {...props}

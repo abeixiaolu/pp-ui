@@ -5,7 +5,7 @@ import { Accordion as AccordionPrimitive } from "@base-ui/react/accordion";
 import { cva, type VariantProps } from "class-variance-authority";
 import { motion, useReducedMotion } from "motion/react";
 import { cn } from "../lib/cn";
-import { spring } from "../lib/springs";
+import { exitFallbackMs, spring } from "../lib/springs";
 import { IconSlot } from "../config/icon-context";
 
 const useIsoLayoutEffect =
@@ -710,6 +710,16 @@ const AccordionContent = React.forwardRef<HTMLDivElement, AccordionContentProps>
       }
     }, [isOpen]);
 
+    // 收起动画未完成时兜底卸载，避免后台标签页卡住 onAnimationComplete
+    React.useEffect(() => {
+      if (isOpen || keepMounted || exitComplete) return;
+      const id = setTimeout(() => {
+        setToggling(false);
+        setExitComplete(true);
+      }, exitFallbackMs(spring.fast));
+      return () => clearTimeout(id);
+    }, [isOpen, keepMounted, exitComplete]);
+
     const panelKeepMounted = keepMounted || isOpen || !exitComplete;
 
     return (
@@ -717,17 +727,27 @@ const AccordionContent = React.forwardRef<HTMLDivElement, AccordionContentProps>
         data-slot="accordion-content"
         keepMounted={panelKeepMounted}
         render={(panelProps) => {
-          const { hidden: _hidden, style: _style, ...restPanel } =
-            panelProps as React.HTMLAttributes<HTMLDivElement> & { hidden?: boolean };
+          const {
+            hidden: _hidden,
+            style: _style,
+            ref: panelRef,
+            ...restPanel
+          } = panelProps as React.HTMLAttributes<HTMLDivElement> & {
+            hidden?: boolean;
+            ref?: React.Ref<HTMLDivElement>;
+          };
           const useHidden = !keepMounted && !isOpen && exitComplete;
           return (
-            <div {...restPanel} hidden={useHidden}>
+            <div {...restPanel} ref={panelRef} hidden={useHidden}>
               <motion.div
                 ref={ref}
                 className="overflow-hidden"
-                initial={{ height: isOpen ? "auto" : 0 }}
+                // 默认展开首屏：toggling=false → initial=false 不闪烁；
+                // 用户点击展开：toggling=true → 从 height:0 平滑展开
+                initial={toggling ? { height: 0, opacity: 0 } : false}
                 animate={{
-                  height: isOpen ? (contentHeight ?? 0) : 0,
+                  // 默认展开且尚未测到高度时用 auto，避免首帧 height:0 闪烁
+                  height: isOpen ? (contentHeight ?? "auto") : 0,
                   opacity: isOpen ? 1 : 0,
                 }}
                 transition={

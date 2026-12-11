@@ -40,6 +40,7 @@ function Tooltip({
   open: openProp,
   defaultOpen = false,
   onOpenChange,
+  actionsRef: actionsRefProp,
   ...rest
 }: TooltipPrimitive.Root.Props) {
   const [uncontrolledOpen, setUncontrolledOpen] = React.useState(defaultOpen);
@@ -54,7 +55,7 @@ function Tooltip({
   const { actionsRef, rootOpen, onOpenChange: handleOpenChange } = usePopupExit<
     TooltipActions,
     TooltipPrimitive.Root.ChangeEventDetails
-  >(open, setOpen);
+  >(open, setOpen, actionsRefProp);
   const exit = React.useMemo(() => ({ open, actionsRef }), [open]);
 
   return (
@@ -109,30 +110,27 @@ function TooltipContent({
       >
         <TooltipPrimitive.Popup
           data-slot="tooltip-content"
+          {...props}
           render={(popupProps, state) => {
-            const ending = state.transitionStatus === "ending";
-            const openOrNotEnding = exitOpen && !ending;
-            const { style: baseStyle, ...baseProps } =
-              popupProps as React.HTMLAttributes<HTMLDivElement>;
+            const ending = state.transitionStatus === "ending" || !exitOpen;
+            const openOrNotEnding = !ending;
+            const { style: baseStyle, ref: popupRef, ...baseProps } =
+              popupProps as React.HTMLAttributes<HTMLDivElement> & {
+                ref?: React.Ref<HTMLDivElement>;
+              };
             const rest = omitMotionProps(baseProps);
-            const consumerProps = omitMotionProps(
-              props as React.HTMLAttributes<HTMLDivElement>
-            );
             const enterY = reduceMotion ? 0 : "var(--popup-enter-y)";
             const scaleY = reduceMotion ? 1 : 0.96;
             return (
               <motion.div
                 {...rest}
-                {...consumerProps}
+                ref={popupRef}
                 className={cn(
                   "inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs has-data-[slot=kbd]:pr-1.5 **:data-[slot=kbd]:relative **:data-[slot=kbd]:isolate **:data-[slot=kbd]:z-50 **:data-[slot=kbd]:rounded-sm z-50 w-fit max-w-xs bg-foreground text-background",
                   popupMotionClass,
                   className
                 )}
-                style={{
-                  ...(baseStyle as React.CSSProperties | undefined),
-                  ...(props.style as React.CSSProperties | undefined),
-                }}
+                style={baseStyle as React.CSSProperties | undefined}
                 initial={{ opacity: 0, y: enterY, scaleY }}
                 animate={
                   openOrNotEnding

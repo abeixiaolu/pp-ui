@@ -4,10 +4,12 @@ import * as React from "react";
 import { Menu as MenuPrimitive } from "@base-ui/react/menu";
 import { motion, useReducedMotion } from "motion/react";
 import { cn } from "../lib/cn";
+import { mergeRefs } from "../lib/merge-refs";
 import { spring, exitFallbackMs } from "../lib/springs";
 import { isDisabledRow, popupMotionClass } from "../lib/popup";
 import { usePopupExit } from "../hooks/use-popup-exit";
 import { useFluidHover } from "../hooks/use-fluid-hover";
+import { useFluidHoverKeyboard } from "../hooks/use-fluid-hover-keyboard";
 import {
   FluidHoverListProvider,
   useFluidHoverListItem,
@@ -43,7 +45,8 @@ function omitMotionProps<T extends object>(props: T) {
 function useDropdownMenuExit(
   openProp: boolean | undefined,
   defaultOpen: boolean,
-  onOpenChange: MenuPrimitive.Root.Props["onOpenChange"]
+  onOpenChange: MenuPrimitive.Root.Props["onOpenChange"],
+  actionsRefProp: MenuPrimitive.Root.Props["actionsRef"]
 ) {
   const [uncontrolledOpen, setUncontrolledOpen] = React.useState(defaultOpen);
   const open = openProp ?? uncontrolledOpen;
@@ -54,17 +57,29 @@ function useDropdownMenuExit(
     },
     [openProp, onOpenChange]
   );
-  return { ...usePopupExit<MenuActions, MenuPrimitive.Root.ChangeEventDetails>(open, setOpen), open };
+  return {
+    ...usePopupExit<MenuActions, MenuPrimitive.Root.ChangeEventDetails>(
+      open,
+      setOpen,
+      actionsRefProp
+    ),
+    open,
+  };
 }
 
 function DropdownMenu({
   open: openProp,
   defaultOpen = false,
   onOpenChange,
+  actionsRef: actionsRefProp,
   ...rest
 }: MenuPrimitive.Root.Props) {
-  const { actionsRef, rootOpen, onOpenChange: handleOpenChange, open } =
-    useDropdownMenuExit(openProp, defaultOpen, onOpenChange);
+  const {
+    actionsRef,
+    rootOpen,
+    onOpenChange: handleOpenChange,
+    open,
+  } = useDropdownMenuExit(openProp, defaultOpen, onOpenChange, actionsRefProp);
   const exit = React.useMemo(() => ({ open, actionsRef }), [open]);
 
   return (
@@ -108,6 +123,7 @@ function DropdownMenuContent({
   const containerRef = React.useRef<HTMLDivElement>(null);
   const hover = useFluidHover(containerRef, { isItemDisabled: isDisabledRow, gapClick: true });
   const { handlers, registerItem, remeasure } = hover;
+  const keyboardRef = useFluidHoverKeyboard(hover.setActiveIndex);
 
   React.useEffect(() => {
     if (!exitOpen) return;
@@ -116,10 +132,7 @@ function DropdownMenuContent({
 
   React.useEffect(() => {
     if (exitOpen) return;
-    const id = setTimeout(
-      () => exitActionsRef?.current?.unmount(),
-      exitFallbackMs(spring.fast)
-    );
+    const id = setTimeout(() => exitActionsRef?.current?.unmount(), exitFallbackMs(spring.fast));
     return () => clearTimeout(id);
   }, [exitOpen, exitActionsRef]);
 
@@ -134,31 +147,46 @@ function DropdownMenuContent({
       >
         <MenuPrimitive.Popup
           data-slot="dropdown-menu-content"
+          {...props}
           render={(popupProps, state) => {
-            const ending = state.transitionStatus === "ending";
-            const openOrNotEnding = exitOpen && !ending;
-            const { style: baseStyle, ...baseProps } =
-              popupProps as React.HTMLAttributes<HTMLDivElement>;
+            const ending = state.transitionStatus === "ending" || !exitOpen;
+            const openOrNotEnding = !ending;
+            const {
+              style: baseStyle,
+              ref: popupRef,
+              onClick: popupOnClick,
+              onMouseEnter: popupOnMouseEnter,
+              onMouseMove: popupOnMouseMove,
+              onMouseLeave: popupOnMouseLeave,
+              ...baseProps
+            } = popupProps as React.HTMLAttributes<HTMLDivElement> & {
+              ref?: React.Ref<HTMLDivElement>;
+            };
             const rest = omitMotionProps(baseProps);
-            const consumerProps = omitMotionProps(
-              props as React.HTMLAttributes<HTMLDivElement>
-            );
             const enterY = reduceMotion ? 0 : "var(--popup-enter-y)";
             const scaleY = reduceMotion ? 1 : 0.96;
             return (
               <motion.div
                 {...rest}
-                {...consumerProps}
-                ref={containerRef}
+                ref={mergeRefs(popupRef, containerRef, keyboardRef)}
                 className={cn(dropdownMenuPopupClass, popupMotionClass, className)}
-                style={{
-                  ...(baseStyle as React.CSSProperties | undefined),
-                  ...(props.style as React.CSSProperties | undefined),
+                style={baseStyle as React.CSSProperties | undefined}
+                onMouseEnter={(e) => {
+                  popupOnMouseEnter?.(e);
+                  handlers.onMouseEnter();
                 }}
-                onMouseEnter={handlers.onMouseEnter}
-                onMouseMove={handlers.onMouseMove}
-                onMouseLeave={handlers.onMouseLeave}
-                onClick={handlers.onClick}
+                onMouseMove={(e) => {
+                  popupOnMouseMove?.(e);
+                  handlers.onMouseMove(e);
+                }}
+                onMouseLeave={(e) => {
+                  popupOnMouseLeave?.(e);
+                  handlers.onMouseLeave();
+                }}
+                onClick={(e) => {
+                  popupOnClick?.(e);
+                  handlers.onClick(e);
+                }}
                 initial={{ opacity: 0, y: enterY, scaleY }}
                 animate={
                   openOrNotEnding
@@ -166,11 +194,7 @@ function DropdownMenuContent({
                     : { opacity: 0, y: enterY, scaleY }
                 }
                 transition={
-                  reduceMotion
-                    ? { duration: 0 }
-                    : exitOpen
-                      ? spring.fast
-                      : spring.fast.exit
+                  reduceMotion ? { duration: 0 } : exitOpen ? spring.fast : spring.fast.exit
                 }
                 onAnimationComplete={() => {
                   if (!exitOpen) exitActionsRef?.current?.unmount();
@@ -221,6 +245,7 @@ function DropdownMenuItem({
   className,
   inset,
   variant = "default",
+  ref,
   ...props
 }: MenuPrimitive.Item.Props & {
   inset?: boolean;
@@ -230,7 +255,7 @@ function DropdownMenuItem({
   const index = useFluidHoverListItem(itemRef);
   return (
     <MenuPrimitive.Item
-      ref={itemRef}
+      ref={mergeRefs(itemRef, ref)}
       data-slot="dropdown-menu-item"
       data-inset={inset}
       data-variant={variant}
@@ -248,10 +273,15 @@ function DropdownMenuSub({
   open: openProp,
   defaultOpen = false,
   onOpenChange,
+  actionsRef: actionsRefProp,
   ...rest
 }: MenuPrimitive.SubmenuRoot.Props) {
-  const { actionsRef, rootOpen, onOpenChange: handleOpenChange, open } =
-    useDropdownMenuExit(openProp, defaultOpen, onOpenChange);
+  const {
+    actionsRef,
+    rootOpen,
+    onOpenChange: handleOpenChange,
+    open,
+  } = useDropdownMenuExit(openProp, defaultOpen, onOpenChange, actionsRefProp);
   const exit = React.useMemo(() => ({ open, actionsRef }), [open]);
 
   return (
@@ -271,6 +301,7 @@ function DropdownMenuSubTrigger({
   className,
   inset,
   children,
+  ref,
   ...props
 }: MenuPrimitive.SubmenuTrigger.Props & {
   inset?: boolean;
@@ -279,7 +310,7 @@ function DropdownMenuSubTrigger({
   const index = useFluidHoverListItem(itemRef);
   return (
     <MenuPrimitive.SubmenuTrigger
-      ref={itemRef}
+      ref={mergeRefs(itemRef, ref)}
       data-slot="dropdown-menu-sub-trigger"
       data-inset={inset}
       data-fluid-hover-index={index}
@@ -321,6 +352,7 @@ function DropdownMenuCheckboxItem({
   children,
   checked,
   inset,
+  ref,
   ...props
 }: MenuPrimitive.CheckboxItem.Props & {
   inset?: boolean;
@@ -329,7 +361,7 @@ function DropdownMenuCheckboxItem({
   const index = useFluidHoverListItem(itemRef);
   return (
     <MenuPrimitive.CheckboxItem
-      ref={itemRef}
+      ref={mergeRefs(itemRef, ref)}
       data-slot="dropdown-menu-checkbox-item"
       data-inset={inset}
       data-fluid-hover-index={index}
@@ -361,6 +393,7 @@ function DropdownMenuRadioItem({
   className,
   children,
   inset,
+  ref,
   ...props
 }: MenuPrimitive.RadioItem.Props & {
   inset?: boolean;
@@ -369,7 +402,7 @@ function DropdownMenuRadioItem({
   const index = useFluidHoverListItem(itemRef);
   return (
     <MenuPrimitive.RadioItem
-      ref={itemRef}
+      ref={mergeRefs(itemRef, ref)}
       data-slot="dropdown-menu-radio-item"
       data-inset={inset}
       data-fluid-hover-index={index}

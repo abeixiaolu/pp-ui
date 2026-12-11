@@ -522,13 +522,12 @@ export function useFluidHover<T extends HTMLElement>(
       const activeEl = itemsRef.current.get(active);
       if (!activeEl || isItemDisabled?.(activeEl)) return null;
       const activeRect = activeEl.getBoundingClientRect();
-      const d = distanceToRect(activeRect, point);
-      if (d === 0 || d > SEAM) return null;
+      // 距离为 0 也算：指针压在整数像素边界上时，命中测试落在容器而非项上
+      if (distanceToRect(activeRect, point) > SEAM) return null;
       for (const [index, el] of itemsRef.current) {
         if (index === active || el.contains(activeEl) || activeEl.contains(el)) continue;
         if (isItemDisabled?.(el)) continue;
-        const r = el.getBoundingClientRect();
-        if (distanceToRect(r, point) > 0 && distanceToRect(r, point) <= SEAM) return active;
+        if (distanceToRect(el.getBoundingClientRect(), point) <= SEAM) return active;
       }
       return null;
     },

@@ -5,6 +5,7 @@ import { mergeProps } from "@base-ui/react/merge-props";
 import { useRender } from "@base-ui/react/use-render";
 import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "../lib/cn";
+import { mergeRefs } from "../lib/merge-refs";
 import { isDisabledRow } from "../lib/popup";
 import { useIsMobile } from "../hooks/use-mobile";
 import { useFluidHover } from "../hooks/use-fluid-hover";
@@ -449,16 +450,15 @@ function SidebarMenu({ className, children, ...props }: React.ComponentProps<"ul
         hover={hover}
         className="rounded-md z-0 bg-sidebar-accent"
       />
-      <FluidHoverListProvider registerItem={registerItem}>
-        <ul
-          data-slot="sidebar-menu"
-          data-sidebar="menu"
-          className={cn("gap-1 flex w-full min-w-0 flex-col", className)}
-          {...props}
-        >
-          {children}
-        </ul>
-      </FluidHoverListProvider>
+      <ul
+        data-slot="sidebar-menu"
+        data-sidebar="menu"
+        className={cn("gap-1 flex w-full min-w-0 flex-col", className)}
+        {...props}
+      >
+        {/* Provider 只包 props.children，悬停重渲染时其引用不变，子项不随之换代 */}
+        <FluidHoverListProvider registerItem={registerItem}>{children}</FluidHoverListProvider>
+      </ul>
     </div>
   );
 }
@@ -503,6 +503,7 @@ function SidebarMenuButton({
   size = "default",
   tooltip,
   className,
+  ref,
   ...props
 }: useRender.ComponentProps<"button"> &
   React.ComponentProps<"button"> & {
@@ -510,16 +511,14 @@ function SidebarMenuButton({
     tooltip?: string | React.ComponentProps<typeof TooltipContent>;
   } & VariantProps<typeof sidebarMenuButtonVariants>) {
   const { isMobile, state } = useSidebar();
-  const buttonRef = React.useRef<HTMLElement>(null);
+  const buttonRef = React.useRef<HTMLButtonElement>(null);
   useFluidHoverListItem(buttonRef);
   const comp = useRender({
     defaultTagName: "button",
     props: mergeProps<"button">(
       {
         className: cn(sidebarMenuButtonVariants({ variant, size }), className),
-        ref: (node: HTMLElement | null) => {
-          buttonRef.current = node;
-        },
+        ref: mergeRefs(buttonRef, ref),
       },
       props
     ),
@@ -662,13 +661,14 @@ function SidebarMenuSubButton({
   size = "md",
   isActive = false,
   className,
+  ref,
   ...props
 }: useRender.ComponentProps<"a"> &
   React.ComponentProps<"a"> & {
     size?: "sm" | "md";
     isActive?: boolean;
   }) {
-  const buttonRef = React.useRef<HTMLElement>(null);
+  const buttonRef = React.useRef<HTMLAnchorElement>(null);
   useFluidHoverListItem(buttonRef);
   return useRender({
     defaultTagName: "a",
@@ -678,9 +678,7 @@ function SidebarMenuSubButton({
           "text-sidebar-foreground ring-sidebar-ring active:bg-sidebar-accent active:text-sidebar-accent-foreground [&>svg]:text-sidebar-accent-foreground data-active:bg-sidebar-accent data-active:text-sidebar-accent-foreground h-7 gap-2 rounded-md px-2 focus-visible:ring-2 data-[size=md]:text-sm data-[size=sm]:text-xs [&>svg]:size-4 relative z-10 flex min-w-0 -translate-x-px items-center overflow-hidden outline-hidden group-data-[collapsible=icon]:hidden disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 [&>span:last-child]:truncate [&>svg]:shrink-0",
           className
         ),
-        ref: (node: HTMLElement | null) => {
-          buttonRef.current = node;
-        },
+        ref: mergeRefs(buttonRef, ref),
       },
       props
     ),

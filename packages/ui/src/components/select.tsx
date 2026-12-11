@@ -4,10 +4,12 @@ import * as React from "react";
 import { Select as SelectPrimitive } from "@base-ui/react/select";
 import { motion, useReducedMotion } from "motion/react";
 import { cn } from "../lib/cn";
+import { mergeRefs } from "../lib/merge-refs";
 import { spring, exitFallbackMs } from "../lib/springs";
 import { isDisabledRow, popupMotionClass } from "../lib/popup";
 import { usePopupExit } from "../hooks/use-popup-exit";
 import { useFluidHover } from "../hooks/use-fluid-hover";
+import { useFluidHoverKeyboard } from "../hooks/use-fluid-hover-keyboard";
 import {
   FluidHoverListProvider,
   useFluidHoverListItem,
@@ -44,6 +46,7 @@ function Select<Value, Multiple extends boolean | undefined = false>({
   open: openProp,
   defaultOpen = false,
   onOpenChange,
+  actionsRef: actionsRefProp,
   ...rest
 }: SelectPrimitive.Root.Props<Value, Multiple>) {
   const [uncontrolledOpen, setUncontrolledOpen] = React.useState(defaultOpen);
@@ -55,10 +58,15 @@ function Select<Value, Multiple extends boolean | undefined = false>({
     },
     [openProp, onOpenChange]
   );
-  const { actionsRef, rootOpen, onOpenChange: handleOpenChange } = usePopupExit<
-    SelectActions,
-    SelectPrimitive.Root.OpenChangeEventDetails
-  >(open, setOpen);
+  const {
+    actionsRef,
+    rootOpen,
+    onOpenChange: handleOpenChange,
+  } = usePopupExit<SelectActions, SelectPrimitive.Root.OpenChangeEventDetails>(
+    open,
+    setOpen,
+    actionsRefProp
+  );
   const exit = React.useMemo(() => ({ open, actionsRef }), [open]);
 
   return (
@@ -149,6 +157,7 @@ function SelectContent({
   const listRef = React.useRef<HTMLDivElement>(null);
   const hover = useFluidHover(listRef, { isItemDisabled: isDisabledRow, gapClick: true });
   const { handlers, registerItem, remeasure } = hover;
+  const keyboardRef = useFluidHoverKeyboard(hover.setActiveIndex);
 
   React.useEffect(() => {
     if (!exitOpen) return;
@@ -157,10 +166,7 @@ function SelectContent({
 
   React.useEffect(() => {
     if (exitOpen) return;
-    const id = setTimeout(
-      () => exitActionsRef?.current?.unmount(),
-      exitFallbackMs(spring.fast)
-    );
+    const id = setTimeout(() => exitActionsRef?.current?.unmount(), exitFallbackMs(spring.fast));
     return () => clearTimeout(id);
   }, [exitOpen, exitActionsRef]);
 
@@ -177,26 +183,26 @@ function SelectContent({
         <SelectPrimitive.Popup
           data-slot="select-content"
           data-align-trigger={alignItemWithTrigger}
+          {...props}
           render={(popupProps, state) => {
-            const ending = state.transitionStatus === "ending";
-            const openOrNotEnding = exitOpen && !ending;
-            const { style: baseStyle, ...baseProps } =
-              popupProps as React.HTMLAttributes<HTMLDivElement>;
+            const ending = state.transitionStatus === "ending" || !exitOpen;
+            const openOrNotEnding = !ending;
+            const {
+              style: baseStyle,
+              ref: popupRef,
+              ...baseProps
+            } = popupProps as React.HTMLAttributes<HTMLDivElement> & {
+              ref?: React.Ref<HTMLDivElement>;
+            };
             const rest = omitMotionProps(baseProps);
-            const consumerProps = omitMotionProps(
-              props as React.HTMLAttributes<HTMLDivElement>
-            );
             const enterY = reduceMotion ? 0 : "var(--popup-enter-y)";
             const scaleY = reduceMotion ? 1 : 0.96;
             return (
               <motion.div
                 {...rest}
-                {...consumerProps}
+                ref={popupRef}
                 className={cn(selectPopupClass, popupMotionClass, className)}
-                style={{
-                  ...(baseStyle as React.CSSProperties | undefined),
-                  ...(props.style as React.CSSProperties | undefined),
-                }}
+                style={baseStyle as React.CSSProperties | undefined}
                 initial={{ opacity: 0, y: enterY, scaleY }}
                 animate={
                   openOrNotEnding
@@ -204,11 +210,7 @@ function SelectContent({
                     : { opacity: 0, y: enterY, scaleY }
                 }
                 transition={
-                  reduceMotion
-                    ? { duration: 0 }
-                    : exitOpen
-                      ? spring.fast
-                      : spring.fast.exit
+                  reduceMotion ? { duration: 0 } : exitOpen ? spring.fast : spring.fast.exit
                 }
                 onAnimationComplete={() => {
                   if (!exitOpen) exitActionsRef?.current?.unmount();
@@ -216,7 +218,7 @@ function SelectContent({
               >
                 <SelectScrollUpButton />
                 <div
-                  ref={listRef}
+                  ref={mergeRefs(listRef, keyboardRef)}
                   className="relative min-h-0 flex-1"
                   onMouseEnter={handlers.onMouseEnter}
                   onMouseMove={handlers.onMouseMove}
@@ -252,12 +254,12 @@ function SelectLabel({ className, ...props }: SelectPrimitive.GroupLabel.Props) 
   );
 }
 
-function SelectItem({ className, children, ...props }: SelectPrimitive.Item.Props) {
+function SelectItem({ className, children, ref, ...props }: SelectPrimitive.Item.Props) {
   const itemRef = React.useRef<HTMLDivElement>(null);
   const index = useFluidHoverListItem(itemRef);
   return (
     <SelectPrimitive.Item
-      ref={itemRef}
+      ref={mergeRefs(itemRef, ref)}
       data-slot="select-item"
       data-fluid-hover-index={index}
       className={cn(

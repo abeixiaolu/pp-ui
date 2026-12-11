@@ -13,6 +13,8 @@ import {
   NavigationMenuItem,
   NavigationMenuLink,
   NavigationMenuList,
+  NavigationMenuContent,
+  NavigationMenuTrigger,
   Pagination,
   PaginationContent,
   PaginationItem,
@@ -85,6 +87,14 @@ import {
 } from "@palmpay/icons";
 import type { PlaygroundEntry } from "./component-playground";
 
+const TABLE_INVOICES = [
+  { invoice: "INV001", status: "Paid", amount: "$250.00" },
+  { invoice: "INV002", status: "Pending", amount: "$150.00" },
+  { invoice: "INV003", status: "Unpaid", amount: "$350.00" },
+  { invoice: "INV004", status: "Paid", amount: "$450.00" },
+  { invoice: "INV005", status: "Paid", amount: "$550.00" },
+];
+
 export const PLAYGROUNDS_B: Record<string, PlaygroundEntry> = {
   kbd: {
     render: () => (
@@ -135,6 +145,18 @@ export const PLAYGROUNDS_B: Record<string, PlaygroundEntry> = {
       <NavigationMenu>
         <NavigationMenuList>
           <NavigationMenuItem>
+            <NavigationMenuTrigger>Getting started</NavigationMenuTrigger>
+            <NavigationMenuContent>
+              <ul className="grid w-80 grid-cols-2 gap-1">
+                {["Introduction", "Installation", "Theming", "Icons"].map((title) => (
+                  <li key={title}>
+                    <NavigationMenuLink href="#">{title}</NavigationMenuLink>
+                  </li>
+                ))}
+              </ul>
+            </NavigationMenuContent>
+          </NavigationMenuItem>
+          <NavigationMenuItem>
             <NavigationMenuLink href="#">Docs</NavigationMenuLink>
           </NavigationMenuItem>
           <NavigationMenuItem>
@@ -143,7 +165,7 @@ export const PLAYGROUNDS_B: Record<string, PlaygroundEntry> = {
         </NavigationMenuList>
       </NavigationMenu>
     ),
-    code: `<NavigationMenu>\n  <NavigationMenuList>\n    <NavigationMenuItem><NavigationMenuLink href="#">Docs</NavigationMenuLink></NavigationMenuItem>\n  </NavigationMenuList>\n</NavigationMenu>`,
+    code: `<NavigationMenu>\n  <NavigationMenuList>\n    <NavigationMenuItem>\n      <NavigationMenuTrigger>Getting started</NavigationMenuTrigger>\n      <NavigationMenuContent>\n        <ul className="grid w-80 grid-cols-2 gap-1">\n          <li><NavigationMenuLink href="#">Introduction</NavigationMenuLink></li>\n          <li><NavigationMenuLink href="#">Installation</NavigationMenuLink></li>\n        </ul>\n      </NavigationMenuContent>\n    </NavigationMenuItem>\n    <NavigationMenuItem><NavigationMenuLink href="#">Docs</NavigationMenuLink></NavigationMenuItem>\n  </NavigationMenuList>\n</NavigationMenu>`,
   },
   pagination: {
     render: () => (
@@ -345,15 +367,17 @@ export const PLAYGROUNDS_B: Record<string, PlaygroundEntry> = {
           </TableRow>
         </TableHeader>
         <TableBody>
-          <TableRow>
-            <TableCell className="font-medium">INV001</TableCell>
-            <TableCell>Paid</TableCell>
-            <TableCell className="text-right">$250.00</TableCell>
-          </TableRow>
+          {TABLE_INVOICES.map((row) => (
+            <TableRow key={row.invoice}>
+              <TableCell className="font-medium">{row.invoice}</TableCell>
+              <TableCell>{row.status}</TableCell>
+              <TableCell className="text-right">{row.amount}</TableCell>
+            </TableRow>
+          ))}
         </TableBody>
       </Table>
     ),
-    code: `<Table>\n  <TableHeader><TableRow><TableHead>Invoice</TableHead></TableRow></TableHeader>\n  <TableBody><TableRow><TableCell>INV001</TableCell></TableRow></TableBody>\n</Table>`,
+    code: `const invoices = [\n${TABLE_INVOICES.map((r) => `  { invoice: "${r.invoice}", status: "${r.status}", amount: "${r.amount}" },`).join("\n")}\n];\n\n<Table>\n  <TableHeader>\n    <TableRow>\n      <TableHead>Invoice</TableHead>\n      <TableHead>Status</TableHead>\n      <TableHead className="text-right">Amount</TableHead>\n    </TableRow>\n  </TableHeader>\n  <TableBody>\n    {invoices.map((row) => (\n      <TableRow key={row.invoice}>\n        <TableCell className="font-medium">{row.invoice}</TableCell>\n        <TableCell>{row.status}</TableCell>\n        <TableCell className="text-right">{row.amount}</TableCell>\n      </TableRow>\n    ))}\n  </TableBody>\n</Table>`,
   },
   tabs: {
     render: () => (

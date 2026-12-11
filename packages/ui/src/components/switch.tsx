@@ -4,6 +4,7 @@ import * as React from "react";
 import { Switch as SwitchPrimitive } from "@base-ui/react/switch";
 import { motion, useReducedMotion } from "motion/react";
 import { cn } from "../lib/cn";
+import { mergeRefs } from "../lib/merge-refs";
 import { spring } from "../lib/springs";
 
 const motionConflictKeys = [
@@ -23,13 +24,12 @@ function omitMotionProps<T extends object>(props: T) {
   return next as Omit<T, (typeof motionConflictKeys)[number]>;
 }
 
-function Switch({
-  className,
-  size = "default",
-  ...props
-}: SwitchPrimitive.Root.Props & {
-  size?: "sm" | "default";
-}) {
+const Switch = React.forwardRef<
+  HTMLElement,
+  SwitchPrimitive.Root.Props & {
+    size?: "sm" | "default";
+  }
+>(function Switch({ className, size = "default", ...props }, ref) {
   const trackRef = React.useRef<HTMLElement>(null);
   const thumbRef = React.useRef<HTMLSpanElement>(null);
   const [travel, setTravel] = React.useState(0);
@@ -42,8 +42,8 @@ function Switch({
     if (!track || !thumb) return;
 
     const measure = () => {
-      const inset = 4;
-      setTravel(Math.max(0, track.clientWidth - thumb.offsetWidth - inset));
+      // clientWidth 已扣除 border，轨道无水平 padding
+      setTravel(Math.max(0, track.clientWidth - thumb.offsetWidth));
     };
 
     measure();
@@ -65,7 +65,7 @@ function Switch({
 
   return (
     <SwitchPrimitive.Root
-      ref={trackRef}
+      ref={mergeRefs(trackRef, ref)}
       data-slot="switch"
       data-size={size}
       className={cn(
@@ -77,11 +77,15 @@ function Switch({
       <SwitchPrimitive.Thumb
         data-slot="switch-thumb"
         render={(thumbProps, state) => {
-          const rest = omitMotionProps(thumbProps as React.HTMLAttributes<HTMLSpanElement>);
+          const { ref: thumbPropsRef, ...thumbRest } =
+            thumbProps as React.HTMLAttributes<HTMLSpanElement> & {
+              ref?: React.Ref<HTMLSpanElement>;
+            };
+          const rest = omitMotionProps(thumbRest);
           return (
             <motion.span
               {...rest}
-              ref={thumbRef}
+              ref={mergeRefs(thumbPropsRef, thumbRef)}
               className={cn(
                 rest.className,
                 "bg-background dark:data-unchecked:bg-foreground dark:data-checked:bg-primary-foreground rounded-full group-data-[size=default]/switch:size-4 group-data-[size=sm]/switch:size-3 pointer-events-none block ring-0 will-change-transform"
@@ -95,6 +99,7 @@ function Switch({
       />
     </SwitchPrimitive.Root>
   );
-}
+});
+Switch.displayName = "Switch";
 
 export { Switch };

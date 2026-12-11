@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import { cn } from "../lib/cn";
+import { mergeRefs } from "../lib/merge-refs";
 import { useFluidHover, useRegisterFluidHoverItem } from "../hooks/use-fluid-hover";
 import { FluidHoverHighlight } from "./fluid-hover-highlight";
 
@@ -13,6 +14,8 @@ const TableHoverContext = React.createContext<TableHoverContextValue | null>(nul
 
 type TableBodyIndexContextValue = {
   claimIndex: () => number;
+  /** TableBody 每轮渲染递增；行据此在列表变更后按 DOM 顺序重新领取下标 */
+  generation: number;
 };
 
 const TableBodyIndexContext = React.createContext<TableBodyIndexContextValue | null>(null);
@@ -53,11 +56,15 @@ function TableHeader({ className, ...props }: React.ComponentProps<"thead">) {
 
 function TableBody({ className, children, ...props }: React.ComponentProps<"tbody">) {
   const seq = React.useRef(0);
+  const generationRef = React.useRef(0);
   const claimIndex = React.useCallback(() => seq.current++, []);
-  // 每轮 TableBody 渲染从 0 重新编号
+  // 每轮 TableBody 渲染开启新一代编号，行按本次 DOM 顺序重新 claim
+  generationRef.current += 1;
   seq.current = 0;
-  const indexCtx = React.useRef<TableBodyIndexContextValue>({ claimIndex });
+  const generation = generationRef.current;
+  const indexCtx = React.useRef<TableBodyIndexContextValue>({ claimIndex, generation });
   indexCtx.current.claimIndex = claimIndex;
+  indexCtx.current.generation = generation;
 
   return (
     <TableBodyIndexContext.Provider value={indexCtx.current}>
@@ -81,6 +88,7 @@ function TableFooter({ className, ...props }: React.ComponentProps<"tfoot">) {
 function TableRow({
   className,
   index,
+  ref,
   ...props
 }: React.ComponentProps<"tr"> & {
   /** 显式下标；省略时仅在 TableBody 内按顺序自动分配。 */
@@ -89,13 +97,18 @@ function TableRow({
   const hoverCtx = React.useContext(TableHoverContext);
   const bodyIndexCtx = React.useContext(TableBodyIndexContext);
   const rowRef = React.useRef<HTMLTableRowElement>(null);
-  // 只在首次进入 body 时领取下标，避免行自身重渲染时重复 claim 造成双注册
+  // 首次挂载或 TableBody 因增删/排序重渲染后，按当前 DOM 顺序重新领取下标
   const autoIndexRef = React.useRef<number | undefined>(undefined);
-  if (bodyIndexCtx && index === undefined && autoIndexRef.current === undefined) {
-    autoIndexRef.current = bodyIndexCtx.claimIndex();
-  }
+  const generationRef = React.useRef(-1);
   if (!bodyIndexCtx) {
     autoIndexRef.current = undefined;
+    generationRef.current = -1;
+  } else if (
+    index === undefined &&
+    (autoIndexRef.current === undefined || generationRef.current !== bodyIndexCtx.generation)
+  ) {
+    autoIndexRef.current = bodyIndexCtx.claimIndex();
+    generationRef.current = bodyIndexCtx.generation;
   }
   const rowIndex = index ?? autoIndexRef.current;
   const shouldRegister = hoverCtx != null && bodyIndexCtx != null && rowIndex !== undefined;
@@ -108,7 +121,7 @@ function TableRow({
 
   return (
     <tr
-      ref={rowRef}
+      ref={mergeRefs(rowRef, ref)}
       data-slot="table-row"
       data-fluid-hover-index={shouldRegister ? rowIndex : undefined}
       className={cn(

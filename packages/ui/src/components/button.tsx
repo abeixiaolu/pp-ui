@@ -16,6 +16,23 @@ import { spring } from "../lib/springs";
 import { IconSwap } from "./icon-swap";
 import { Spinner } from "./spinner";
 
+const motionConflictKeys = [
+  "onDrag",
+  "onDragStart",
+  "onDragEnd",
+  "onAnimationStart",
+  "onAnimationEnd",
+  "onAnimationIteration",
+] as const;
+
+function omitMotionProps<T extends object>(props: T) {
+  const next = { ...props } as Record<string, unknown>;
+  for (const key of motionConflictKeys) {
+    delete next[key];
+  }
+  return next as Omit<T, (typeof motionConflictKeys)[number]>;
+}
+
 const buttonVariants = cva(
   "focus-visible:border-ring focus-visible:ring-ring/50 aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 aria-invalid:border-destructive dark:aria-invalid:border-destructive/50 rounded-md border bg-clip-padding text-sm font-normal focus-visible:ring-3 aria-invalid:ring-3 [&_svg:not([class*='size-'])]:size-4 group/button inline-flex shrink-0 items-center justify-center whitespace-nowrap transition-[color,background-color,border-color,box-shadow,opacity] outline-none select-none disabled:cursor-not-allowed disabled:text-muted-foreground aria-disabled:cursor-not-allowed aria-disabled:text-muted-foreground [&_svg]:pointer-events-none [&_svg]:shrink-0",
   {
@@ -295,14 +312,16 @@ function Button({
 
   const resolvedRender = inactive ? stripLinkNavigation(render) : render;
   const contentGap = size === "sm" ? "gap-1" : "gap-1.5";
-  const rootRender =
+  // 默认 motion.button：过滤 Trigger 注入的 onDrag*/onAnimation*，避免与 Motion 冲突
+  const rootRender: ButtonPrimitive.Props["render"] =
     resolvedRender ??
-    (
+    ((buttonProps) => (
       <motion.button
+        {...omitMotionProps(buttonProps)}
         whileTap={inactive ? undefined : { scale: 0.98 }}
         transition={spring.fast}
       />
-    );
+    ));
 
   return (
     <ButtonPrimitive
@@ -328,7 +347,7 @@ function Button({
         }
         onKeyDown?.(event);
       }}
-      {...props}
+      {...(resolvedRender ? props : omitMotionProps(props))}
     >
       <span
         className={cn(

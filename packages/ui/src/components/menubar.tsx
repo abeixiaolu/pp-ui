@@ -4,6 +4,15 @@ import * as React from "react";
 import { Menu as MenuPrimitive } from "@base-ui/react/menu";
 import { Menubar as MenubarPrimitive } from "@base-ui/react/menubar";
 import { cn } from "../lib/cn";
+import { mergeRefs } from "../lib/merge-refs";
+import { isDisabledRow } from "../lib/popup";
+import { useFluidHover } from "../hooks/use-fluid-hover";
+import { useFluidHoverTriggerBar } from "../hooks/use-fluid-hover-keyboard";
+import {
+  FluidHoverListProvider,
+  useFluidHoverListItem,
+} from "../hooks/use-fluid-hover-list-context";
+import { FluidHoverHighlight } from "./fluid-hover-highlight";
 
 import {
   DropdownMenu,
@@ -22,13 +31,27 @@ import {
 } from "./dropdown-menu";
 import { IconSlot } from "../config/icon-context";
 
-function Menubar({ className, ...props }: MenubarPrimitive.Props) {
+function Menubar({ className, children, ref, ...props }: MenubarPrimitive.Props) {
+  const barRef = React.useRef<HTMLDivElement>(null);
+  const hover = useFluidHover(barRef, { axis: "x", isItemDisabled: isDisabledRow });
+  const { ref: barSyncRef, ...barHandlers } = useFluidHoverTriggerBar(barRef, hover);
   return (
     <MenubarPrimitive
+      ref={mergeRefs(barRef, barSyncRef, ref)}
       data-slot="menubar"
-      className={cn("h-9 gap-1 rounded-md border p-1 shadow-xs flex items-center", className)}
+      className={cn(
+        "h-9 gap-1 rounded-md border p-1 shadow-xs relative flex items-center",
+        className
+      )}
+      {...barHandlers}
       {...props}
-    />
+    >
+      <FluidHoverHighlight
+        hover={hover}
+        className="rounded-[max(0px,calc(var(--radius-md)-4px))] bg-muted z-0"
+      />
+      <FluidHoverListProvider registerItem={hover.registerItem}>{children}</FluidHoverListProvider>
+    </MenubarPrimitive>
   );
 }
 
@@ -44,12 +67,20 @@ function MenubarPortal({ ...props }: React.ComponentProps<typeof DropdownMenuPor
   return <DropdownMenuPortal data-slot="menubar-portal" {...props} />;
 }
 
-function MenubarTrigger({ className, ...props }: React.ComponentProps<typeof DropdownMenuTrigger>) {
+function MenubarTrigger({
+  className,
+  ref,
+  ...props
+}: React.ComponentProps<typeof DropdownMenuTrigger>) {
+  const itemRef = React.useRef<HTMLButtonElement>(null);
+  const index = useFluidHoverListItem(itemRef);
   return (
     <DropdownMenuTrigger
+      ref={mergeRefs(itemRef, ref)}
       data-slot="menubar-trigger"
+      data-fluid-hover-index={index}
       className={cn(
-        "hover:bg-muted aria-expanded:bg-muted rounded-[max(0px,calc(var(--radius-md)-4px))] px-2 py-1 text-sm font-medium flex items-center outline-hidden select-none",
+        "rounded-[max(0px,calc(var(--radius-md)-4px))] px-2 py-1 text-sm font-medium relative z-10 flex items-center outline-hidden select-none",
         className
       )}
       {...props}
@@ -71,7 +102,7 @@ function MenubarContent({
       alignOffset={alignOffset}
       sideOffset={sideOffset}
       className={cn(
-        "bg-popover text-popover-foreground data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-[side=bottom]:slide-in-from-top-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2 ring-foreground/10 min-w-36 rounded-md p-1 shadow-md ring-1 duration-100 data-[side=inline-start]:slide-in-from-right-2 data-[side=inline-end]:slide-in-from-left-2 animate-none! relative bg-popover/70 before:pointer-events-none before:absolute before:inset-0 before:-z-1 before:rounded-[inherit] before:backdrop-blur-2xl before:backdrop-saturate-150 **:data-[slot$=-item]:focus:bg-foreground/10 **:data-[slot$=-item]:data-highlighted:bg-foreground/10 **:data-[slot$=-separator]:bg-foreground/5 **:data-[slot$=-trigger]:focus:bg-foreground/10 **:data-[slot$=-trigger]:aria-expanded:bg-foreground/10! **:data-[variant=destructive]:focus:bg-foreground/10! **:data-[variant=destructive]:text-accent-foreground! **:data-[variant=destructive]:**:text-accent-foreground!",
+        "bg-popover text-popover-foreground data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-[side=bottom]:slide-in-from-top-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2 ring-foreground/10 min-w-36 rounded-md p-1 shadow-md ring-1 duration-100 data-[side=inline-start]:slide-in-from-right-2 data-[side=inline-end]:slide-in-from-left-2 animate-none! relative bg-popover/70 before:pointer-events-none before:absolute before:inset-0 before:-z-1 before:rounded-[inherit] before:backdrop-blur-2xl before:backdrop-saturate-150 **:data-[slot$=-separator]:bg-foreground/5 **:data-[slot$=-trigger]:aria-expanded:bg-foreground/10! **:data-[variant=destructive]:text-accent-foreground! **:data-[variant=destructive]:**:text-accent-foreground!",
         className
       )}
       {...props}
@@ -91,7 +122,7 @@ function MenubarItem({
       data-inset={inset}
       data-variant={variant}
       className={cn(
-        "focus:bg-accent focus:text-accent-foreground data-[variant=destructive]:text-destructive data-[variant=destructive]:focus:bg-destructive/10 dark:data-[variant=destructive]:focus:bg-destructive/20 data-[variant=destructive]:focus:text-destructive data-[variant=destructive]:*:[svg]:text-destructive! not-data-[variant=destructive]:focus:**:text-accent-foreground gap-2 rounded-[max(0px,calc(var(--radius-md)-4px))] px-2 py-1.5 text-sm data-disabled:opacity-50 data-inset:pl-8 [&_svg:not([class*='size-'])]:size-4 group/menubar-item",
+        "data-[variant=destructive]:text-destructive data-[variant=destructive]:*:[svg]:text-destructive! gap-2 rounded-[max(0px,calc(var(--radius-md)-4px))] px-2 py-1.5 text-sm data-disabled:opacity-50 data-inset:pl-8 [&_svg:not([class*='size-'])]:size-4 group/menubar-item",
         className
       )}
       {...props}
@@ -104,16 +135,21 @@ function MenubarCheckboxItem({
   children,
   checked,
   inset,
+  ref,
   ...props
 }: MenuPrimitive.CheckboxItem.Props & {
   inset?: boolean;
 }) {
+  const itemRef = React.useRef<HTMLDivElement>(null);
+  const index = useFluidHoverListItem(itemRef);
   return (
     <MenuPrimitive.CheckboxItem
+      ref={mergeRefs(itemRef, ref)}
       data-slot="menubar-checkbox-item"
       data-inset={inset}
+      data-fluid-hover-index={index}
       className={cn(
-        "focus:bg-accent focus:text-accent-foreground focus:**:text-accent-foreground gap-2 rounded-[max(0px,calc(var(--radius-md)-4px))] py-1.5 pr-2 pl-8 text-sm data-inset:pl-8 relative flex cursor-default items-center outline-hidden select-none data-disabled:pointer-events-none data-disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0",
+        "gap-2 rounded-[max(0px,calc(var(--radius-md)-4px))] py-1.5 pr-2 pl-8 text-sm data-inset:pl-8 relative z-10 flex cursor-default items-center outline-hidden select-none data-disabled:pointer-events-none data-disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0",
         className
       )}
       checked={checked}
@@ -137,16 +173,21 @@ function MenubarRadioItem({
   className,
   children,
   inset,
+  ref,
   ...props
 }: MenuPrimitive.RadioItem.Props & {
   inset?: boolean;
 }) {
+  const itemRef = React.useRef<HTMLDivElement>(null);
+  const index = useFluidHoverListItem(itemRef);
   return (
     <MenuPrimitive.RadioItem
+      ref={mergeRefs(itemRef, ref)}
       data-slot="menubar-radio-item"
       data-inset={inset}
+      data-fluid-hover-index={index}
       className={cn(
-        "focus:bg-accent focus:text-accent-foreground focus:**:text-accent-foreground gap-2 rounded-[max(0px,calc(var(--radius-md)-4px))] py-1.5 pr-2 pl-8 text-sm data-disabled:opacity-50 data-inset:pl-8 [&_svg:not([class*='size-'])]:size-4 relative flex cursor-default items-center outline-hidden select-none data-disabled:pointer-events-none [&_svg]:pointer-events-none [&_svg]:shrink-0",
+        "gap-2 rounded-[max(0px,calc(var(--radius-md)-4px))] py-1.5 pr-2 pl-8 text-sm data-disabled:opacity-50 data-inset:pl-8 [&_svg:not([class*='size-'])]:size-4 relative z-10 flex cursor-default items-center outline-hidden select-none data-disabled:pointer-events-none [&_svg]:pointer-events-none [&_svg]:shrink-0",
         className
       )}
       {...props}
@@ -223,7 +264,7 @@ function MenubarSubTrigger({
       data-slot="menubar-sub-trigger"
       data-inset={inset}
       className={cn(
-        "focus:bg-accent focus:text-accent-foreground data-open:bg-accent data-open:text-accent-foreground gap-2 rounded-[max(0px,calc(var(--radius-md)-4px))] px-2 py-1.5 text-sm data-inset:pl-8 [&_svg:not([class*='size-'])]:size-4",
+        "data-open:bg-accent data-open:text-accent-foreground gap-2 rounded-[max(0px,calc(var(--radius-md)-4px))] px-2 py-1.5 text-sm data-inset:pl-8 [&_svg:not([class*='size-'])]:size-4",
         className
       )}
       {...props}
@@ -239,7 +280,7 @@ function MenubarSubContent({
     <DropdownMenuSubContent
       data-slot="menubar-sub-content"
       className={cn(
-        "bg-popover text-popover-foreground data-open:animate-in data-closed:animate-out data-closed:fade-out-0 data-open:fade-in-0 data-closed:zoom-out-95 data-open:zoom-in-95 data-[side=bottom]:slide-in-from-top-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2 ring-foreground/10 min-w-32 rounded-md p-1 shadow-lg ring-1 duration-100 animate-none! relative bg-popover/70 before:pointer-events-none before:absolute before:inset-0 before:-z-1 before:rounded-[inherit] before:backdrop-blur-2xl before:backdrop-saturate-150 **:data-[slot$=-item]:focus:bg-foreground/10 **:data-[slot$=-item]:data-highlighted:bg-foreground/10 **:data-[slot$=-separator]:bg-foreground/5 **:data-[slot$=-trigger]:focus:bg-foreground/10 **:data-[slot$=-trigger]:aria-expanded:bg-foreground/10! **:data-[variant=destructive]:focus:bg-foreground/10! **:data-[variant=destructive]:text-accent-foreground! **:data-[variant=destructive]:**:text-accent-foreground!",
+        "bg-popover text-popover-foreground data-open:animate-in data-closed:animate-out data-closed:fade-out-0 data-open:fade-in-0 data-closed:zoom-out-95 data-open:zoom-in-95 data-[side=bottom]:slide-in-from-top-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2 ring-foreground/10 min-w-32 rounded-md p-1 shadow-lg ring-1 duration-100 animate-none! relative bg-popover/70 before:pointer-events-none before:absolute before:inset-0 before:-z-1 before:rounded-[inherit] before:backdrop-blur-2xl before:backdrop-saturate-150 **:data-[slot$=-separator]:bg-foreground/5 **:data-[slot$=-trigger]:aria-expanded:bg-foreground/10! **:data-[variant=destructive]:text-accent-foreground! **:data-[variant=destructive]:**:text-accent-foreground!",
         className
       )}
       {...props}

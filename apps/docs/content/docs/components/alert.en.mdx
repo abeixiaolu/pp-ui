@@ -72,7 +72,7 @@ Passing `open` hands full control to the parent; the close button only fires `on
 
 <Demo src="alert/controlled" padding="compact" align="top" />
 
-The leave transition uses CSS Grid `1fr → 0fr`, so it never measures content height. A 250ms fallback timer unmounts the DOM if `transitionend` does not fire.
+The space the alert takes animates as a CSS Grid row between `0fr` and `1fr`, so it never measures content height, and inside a flex column it takes back one gap so nothing around it jumps. Opening, the row opens first and the alert fades in a beat later, growing with a slight bounce; closing, the alert shrinks and fades as it rides the row. A 340ms fallback timer unmounts the DOM if the animation is throttled.
 
 ## API
 
@@ -85,4 +85,4 @@ The leave transition uses CSS Grid `1fr → 0fr`, so it never measures content h
 - **Global icons**: override through `<IconProvider icons={{ info, success, warning, error, close }}>` or `ConfigProvider`. `Alert` intentionally does not expose `icon` or `closeIcon`.
 - **Form safety**: the close button uses `type="button"` and never submits a `<form>`.
 - **Accessibility**: `error` / `destructive` / `warning` default to `role="alert"` with `aria-live="assertive"`; `info` / `success` / `default` default to `role="status"` with `aria-live="polite"`. Override `role` / `aria-live` only when the urgency genuinely differs.
-- **Motion preference**: the leave transition respects `prefers-reduced-motion`, and the 250ms fallback still unmounts the DOM.
+- **Motion preference**: with `prefers-reduced-motion`, only the fades remain and the row snaps; the 340ms fallback still unmounts the DOM.

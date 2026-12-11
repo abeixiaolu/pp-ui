@@ -10,9 +10,7 @@ import { IconSlot } from "../config/icon-context";
 function Checkbox({ className, ...props }: CheckboxPrimitive.Root.Props) {
   const reduceMotion = useReducedMotion() ?? false;
   const enter = reduceMotion ? { duration: 0 } : spring.fast;
-  const leave = reduceMotion
-    ? { duration: 0 }
-    : { ...spring.fast.exit, scale: 0.6, opacity: 0 };
+  const leave = reduceMotion ? { duration: 0 } : spring.fast.exit;
 
   return (
     <CheckboxPrimitive.Root
