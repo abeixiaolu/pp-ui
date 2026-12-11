@@ -7,6 +7,8 @@ These demos cover what Button supports today: hierarchy, size, icons, loading, b
 
 ## Variants
 
+Normal, hover, active, and disabled states follow antd's relationships: solid lightens on hover and deepens on active; outlined only shifts border and text color; filled steps down in surface; text gains a light surface; link only shifts text color and never underlines.
+
 <Demo src="button/variants" />
 
 ## Sizes
@@ -44,6 +46,8 @@ When `disabled` or `loading`, navigation is removed and Enter / Space do nothing
 <Demo src="button/link" />
 
 ## Disabled
+
+Disabled and loading states no longer fade the whole button; they switch to muted text, surface, and border colors.
 
 <Demo src="button/disabled" />
 
