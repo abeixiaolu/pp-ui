@@ -1,6 +1,131 @@
 ---
 title: Avatar
-description: Avatar component built on Base UI & shadcn/ui.
+description: 用户与实体的圆形标识，支持图片、文字与图标回退、状态角标和头像组。
 ---
 
-<ComponentPlayground name="avatar" />
+Avatar 用于在表格、审批流、成员列表、评论和操作日志中标识用户或实体。组件保持组合式：`Avatar` 只负责圆形容器与尺寸，内容由 `AvatarImage` / `AvatarFallback` 组合，状态角标用 `AvatarBadge`，多个头像用 `AvatarGroup` 与 `AvatarGroupCount`。
+
+中后台的典型场景：
+
+- **成员列表与表格**：用头像加姓名缩写快速区分操作人。
+- **审批与工单**：用状态角标表示在线、忙碌或待处理。
+- **项目与群组**：用叠放的头像组展示参与人，剩余人数由调用方自行截取。
+- **系统实体**：系统账号、机器人等没有图片时，用图标回退。
+
+## 基础用法
+
+### 图片头像
+
+`AvatarImage` 负责加载图片，`alt` 提供可访问名称。图片加载完成前或加载失败时，`AvatarFallback` 会接管显示。
+
+<Demo src="avatar/image" />
+
+### 文字回退
+
+没有头像图片时，用姓名缩写作为回退内容。中文通常取姓氏或姓名首字，英文取首字母缩写；不要依赖组件自动缩小文字。
+
+<Demo src="avatar/fallback-text" />
+
+### 图标回退
+
+系统账号、机器人或未绑定头像的实体可以用图标。图标统一走全局 `IconSlot`，通过 `ConfigProvider` 的 `icons` 替换；Avatar 不提供局部图标替换 props。
+
+<Demo src="avatar/fallback-icon" />
+
+## 尺寸
+
+`sm` 为 24px、`default` 为 32px、`lg` 为 40px，默认 `default`。尺寸只影响大小，不改变形状；在三档全局 shape（`sharp`、`default`、`pill`）下，头像始终保持圆形。
+
+<Demo src="avatar/sizes" />
+
+## 状态角标
+
+`AvatarBadge` 绝对定位在头像右下角，尺寸随头像档位变化；`sm` 档下隐藏内部 `svg`，只保留色点。角标位于圆形裁切层之外，不会被头像的圆形边缘切掉。
+
+<Demo src="avatar/badge" />
+
+## 头像组与计数
+
+`AvatarGroup` 用负间距叠放头像，并为每个头像加上 `ring-background` 分隔环。`AvatarGroupCount` 的尺寸跟随组内头像，用于展示调用方自己截取后的剩余数量；组件不做 `max.count` 自动收起，也不提供浮层。
+
+<Demo src="avatar/group" />
+
+## 图片加载失败回退
+
+图片请求失败时，Base UI 会把加载状态切到 `error`，`AvatarFallback` 随即显示。请同时提供 `AvatarImage` 的 `alt` 和 fallback 内容，保证加载失败后仍有可读的标识。
+
+<Demo src="avatar/image-error" />
+
+## API
+
+### Avatar
+
+| 属性名      | 说明                                                            | 类型                        | 默认值      |
+| ----------- | --------------------------------------------------------------- | --------------------------- | ----------- |
+| `size`      | 尺寸档位，对应 24px / 32px / 40px                               | `'sm' \| 'default' \| 'lg'` | `'default'` |
+| `className` | 合并到根元素的类名                                              | `string`                    | —           |
+| `children`  | 组合内容，通常是 `AvatarImage`、`AvatarFallback`、`AvatarBadge` | `ReactNode`                 | —           |
+
+其余属性继承 Base UI `Avatar.Root`，例如 `render`；根元素固定为圆形，不提供 `shape` prop。
+
+### AvatarImage
+
+| 属性名                  | 说明                              | 类型                                                           | 默认值  |
+| ----------------------- | --------------------------------- | -------------------------------------------------------------- | ------- |
+| `src`                   | 图片地址                          | `string`                                                       | —       |
+| `alt`                   | 图片替代文本，建议填写用户姓名    | `string`                                                       | —       |
+| `srcSet`                | 响应式图片候选集                  | `string`                                                       | —       |
+| `sizes`                 | 响应式图片尺寸提示                | `string`                                                       | —       |
+| `crossOrigin`           | 跨域请求策略                      | `'anonymous' \| 'use-credentials' \| ''`                       | —       |
+| `referrerPolicy`        | 请求来源策略                      | `React.HTMLAttributeReferrerPolicy`                            | —       |
+| `onLoadingStatusChange` | 图片加载状态变化回调              | `(status: 'idle' \| 'loading' \| 'loaded' \| 'error') => void` | —       |
+| `keepMounted`           | 图片未加载完成时也保留 `img` 节点 | `boolean`                                                      | `false` |
+| `className`             | 合并到图片元素的类名              | `string`                                                       | —       |
+
+其余属性继承原生 `img` 元素。
+
+### AvatarFallback
+
+| 属性名      | 说明                                       | 类型        | 默认值 |
+| ----------- | ------------------------------------------ | ----------- | ------ |
+| `delay`     | 延迟显示回退内容的毫秒数                   | `number`    | `0`    |
+| `className` | 合并到回退元素的类名                       | `string`    | —      |
+| `children`  | 回退内容，可以是姓名缩写、图标或自定义节点 | `ReactNode` | —      |
+
+其余属性继承原生 `span` 元素。
+
+### AvatarBadge
+
+| 属性名      | 说明                                   | 类型        | 默认值 |
+| ----------- | -------------------------------------- | ----------- | ------ |
+| `className` | 合并到角标元素的类名，可覆盖底色       | `string`    | —      |
+| `children`  | 角标内容；`sm` 档下内部 `svg` 会被隐藏 | `ReactNode` | —      |
+
+其余属性继承原生 `span` 元素。需要可访问名称时，传入 `aria-label`。
+
+### AvatarGroup
+
+| 属性名      | 说明                      | 类型        | 默认值 |
+| ----------- | ------------------------- | ----------- | ------ |
+| `className` | 合并到组容器的类名        | `string`    | —      |
+| `children`  | 头像与 `AvatarGroupCount` | `ReactNode` | —      |
+
+其余属性继承原生 `div` 元素。建议传入 `role="group"` 和 `aria-label`。
+
+### AvatarGroupCount
+
+| 属性名      | 说明                    | 类型        | 默认值 |
+| ----------- | ----------------------- | ----------- | ------ |
+| `className` | 合并到计数元素的类名    | `string`    | —      |
+| `children`  | 剩余数量文案，例如 `+5` | `ReactNode` | —      |
+
+其余属性继承原生 `div` 元素。尺寸跟随组内头像档位。
+
+## 最佳实践
+
+- **图标走全局 `IconSlot`**：`AvatarFallback` 需要图标时，在内部放 `IconSlot`，由 `ConfigProvider` 的 `icons` 统一替换；不要给 Avatar 增加局部图标 props。
+- **头像始终为圆形**：Avatar、AvatarImage、AvatarFallback、AvatarBadge、AvatarGroupCount 都不跟随全局 shape 切换，也不提供 `shape` prop；不要用 `className` 改成方形。
+- **图片提供 `alt`**：`AvatarImage` 的 `alt` 与 fallback 文案共同保证加载失败、读屏和弱网场景下的可读性。
+- **回退文案保持短**：组件不做 antd 式的文字自动缩小；姓名缩写建议 1–2 个字符，超出时由调用方自行截取。
+- **头像组由调用方控制数量**：需要「+N」时先截取子头像，再在末尾放 `AvatarGroupCount`；组件不会自动收起或弹出浮层。
+- **角标补充可访问名称**：纯色点角标传入 `aria-label`（如「在线」），让状态不只依赖颜色表达。

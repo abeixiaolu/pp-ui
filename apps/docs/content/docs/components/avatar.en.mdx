@@ -1,6 +1,131 @@
 ---
 title: Avatar
-description: Avatar component built on Base UI & shadcn/ui.
+description: Circular identity for people and entities, with image, text and icon fallbacks, status badges and avatar groups.
 ---
 
-<ComponentPlayground name="avatar" />
+Avatar identifies a person or entity in tables, approval flows, member lists, comments and audit logs. The component stays composable: `Avatar` only provides the circular container and size, content comes from `AvatarImage` / `AvatarFallback`, status uses `AvatarBadge`, and multiple avatars use `AvatarGroup` with `AvatarGroupCount`.
+
+Typical admin-console scenarios:
+
+- **Member lists and tables**: distinguish operators with an avatar plus initials.
+- **Approvals and tickets**: show online, busy or pending state with a status badge.
+- **Projects and teams**: show participants as an overlapping avatar group; the caller decides how many to keep.
+- **System entities**: use an icon fallback for system accounts or bots without a photo.
+
+## Basic usage
+
+### Image avatar
+
+`AvatarImage` loads the photo, and `alt` supplies the accessible name. `AvatarFallback` takes over while the image is loading or after it fails.
+
+<Demo src="avatar/image" />
+
+### Text fallback
+
+When there is no photo, use initials. Chinese names usually take the surname or the first character; English names use initials. Do not rely on the component to shrink long text.
+
+<Demo src="avatar/fallback-text" />
+
+### Icon fallback
+
+System accounts, bots or entities without a photo can use an icon. Icons go through the global `IconSlot` and are replaced via `ConfigProvider`'s `icons`; Avatar does not expose local icon props.
+
+<Demo src="avatar/fallback-icon" />
+
+## Sizes
+
+`sm` is 24px, `default` is 32px and `lg` is 40px; `default` is used when omitted. Size only changes the dimensions, never the shape. Under all three global shapes (`sharp`, `default`, `pill`), avatars stay circular.
+
+<Demo src="avatar/sizes" />
+
+## Status badge
+
+`AvatarBadge` is anchored to the bottom-right corner and scales with the avatar size. At `sm`, an inner `svg` is hidden and only the color dot remains. The badge sits outside the circular clipping layer, so it is never cut by the avatar edge.
+
+<Demo src="avatar/badge" />
+
+## Avatar group and count
+
+`AvatarGroup` overlaps avatars with negative spacing and adds a `ring-background` separator ring to each one. `AvatarGroupCount` follows the size of the avatars in the group and shows the remainder that the caller has already sliced off. The component does not auto-collapse with `max.count` and provides no popover.
+
+<Demo src="avatar/group" />
+
+## Image load failure fallback
+
+When the request fails, Base UI moves the loading status to `error` and `AvatarFallback` appears. Provide both `AvatarImage`'s `alt` and fallback content so the identity remains readable after a failure.
+
+<Demo src="avatar/image-error" />
+
+## API
+
+### Avatar
+
+| Prop        | Description                                                      | Type                        | Default     |
+| ----------- | ---------------------------------------------------------------- | --------------------------- | ----------- |
+| `size`      | Size preset, mapping to 24px / 32px / 40px                       | `'sm' \| 'default' \| 'lg'` | `'default'` |
+| `className` | Classes merged into the root element                             | `string`                    | —           |
+| `children`  | Composed content: `AvatarImage`, `AvatarFallback`, `AvatarBadge` | `ReactNode`                 | —           |
+
+Other props are inherited from Base UI `Avatar.Root`, such as `render`. The root is always circular and has no `shape` prop.
+
+### AvatarImage
+
+| Prop                    | Description                                       | Type                                                           | Default |
+| ----------------------- | ------------------------------------------------- | -------------------------------------------------------------- | ------- |
+| `src`                   | Image URL                                         | `string`                                                       | —       |
+| `alt`                   | Alternative text; use the person's name           | `string`                                                       | —       |
+| `srcSet`                | Responsive image candidates                       | `string`                                                       | —       |
+| `sizes`                 | Responsive image size hint                        | `string`                                                       | —       |
+| `crossOrigin`           | Cross-origin request policy                       | `'anonymous' \| 'use-credentials' \| ''`                       | —       |
+| `referrerPolicy`        | Referrer policy                                   | `React.HTMLAttributeReferrerPolicy`                            | —       |
+| `onLoadingStatusChange` | Loading status change callback                    | `(status: 'idle' \| 'loading' \| 'loaded' \| 'error') => void` | —       |
+| `keepMounted`           | Keep the `img` mounted before it finishes loading | `boolean`                                                      | `false` |
+| `className`             | Classes merged into the image element             | `string`                                                       | —       |
+
+Other props are inherited from the native `img` element.
+
+### AvatarFallback
+
+| Prop        | Description                                         | Type        | Default |
+| ----------- | --------------------------------------------------- | ----------- | ------- |
+| `delay`     | Delay before showing the fallback, in milliseconds  | `number`    | `0`     |
+| `className` | Classes merged into the fallback element            | `string`    | —       |
+| `children`  | Fallback content: initials, an icon or custom nodes | `ReactNode` | —       |
+
+Other props are inherited from the native `span` element.
+
+### AvatarBadge
+
+| Prop        | Description                                            | Type        | Default |
+| ----------- | ------------------------------------------------------ | ----------- | ------- |
+| `className` | Classes merged into the badge; override the background | `string`    | —       |
+| `children`  | Badge content; an inner `svg` is hidden at `sm`        | `ReactNode` | —       |
+
+Other props are inherited from the native `span` element. Pass `aria-label` when the badge needs an accessible name.
+
+### AvatarGroup
+
+| Prop        | Description                             | Type        | Default |
+| ----------- | --------------------------------------- | ----------- | ------- |
+| `className` | Classes merged into the group container | `string`    | —       |
+| `children`  | Avatars and `AvatarGroupCount`          | `ReactNode` | —       |
+
+Other props are inherited from the native `div` element. Prefer `role="group"` with an `aria-label`.
+
+### AvatarGroupCount
+
+| Prop        | Description                            | Type        | Default |
+| ----------- | -------------------------------------- | ----------- | ------- |
+| `className` | Classes merged into the count element  | `string`    | —       |
+| `children`  | Remaining count text, for example `+5` | `ReactNode` | —       |
+
+Other props are inherited from the native `div` element. Its size follows the avatar size in the group.
+
+## Best practices
+
+- **Use the global `IconSlot` for icons**: put `IconSlot` inside `AvatarFallback` and replace icons through `ConfigProvider`'s `icons`; do not add local icon props to Avatar.
+- **Avatars are always circular**: Avatar, AvatarImage, AvatarFallback, AvatarBadge and AvatarGroupCount do not follow the global shape and have no `shape` prop; do not turn them square with `className`.
+- **Provide `alt` on images**: `AvatarImage`'s `alt` and the fallback text keep the avatar readable on failures, with screen readers and on slow networks.
+- **Keep fallback text short**: the component does not auto-shrink text like antd; use 1–2 characters for initials and truncate longer text in the caller.
+- **The caller controls the group size**: to show "+N", slice the children first and append `AvatarGroupCount`; the component does not auto-collapse or open a popover.
+- **Give color-only badges an accessible name**: pass `aria-label` (for example "Online") so status is not conveyed by color alone.
