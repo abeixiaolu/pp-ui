@@ -1,7 +1,6 @@
-/* 默认品牌色只挂在根/明暗容器；预设与自定义色由 [data-pp-theme] / 内联 --primary 覆盖 */
-:root,
-.light,
-.dark {
+/* 默认品牌色只挂在 :root；.light/.dark 只切 color-scheme，不能重写 --primary，
+   否则局部明暗预览会冲掉 [data-pp-theme] / 内联自定义品牌色。 */
+:root {
   --primary: #6a35ff;
   --primary-foreground: #ffffff;
 }

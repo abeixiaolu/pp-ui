@@ -1,19 +1,17 @@
 ---
 title: Colors & Tokens
-description: Semantic color palette, radius, elevation shadows, motion curves, tabular numerals, 7 business-line presets, and Tailwind CSS v4 token mappings in Palm UI.
+description: Semantic color palette, radius scale, 7 business-line presets, and Tailwind CSS v4 token mappings in Palm UI.
 ---
 
 ## Semantic Palette
 
-All design tokens ship inside `@palmpay/ui/tokens.css` and use native CSS `light-dark()` to adapt seamlessly between Light and Dark (OneloopInfra Dark) modes without scattering `dark:` classes across components.
+All design tokens ship inside `@palmpay/ui/tokens.css` and use native CSS `light-dark()` to adapt between Light and Dark modes without scattering `dark:` classes across components. The swatches read live computed colors; changing the brand accent, preset, or radius in the **Custom Theme** panel on the right updates the values below.
 
 <TokenSwatches locale="en" />
 
-## Radius, Shadows, Motion & Tabular Numerals
+## Radius
 
-Beyond colors, `@palmpay/ui/tokens.css` provides enterprise admin foundation tokens: an eight-step radius scale with three shape presets, Light/Dark-tuned elevation shadows, standardized motion durations and easing curves, and a `.pp-tabular-nums` utility for financial figures and data tables.
-
-<TokenSwatches locale="en" section="foundations" />
+Beyond colors, `@palmpay/ui/tokens.css` provides a radius scale switched by `data-pp-shape`. The radius demo inside the palette preview above follows the preset in **Custom Theme**.
 
 ### Radius Scale
 
@@ -52,40 +50,9 @@ inner radius = max(0, outer radius - inset distance - border width)
 
 For example, `DropdownMenuContent` uses `rounded-md p-1`, and its items use `calc(var(--radius-md) - 4px)`.
 
-### Elevation Shadows
-
-Automatically tuned for Light and Dark modes (combining a subtle top inner highlight with deeper drop shadows in `.dark`) and mapped as `shadow-pp-*`:
-
-| CSS Variable     | Tailwind Class | Elevation Level                       |
-| ---------------- | -------------- | ------------------------------------- |
-| `--pp-shadow-xs` | `shadow-pp-xs` | Subtle card lift & resting containers |
-| `--pp-shadow-sm` | `shadow-pp-sm` | Hover states, button & input feedback |
-| `--pp-shadow-md` | `shadow-pp-md` | Dropdown menus, popovers, pickers     |
-| `--pp-shadow-lg` | `shadow-pp-lg` | Dialogs, drawers, modal overlays      |
-
-### Motion
-
-| CSS Variable           | Tailwind Mapping     | Value                            | Recommended Usage                             |
-| ---------------------- | -------------------- | -------------------------------- | --------------------------------------------- |
-| `--pp-duration-fast`   | —                    | `80ms`                           | Micro-interactions, hover/active feedback     |
-| `--pp-duration-normal` | —                    | `180ms`                          | Dropdowns, tab switches, popovers             |
-| `--pp-duration-slow`   | —                    | `280ms`                          | Dialog/drawer entrances, larger surface moves |
-| `--pp-ease-standard`   | `ease-pp-standard`   | `cubic-bezier(0.2, 0, 0, 1)`     | Default property transitions                  |
-| `--pp-ease-emphasized` | `ease-pp-emphasized` | `cubic-bezier(0.23, 1, 0.32, 1)` | Overlay entrances & emphasized motion         |
-
-### Tabular Numerals
-
-Apply `.pp-tabular-nums` (`font-variant-numeric: tabular-nums`) to monetary amounts, order IDs, FX rates, and numeric table columns so digits stay vertically aligned:
-
-```tsx
-<div className="rounded-lg bg-card p-4 shadow-xs">
-  <span className="pp-tabular-nums text-lg font-semibold text-main">₦ 8,888,888.88</span>
-</div>
-```
-
 ## Brand Theme Presets & Light/Dark Dual Accent
 
-Palm UI ships with 7 built-in business-line brand presets. Hover (`--pp-primary-hover`), active (`--pp-primary-active`), and tinted surface (`--pp-primary-bg`) tokens are derived automatically via `color-mix()`. You can also preview any preset or custom color live using the **Accent** switcher at the bottom of the sidebar.
+Palm UI ships with 7 built-in business-line brand presets. Hover (`--primary-hover`), active (`--primary-active`), and tinted surface (`--primary-subtle`) tokens are derived automatically via `color-mix()`. You can also preview any preset or custom color live using **Custom Theme** on the right.
 
 | Preset (`ThemePreset`) | Business Line | Light     | Dark      |
 | ---------------------- | ------------- | --------- | --------- |
@@ -129,7 +96,7 @@ import { Button, ConfigProvider } from "@palmpay/ui";
 
 ### 2. Via HTML Attribute or CSS Variable
 
-You can also apply a preset directly via `data-pp-theme` on `<html>` (or any container), or override `--pp-accent` in CSS:
+You can also apply a preset directly via `data-pp-theme` on `<html>` (or any container), or override `--primary` in CSS:
 
 ```html
 <!-- Switch built-in preset -->
@@ -139,11 +106,11 @@ You can also apply a preset directly via `data-pp-theme` on `<html>` (or any con
 ```css
 /* Custom single color */
 :root {
-  --pp-accent: #ff5a00;
+  --primary: #ff5a00;
 }
 
 /* Custom light/dark pair */
 :root {
-  --pp-accent: light-dark(#1acb2d, #40e252);
+  --primary: light-dark(#1acb2d, #40e252);
 }
 ```

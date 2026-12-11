@@ -1,19 +1,17 @@
 ---
 title: 色彩与设计 Token
-description: Palm UI 的语义化颜色、圆角、阴影、动效、等宽数字、7 套业务线预设与 Tailwind CSS v4 映射规范。
+description: Palm UI 的语义化颜色、圆角阶梯、7 套业务线预设与 Tailwind CSS v4 映射规范。
 ---
 
 ## 语义色板
 
-所有设计变量均内置于 `@palmpay/ui/tokens.css`，基于原生 CSS `light-dark()` 实现亮色与暗色（OneloopInfra Dark）实时切换，无需在组件中重复编写 `dark:` 类名。
+所有设计变量均内置于 `@palmpay/ui/tokens.css`，基于原生 CSS `light-dark()` 实现亮色与暗色实时切换，无需在组件中重复编写 `dark:` 类名。色板读取的是当前作用域下计算后的真实颜色；在右侧 **自定义主题** 中切换品牌色、预设或圆角后，下方数值会跟着变。
 
 <TokenSwatches locale="zh" />
 
-## 圆角、阴影、动效与等宽数字
+## 圆角
 
-除颜色之外，Palm UI 在 `@palmpay/ui/tokens.css` 中内置了企业级中后台必备的圆角阶梯、Light / Dark 双套阴影层级、动效时长与缓动曲线，以及面向金融金额与数据表格的等宽数字工具类 `.pp-tabular-nums`。
-
-<TokenSwatches locale="zh" section="foundations" />
+除颜色之外，Palm UI 在 `@palmpay/ui/tokens.css` 中内置了圆角阶梯，并由 `data-pp-shape` 在三档之间切换。上方色板预览区内的圆角演示会跟随右侧 **自定义主题** 中的圆角设置。
 
 ### 圆角阶梯（Radius）
 
@@ -52,40 +50,9 @@ description: Palm UI 的语义化颜色、圆角、阴影、动效、等宽数�
 
 例如 `DropdownMenuContent` 为 `rounded-md p-1`，菜单项使用 `calc(var(--radius-md) - 4px)`。
 
-### 阴影层级（Elevation Shadows）
-
-支持 Light / Dark 双套自动切换（暗黑模式下通过细微顶部内高光 + 深投影保持层次清晰），映射为 `shadow-pp-*`：
-
-| CSS 变量         | Tailwind 类名  | 适用层级               |
-| ---------------- | -------------- | ---------------------- |
-| `--pp-shadow-xs` | `shadow-pp-xs` | 卡片微阴影、静止容器   |
-| `--pp-shadow-sm` | `shadow-pp-sm` | 悬浮态、按钮与输入反馈 |
-| `--pp-shadow-md` | `shadow-pp-md` | 下拉菜单、Popover 弹层 |
-| `--pp-shadow-lg` | `shadow-pp-lg` | Dialog / Drawer 模态层 |
-
-### 动效规范（Motion）
-
-| CSS 变量               | Tailwind 映射        | 默认值                           | 推荐场景                             |
-| ---------------------- | -------------------- | -------------------------------- | ------------------------------------ |
-| `--pp-duration-fast`   | —                    | `80ms`                           | 微交互、悬浮 / 按压状态反馈          |
-| `--pp-duration-normal` | —                    | `180ms`                          | 下拉展开、Tab 切换、Popover 显隐     |
-| `--pp-duration-slow`   | —                    | `280ms`                          | Dialog / Drawer 入场、大面积面板切换 |
-| `--pp-ease-standard`   | `ease-pp-standard`   | `cubic-bezier(0.2, 0, 0, 1)`     | 常规属性过渡                         |
-| `--pp-ease-emphasized` | `ease-pp-emphasized` | `cubic-bezier(0.23, 1, 0.32, 1)` | 弹层入场与强调性位移动效             |
-
-### 等宽数字（Tabular Numerals）
-
-在金融中后台的金额、订单号、利率与数据表格数值列中，推荐添加 `.pp-tabular-nums`（底层设置 `font-variant-numeric: tabular-nums`），避免数字宽度不一导致列抖动或错位：
-
-```tsx
-<div className="rounded-lg bg-card p-4 shadow-xs">
-  <span className="pp-tabular-nums text-lg font-semibold text-main">₦ 8,888,888.88</span>
-</div>
-```
-
 ## 业务线主题预设与亮暗双色
 
-Palm UI 内置 7 套业务线品牌主题色预设，悬浮态（`--pp-primary-hover`）、按压态（`--pp-primary-active`）与浅底色（`--pp-primary-bg`）均通过 `color-mix()` 自动派生。你也可以在左侧边栏底部的 **主题色切换器** 中实时预览全站效果。
+Palm UI 内置 7 套业务线品牌主题色预设。悬浮态（`--primary-hover`）、按压态（`--primary-active`）与浅底色（`--primary-subtle`）均通过 `color-mix()` 自动派生。你也可以在右侧 **自定义主题** 中实时预览全站效果。
 
 | 预设名 (`ThemePreset`) | 业务线       | Light     | Dark      |
 | ---------------------- | ------------ | --------- | --------- |
@@ -129,7 +96,7 @@ import { Button, ConfigProvider } from "@palmpay/ui";
 
 ### 2. 通过 HTML 属性或 CSS 变量配置
 
-也可以直接在 `<html>`（或任意局部容器）上设置 `data-pp-theme` 属性，或直接覆写 `--pp-accent`：
+也可以直接在 `<html>`（或任意局部容器）上设置 `data-pp-theme` 属性，或直接覆写 `--primary`：
 
 ```html
 <!-- 切换内置预设 -->
@@ -139,11 +106,11 @@ import { Button, ConfigProvider } from "@palmpay/ui";
 ```css
 /* 自定义单色 */
 :root {
-  --pp-accent: #ff5a00;
+  --primary: #ff5a00;
 }
 
 /* 自定义亮暗双色 */
 :root {
-  --pp-accent: light-dark(#1acb2d, #40e252);
+  --primary: light-dark(#1acb2d, #40e252);
 }
 ```
