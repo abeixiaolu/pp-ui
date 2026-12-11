@@ -12,13 +12,9 @@ import { IconProvider, type IconSlotMap } from "./icon-context";
 import { zhCN, type Locale } from "./locales";
 import { DEFAULT_THEME_PRESET, isThemePreset, resolveThemeCss, type ThemeColor } from "./theme";
 
-export type ComponentDensity = "default" | "compact";
-
 export type ComponentShape = "default" | "sharp" | "pill";
 
 export interface ConfigContextValue {
-  /** Global density: "compact" maps default component sizes down one step (e.g. Button md → sm). */
-  density: ComponentDensity;
   /** Corner radius preset applied across components. */
   shape: ComponentShape;
   /** Locale dictionary used by built-in component copy and aria-labels. */
@@ -28,14 +24,12 @@ export interface ConfigContextValue {
 }
 
 const ConfigContext = createContext<ConfigContextValue>({
-  density: "default",
   shape: "default",
   locale: zhCN,
   theme: DEFAULT_THEME_PRESET,
 });
 
 export interface ConfigProviderProps {
-  density?: ComponentDensity;
   /** Corner radius preset applied globally or to the scoped container. */
   shape?: ComponentShape;
   /** Partial icon overrides merged onto the inherited icon set. */
@@ -51,7 +45,6 @@ export interface ConfigProviderProps {
 }
 
 export function ConfigProvider({
-  density,
   shape,
   icons,
   locale,
@@ -82,12 +75,11 @@ export function ConfigProvider({
 
   const value = useMemo<ConfigContextValue>(
     () => ({
-      density: density ?? parent.density,
       shape: shape ?? parent.shape,
       locale: locale ?? parent.locale,
       theme: normalizedTheme,
     }),
-    [density, shape, locale, normalizedTheme, parent.density, parent.shape, parent.locale]
+    [shape, locale, normalizedTheme, parent.shape, parent.locale]
   );
 
   useEffect(() => {
@@ -177,10 +169,6 @@ export function useConfig(): ConfigContextValue {
 
 export function useLocale(): Locale {
   return useContext(ConfigContext).locale;
-}
-
-export function useDensity(): ComponentDensity {
-  return useContext(ConfigContext).density;
 }
 
 export function useShape(): ComponentShape {
