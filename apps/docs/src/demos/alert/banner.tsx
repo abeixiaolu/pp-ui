@@ -2,7 +2,7 @@ import { Alert } from "@palmpay/ui";
 
 export default function AlertBannerDemo() {
   return (
-    <div className="w-full max-w-xl overflow-hidden rounded-lg border">
+    <div className="flex w-full max-w-xl flex-col gap-3">
       {
         // demo-code-start
         <>

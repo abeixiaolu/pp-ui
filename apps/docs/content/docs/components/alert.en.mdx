@@ -1,6 +1,88 @@
 ---
 title: Alert
-description: Alert component built on Base UI & shadcn/ui.
+description: Inline feedback for form errors, announcements, and guided actions, with configuration and composition modes.
 ---
 
-<ComponentPlayground name="alert" />
+Alert carries feedback that needs attention: form validation results, global announcements, and prompts that lead to an action.
+
+By default the component stays restrained. With only a title it remains a single centered line, and the title is simply that line of body text. When a description is present, padding and icon spacing grow, the icon, actions, and close button align to the title's first line, and the title steps up one size above the description. Icons and the close icon always come from the global `IconSlot`; there is no per-instance icon prop.
+
+## Basic usage
+
+### Configuration mode
+
+Pass `title` / `description` / `action` directly for frequent inline feedback.
+
+<Demo src="alert/basic-config" padding="compact" align="top" />
+
+### Composition mode
+
+Fully compatible with the shadcn/ui composition API. `AlertDescription` renders a `div`, so paragraphs and lists are safe.
+
+<Demo src="alert/composition" padding="compact" align="top" />
+
+When configuration props and `children` are both present, the configured title and description render first, followed by `children`.
+
+## Semantic variants and appearance
+
+### Semantic variants
+
+`default` / `info` / `success` / `warning` / `error` map to different semantic colors. `destructive` is a backward-compatible alias for `error`, with identical visuals and accessibility semantics.
+
+<Demo src="alert/variants" padding="compact" align="top" />
+
+### soft and solid
+
+- `soft`: a subtle semantic background with a soft semantic border, suited to inline notices.
+- `solid`: a strong semantic fill with foreground text, suited to high-priority interruptions.
+
+<Demo src="alert/appearance" padding="compact" align="top" />
+
+### banner
+
+`banner` removes the border and radius and spans the full width. It combines freely with `soft` and `solid`.
+
+<Demo src="alert/banner" padding="compact" align="top" />
+
+## Size and icons
+
+`sm` fits inside forms, dialog headers, and above tables; `md` fits regular page sections.
+
+`showIcon` only controls visibility: semantic variants show the icon by default, while `default` hides it. The icon itself is decided by the global `IconSlot`. When a description is present the icon grows one step using the existing icon sizes.
+
+<Demo src="alert/sizes" padding="compact" align="top" />
+
+## Actions
+
+Configuration mode uses `action`; composition mode uses `<AlertAction>`. On a single line the action sits at the end and stays vertically centered. With a multi-line description it aligns to the top of the title.
+
+<Demo src="alert/action" padding="compact" align="top" />
+
+## Closable
+
+### Uncontrolled
+
+`defaultOpen` is `true` by default. Closing runs the leave transition and unmounts after it ends.
+
+<Demo src="alert/closable" padding="compact" align="top" />
+
+### Controlled
+
+Passing `open` hands full control to the parent; the close button only fires `onOpenChange(false)`.
+
+<Demo src="alert/controlled" padding="compact" align="top" />
+
+The leave transition uses CSS Grid `1fr → 0fr`, so it never measures content height. A 250ms fallback timer unmounts the DOM if `transitionend` does not fire.
+
+## API
+
+<AutoTypeTable path="../../packages/ui/src/components/alert.tsx" name="AlertProps" />
+
+## Best practices
+
+- **Choosing a mode**: use configuration mode for fixed copy and quick adoption; use composition mode for custom title structure, links, rich text, or special layouts.
+- **Do not duplicate the title**: passing both `title` and `<AlertTitle>` renders two copies, with configuration content first and `children` after.
+- **Global icons**: override through `<IconProvider icons={{ info, success, warning, error, close }}>` or `ConfigProvider`. `Alert` intentionally does not expose `icon` or `closeIcon`.
+- **Form safety**: the close button uses `type="button"` and never submits a `<form>`.
+- **Accessibility**: `error` / `destructive` / `warning` default to `role="alert"` with `aria-live="assertive"`; `info` / `success` / `default` default to `role="status"` with `aria-live="polite"`. Override `role` / `aria-live` only when the urgency genuinely differs.
+- **Motion preference**: the leave transition respects `prefers-reduced-motion`, and the 250ms fallback still unmounts the DOM.

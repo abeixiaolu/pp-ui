@@ -1,5 +1,5 @@
 import { createElement, lazy, Suspense, type ComponentType } from "react";
-import { DemoBox } from "@/components/demo-box";
+import { DemoBox, type DemoBoxProps } from "@/components/demo-box";
 
 const demoModules = import.meta.glob<{ default: ComponentType }>("../demos/**/*.tsx");
 const demoSources = import.meta.glob<string>("../demos/**/*.tsx", {
@@ -58,7 +58,17 @@ function getLazyDemo(path: string, loader: () => Promise<{ default: ComponentTyp
   return Comp;
 }
 
-export function Demo({ src }: { src: string }) {
+export function Demo({
+  src,
+  padding,
+  align,
+}: {
+  src: string;
+  /** 预览区内边距，透传给 `DemoBox`，默认保持 `DemoBox` 的取值。 */
+  padding?: DemoBoxProps["padding"];
+  /** 预览区垂直对齐，透传给 `DemoBox`，默认保持 `DemoBox` 的取值。 */
+  align?: DemoBoxProps["align"];
+}) {
   const path = demoPath(src);
   const loader = demoModules[path];
   const source = demoSources[path];
@@ -77,7 +87,7 @@ export function Demo({ src }: { src: string }) {
   const code = extractDemoCode(source);
 
   return (
-    <DemoBox code={code}>
+    <DemoBox code={code} padding={padding} align={align}>
       <Suspense fallback={null}>{createElement(getLazyDemo(path, loader))}</Suspense>
     </DemoBox>
   );

@@ -125,11 +125,48 @@ describe("Alert icon and size variants", () => {
     expect(document.querySelector("[data-slot='alert-icon']")).not.toBeNull();
   });
 
+  it("uses the roomier spacing and larger title when a description is present", () => {
+    render(<Alert title="账单已生成" description="请在 10 日前完成还款。" />);
+
+    const alert = screen.getByRole("status");
+    expect(alert.className).toContain("gap-4");
+    expect(alert.className).toContain("px-5");
+    expect(alert.className).toContain("py-4");
+
+    const title = screen.getByRole("heading", { level: 5 });
+    expect(title.className).toContain("text-base");
+
+    const description = screen.getByText("请在 10 日前完成还款。");
+    expect(description.className).toContain("text-sm");
+    expect(description.className).toContain("text-foreground");
+    expect(description.className).not.toContain("text-muted-foreground");
+  });
+
+  it("keeps a single-line title at body size", () => {
+    render(<Alert title="实名认证已通过" />);
+
+    const title = screen.getByRole("heading", { level: 5 });
+    expect(title.className).toContain("text-sm");
+    expect(title.className).not.toContain("text-base");
+  });
+
+  it("keeps the close button transparent with a color-only hover", () => {
+    render(<Alert variant="info" title="可关闭提示" closable />);
+
+    const close = screen.getByRole("button", { name: "关闭" });
+    expect(close.className).toContain("hover:text-foreground");
+    expect(close.className).toContain("focus-visible:ring-2");
+    expect(close.className).not.toContain("active:scale-95");
+    expect(close.className).not.toContain("hover:bg-");
+  });
+
   it("applies banner geometry while keeping the semantic appearance", () => {
     render(<Alert variant="info" appearance="solid" banner title="系统公告" />);
 
     const alert = screen.getByRole("status");
     expect(alert.className).toContain("rounded-none");
+    expect(alert.className).toContain("border-0");
+    expect(alert.className).not.toContain("border-b");
     expect(alert.className).toContain("bg-info");
     expect(alert.className).toContain("text-info-foreground");
     expect(alert.getAttribute("data-banner")).toBe("");

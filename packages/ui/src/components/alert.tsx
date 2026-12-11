@@ -34,12 +34,15 @@ interface AlertContextValue {
   size: AlertSize;
   /** 外观风格。 */
   appearance: AlertAppearance;
+  /** 是否存在描述内容，用于切换疏密与标题层级。 */
+  withDescription: boolean;
 }
 
 const AlertContext = React.createContext<AlertContextValue>({
   variant: "default",
   size: "md",
   appearance: "soft",
+  withDescription: false,
 });
 
 /** 读取最近一层 Alert 的上下文。 */
@@ -64,7 +67,7 @@ export interface AlertProps extends Omit<React.HTMLAttributes<HTMLDivElement>, "
   appearance?: AlertAppearance;
   /** 尺寸规格，默认 `md`。 */
   size?: AlertSize;
-  /** 是否为顶部通栏形态（去圆角、仅保留底边框、全宽），默认 `false`。 */
+  /** 是否为顶部通栏形态（无边框、去圆角、全宽），默认 `false`。 */
   banner?: boolean;
   /** 配置化标题。 */
   title?: React.ReactNode;
@@ -121,12 +124,26 @@ const alertVariants = cva(
         sm: "gap-2 px-3 py-2 text-xs",
         md: "gap-3 px-4 py-3 text-sm",
       },
+      withDescription: {
+        true: "",
+        false: "",
+      },
       banner: {
-        true: "rounded-none border-x-0 border-t-0 border-b",
+        true: "rounded-none border-0",
         false: "rounded-lg",
       },
     },
     compoundVariants: [
+      {
+        withDescription: true,
+        size: "sm",
+        class: "gap-3 px-4 py-3",
+      },
+      {
+        withDescription: true,
+        size: "md",
+        class: "gap-4 px-5 py-4",
+      },
       {
         appearance: "soft",
         variant: "default",
@@ -182,6 +199,7 @@ const alertVariants = cva(
       variant: "default",
       appearance: "soft",
       size: "md",
+      withDescription: false,
       banner: false,
     },
   }
@@ -206,6 +224,10 @@ const alertIconVariants = cva(
         soft: "",
         solid: "text-current",
       },
+      withDescription: {
+        true: "",
+        false: "",
+      },
     },
     compoundVariants: [
       { appearance: "soft", variant: "default", class: "text-muted-foreground" },
@@ -213,10 +235,13 @@ const alertIconVariants = cva(
       { appearance: "soft", variant: "success", class: "text-success" },
       { appearance: "soft", variant: "warning", class: "text-warning" },
       { appearance: "soft", variant: "error", class: "text-destructive" },
+      { withDescription: true, size: "sm", class: "[&_svg]:size-4" },
+      { withDescription: true, size: "md", class: "[&_svg]:size-5" },
     ],
     defaultVariants: {
       size: "md",
       appearance: "soft",
+      withDescription: false,
     },
   }
 );
@@ -231,10 +256,19 @@ const alertTitleVariants = cva("font-medium tracking-tight", {
       soft: "text-foreground",
       solid: "text-current",
     },
+    withDescription: {
+      true: "",
+      false: "",
+    },
   },
+  compoundVariants: [
+    { withDescription: true, size: "sm", class: "text-sm leading-5" },
+    { withDescription: true, size: "md", class: "text-base leading-6" },
+  ],
   defaultVariants: {
     size: "md",
     appearance: "soft",
+    withDescription: false,
   },
 });
 
@@ -247,7 +281,7 @@ const alertDescriptionVariants = cva(
         md: "text-sm leading-5",
       },
       appearance: {
-        soft: "text-muted-foreground",
+        soft: "text-foreground",
         solid: "text-current/85",
       },
     },
@@ -271,7 +305,7 @@ const alertActionVariants = cva("flex shrink-0 flex-wrap items-center", {
 });
 
 const alertCloseVariants = cva(
-  "inline-flex shrink-0 items-center justify-center rounded-md outline-none transition-[background-color,color,transform] duration-150 ease-out focus-visible:ring-2 focus-visible:ring-ring/50 active:scale-95 motion-reduce:transition-none",
+  "inline-flex shrink-0 items-center justify-center rounded-md outline-none transition-colors duration-150 ease-out focus-visible:ring-2 focus-visible:ring-ring/50 motion-reduce:transition-none",
   {
     variants: {
       variant: {
@@ -286,21 +320,10 @@ const alertCloseVariants = cva(
         md: "size-6 [&_svg]:size-3.5",
       },
       appearance: {
-        soft: "",
-        solid: "text-current/80 hover:bg-white/15 hover:text-current",
+        soft: "text-muted-foreground hover:text-foreground",
+        solid: "text-current/80 hover:text-current",
       },
     },
-    compoundVariants: [
-      {
-        appearance: "soft",
-        variant: "default",
-        class: "text-muted-foreground hover:bg-foreground/5 hover:text-foreground",
-      },
-      { appearance: "soft", variant: "info", class: "text-info hover:bg-info/10" },
-      { appearance: "soft", variant: "success", class: "text-success hover:bg-success/10" },
-      { appearance: "soft", variant: "warning", class: "text-warning hover:bg-warning/10" },
-      { appearance: "soft", variant: "error", class: "text-destructive hover:bg-destructive/10" },
-    ],
     defaultVariants: {
       size: "md",
       appearance: "soft",
@@ -471,13 +494,22 @@ const Alert = React.forwardRef<HTMLDivElement, AlertProps>(function Alert(
   const shouldShowIcon = showIcon ?? resolvedVariant !== "default";
   const { content, actions } = splitAlertChildren(children);
   const hasAction = action != null || actions.length > 0;
+  const contentGap = hasDescription
+    ? size === "sm"
+      ? "gap-1.5"
+      : "gap-2"
+    : size === "sm"
+      ? "gap-0.5"
+      : "gap-1";
   const defaultRole =
     resolvedVariant === "error" || resolvedVariant === "warning" ? "alert" : "status";
   const defaultAriaLive =
     resolvedVariant === "error" || resolvedVariant === "warning" ? "assertive" : "polite";
 
   return (
-    <AlertContext.Provider value={{ variant: resolvedVariant, size, appearance }}>
+    <AlertContext.Provider
+      value={{ variant: resolvedVariant, size, appearance, withDescription: hasDescription }}
+    >
       <div data-slot="alert-root" data-state={isOpen ? "open" : "closed"} className="w-full">
         <div
           data-slot="alert-collapse"
@@ -505,7 +537,13 @@ const Alert = React.forwardRef<HTMLDivElement, AlertProps>(function Alert(
               role={role ?? defaultRole}
               aria-live={ariaLive ?? defaultAriaLive}
               className={cn(
-                alertVariants({ variant: resolvedVariant, appearance, size, banner }),
+                alertVariants({
+                  variant: resolvedVariant,
+                  appearance,
+                  size,
+                  banner,
+                  withDescription: hasDescription,
+                }),
                 "has-data-[slot=alert-description]:items-start",
                 hasDescription ? "items-start" : "items-center",
                 className
@@ -517,7 +555,12 @@ const Alert = React.forwardRef<HTMLDivElement, AlertProps>(function Alert(
                   data-slot="alert-icon"
                   aria-hidden="true"
                   className={cn(
-                    alertIconVariants({ variant: resolvedVariant, appearance, size }),
+                    alertIconVariants({
+                      variant: resolvedVariant,
+                      appearance,
+                      size,
+                      withDescription: hasDescription,
+                    }),
                     "group-has-data-[slot=alert-description]/alert:mt-0.5",
                     hasDescription ? "mt-0.5" : "mt-0"
                   )}
@@ -528,7 +571,7 @@ const Alert = React.forwardRef<HTMLDivElement, AlertProps>(function Alert(
 
               <div
                 data-slot="alert-content"
-                className={cn("flex min-w-0 flex-1 flex-col", size === "sm" ? "gap-0.5" : "gap-1")}
+                className={cn("flex min-w-0 flex-1 flex-col", contentGap)}
               >
                 {title != null ? <AlertTitle>{title}</AlertTitle> : null}
                 {description != null ? <AlertDescription>{description}</AlertDescription> : null}
@@ -574,20 +617,20 @@ const Alert = React.forwardRef<HTMLDivElement, AlertProps>(function Alert(
 Alert.displayName = "Alert";
 
 /**
- * 警告提示标题。默认渲染 `<h5>`，字号与行高跟随根组件的 `size`。
+ * 警告提示标题。默认渲染 `<h5>`：单行时与正文同号，存在描述时提升一档。
  */
 const AlertTitle = React.forwardRef<HTMLHeadingElement, AlertTitleProps>(function AlertTitle(
   { className, children, ...props },
   ref
 ) {
-  const { size, appearance } = useAlertContext();
+  const { size, appearance, withDescription } = useAlertContext();
 
   return (
     <h5
       ref={ref}
       data-slot="alert-title"
       className={cn(
-        alertTitleVariants({ size, appearance }),
+        alertTitleVariants({ size, appearance, withDescription }),
         "[&_a]:font-medium [&_a]:underline [&_a]:underline-offset-2",
         className
       )}
