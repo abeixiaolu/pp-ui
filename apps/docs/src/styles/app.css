@@ -663,7 +663,7 @@ pre,
   margin: 0;
 }
 
-:where(.ff-prose :is(p, li, h1, h2, h3, h4, h5, h6)) {
+:where(.ff-prose :is(p, li, h1, h2, h3, h4, h5, h6):not(.not-prose, .not-prose *)) {
   text-wrap-style: auto;
 }
 
@@ -675,17 +675,17 @@ pre,
   margin-top: var(--typeset-space-block);
 }
 
-:where(.ff-prose * + :is(h1, h2)) {
+:where(.ff-prose * + :is(h1, h2):not(.not-prose, .not-prose *)) {
   margin-top: var(--typeset-space-section);
 }
 
-:where(.ff-prose * + :is(h3, h4, h5, h6)) {
+:where(.ff-prose * + :is(h3, h4, h5, h6):not(.not-prose, .not-prose *)) {
   margin-top: var(--typeset-space-subsection);
 }
 
 :where(
   .ff-prose
-    :is(h1, h2, h3, h4, h5, h6)
+    :is(h1, h2, h3, h4, h5, h6):not(.not-prose, .not-prose *)
     + :is(
       p,
       ul,
@@ -717,12 +717,8 @@ pre,
   margin-top: var(--typeset-space-heading);
 }
 
-.ff-prose h1,
-.ff-prose h2,
-.ff-prose h3,
-.ff-prose h4,
-.ff-prose h5,
-.ff-prose h6 {
+/* 标题 / 强调样式不得渗入 .not-prose（Demo 预览区） */
+.ff-prose :is(h1, h2, h3, h4, h5, h6):not(.not-prose, .not-prose *) {
   color: var(--ff-fg);
   font-variation-settings:
     "wght" 550,
@@ -730,7 +726,7 @@ pre,
   scroll-margin-top: 2.5rem;
 }
 
-.ff-prose h1 {
+.ff-prose h1:not(.not-prose, .not-prose *) {
   font-size: var(--typeset-display);
   line-height: var(--typeset-display-leading);
   font-variation-settings:
@@ -738,27 +734,22 @@ pre,
     "opsz" 25;
 }
 
-.ff-prose h2 {
+.ff-prose h2:not(.not-prose, .not-prose *) {
   font-size: var(--typeset-title);
   line-height: var(--typeset-title-leading);
 }
 
-.ff-prose h3,
-.ff-prose h4,
-.ff-prose h5,
-.ff-prose h6 {
+.ff-prose :is(h3, h4, h5, h6):not(.not-prose, .not-prose *) {
   font-size: var(--typeset-subtitle);
   line-height: var(--typeset-subtitle-leading);
 }
 
-.ff-prose h2 a,
-.ff-prose h3 a {
+.ff-prose :is(h2, h3):not(.not-prose, .not-prose *) a {
   color: inherit;
   text-decoration: none;
 }
 
-.ff-prose strong,
-.ff-prose b {
+.ff-prose :is(strong, b):not(.not-prose, .not-prose *) {
   color: var(--ff-fg);
   font-variation-settings:
     "wght" 550,
@@ -897,7 +888,7 @@ pre,
   padding: 0;
 }
 
-.ff-prose :is(h1, h2, h3, h4, h5, h6) :is(code, kbd) {
+.ff-prose :is(h1, h2, h3, h4, h5, h6):not(.not-prose, .not-prose *) :is(code, kbd) {
   font-size: round(nearest, 0.875em, 1px);
 }
 

@@ -583,8 +583,9 @@ const Alert = React.forwardRef<HTMLDivElement, AlertProps>(function Alert(
                   data-slot="alert-actions"
                   className={cn(
                     "shrink-0",
-                    "group-has-data-[slot=alert-description]/alert:mt-0.5 group-has-data-[slot=alert-description]/alert:self-start",
-                    hasDescription ? "mt-0.5 self-start" : "self-center"
+                    // 有描述时顶对齐标题首行；勿加 mt，避免比标题行高的操作钮被整体下推
+                    "group-has-data-[slot=alert-description]/alert:self-start",
+                    hasDescription ? "self-start" : "self-center"
                   )}
                 >
                   {action != null ? <AlertAction>{action}</AlertAction> : null}
@@ -599,8 +600,9 @@ const Alert = React.forwardRef<HTMLDivElement, AlertProps>(function Alert(
                   aria-label="关闭"
                   className={cn(
                     alertCloseVariants({ variant: resolvedVariant, appearance, size }),
-                    "group-has-data-[slot=alert-description]/alert:mt-0.5 group-has-data-[slot=alert-description]/alert:self-start",
-                    hasDescription ? "mt-0.5 self-start" : "self-center"
+                    // 关闭钮尺寸对齐标题行高，与操作区同样不加 mt
+                    "group-has-data-[slot=alert-description]/alert:self-start",
+                    hasDescription ? "self-start" : "self-center"
                   )}
                   onClick={() => handleOpenChange(false)}
                 >
