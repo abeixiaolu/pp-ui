@@ -128,8 +128,8 @@ function formatSinglePage(page: DocPage): string {
   if (page.slug.startsWith("components/")) {
     lines.push(
       isZh
-        ? "> 组合原则：优先使用组件内置语义变体与 `<ConfigProvider>`（主题 / 密度 / 语言），不要覆写组件内部 DOM 样式。"
-        : "> Composition note: prefer built-in semantic variants and `<ConfigProvider>` (`theme`, `density`, `locale`) instead of overriding internal DOM styles.",
+        ? "> 组合原则：优先使用组件内置语义变体与 `<ConfigProvider>`（主题 / 语言），不要覆写组件内部 DOM 样式。"
+        : "> Composition note: prefer built-in semantic variants and `<ConfigProvider>` (`theme`, `locale`) instead of overriding internal DOM styles.",
       ""
     );
   }

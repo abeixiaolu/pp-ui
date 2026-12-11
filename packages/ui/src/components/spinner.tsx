@@ -1,3 +1,5 @@
+"use client";
+
 import { cn } from "../lib/cn";
 
 import { IconSlot } from "../config/icon-context";

@@ -20,7 +20,8 @@ function buildThemePresetsCss(): string {
 
 export default defineConfig({
   pack: {
-    entry: ["src/index.ts"],
+    // direction 只是对 Base UI 的纯再导出，作为额外入口才能同时产出可按需 require 的 CJS。
+    entry: ["src/index.ts", "src/components/direction.tsx"],
     platform: "neutral",
     fixedExtension: true,
     format: ["esm", "cjs"],
@@ -28,16 +29,20 @@ export default defineConfig({
     sourcemap: true,
     clean: !process.argv.includes("--watch"),
     deps: {
-      neverBundle: ["react", "react-dom"],
+      // 依赖保持外部化：产物只包含本包源码，便于按模块摇树并避免重复打包 Base UI。
+      neverBundle: true,
     },
     outputOptions: {
-      banner: '"use client";',
+      // 每个源码模块单独产出；模块顶部的 "use client" 会随各自 chunk 保留。
+      preserveModules: true,
     },
     onSuccess: async () => {
       mkdirSync("dist", { recursive: true });
       const parts = [
         '@import "tw-animate-css";',
-        '@source "./index.mjs";',
+        // 产物按模块拆分后，类名散落在 dist 的各个 .mjs/.cjs 中；全量扫描以免漏掉任意值类名。
+        '@source "./**/*.mjs";',
+        '@source "./**/*.cjs";',
         // tokens 先提供默认 --primary；预设规则必须在后，才能覆盖同特异性的 :root
         readFileSync("src/styles/tokens.css", "utf8").trim(),
         buildThemePresetsCss(),

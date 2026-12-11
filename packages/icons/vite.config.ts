@@ -8,10 +8,11 @@ export default defineConfig({
     sourcemap: true,
     clean: !process.argv.includes("--watch"),
     deps: {
-      neverBundle: ["react", "react-dom"],
+      neverBundle: true,
     },
     outputOptions: {
-      banner: '"use client";',
+      // 每个图标单独产出，模块顶部的 "use client" 会随各自 chunk 保留。
+      preserveModules: true,
     },
   },
   test: {

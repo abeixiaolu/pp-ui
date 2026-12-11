@@ -23,7 +23,47 @@
         "default": "./dist/index.cjs"
       }
     },
-    "./tokens.css": "./dist/tokens.css"
+    "./tokens.css": "./dist/tokens.css",
+    "./components/*": {
+      "import": {
+        "types": "./dist/components/*.d.mts",
+        "default": "./dist/components/*.mjs"
+      },
+      "require": {
+        "types": "./dist/components/*.d.cts",
+        "default": "./dist/components/*.cjs"
+      }
+    },
+    "./config/*": {
+      "import": {
+        "types": "./dist/config/*.d.mts",
+        "default": "./dist/config/*.mjs"
+      },
+      "require": {
+        "types": "./dist/config/*.d.cts",
+        "default": "./dist/config/*.cjs"
+      }
+    },
+    "./hooks/*": {
+      "import": {
+        "types": "./dist/hooks/*.d.mts",
+        "default": "./dist/hooks/*.mjs"
+      },
+      "require": {
+        "types": "./dist/hooks/*.d.cts",
+        "default": "./dist/hooks/*.cjs"
+      }
+    },
+    "./lib/*": {
+      "import": {
+        "types": "./dist/lib/*.d.mts",
+        "default": "./dist/lib/*.mjs"
+      },
+      "require": {
+        "types": "./dist/lib/*.d.cts",
+        "default": "./dist/lib/*.cjs"
+      }
+    }
   },
   "scripts": {
     "dev": "vp pack --watch",
@@ -37,10 +77,8 @@
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
     "cmdk": "^1.1.1",
-    "date-fns": "^4.4.0",
     "embla-carousel-react": "^8.6.0",
     "input-otp": "^1.5.0",
-    "next-themes": "^0.4.6",
     "react-day-picker": "^10.0.2",
     "react-resizable-panels": "^4.27.2",
     "recharts": "^3.11.3",
