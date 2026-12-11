@@ -119,4 +119,3 @@ describe("IconProvider and useIcon", () => {
     expect(screen.getByTestId("slot-check").getAttribute("stroke-width")).toBe("0.833");
   });
 });
-

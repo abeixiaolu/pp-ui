@@ -1,4 +1,4 @@
-import { Accordion } from "@palmpay/ui"
+import { Accordion } from "@palmpay/ui";
 
 const items = [
   {
@@ -7,7 +7,7 @@ const items = [
     description: "次要说明文字",
     children: "面板内容。",
   },
-]
+];
 
 export default function AccordionSizesDemo() {
   return (
@@ -22,5 +22,5 @@ export default function AccordionSizesDemo() {
         // demo-code-end
       }
     </div>
-  )
+  );
 }

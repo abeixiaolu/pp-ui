@@ -107,6 +107,10 @@ function renderNodes(
   });
 }
 
+function toAttrString(value: string | number | undefined): string | undefined {
+  return value === undefined ? undefined : String(value);
+}
+
 export function createIcon(options: CreateIconOptions): IconComponent {
   const { name, viewBox, category, nodes, scopedIds = false, attrs: sourceAttrs = {} } = options;
   const {
@@ -117,9 +121,6 @@ export function createIcon(options: CreateIconOptions): IconComponent {
     strokeLinejoin: sourceStrokeLinejoin,
     ...otherSourceAttrs
   } = sourceAttrs;
-
-  const toAttrString = (value: string | number | undefined): string | undefined =>
-    value === undefined ? undefined : String(value);
 
   const Component = forwardRef<SVGSVGElement, IconProps>(function Icon(
     {

@@ -118,8 +118,10 @@ const CHART_DATA = [
 ];
 
 function CalendarPlayground() {
-  const [date, setDate] = useState<Date | undefined>(new Date());
-  return <Calendar mode="single" selected={date} onSelect={setDate} className="rounded-md border" />;
+  const [date, setDate] = useState<Date | undefined>(() => new Date());
+  return (
+    <Calendar mode="single" selected={date} onSelect={setDate} className="rounded-md border" />
+  );
 }
 
 function ComboboxPlayground() {
@@ -175,7 +177,9 @@ export const PLAYGROUNDS_A: Record<string, PlaygroundEntry> = {
   "alert-dialog": {
     render: () => (
       <AlertDialog>
-        <AlertDialogTrigger render={<Button variant="outline" />}>Delete Account</AlertDialogTrigger>
+        <AlertDialogTrigger render={<Button variant="outline" />}>
+          Delete Account
+        </AlertDialogTrigger>
         <AlertDialogContent>
           <AlertDialogHeader>
             <AlertDialogTitle>Are you absolutely sure?</AlertDialogTitle>
@@ -193,7 +197,10 @@ export const PLAYGROUNDS_A: Record<string, PlaygroundEntry> = {
   "aspect-ratio": {
     render: () => (
       <div className="w-72">
-        <AspectRatio ratio={16 / 9} className="flex items-center justify-center rounded-md bg-muted text-sm text-muted-foreground">
+        <AspectRatio
+          ratio={16 / 9}
+          className="flex items-center justify-center rounded-md bg-muted text-sm text-muted-foreground"
+        >
           16 : 9
         </AspectRatio>
       </div>
@@ -335,7 +342,9 @@ export const PLAYGROUNDS_A: Record<string, PlaygroundEntry> = {
       <Collapsible className="w-72 space-y-2">
         <div className="flex items-center justify-between">
           <span className="text-sm font-medium">3 repositories</span>
-          <CollapsibleTrigger render={<Button variant="ghost" size="sm" />}>Toggle</CollapsibleTrigger>
+          <CollapsibleTrigger render={<Button variant="ghost" size="sm" />}>
+            Toggle
+          </CollapsibleTrigger>
         </div>
         <CollapsibleContent className="rounded-md border px-3 py-2 text-sm">
           @palmpay/ui

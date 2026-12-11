@@ -166,9 +166,7 @@ export function ThemeSwitcher({ locale = "zh" }: { locale?: "zh" | "en" }) {
                 }`}
                 style={{ backgroundColor: resolveThemeCss(preset) }}
               >
-                {isSelected && (
-                  <CheckIcon className="size-2.5 text-white drop-shadow-xs" />
-                )}
+                {isSelected && <CheckIcon className="size-2.5 text-white drop-shadow-xs" />}
               </button>
             );
           })}

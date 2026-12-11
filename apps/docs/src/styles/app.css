@@ -795,7 +795,10 @@ pre,
   list-style-type: lower-alpha;
 }
 
-.ff-prose ol:not(.not-prose, .not-prose *) ol:not(.not-prose, .not-prose *) ol:not(.not-prose, .not-prose *) {
+.ff-prose
+  ol:not(.not-prose, .not-prose *)
+  ol:not(.not-prose, .not-prose *)
+  ol:not(.not-prose, .not-prose *) {
   list-style-type: lower-roman;
 }
 

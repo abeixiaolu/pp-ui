@@ -1,5 +1,5 @@
-import { SettingsIcon } from "@palmpay/icons"
-import { Accordion, Badge, Button, Switch } from "@palmpay/ui"
+import { SettingsIcon } from "@palmpay/icons";
+import { Accordion, Badge, Button, Switch } from "@palmpay/ui";
 
 export default function AccordionHeaderExtraDemo() {
   return (
@@ -41,5 +41,5 @@ export default function AccordionHeaderExtraDemo() {
         // demo-code-end
       }
     </div>
-  )
+  );
 }

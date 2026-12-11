@@ -43,7 +43,10 @@ export type IconName =
   | "error"
   | "sidebar-left";
 
-export interface IconComponentProps extends Omit<SVGProps<SVGSVGElement>, "width" | "height" | "strokeWidth"> {
+export interface IconComponentProps extends Omit<
+  SVGProps<SVGSVGElement>,
+  "width" | "height" | "strokeWidth"
+> {
   /** Icon width and height in pixels or CSS length. @default 16 */
   size?: number | string;
 }

@@ -7,14 +7,22 @@ export default function ButtonLinkDemo() {
       {
         // demo-code-start
         <>
-          <Button render={<a href="#variants" />} nativeButton={false}>
+          <Button render={<a href="#variants" aria-label="Open link" />} nativeButton={false}>
             Open link
             <ArrowRightIcon data-icon="inline-end" />
           </Button>
-          <Button render={<a href="#variants" />} nativeButton={false} disabled>
+          <Button
+            render={<a href="#variants" aria-label="Disabled link" />}
+            nativeButton={false}
+            disabled
+          >
             Disabled link
           </Button>
-          <Button render={<a href="#variants" />} nativeButton={false} loading>
+          <Button
+            render={<a href="#variants" aria-label="Loading link" />}
+            nativeButton={false}
+            loading
+          >
             Loading link
           </Button>
         </>

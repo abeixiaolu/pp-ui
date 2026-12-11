@@ -1,10 +1,4 @@
-import {
-  Accordion,
-  AccordionContent,
-  AccordionItem,
-  AccordionTrigger,
-  Badge,
-} from "@palmpay/ui"
+import { Accordion, AccordionContent, AccordionItem, AccordionTrigger, Badge } from "@palmpay/ui";
 
 export default function AccordionCompositionDemo() {
   return (
@@ -36,5 +30,5 @@ export default function AccordionCompositionDemo() {
         // demo-code-end
       }
     </div>
-  )
+  );
 }

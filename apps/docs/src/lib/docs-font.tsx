@@ -8,13 +8,7 @@ import {
   useSyncExternalStore,
   type ReactNode,
 } from "react";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@palmpay/ui";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@palmpay/ui";
 import {
   WEIGHT_NAMES,
   customFontVars,
@@ -327,7 +321,11 @@ export function DocsFontWeightSelect({
         setWeight(v === AUTO_WEIGHT ? null : Number(v));
       }}
     >
-      <SelectTrigger size="sm" aria-label={ariaLabel} className={`w-auto max-w-32 text-xs ${className ?? ""}`}>
+      <SelectTrigger
+        size="sm"
+        aria-label={ariaLabel}
+        className={`w-auto max-w-32 text-xs ${className ?? ""}`}
+      >
         <SelectValue />
       </SelectTrigger>
       <SelectContent align="end" alignItemWithTrigger={false}>
@@ -364,7 +362,11 @@ export function DocsFontSelect({
         setFont(next as DocsFont);
       }}
     >
-      <SelectTrigger size="sm" aria-label={ariaLabel} className={`w-auto max-w-32 text-xs ${className ?? ""}`}>
+      <SelectTrigger
+        size="sm"
+        aria-label={ariaLabel}
+        className={`w-auto max-w-32 text-xs ${className ?? ""}`}
+      >
         <SelectValue />
       </SelectTrigger>
       <SelectContent align="end" alignItemWithTrigger={false}>

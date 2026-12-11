@@ -1,4 +1,4 @@
-import { Accordion, Input, Label } from "@palmpay/ui"
+import { Accordion, Input, Label } from "@palmpay/ui";
 
 export default function AccordionKeepMountedDemo() {
   return (
@@ -77,5 +77,5 @@ export default function AccordionKeepMountedDemo() {
         // demo-code-end
       }
     </div>
-  )
+  );
 }

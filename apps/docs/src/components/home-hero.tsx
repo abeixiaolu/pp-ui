@@ -8,7 +8,20 @@ import {
   resolveThemeCss,
   type ThemePreset,
 } from "@palmpay/ui";
-import { ArrowRightIcon, ArrowUpRightIcon, CheckIcon, CopyIcon, MoonIcon, PlusIcon, RefreshIcon, SearchIcon, ShieldCheckIcon, SparklesIcon, SunIcon, BoltIcon } from "@palmpay/icons";
+import {
+  ArrowRightIcon,
+  ArrowUpRightIcon,
+  CheckIcon,
+  CopyIcon,
+  MoonIcon,
+  PlusIcon,
+  RefreshIcon,
+  SearchIcon,
+  ShieldCheckIcon,
+  SparklesIcon,
+  SunIcon,
+  BoltIcon,
+} from "@palmpay/icons";
 import { FluidLatticeBg } from "@/components/fluid-lattice-bg";
 import { PalmLogoMark } from "@/components/palm-logo";
 import { copyToClipboard } from "@/lib/clipboard";

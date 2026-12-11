@@ -50,11 +50,11 @@ Click an icon to copy its component code:
 
 Drop raw `.svg` files from design into the matching folder under `packages/icons/svg/` and run `pnpm icons:gen` at the repository root. The script only emits React components — no SVGO cleanup, no `viewBox` rewrites, and no stroke or path changes. Generated output matches the source SVG as-is.
 
-| Directory                     | Category                   | Naming Convention                       | Notes                                                                 |
-| ----------------------------- | -------------------------- | --------------------------------------- | --------------------------------------------------------------------- |
-| `packages/icons/svg/outline/` | Monochrome outline         | `chevron-down.svg` → `ChevronDownIcon` | Icons available today; coordinate system follows the source (currently `16×16`); stroke stays as authored |
-| `packages/icons/svg/filled/`  | Monochrome filled          | `close.svg` → `CloseFillIcon`           | Folder kept empty for now; add SVGs and run `pnpm icons:gen` to emit components |
-| `packages/icons/svg/colored/` | Multi-color (flags, logos) | `flag-ng.svg` → `FlagNgIcon`            | Folder kept empty for now; add SVGs and run `pnpm icons:gen` to emit components; internal `id`s scoped via `useId()` when needed |
+| Directory                     | Category                   | Naming Convention                      | Notes                                                                                                                            |
+| ----------------------------- | -------------------------- | -------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
+| `packages/icons/svg/outline/` | Monochrome outline         | `chevron-down.svg` → `ChevronDownIcon` | Icons available today; coordinate system follows the source (currently `16×16`); stroke stays as authored                        |
+| `packages/icons/svg/filled/`  | Monochrome filled          | `close.svg` → `CloseFillIcon`          | Folder kept empty for now; add SVGs and run `pnpm icons:gen` to emit components                                                  |
+| `packages/icons/svg/colored/` | Multi-color (flags, logos) | `flag-ng.svg` → `FlagNgIcon`           | Folder kept empty for now; add SVGs and run `pnpm icons:gen` to emit components; internal `id`s scoped via `useId()` when needed |
 
 ## Props
 

@@ -28,7 +28,16 @@ import {
   resolveThemeCss,
   type ThemePreset,
 } from "@palmpay/ui";
-import { CheckIcon, CodeChevronsIcon, CopyIcon, MonitorIcon, MoonIcon, PaletteIcon, RotateCcwIcon, SunIcon } from "@palmpay/icons";
+import {
+  CheckIcon,
+  CodeChevronsIcon,
+  CopyIcon,
+  MonitorIcon,
+  MoonIcon,
+  PaletteIcon,
+  RotateCcwIcon,
+  SunIcon,
+} from "@palmpay/icons";
 import { copyToClipboard } from "@/lib/clipboard";
 import { useDocsSettings, type AppearanceMode, type ShapePreset } from "@/lib/docs-settings";
 import {
@@ -482,7 +491,11 @@ export function SettingsPanel({
               </Select>
             </SettingsSelectRow>
 
-            <Collapsible open={customExpanded} onOpenChange={setCustomExpanded} className="space-y-1.5">
+            <Collapsible
+              open={customExpanded}
+              onOpenChange={setCustomExpanded}
+              className="space-y-1.5"
+            >
               <div className="flex items-center justify-between px-0.5">
                 <span className="inline-flex items-center gap-1.5 text-[11.5px] font-medium text-(--ff-subtle)">
                   <span>{t.accent}</span>
@@ -496,7 +509,9 @@ export function SettingsPanel({
                       <Button
                         type="button"
                         size="sm"
-                        variant={customExpanded || themeState.type === "custom" ? "secondary" : "outline"}
+                        variant={
+                          customExpanded || themeState.type === "custom" ? "secondary" : "outline"
+                        }
                         className="h-5 gap-1 px-1.5 font-mono text-[10px]"
                       />
                     }

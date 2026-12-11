@@ -31,7 +31,6 @@ afterEach(() => {
   document.documentElement.style.removeProperty("--primary");
 });
 
-
 describe("theme helpers", () => {
   it("validates theme presets accurately", () => {
     for (const preset of THEME_PRESET_ORDER) {
@@ -222,4 +221,3 @@ describe("ConfigProvider shape and icons", () => {
     expect(screen.getByTestId("config-search-icon").getAttribute("stroke-width")).toBe("0.833");
   });
 });
-

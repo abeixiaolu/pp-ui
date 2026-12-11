@@ -42,11 +42,11 @@ describe("THEME_PRESETS onPrimary contrast", () => {
   });
 
   it("resolves onPrimary for all presets", () => {
-    for (const preset of THEME_PRESET_ORDER) {
-      const { onPrimary } = THEME_PRESETS[preset];
-      if (typeof onPrimary === "string") {
-        expect(resolveOnPrimaryCss(preset)).toBe(onPrimary);
-      }
+    const stringPresets = THEME_PRESET_ORDER.filter(
+      (preset) => typeof THEME_PRESETS[preset].onPrimary === "string"
+    );
+    for (const preset of stringPresets) {
+      expect(resolveOnPrimaryCss(preset)).toBe(THEME_PRESETS[preset].onPrimary);
     }
     expect(resolveOnPrimaryCss("#6A35FF")).toBe("#FFFFFF");
   });

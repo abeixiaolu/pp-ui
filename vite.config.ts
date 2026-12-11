@@ -28,6 +28,10 @@ export default defineConfig({
     },
     rules: {
       "react/react-in-jsx-scope": "off",
+      // 组件库常需显式 ARIA role（carousel/group/status 等），语义标签不适用
+      "jsx-a11y/prefer-tag-over-role": "off",
+      // Label 是原语，htmlFor 由调用方传入
+      "jsx-a11y/label-has-associated-control": "off",
       "import/no-unassigned-import": ["warn", { allow: ["**/*.css"] }],
       "no-underscore-dangle": ["warn", { allow: ["_splat"] }],
     },

@@ -94,8 +94,7 @@ function isBooleanTypeParts(parts: ts.Type[]): boolean {
   }
   // boolean 在 TS 内部是 true | false
   return (
-    parts.length === 2 &&
-    parts.every((part) => (part.flags & ts.TypeFlags.BooleanLiteral) !== 0)
+    parts.length === 2 && parts.every((part) => (part.flags & ts.TypeFlags.BooleanLiteral) !== 0)
   );
 }
 
@@ -136,7 +135,7 @@ function sortLiteralPartsBySourceOrder(parts: ts.Type[], sourceFile: ts.SourceFi
     return asNum >= 0 ? asNum : Number.MAX_SAFE_INTEGER;
   };
 
-  return [...parts].sort((a, b) => firstPos(a) - firstPos(b));
+  return [...parts].toSorted((a, b) => firstPos(a) - firstPos(b));
 }
 
 /**
@@ -177,7 +176,11 @@ function tryExpandLiteralAlias(type: ts.Type, checker: ts.TypeChecker): string |
   return formatLiteralUnion(sortLiteralPartsBySourceOrder(parts, decl.getSourceFile()), checker);
 }
 
-function formatCoreTypeParts(parts: ts.Type[], checker: ts.TypeChecker, declaration: ts.Node): string {
+function formatCoreTypeParts(
+  parts: ts.Type[],
+  checker: ts.TypeChecker,
+  declaration: ts.Node
+): string {
   if (parts.length === 0) return "never";
 
   if (isBooleanTypeParts(parts)) return "boolean";

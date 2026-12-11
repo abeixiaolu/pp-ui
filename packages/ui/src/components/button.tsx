@@ -5,11 +5,11 @@ import {
   isValidElement,
   type ReactElement,
   type ReactNode,
-} from "react"
-import { Button as ButtonPrimitive } from "@base-ui/react/button"
-import { cva, type VariantProps } from "class-variance-authority"
-import { cn } from "../lib/cn"
-import { Spinner } from "./spinner"
+} from "react";
+import { Button as ButtonPrimitive } from "@base-ui/react/button";
+import { cva, type VariantProps } from "class-variance-authority";
+import { cn } from "../lib/cn";
+import { Spinner } from "./spinner";
 
 const buttonVariants = cva(
   "focus-visible:border-ring focus-visible:ring-ring/50 aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 aria-invalid:border-destructive dark:aria-invalid:border-destructive/50 rounded-md border bg-clip-padding text-sm font-normal focus-visible:ring-3 aria-invalid:ring-3 [&_svg:not([class*='size-'])]:size-4 group/button inline-flex shrink-0 items-center justify-center whitespace-nowrap transition-[color,background-color,border-color,box-shadow,opacity] outline-none select-none disabled:cursor-not-allowed disabled:text-muted-foreground aria-disabled:cursor-not-allowed aria-disabled:text-muted-foreground [&_svg]:pointer-events-none [&_svg]:shrink-0",
@@ -54,119 +54,119 @@ const buttonVariants = cva(
       block: false,
     },
   }
-)
+);
 
-type ButtonSize = "lg" | "md" | "sm"
-type ButtonVariant = NonNullable<VariantProps<typeof buttonVariants>["variant"]>
+type ButtonSize = "lg" | "md" | "sm";
+type ButtonVariant = NonNullable<VariantProps<typeof buttonVariants>["variant"]>;
 
 export interface ButtonProps extends Omit<ButtonPrimitive.Props, "className"> {
   /**
    * Additional CSS classes merged onto the root element.
    * @zh 合并到按钮根元素的自定义 CSS 类名。
    */
-  className?: string
+  className?: string;
   /**
    * Visual hierarchy. Keeps the six existing styles: default, outline, secondary, ghost, destructive, link.
    * @zh 视觉层级。保留现有 6 档：default、outline、secondary、ghost、destructive、link。
    * @default "default"
    */
-  variant?: ButtonVariant
+  variant?: ButtonVariant;
   /**
    * Control height. `lg` 40px, `md` 34px, `sm` 24px. Icon-only buttons use the same three heights and become square.
    * @zh 控件高度。`lg` 40px、`md` 34px、`sm` 24px。纯图标按钮使用同一套高度，并呈正方形。
    * @default "md"
    */
-  size?: ButtonSize
+  size?: ButtonSize;
   /**
    * Shows a spinner in the leading-icon position and prevents the action from firing again.
    * @zh 加载中。在前置图标位置显示 spinner，并阻止再次触发。
    * @default false
    */
-  loading?: boolean
+  loading?: boolean;
   /**
    * Stretches the button to the width of its container.
    * @zh 撑满容器宽度，用于表单底部或窄栏里的主按钮。默认仍是内容宽度。
    * @default false
    */
-  block?: boolean
+  block?: boolean;
   /**
    * Disables the button. Same as `loading`, the action will not fire.
    * @zh 禁用按钮。与 `loading` 一样不会触发操作。
    * @default false
    */
-  disabled?: boolean
+  disabled?: boolean;
   /**
    * When `false`, the root is not a native `<button>` (e.g. rendered as a link).
    * @zh 为 `false` 时根节点不是原生 `<button>`（例如渲染为链接）。
    * @default true
    */
-  nativeButton?: boolean
+  nativeButton?: boolean;
   /**
    * Replace the default button element. Use with `nativeButton={false}` for links: `render={<a href="..." />}`.
    * @zh 替换默认的 button 元素。跳转时配合 `nativeButton={false}`：`render={<a href="..." />}`。
    */
-  render?: ButtonPrimitive.Props["render"]
+  render?: ButtonPrimitive.Props["render"];
   /**
    * Button content. Use `data-icon="inline-start"` / `"inline-end"` on icon nodes for leading/trailing placement.
    * @zh 按钮内容。图标节点用 `data-icon="inline-start"` / `"inline-end"` 标记前置/后置。
    */
-  children?: ReactNode
+  children?: ReactNode;
 }
 
-const TEXT_TAGS = new Set(["span", "div", "p", "strong", "em", "b", "i", "label", "small"])
+const TEXT_TAGS = new Set(["span", "div", "p", "strong", "em", "b", "i", "label", "small"]);
 
 function classNameOf(node: ReactElement): string {
-  const value = (node.props as { className?: unknown }).className
-  return typeof value === "string" ? value : ""
+  const value = (node.props as { className?: unknown }).className;
+  return typeof value === "string" ? value : "";
 }
 
 function isSrOnly(node: ReactNode): boolean {
-  return isValidElement(node) && /(^|\s)sr-only(\s|$)/.test(classNameOf(node))
+  return isValidElement(node) && /(^|\s)sr-only(\s|$)/.test(classNameOf(node));
 }
 
 function iconPlacement(node: ReactNode): "start" | "end" | undefined {
-  if (!isValidElement(node)) return undefined
-  const value = (node.props as { "data-icon"?: unknown })["data-icon"]
-  if (value === "inline-start") return "start"
-  if (value === "inline-end") return "end"
-  return undefined
+  if (!isValidElement(node)) return undefined;
+  const value = (node.props as { "data-icon"?: unknown })["data-icon"];
+  if (value === "inline-start") return "start";
+  if (value === "inline-end") return "end";
+  return undefined;
 }
 
 function flattenChildren(children: ReactNode): ReactNode[] {
-  const result: ReactNode[] = []
+  const result: ReactNode[] = [];
   Children.forEach(children, (child) => {
     if (isValidElement(child) && child.type === Fragment) {
-      result.push(...flattenChildren((child.props as { children?: ReactNode }).children))
-      return
+      result.push(...flattenChildren((child.props as { children?: ReactNode }).children));
+      return;
     }
-    if (child == null || typeof child === "boolean") return
-    if (typeof child === "string" && child.trim() === "") return
-    result.push(child)
-  })
-  return result
+    if (child == null || typeof child === "boolean") return;
+    if (typeof child === "string" && child.trim() === "") return;
+    result.push(child);
+  });
+  return result;
 }
 
 function isTextNode(node: ReactNode): boolean {
-  return typeof node === "string" || typeof node === "number"
+  return typeof node === "string" || typeof node === "number";
 }
 
 function isTextContainer(node: ReactNode): boolean {
-  return isValidElement(node) && typeof node.type === "string" && TEXT_TAGS.has(node.type)
+  return isValidElement(node) && typeof node.type === "string" && TEXT_TAGS.has(node.type);
 }
 
 function stripLinkNavigation(render: ButtonPrimitive.Props["render"]) {
-  if (!isValidElement(render)) return render
-  const props = render.props as { href?: unknown; to?: unknown }
-  if (props.href == null && props.to == null) return render
+  if (!isValidElement(render)) return render;
+  const props = render.props as { href?: unknown; to?: unknown };
+  if (props.href == null && props.to == null) return render;
   return cloneElement(render as ReactElement<Record<string, unknown>>, {
     href: undefined,
     to: undefined,
-  })
+  });
 }
 
 function iconBoxClass(size: ButtonSize) {
   // 固定盒隔离 animate-spin 放大的 AABB，避免把布局撑偏
-  return size === "sm" ? "size-3.5" : "size-4"
+  return size === "sm" ? "size-3.5" : "size-4";
 }
 
 function ButtonSpinner({ size }: { size: ButtonSize }) {
@@ -184,7 +184,7 @@ function ButtonSpinner({ size }: { size: ButtonSize }) {
         className={cn("origin-center", iconBoxClass(size))}
       />
     </span>
-  )
+  );
 }
 
 function LeadingSlot({
@@ -194,15 +194,15 @@ function LeadingSlot({
   icon,
   spaced,
 }: {
-  loading: boolean
-  mode: "swap" | "insert"
-  size: ButtonSize
-  icon?: ReactNode
+  loading: boolean;
+  mode: "swap" | "insert";
+  size: ButtonSize;
+  icon?: ReactNode;
   /** swap 模式下为前置图标与文字补间距；insert 的间距放在展开槽内，收起时不占位 */
-  spaced?: boolean
+  spaced?: boolean;
 }) {
-  const gap = size === "sm" ? "pe-1" : "pe-1.5"
-  const box = iconBoxClass(size)
+  const gap = size === "sm" ? "pe-1" : "pe-1.5";
+  const box = iconBoxClass(size);
 
   if (mode === "swap") {
     // 同槽位 icon swap：缩放/模糊在 .t-icon 上，animate-spin 留在 Spinner 内层
@@ -213,10 +213,7 @@ function LeadingSlot({
           data-state={loading ? "b" : "a"}
         >
           <span
-            className={cn(
-              "t-icon inline-flex items-center justify-center [&_svg]:size-full",
-              box
-            )}
+            className={cn("t-icon inline-flex items-center justify-center [&_svg]:size-full", box)}
             data-icon="a"
             aria-hidden={loading || undefined}
           >
@@ -231,10 +228,10 @@ function LeadingSlot({
           </span>
         </span>
       </span>
-    )
+    );
   }
 
-  const boxH = size === "sm" ? "h-3.5" : "h-4"
+  const boxH = size === "sm" ? "h-3.5" : "h-4";
 
   return (
     <span
@@ -246,15 +243,12 @@ function LeadingSlot({
       )}
     >
       <span className={cn("flex min-w-0 items-center overflow-hidden", boxH)}>
-        <span
-          className={cn("inline-flex items-center", gap)}
-          data-slot="button-spinner"
-        >
+        <span className={cn("inline-flex items-center", gap)} data-slot="button-spinner">
           <ButtonSpinner size={size} />
         </span>
       </span>
     </span>
-  )
+  );
 }
 
 function Button({
@@ -270,35 +264,35 @@ function Button({
   onKeyDown,
   ...props
 }: ButtonProps) {
-  const nodes = flattenChildren(children)
-  const visual = nodes.filter((node) => !isSrOnly(node))
-  const hasText = visual.some((node) => isTextNode(node) || isTextContainer(node))
+  const nodes = flattenChildren(children);
+  const visual = nodes.filter((node) => !isSrOnly(node));
+  const hasText = visual.some((node) => isTextNode(node) || isTextContainer(node));
   const iconOnly =
     visual.length > 0 &&
     !hasText &&
-    visual.every((node) => isValidElement(node) && !isTextContainer(node))
+    visual.every((node) => isValidElement(node) && !isTextContainer(node));
 
-  const inactive = Boolean(disabled || loading)
+  const inactive = Boolean(disabled || loading);
 
-  const explicitStart = visual.filter((node) => iconPlacement(node) === "start")
-  const explicitEnd = new Set(visual.filter((node) => iconPlacement(node) === "end"))
+  const explicitStart = visual.filter((node) => iconPlacement(node) === "start");
+  const explicitEnd = new Set(visual.filter((node) => iconPlacement(node) === "end"));
 
-  let leading: ReactNode[] = explicitStart
+  let leading: ReactNode[] = explicitStart;
   if (!iconOnly && leading.length === 0 && hasText) {
-    const firstTextIndex = visual.findIndex((node) => isTextNode(node) || isTextContainer(node))
+    const firstTextIndex = visual.findIndex((node) => isTextNode(node) || isTextContainer(node));
     leading = visual
       .slice(0, firstTextIndex)
-      .filter((node) => isValidElement(node) && !explicitEnd.has(node))
+      .filter((node) => isValidElement(node) && !explicitEnd.has(node));
   }
 
-  const leadingSet = new Set(leading)
-  const content = nodes.filter((node) => !leadingSet.has(node))
+  const leadingSet = new Set(leading);
+  const content = nodes.filter((node) => !leadingSet.has(node));
 
-  const leadingMode: "swap" | "insert" = iconOnly || leading.length > 0 ? "swap" : "insert"
-  const leadingIcon = iconOnly ? visual : leading
+  const leadingMode: "swap" | "insert" = iconOnly || leading.length > 0 ? "swap" : "insert";
+  const leadingIcon = iconOnly ? visual : leading;
 
-  const resolvedRender = inactive ? stripLinkNavigation(render) : render
-  const contentGap = size === "sm" ? "gap-1" : "gap-1.5"
+  const resolvedRender = inactive ? stripLinkNavigation(render) : render;
+  const contentGap = size === "sm" ? "gap-1" : "gap-1.5";
 
   return (
     <ButtonPrimitive
@@ -320,9 +314,9 @@ function Button({
       )}
       onKeyDown={(event) => {
         if (inactive && (event.key === "Enter" || event.key === " ")) {
-          event.preventDefault()
+          event.preventDefault();
         }
-        onKeyDown?.(event)
+        onKeyDown?.(event);
       }}
       {...props}
     >
@@ -337,31 +331,18 @@ function Button({
           mode={leadingMode}
           size={size}
           spaced={!iconOnly && leadingMode === "swap"}
-          icon={
-            iconOnly ? (
-              <>
-                {leadingIcon}
-              </>
-            ) : leading.length > 0 ? (
-              <>{leading}</>
-            ) : null
-          }
+          icon={iconOnly ? <>{leadingIcon}</> : leading.length > 0 ? <>{leading}</> : null}
         />
         {iconOnly ? (
           nodes.filter((node) => isSrOnly(node))
         ) : (
-          <span
-            className={cn(
-              "inline-flex items-center justify-center leading-none",
-              contentGap
-            )}
-          >
+          <span className={cn("inline-flex items-center justify-center leading-none", contentGap)}>
             {content}
           </span>
         )}
       </span>
     </ButtonPrimitive>
-  )
+  );
 }
 
-export { Button, buttonVariants }
+export { Button, buttonVariants };

@@ -241,11 +241,7 @@ export function DemoBox({
                   />
                 }
               >
-                {copied ? (
-                  <CheckIcon className="size-4" />
-                ) : (
-                  <CopyIcon className="size-4" />
-                )}
+                {copied ? <CheckIcon className="size-4" /> : <CopyIcon className="size-4" />}
               </TooltipTrigger>
               <TooltipContent>{copied ? t.copied : t.copyAria}</TooltipContent>
             </Tooltip>

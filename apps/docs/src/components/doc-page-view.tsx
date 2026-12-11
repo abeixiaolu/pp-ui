@@ -115,10 +115,7 @@ export function DocPageView({ locale, slug }: { locale: DocLocale; slug: string 
             >
               {isZh ? "返回文档首页" : "Back to Docs"}
             </Button>
-            <Button
-              variant="secondary"
-              onClick={() => setSearchOpen(true)}
-            >
+            <Button variant="secondary" onClick={() => setSearchOpen(true)}>
               <SearchIcon className="size-3.5" />
               {isZh ? "搜索文档" : "Search docs"}
             </Button>

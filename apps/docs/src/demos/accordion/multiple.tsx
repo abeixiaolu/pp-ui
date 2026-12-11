@@ -1,4 +1,4 @@
-import { Accordion } from "@palmpay/ui"
+import { Accordion } from "@palmpay/ui";
 
 export default function AccordionMultipleDemo() {
   return (
@@ -29,5 +29,5 @@ export default function AccordionMultipleDemo() {
         // demo-code-end
       }
     </div>
-  )
+  );
 }

@@ -75,7 +75,14 @@ import {
   toast,
   Toaster,
 } from "@palmpay/ui";
-import { BoldIcon, HomeIcon, ItalicIcon, LineChartIcon, SettingsIcon, UnderlineIcon } from "@palmpay/icons";
+import {
+  BoldIcon,
+  HomeIcon,
+  ItalicIcon,
+  LineChartIcon,
+  SettingsIcon,
+  UnderlineIcon,
+} from "@palmpay/icons";
 import type { PlaygroundEntry } from "./component-playground";
 
 export const PLAYGROUNDS_B: Record<string, PlaygroundEntry> = {
@@ -165,7 +172,9 @@ export const PLAYGROUNDS_B: Record<string, PlaygroundEntry> = {
     render: () => (
       <Popover>
         <PopoverTrigger render={<Button variant="outline" />}>Open Popover</PopoverTrigger>
-        <PopoverContent className="w-64 text-sm">Place content for the popover here.</PopoverContent>
+        <PopoverContent className="w-64 text-sm">
+          Place content for the popover here.
+        </PopoverContent>
       </Popover>
     ),
     code: `<Popover>\n  <PopoverTrigger render={<Button variant="outline" />}>Open Popover</PopoverTrigger>\n  <PopoverContent>Place content here.</PopoverContent>\n</Popover>`,

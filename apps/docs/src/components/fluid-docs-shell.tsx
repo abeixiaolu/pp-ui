@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { Link, useLocation } from "@tanstack/react-router";
 import {
   Button,
@@ -8,7 +8,14 @@ import {
   TooltipProvider,
   TooltipTrigger,
 } from "@palmpay/ui";
-import { KeyboardIcon, MenuIcon, SidebarLeftIcon, SidebarRightIcon, SearchIcon, CloseIcon } from "@palmpay/icons";
+import {
+  KeyboardIcon,
+  MenuIcon,
+  SidebarLeftIcon,
+  SidebarRightIcon,
+  SearchIcon,
+  CloseIcon,
+} from "@palmpay/icons";
 import { PalmLogoMark } from "@/components/palm-logo";
 import { SettingsPanel } from "@/components/settings-panel";
 import { useDocsSettings } from "@/lib/docs-settings";

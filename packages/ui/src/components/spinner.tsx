@@ -1,6 +1,6 @@
-import { cn } from "../lib/cn"
+import { cn } from "../lib/cn";
 
-import { IconSlot } from "../config/icon-context"
+import { IconSlot } from "../config/icon-context";
 
 function Spinner({ className, ...props }: React.ComponentProps<"svg">) {
   return (
@@ -12,7 +12,7 @@ function Spinner({ className, ...props }: React.ComponentProps<"svg">) {
       {...props}
       name="spinner"
     />
-  )
+  );
 }
 
-export { Spinner }
+export { Spinner };

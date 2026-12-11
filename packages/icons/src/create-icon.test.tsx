@@ -171,7 +171,7 @@ describe("@palmpay/icons", () => {
     expect(ICONS_META.every((item) => item.viewBox === "0 0 16 16")).toBe(true);
     expect(ICONS_META.every((item) => item.category === "outline")).toBe(true);
     expect(ICONS_META.map((item) => item.slug)).toEqual(
-      [...ICONS_META.map((item) => item.slug)].sort((a, b) => a.localeCompare(b))
+      ICONS_META.map((item) => item.slug).toSorted((a, b) => a.localeCompare(b))
     );
     expect(ICONS_META.some((item) => item.name === "SearchIcon" && item.slug === "search")).toBe(
       true

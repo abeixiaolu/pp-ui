@@ -16,8 +16,7 @@ const COPY_FEEDBACK_MS = 1200;
 const SEGMENT_BUTTON =
   "relative cursor-pointer px-1.5 py-1 text-site-caption text-(--ff-muted) hover:text-(--ff-fg) data-active:text-(--ff-fg)";
 
-const SEGMENT_UNDERLINE =
-  "pointer-events-none absolute inset-x-1.5 bottom-0 h-px bg-(--ff-fg)";
+const SEGMENT_UNDERLINE = "pointer-events-none absolute inset-x-1.5 bottom-0 h-px bg-(--ff-fg)";
 
 export interface IconGalleryProps {
   /**
@@ -95,7 +94,11 @@ export function IconGallery({ locale = "zh" }: IconGalleryProps) {
 
         <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
           {showCategoryFilter ? (
-            <div className="inline-flex items-center gap-0.5" role="group" aria-label={isZh ? "分类" : "Category"}>
+            <div
+              className="inline-flex items-center gap-0.5"
+              role="group"
+              aria-label={isZh ? "分类" : "Category"}
+            >
               {categories.map((item) => {
                 const active = category === item.key;
                 return (
@@ -114,7 +117,11 @@ export function IconGallery({ locale = "zh" }: IconGalleryProps) {
             </div>
           ) : null}
 
-          <div className="inline-flex items-center gap-0.5" role="group" aria-label={isZh ? "尺寸" : "Size"}>
+          <div
+            className="inline-flex items-center gap-0.5"
+            role="group"
+            aria-label={isZh ? "尺寸" : "Size"}
+          >
             {SIZES.map((s) => {
               const active = size === s;
               return (
@@ -161,9 +168,7 @@ export function IconGallery({ locale = "zh" }: IconGalleryProps) {
                   </span>
                   <span
                     className={`w-full truncate text-center font-mono text-site-micro ${
-                      copied
-                        ? "text-(--ff-fg)"
-                        : "text-(--ff-muted) group-hover:text-(--ff-fg)"
+                      copied ? "text-(--ff-fg)" : "text-(--ff-muted) group-hover:text-(--ff-fg)"
                     }`}
                   >
                     {copied ? (isZh ? "已复制" : "Copied") : item.slug}
