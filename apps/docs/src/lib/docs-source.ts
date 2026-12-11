@@ -18,6 +18,25 @@ export interface NavItem {
   title: string;
   url: string;
   slug: string;
+  /** 侧栏角标文案，例如 New */
+  badge?: string;
+}
+
+/** 有实质文档（Demo / AutoTypeTable），而非仅 ComponentPlayground 占位 */
+function hasDocumentedContent(page: DocPage): boolean {
+  const source = page.rawMarkdown || page.rawText || "";
+  return source.includes("<Demo ") || source.includes("<AutoTypeTable");
+}
+
+function resolveNavBadge(page: DocPage): string | undefined {
+  const fromFrontmatter = page.frontmatter.badge;
+  if (typeof fromFrontmatter === "string" && fromFrontmatter.trim()) {
+    return fromFrontmatter.trim();
+  }
+  if (page.slug.startsWith("components/") && hasDocumentedContent(page)) {
+    return "New";
+  }
+  return undefined;
 }
 
 export interface NavGroup {
@@ -102,6 +121,7 @@ export function getNavGroups(locale: DocLocale): NavGroup[] {
         title: directPage.frontmatter.title,
         url: directPage.url,
         slug: directPage.slug,
+        badge: resolveNavBadge(directPage),
       });
       continue;
     }
@@ -125,6 +145,7 @@ export function getNavGroups(locale: DocLocale): NavGroup[] {
             title: childPage.frontmatter.title,
             url: childPage.url,
             slug: childPage.slug,
+            badge: resolveNavBadge(childPage),
           });
         }
       }

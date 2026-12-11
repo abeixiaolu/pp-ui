@@ -183,8 +183,7 @@ describe("@palmpay/icons", () => {
     ).toBe(true);
     expect(
       ICONS_META.some(
-        (item) =>
-          item.name === "InfoFillIcon" && item.slug === "info" && item.category === "filled"
+        (item) => item.name === "InfoFillIcon" && item.slug === "info" && item.category === "filled"
       )
     ).toBe(true);
   });

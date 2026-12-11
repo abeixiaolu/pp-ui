@@ -82,49 +82,49 @@ description: 企业级警告提示，支持配置化与组合式双模式、语�
 
 ### Alert
 
-| 属性名         | 说明                                                    | 类型                      | 默认值                                       |
-| -------------- | ------------------------------------------------------- | ------------------------- | -------------------------------------------- |
-| `variant`      | 语义状态；`destructive` 为 `error` 的兼容别名           | `AlertVariant`            | `'default'`                                  |
-| `appearance`   | 外观风格，浅色内嵌或实色强提醒                          | `'soft' \| 'solid'`       | `'soft'`                                     |
-| `size`         | 尺寸规格，紧凑或标准                                    | `'sm' \| 'md'`            | `'md'`                                       |
-| `banner`       | 顶部通栏形态：无边框、无圆角、全宽                      | `boolean`                 | `false`                                      |
-| `title`        | 配置化标题                                              | `ReactNode`               | —                                            |
-| `description`  | 配置化描述，支持多行文本与 `ul` / `ol`                  | `ReactNode`               | —                                            |
-| `showIcon`     | 是否显示语义图标；仅控制显隐，图标统一走全局 `IconSlot` | `boolean`                 | 非 `default` 为 `true`，`default` 为 `false` |
-| `action`       | 配置化操作区                                            | `ReactNode`               | —                                            |
-| `closable`     | 是否显示关闭按钮                                        | `boolean`                 | `false`                                      |
-| `open`         | 受控显隐状态                                            | `boolean`                 | —                                            |
-| `defaultOpen`  | 非受控初始显隐状态                                      | `boolean`                 | `true`                                       |
-| `onOpenChange` | 显隐状态变化回调                                        | `(open: boolean) => void` | —                                            |
-| `className`    | 合并到提示根元素的类名                                  | `string`                  | —                                            |
-| `children`     | 组合式子组件内容                                        | `ReactNode`               | —                                            |
+| 属性名         | 类型                      | 默认值                                       | 说明                                                    |
+| -------------- | ------------------------- | -------------------------------------------- | ------------------------------------------------------- |
+| `variant`      | `AlertVariant`            | `'default'`                                  | 语义状态；`destructive` 为 `error` 的兼容别名           |
+| `appearance`   | `'soft' \| 'solid'`       | `'soft'`                                     | 外观风格，浅色内嵌或实色强提醒                          |
+| `size`         | `'sm' \| 'md'`            | `'md'`                                       | 尺寸规格，紧凑或标准                                    |
+| `banner`       | `boolean`                 | `false`                                      | 顶部通栏形态：无边框、无圆角、全宽                      |
+| `title`        | `ReactNode`               | —                                            | 配置化标题                                              |
+| `description`  | `ReactNode`               | —                                            | 配置化描述，支持多行文本与 `ul` / `ol`                  |
+| `showIcon`     | `boolean`                 | 非 `default` 为 `true`，`default` 为 `false` | 是否显示语义图标；仅控制显隐，图标统一走全局 `IconSlot` |
+| `action`       | `ReactNode`               | —                                            | 配置化操作区                                            |
+| `closable`     | `boolean`                 | `false`                                      | 是否显示关闭按钮                                        |
+| `open`         | `boolean`                 | —                                            | 受控显隐状态                                            |
+| `defaultOpen`  | `boolean`                 | `true`                                       | 非受控初始显隐状态                                      |
+| `onOpenChange` | `(open: boolean) => void` | —                                            | 显隐状态变化回调                                        |
+| `className`    | `string`                  | —                                            | 合并到提示根元素的类名                                  |
+| `children`     | `ReactNode`               | —                                            | 组合式子组件内容                                        |
 
 `AlertVariant`：`'default' | 'info' | 'success' | 'warning' | 'error' | 'destructive'`。其余原生 `div` 属性（`id`、`style` 等）会透传到提示根元素；`title` 已被组件占用，不再透传原生 title 属性。
 
 ### AlertTitle
 
-| 属性名      | 说明                 | 类型        | 默认值 |
-| ----------- | -------------------- | ----------- | ------ |
-| `className` | 合并到标题元素的类名 | `string`    | —      |
-| `children`  | 标题内容             | `ReactNode` | —      |
+| 属性名      | 类型        | 默认值 | 说明                 |
+| ----------- | ----------- | ------ | -------------------- |
+| `className` | `string`    | —      | 合并到标题元素的类名 |
+| `children`  | `ReactNode` | —      | 标题内容             |
 
 继承 `React.HTMLAttributes<HTMLHeadingElement>`，默认渲染 `<h5>`：单行时与正文同号，存在描述时提升一档。
 
 ### AlertDescription
 
-| 属性名      | 说明                               | 类型        | 默认值 |
-| ----------- | ---------------------------------- | ----------- | ------ |
-| `className` | 合并到描述元素的类名               | `string`    | —      |
-| `children`  | 描述内容；可放段落、列表等块级内容 | `ReactNode` | —      |
+| 属性名      | 类型        | 默认值 | 说明                               |
+| ----------- | ----------- | ------ | ---------------------------------- |
+| `className` | `string`    | —      | 合并到描述元素的类名               |
+| `children`  | `ReactNode` | —      | 描述内容；可放段落、列表等块级内容 |
 
 继承 `React.HTMLAttributes<HTMLDivElement>`，固定使用 `<div>`，避免 `<p>` 嵌套违规与 Hydration 警告。
 
 ### AlertAction
 
-| 属性名      | 说明                   | 类型        | 默认值 |
-| ----------- | ---------------------- | ----------- | ------ |
-| `className` | 合并到操作区元素的类名 | `string`    | —      |
-| `children`  | 操作按钮或链接         | `ReactNode` | —      |
+| 属性名      | 类型        | 默认值 | 说明                   |
+| ----------- | ----------- | ------ | ---------------------- |
+| `className` | `string`    | —      | 合并到操作区元素的类名 |
+| `children`  | `ReactNode` | —      | 操作按钮或链接         |
 
 继承 `React.HTMLAttributes<HTMLDivElement>`，内置 `shrink-0` 与尺寸对应的间距。
 

@@ -1,4 +1,11 @@
-import type { ComponentPropsWithoutRef, ComponentType } from "react";
+import {
+  Children,
+  isValidElement,
+  type ComponentPropsWithoutRef,
+  type ComponentType,
+  type ReactElement,
+  type ReactNode,
+} from "react";
 import { Link } from "@tanstack/react-router";
 import { ScrollArea } from "@palmpay/ui";
 import { ApiTable, type ApiTableProps } from "@/components/api-table";
@@ -8,6 +15,60 @@ import { ComponentPlayground, IconGallery, TokenSwatches } from "@/components/de
 import { copyToClipboard } from "@/lib/clipboard";
 import { useDocsSettings } from "@/lib/docs-settings";
 import { CodeBlock } from "@/mdx/code-block";
+
+function textOfNode(node: ReactNode): string {
+  if (node == null || typeof node === "boolean") return "";
+  if (typeof node === "string" || typeof node === "number") return String(node);
+  if (Array.isArray(node)) return node.map(textOfNode).join("");
+  if (isValidElement(node)) {
+    return textOfNode((node.props as { children?: ReactNode }).children);
+  }
+  return "";
+}
+
+function extractTableHeaders(children: ReactNode): string[] {
+  const headerRows: ReactElement[] = [];
+
+  Children.forEach(children, (child) => {
+    if (!isValidElement(child)) return;
+    const type = child.type;
+    const childProps = child.props as { children?: ReactNode };
+
+    if (type === "thead") {
+      Children.forEach(childProps.children, (row) => {
+        if (isValidElement(row) && row.type === "tr") headerRows.push(row);
+      });
+      return;
+    }
+
+    // 无 thead 时，首行 tr 当作表头
+    if (type === "tr" && headerRows.length === 0) {
+      headerRows.push(child);
+    }
+  });
+
+  const headerRow = headerRows[0];
+  if (!headerRow) return [];
+
+  const headers: string[] = [];
+  Children.forEach((headerRow.props as { children?: ReactNode }).children, (cell) => {
+    if (!isValidElement(cell)) return;
+    if (cell.type !== "th" && cell.type !== "td") return;
+    headers.push(textOfNode((cell.props as { children?: ReactNode }).children).trim());
+  });
+  return headers;
+}
+
+/** 与 AutoTypeTable 列序一致：属性/方法 | 类型 | 默认值 | 说明 */
+function isApiPropTable(headers: string[]): boolean {
+  if (headers.length !== 4) return false;
+  const [, type, defaultValue, description] = headers;
+  return (
+    (description === "说明" || description === "Description") &&
+    (type === "类型" || type === "Type") &&
+    (defaultValue === "默认值" || defaultValue === "Default")
+  );
+}
 
 function HeadingWithAnchor({
   as: Tag,
@@ -82,9 +143,20 @@ function MdxLink({ href = "", children, ...props }: ComponentPropsWithoutRef<"a"
 }
 
 function MdxTable({ children, ...props }: ComponentPropsWithoutRef<"table">) {
+  const headers = extractTableHeaders(children);
+  const apiTable = isApiPropTable(headers);
+  const descriptionLast =
+    headers.length > 0 &&
+    (headers[headers.length - 1] === "说明" || headers[headers.length - 1] === "Description");
+
   return (
     <ScrollArea className="typeset-scroll w-full min-w-0">
-      <table {...props} className="m-0 min-w-[520px]">
+      <table
+        {...props}
+        data-api-table={apiTable ? "" : undefined}
+        data-desc-last={descriptionLast ? "" : undefined}
+        className="m-0 w-full min-w-[520px]"
+      >
         {children}
       </table>
     </ScrollArea>

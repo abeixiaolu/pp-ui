@@ -93,17 +93,17 @@ Input 用于表单字段、筛选栏和表格内的单行文本输入。组件�
 
 ### Input
 
-| 属性名         | 说明                                                  | 类型                                                     | 默认值       |
-| -------------- | ----------------------------------------------------- | -------------------------------------------------------- | ------------ |
-| `size`         | 控件高度档位，对应 24px / 34px / 40px，与 Button 对齐 | `'sm' \| 'md' \| 'lg'`                                   | `'md'`       |
-| `variant`      | 控件形态，不是 Button 的语义层级                      | `'outlined' \| 'filled' \| 'borderless' \| 'underlined'` | `'outlined'` |
-| `allowClear`   | 有值时显示清除按钮；空值、禁用或只读时不渲染          | `boolean`                                                | `false`      |
-| `className`    | 合并到输入框元素的类名                                | `string`                                                 | —            |
-| `disabled`     | 禁用输入；使用禁用底色而非透明度                      | `boolean`                                                | `false`      |
-| `readOnly`     | 只读；内容可聚焦选中但不可修改                        | `boolean`                                                | `false`      |
-| `value`        | 受控值                                                | `string \| number`                                       | —            |
-| `defaultValue` | 非受控初始值                                          | `string \| number`                                       | —            |
-| `onChange`     | 输入变化回调；点击清除按钮同样会触发                  | `React.ChangeEventHandler<HTMLInputElement>`             | —            |
+| 属性名         | 类型                                                     | 默认值       | 说明                                                  |
+| -------------- | -------------------------------------------------------- | ------------ | ----------------------------------------------------- |
+| `size`         | `'sm' \| 'md' \| 'lg'`                                   | `'md'`       | 控件高度档位，对应 24px / 34px / 40px，与 Button 对齐 |
+| `variant`      | `'outlined' \| 'filled' \| 'borderless' \| 'underlined'` | `'outlined'` | 控件形态，不是 Button 的语义层级                      |
+| `allowClear`   | `boolean`                                                | `false`      | 有值时显示清除按钮；空值、禁用或只读时不渲染          |
+| `className`    | `string`                                                 | —            | 合并到输入框元素的类名                                |
+| `disabled`     | `boolean`                                                | `false`      | 禁用输入；使用禁用底色而非透明度                      |
+| `readOnly`     | `boolean`                                                | `false`      | 只读；内容可聚焦选中但不可修改                        |
+| `value`        | `string \| number`                                       | —            | 受控值                                                |
+| `defaultValue` | `string \| number`                                       | —            | 非受控初始值                                          |
+| `onChange`     | `React.ChangeEventHandler<HTMLInputElement>`             | —            | 输入变化回调；点击清除按钮同样会触发                  |
 
 其余属性继承原生 `input` 元素。注意 `size` 在这里表示组件高度档位，占用原生 `size` 属性的位置，不再支持原生字符宽度语义。`InputGroup` 同样接受 `variant`，取值一致，作用在组外框上。
 

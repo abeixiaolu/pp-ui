@@ -71,29 +71,29 @@ Notification 形态可通过右上角关闭按钮关闭单条。`toast.close(id)
 
 ### toast / createToastManager()
 
-| 方法名    | 说明                                           | 类型                                   | 默认值 |
-| --------- | ---------------------------------------------- | -------------------------------------- | ------ |
-| `add`     | 新增一条 Toast，返回 id                        | `(options: ToastAddOptions) => string` | —      |
-| `success` | 快捷方法，固定 `type: 'success'`               | `(options: ToastAddOptions) => string` | —      |
-| `error`   | 快捷方法，固定 `type: 'error'`                 | `(options: ToastAddOptions) => string` | —      |
-| `info`    | 快捷方法，固定 `type: 'info'`                  | `(options: ToastAddOptions) => string` | —      |
-| `warning` | 快捷方法，固定 `type: 'warning'`               | `(options: ToastAddOptions) => string` | —      |
-| `loading` | 快捷方法，固定 `type: 'loading'`               | `(options: ToastAddOptions) => string` | —      |
-| `update`  | 按 id 更新文案、类型、时长等                   | `(id: string, updates) => void`        | —      |
-| `close`   | 关闭指定 id；不传 id 时关闭全部                | `(id?: string) => void`                | —      |
-| `promise` | 绑定 Promise 的 loading / success / error 状态 | `(promise, options) => Promise`        | —      |
+| 方法名    | 类型                                   | 默认值 | 说明                                           |
+| --------- | -------------------------------------- | ------ | ---------------------------------------------- |
+| `add`     | `(options: ToastAddOptions) => string` | —      | 新增一条 Toast，返回 id                        |
+| `success` | `(options: ToastAddOptions) => string` | —      | 快捷方法，固定 `type: 'success'`               |
+| `error`   | `(options: ToastAddOptions) => string` | —      | 快捷方法，固定 `type: 'error'`                 |
+| `info`    | `(options: ToastAddOptions) => string` | —      | 快捷方法，固定 `type: 'info'`                  |
+| `warning` | `(options: ToastAddOptions) => string` | —      | 快捷方法，固定 `type: 'warning'`               |
+| `loading` | `(options: ToastAddOptions) => string` | —      | 快捷方法，固定 `type: 'loading'`               |
+| `update`  | `(id: string, updates) => void`        | —      | 按 id 更新文案、类型、时长等                   |
+| `close`   | `(id?: string) => void`                | —      | 关闭指定 id；不传 id 时关闭全部                |
+| `promise` | `(promise, options) => Promise`        | —      | 绑定 Promise 的 loading / success / error 状态 |
 
 `ToastAddOptions` 常用字段：`title`、`description`、`type`、`timeout`、`actionProps`、`onClose`。
 
 ### Toaster
 
-| 属性名         | 说明                                         | 类型                                                                                | 默认值                                  |
-| -------------- | -------------------------------------------- | ----------------------------------------------------------------------------------- | --------------------------------------- |
-| `position`     | 两种形态共用的摆放位置                       | `'top' \| 'top-left' \| 'top-right' \| 'bottom' \| 'bottom-left' \| 'bottom-right'` | Message `top`，Notification `top-right` |
-| `timeout`      | 默认自动关闭时长（毫秒）；`0` 表示不自动关闭 | `number`                                                                            | `5000`                                  |
-| `limit`        | 同时展示的最大数量                           | `number`                                                                            | `3`                                     |
-| `toastManager` | 外部创建的 manager；默认使用模块级 `toast`   | `ToastManager`                                                                      | `toast`                                 |
-| `children`     | 应用内容                                     | `ReactNode`                                                                         | —                                       |
+| 属性名         | 类型                                                                                | 默认值                                  | 说明                                         |
+| -------------- | ----------------------------------------------------------------------------------- | --------------------------------------- | -------------------------------------------- |
+| `position`     | `'top' \| 'top-left' \| 'top-right' \| 'bottom' \| 'bottom-left' \| 'bottom-right'` | Message `top`，Notification `top-right` | 两种形态共用的摆放位置                       |
+| `timeout`      | `number`                                                                            | `5000`                                  | 默认自动关闭时长（毫秒）；`0` 表示不自动关闭 |
+| `limit`        | `number`                                                                            | `3`                                     | 同时展示的最大数量                           |
+| `toastManager` | `ToastManager`                                                                      | `toast`                                 | 外部创建的 manager；默认使用模块级 `toast`   |
+| `children`     | `ReactNode`                                                                         | —                                       | 应用内容                                     |
 
 ## 最佳实践
 

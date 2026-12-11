@@ -1,6 +1,87 @@
 ---
 title: Textarea
-description: Textarea component built on Base UI & shadcn/ui.
+description: Multi-line text input with four shape variants and an optional character count. Shares Input's shape tokens; height follows content and rows.
 ---
 
-<ComponentPlayground name="textarea" />
+Textarea is for notes, feedback, descriptions and other multi-line text. It owns shape, border, disabled and invalid styles, plus an optional character count. There is no `allowClear`, `size` or `autoSize`; titles and addons stay composable through `InputGroup`.
+
+## Basic usage
+
+`Textarea` accepts native `textarea` attributes. The default shape is `outlined`, keeping the stroke, focus ring and `min-h-16`, with `field-sizing-content` growing as you type. Use `rows` for the initial row count and `readOnly` when the value should stay selectable but not editable.
+
+<Demo src="textarea/basic" />
+
+## Shape variants
+
+`variant` describes the **shape** of the control. It is a separate concept from Button's semantic hierarchy (default, outline, secondary, ghost, destructive, link); do not mix the two value sets. Textarea shares Input's `outlined`, `filled`, `borderless` and `underlined` shapes, defaulting to `outlined` with the same outlined look as before.
+
+- **outlined**: the existing stroke. Border uses `border-input`, hover uses `primary-hover`, and focus uses the `ring` color.
+- **filled**: a light surface using `bg-muted/60`, deepening to `bg-muted` on hover, with a transparent border. Focus reveals a `ring`-colored border.
+- **borderless**: no border, no background and no shadow. Hover adds a muted surface, and keyboard focus uses the `ring` focus ring.
+- **underlined**: only the bottom edge (`border-b-input`), with a fixed `rounded-none` radius that does not follow the global shape. Focus and error use the bottom edge in `ring` / `destructive`.
+
+All four variants cover hover, focus-visible, disabled and `aria-invalid`. Height still comes from content and `rows`; Textarea does not adopt Input's fixed `size` heights. Radius continues to follow the global shape except for `underlined`.
+
+<Demo src="textarea/variants" />
+
+## Character count
+
+`showCount` is off by default. When enabled, the count appears **below the textarea on the right**. It does not cover typed text and does not block the resize handle.
+
+- Without `maxLength`: only the current length is shown.
+- With `maxLength`: the label is `current / maxLength`.
+- Length is the string length, matching native `maxLength`. Controlled and uncontrolled usage both update as the value changes.
+
+There is no count formatter or extra count configuration.
+
+<Demo src="textarea/show-count" />
+
+## Disabled
+
+Disabled uses the muted surface `bg-muted` and muted text instead of relying on `opacity-50`. `cursor-not-allowed` remains, and pointer events are disabled.
+
+<Demo src="textarea/disabled" />
+
+`readOnly` differs from `disabled`: the content stays focusable and selectable, but not editable.
+
+## Invalid state
+
+The invalid state stays driven by `aria-invalid="true"`, switching the border and focus ring to `destructive`. `borderless` uses the focus ring; `underlined` uses the bottom edge. There is no `status="warning"`; shape stays on `variant`, and error semantics stay on `aria-invalid`.
+
+<Demo src="textarea/invalid" />
+
+## With InputGroup
+
+Titles and addons continue through `InputGroup`: put copy or icons in `InputGroupAddon`, and use `InputGroupTextarea` as the multi-line control. The group frame accepts the same `variant` as Input. The inner `InputGroupTextarea` does not paint its own border or background, and its disabled surface follows the frame.
+
+When `InputGroupTextarea` enables `showCount`, the count sits below the group frame so the border never clips it.
+
+<Demo src="textarea/input-group" />
+
+## API
+
+### Textarea
+
+| Prop           | Type                                                     | Default      | Description                                                               |
+| -------------- | -------------------------------------------------------- | ------------ | ------------------------------------------------------------------------- |
+| `variant`      | `'outlined' \| 'filled' \| 'borderless' \| 'underlined'` | `'outlined'` | Control shape, not Button's semantic hierarchy                            |
+| `showCount`    | `boolean`                                                | `false`      | Show a character count below the field; with `maxLength`, `current / max` |
+| `className`    | `string`                                                 | —            | Class names merged onto the textarea element                              |
+| `disabled`     | `boolean`                                                | `false`      | Disables input; uses a muted surface instead of opacity                   |
+| `readOnly`     | `boolean`                                                | `false`      | Read-only; content stays focusable and selectable                         |
+| `maxLength`    | `number`                                                 | —            | Native max length; used as the denominator with `showCount`               |
+| `rows`         | `number`                                                 | —            | Initial visible row count                                                 |
+| `value`        | `string`                                                 | —            | Controlled value                                                          |
+| `defaultValue` | `string`                                                 | —            | Uncontrolled initial value                                                |
+| `onChange`     | `React.ChangeEventHandler<HTMLTextAreaElement>`          | —            | Change handler                                                            |
+
+All other props are forwarded to the native `textarea`. There is no `allowClear`, `size`, `autoSize`, `classNames`, `styles`, `prefixCls` or `rootClassName`. `InputGroupTextarea` accepts the same props except `variant`; shape comes from the wrapping `InputGroup`.
+
+## Best practices
+
+- **Pick shape by container**: use `outlined` for regular forms, `filled` on soft panels, `borderless` for low-chrome areas, and `underlined` for light detail views. Prefer one shape inside a form.
+- **variant is not semantic hierarchy**: Textarea `variant` only changes shape. Do not use it for success or warning; keep status on `aria-invalid` and nearby copy.
+- **Use showCount for bounded fields**: feedback and bios work well with `showCount` plus `maxLength`; you can also enable `showCount` alone to show the current length.
+- **Pair invalid with helper text**: `aria-invalid` covers visuals and accessibility; explain the reason next to the field.
+- **Compose with InputGroup**: use `InputGroupAddon` for titles or actions instead of wrapping Textarea in a custom bordered shell.
+- **Provide an accessible name**: associate a `Label` via `htmlFor` or set `aria-label`.

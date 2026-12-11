@@ -93,17 +93,17 @@ Prefixes, suffixes and addon buttons stay with `InputGroup`: put text or icons i
 
 ### Input
 
-| Prop           | Description                                                                                    | Type                                                     | Default      |
-| -------------- | ---------------------------------------------------------------------------------------------- | -------------------------------------------------------- | ------------ |
-| `size`         | Control height preset: 24px / 34px / 40px, aligned with Button                                 | `'sm' \| 'md' \| 'lg'`                                   | `'md'`       |
-| `variant`      | Shape of the control, not Button's semantic hierarchy                                          | `'outlined' \| 'filled' \| 'borderless' \| 'underlined'` | `'outlined'` |
-| `allowClear`   | Shows a clear button when a value exists; not rendered for empty, disabled or read-only inputs | `boolean`                                                | `false`      |
-| `className`    | Classes merged onto the input element                                                          | `string`                                                 | —            |
-| `disabled`     | Disables the input; uses the muted surface instead of opacity                                  | `boolean`                                                | `false`      |
-| `readOnly`     | Read-only; the value can be focused and selected but not edited                                | `boolean`                                                | `false`      |
-| `value`        | Controlled value                                                                               | `string \| number`                                       | —            |
-| `defaultValue` | Initial uncontrolled value                                                                     | `string \| number`                                       | —            |
-| `onChange`     | Change handler; also fired when the clear button is used                                       | `React.ChangeEventHandler<HTMLInputElement>`             | —            |
+| Prop           | Type                                                     | Default      | Description                                                                                    |
+| -------------- | -------------------------------------------------------- | ------------ | ---------------------------------------------------------------------------------------------- |
+| `size`         | `'sm' \| 'md' \| 'lg'`                                   | `'md'`       | Control height preset: 24px / 34px / 40px, aligned with Button                                 |
+| `variant`      | `'outlined' \| 'filled' \| 'borderless' \| 'underlined'` | `'outlined'` | Shape of the control, not Button's semantic hierarchy                                          |
+| `allowClear`   | `boolean`                                                | `false`      | Shows a clear button when a value exists; not rendered for empty, disabled or read-only inputs |
+| `className`    | `string`                                                 | —            | Classes merged onto the input element                                                          |
+| `disabled`     | `boolean`                                                | `false`      | Disables the input; uses the muted surface instead of opacity                                  |
+| `readOnly`     | `boolean`                                                | `false`      | Read-only; the value can be focused and selected but not edited                                |
+| `value`        | `string \| number`                                       | —            | Controlled value                                                                               |
+| `defaultValue` | `string \| number`                                       | —            | Initial uncontrolled value                                                                     |
+| `onChange`     | `React.ChangeEventHandler<HTMLInputElement>`             | —            | Change handler; also fired when the clear button is used                                       |
 
 Other props are inherited from the native `input` element. Note that `size` here means the component height preset and occupies the native `size` attribute slot; the native character-width meaning is no longer supported. `InputGroup` accepts the same `variant` values on its frame.
 

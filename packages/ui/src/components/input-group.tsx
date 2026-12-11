@@ -6,7 +6,7 @@ import { cn } from "../lib/cn";
 
 import { Button } from "./button";
 import { Input, type InputProps, type InputVariant } from "./input";
-import { Textarea } from "./textarea";
+import { Textarea, type TextareaProps } from "./textarea";
 
 const groupFocusRing =
   "has-[[data-slot=input-group-control]:focus-visible]:[&:not(:has([popover]_[data-slot=input-group-control]:focus-visible))]:ring-ring/50 has-[[data-slot=input-group-control]:focus-visible]:[&:not(:has([popover]_[data-slot=input-group-control]:focus-visible))]:ring-3";
@@ -22,7 +22,7 @@ const groupUnderlineInvalid =
   "has-[[data-slot][aria-invalid=true]]:[&:not(:has([popover]_[data-slot][aria-invalid=true]))]:border-b-destructive dark:has-[[data-slot][aria-invalid=true]]:[&:not(:has([popover]_[data-slot][aria-invalid=true]))]:border-b-destructive/50";
 
 const inputGroupVariants = cva(
-  "group/input-group h-control-md rounded-md border transition-[color,box-shadow] in-data-[slot=combobox-content]:focus-within:border-inherit in-data-[slot=combobox-content]:focus-within:ring-0 has-[[data-slot=input-group-control][data-size=sm]]:h-control-sm has-[[data-slot=input-group-control][data-size=lg]]:h-control-lg has-[[data-slot=input-group-control]:disabled]:bg-muted has-[>[data-align=block-end]]:h-auto has-[>[data-align=block-end]]:flex-col has-[>[data-align=block-start]]:h-auto has-[>[data-align=block-start]]:flex-col has-[>[data-align=block-end]]:[&>input]:pt-3 has-[>[data-align=block-start]]:[&>input]:pb-3 has-[>[data-align=inline-end]]:[&>input]:pr-1.5 has-[>[data-align=inline-start]]:[&>input]:pl-1.5 relative flex w-full min-w-0 items-center outline-none has-[>textarea]:h-auto",
+  "group/input-group h-control-md rounded-md border transition-[color,box-shadow] in-data-[slot=combobox-content]:focus-within:border-inherit in-data-[slot=combobox-content]:focus-within:ring-0 has-[[data-slot=input-group-control][data-size=sm]]:h-control-sm has-[[data-slot=input-group-control][data-size=lg]]:h-control-lg has-[[data-slot=input-group-control]:disabled]:bg-muted has-[>[data-align=block-end]]:h-auto has-[>[data-align=block-end]]:flex-col has-[>[data-align=block-start]]:h-auto has-[>[data-align=block-start]]:flex-col has-[>[data-align=block-end]]:[&>input]:pt-3 has-[>[data-align=block-start]]:[&>input]:pb-3 has-[>[data-align=inline-end]]:[&>input]:pr-1.5 has-[>[data-align=inline-start]]:[&>input]:pl-1.5 relative flex w-full min-w-0 items-center overflow-visible outline-none has-[textarea]:h-auto has-[[data-slot=textarea-root]]:items-stretch",
   {
     variants: {
       variant: {
@@ -185,12 +185,13 @@ function InputGroupInput({ className, ...props }: Omit<InputProps, "variant">) {
   );
 }
 
-function InputGroupTextarea({ className, ...props }: React.ComponentProps<"textarea">) {
+function InputGroupTextarea({ className, ...props }: Omit<TextareaProps, "variant">) {
   return (
     <Textarea
       data-slot="input-group-control"
+      variant="borderless"
       className={cn(
-        "rounded-none border-0 bg-transparent py-2 shadow-none ring-0 focus-visible:ring-0 aria-invalid:ring-0 dark:bg-transparent flex-1 resize-none",
+        "rounded-none border-0 bg-transparent py-2 shadow-none ring-0 hover:bg-transparent focus-visible:ring-0 aria-invalid:ring-0 disabled:bg-transparent dark:bg-transparent flex-1 resize-none",
         className
       )}
       {...props}

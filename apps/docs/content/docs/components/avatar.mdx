@@ -60,64 +60,64 @@ Avatar 用于在表格、审批流、成员列表、评论和操作日志中标�
 
 ### Avatar
 
-| 属性名      | 说明                                                            | 类型                        | 默认值      |
-| ----------- | --------------------------------------------------------------- | --------------------------- | ----------- |
-| `size`      | 尺寸档位，对应 24px / 32px / 40px                               | `'sm' \| 'default' \| 'lg'` | `'default'` |
-| `className` | 合并到根元素的类名                                              | `string`                    | —           |
-| `children`  | 组合内容，通常是 `AvatarImage`、`AvatarFallback`、`AvatarBadge` | `ReactNode`                 | —           |
+| 属性名      | 类型                        | 默认值      | 说明                                                            |
+| ----------- | --------------------------- | ----------- | --------------------------------------------------------------- |
+| `size`      | `'sm' \| 'default' \| 'lg'` | `'default'` | 尺寸档位，对应 24px / 32px / 40px                               |
+| `className` | `string`                    | —           | 合并到根元素的类名                                              |
+| `children`  | `ReactNode`                 | —           | 组合内容，通常是 `AvatarImage`、`AvatarFallback`、`AvatarBadge` |
 
 其余属性继承 Base UI `Avatar.Root`，例如 `render`；根元素跟随全局 shape 切换，不提供 `shape` prop。
 
 ### AvatarImage
 
-| 属性名                  | 说明                              | 类型                                                           | 默认值  |
-| ----------------------- | --------------------------------- | -------------------------------------------------------------- | ------- |
-| `src`                   | 图片地址                          | `string`                                                       | —       |
-| `alt`                   | 图片替代文本，建议填写用户姓名    | `string`                                                       | —       |
-| `srcSet`                | 响应式图片候选集                  | `string`                                                       | —       |
-| `sizes`                 | 响应式图片尺寸提示                | `string`                                                       | —       |
-| `crossOrigin`           | 跨域请求策略                      | `'anonymous' \| 'use-credentials' \| ''`                       | —       |
-| `referrerPolicy`        | 请求来源策略                      | `React.HTMLAttributeReferrerPolicy`                            | —       |
-| `onLoadingStatusChange` | 图片加载状态变化回调              | `(status: 'idle' \| 'loading' \| 'loaded' \| 'error') => void` | —       |
-| `keepMounted`           | 图片未加载完成时也保留 `img` 节点 | `boolean`                                                      | `false` |
-| `className`             | 合并到图片元素的类名              | `string`                                                       | —       |
+| 属性名                  | 类型                                                           | 默认值  | 说明                              |
+| ----------------------- | -------------------------------------------------------------- | ------- | --------------------------------- |
+| `src`                   | `string`                                                       | —       | 图片地址                          |
+| `alt`                   | `string`                                                       | —       | 图片替代文本，建议填写用户姓名    |
+| `srcSet`                | `string`                                                       | —       | 响应式图片候选集                  |
+| `sizes`                 | `string`                                                       | —       | 响应式图片尺寸提示                |
+| `crossOrigin`           | `'anonymous' \| 'use-credentials' \| ''`                       | —       | 跨域请求策略                      |
+| `referrerPolicy`        | `React.HTMLAttributeReferrerPolicy`                            | —       | 请求来源策略                      |
+| `onLoadingStatusChange` | `(status: 'idle' \| 'loading' \| 'loaded' \| 'error') => void` | —       | 图片加载状态变化回调              |
+| `keepMounted`           | `boolean`                                                      | `false` | 图片未加载完成时也保留 `img` 节点 |
+| `className`             | `string`                                                       | —       | 合并到图片元素的类名              |
 
 其余属性继承原生 `img` 元素。
 
 ### AvatarFallback
 
-| 属性名      | 说明                                       | 类型        | 默认值 |
-| ----------- | ------------------------------------------ | ----------- | ------ |
-| `delay`     | 延迟显示回退内容的毫秒数                   | `number`    | `0`    |
-| `className` | 合并到回退元素的类名                       | `string`    | —      |
-| `children`  | 回退内容，可以是姓名缩写、图标或自定义节点 | `ReactNode` | —      |
+| 属性名      | 类型        | 默认值 | 说明                                       |
+| ----------- | ----------- | ------ | ------------------------------------------ |
+| `delay`     | `number`    | `0`    | 延迟显示回退内容的毫秒数                   |
+| `className` | `string`    | —      | 合并到回退元素的类名                       |
+| `children`  | `ReactNode` | —      | 回退内容，可以是姓名缩写、图标或自定义节点 |
 
 其余属性继承原生 `span` 元素。
 
 ### AvatarBadge
 
-| 属性名      | 说明                                   | 类型        | 默认值 |
-| ----------- | -------------------------------------- | ----------- | ------ |
-| `className` | 合并到角标元素的类名，可覆盖底色       | `string`    | —      |
-| `children`  | 角标内容；`sm` 档下内部 `svg` 会被隐藏 | `ReactNode` | —      |
+| 属性名      | 类型        | 默认值 | 说明                                   |
+| ----------- | ----------- | ------ | -------------------------------------- |
+| `className` | `string`    | —      | 合并到角标元素的类名，可覆盖底色       |
+| `children`  | `ReactNode` | —      | 角标内容；`sm` 档下内部 `svg` 会被隐藏 |
 
 其余属性继承原生 `span` 元素。需要可访问名称时，传入 `aria-label`。
 
 ### AvatarGroup
 
-| 属性名      | 说明                      | 类型        | 默认值 |
-| ----------- | ------------------------- | ----------- | ------ |
-| `className` | 合并到组容器的类名        | `string`    | —      |
-| `children`  | 头像与 `AvatarGroupCount` | `ReactNode` | —      |
+| 属性名      | 类型        | 默认值 | 说明                      |
+| ----------- | ----------- | ------ | ------------------------- |
+| `className` | `string`    | —      | 合并到组容器的类名        |
+| `children`  | `ReactNode` | —      | 头像与 `AvatarGroupCount` |
 
 其余属性继承原生 `div` 元素。建议传入 `role="group"` 和 `aria-label`。
 
 ### AvatarGroupCount
 
-| 属性名      | 说明                    | 类型        | 默认值 |
-| ----------- | ----------------------- | ----------- | ------ |
-| `className` | 合并到计数元素的类名    | `string`    | —      |
-| `children`  | 剩余数量文案，例如 `+5` | `ReactNode` | —      |
+| 属性名      | 类型        | 默认值 | 说明                    |
+| ----------- | ----------- | ------ | ----------------------- |
+| `className` | `string`    | —      | 合并到计数元素的类名    |
+| `children`  | `ReactNode` | —      | 剩余数量文案，例如 `+5` |
 
 其余属性继承原生 `div` 元素。尺寸跟随组内头像档位。
 

@@ -917,6 +917,33 @@ pre,
       "opsz" 18;
   }
 
+  /*
+   * 手写 API 表与 AutoTypeTable 对齐：
+   * 属性/默认值按内容收缩，长联合类型换行，说明列吃掉剩余宽度。
+   */
+  .ff-prose table[data-api-table]:not(.not-prose, .not-prose *) :is(th, td):nth-child(1),
+  .ff-prose table[data-api-table]:not(.not-prose, .not-prose *) :is(th, td):nth-child(3) {
+    width: 1%;
+    white-space: nowrap;
+  }
+
+  .ff-prose table[data-api-table]:not(.not-prose, .not-prose *) :is(th, td):nth-child(2) {
+    width: 30%;
+    max-width: 14rem;
+    overflow-wrap: anywhere;
+  }
+
+  .ff-prose table[data-api-table]:not(.not-prose, .not-prose *) :is(th, td):nth-child(2) code {
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+
+  .ff-prose table[data-api-table]:not(.not-prose, .not-prose *) :is(th, td):nth-child(4),
+  .ff-prose table[data-desc-last]:not(.not-prose, .not-prose *) :is(th, td):last-child {
+    min-width: 18rem;
+    width: 45%;
+  }
+
   .ff-prose .typeset-scroll {
     overflow-x: auto;
   }

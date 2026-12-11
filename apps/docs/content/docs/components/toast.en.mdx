@@ -71,29 +71,29 @@ Notification toasts can be dismissed with the top-right close button. `toast.clo
 
 ### toast / createToastManager()
 
-| Method    | Description                                          | Type                                   | Default |
-| --------- | ---------------------------------------------------- | -------------------------------------- | ------- |
-| `add`     | Add a toast and return its id                        | `(options: ToastAddOptions) => string` | —       |
-| `success` | Shortcut with `type: 'success'`                      | `(options: ToastAddOptions) => string` | —       |
-| `error`   | Shortcut with `type: 'error'`                        | `(options: ToastAddOptions) => string` | —       |
-| `info`    | Shortcut with `type: 'info'`                         | `(options: ToastAddOptions) => string` | —       |
-| `warning` | Shortcut with `type: 'warning'`                      | `(options: ToastAddOptions) => string` | —       |
-| `loading` | Shortcut with `type: 'loading'`                      | `(options: ToastAddOptions) => string` | —       |
-| `update`  | Update copy, type, timeout, and related fields by id | `(id: string, updates) => void`        | —       |
-| `close`   | Close by id; omit id to close all                    | `(id?: string) => void`                | —       |
-| `promise` | Bind Promise loading / success / error states        | `(promise, options) => Promise`        | —       |
+| Method    | Type                                   | Default | Description                                          |
+| --------- | -------------------------------------- | ------- | ---------------------------------------------------- |
+| `add`     | `(options: ToastAddOptions) => string` | —       | Add a toast and return its id                        |
+| `success` | `(options: ToastAddOptions) => string` | —       | Shortcut with `type: 'success'`                      |
+| `error`   | `(options: ToastAddOptions) => string` | —       | Shortcut with `type: 'error'`                        |
+| `info`    | `(options: ToastAddOptions) => string` | —       | Shortcut with `type: 'info'`                         |
+| `warning` | `(options: ToastAddOptions) => string` | —       | Shortcut with `type: 'warning'`                      |
+| `loading` | `(options: ToastAddOptions) => string` | —       | Shortcut with `type: 'loading'`                      |
+| `update`  | `(id: string, updates) => void`        | —       | Update copy, type, timeout, and related fields by id |
+| `close`   | `(id?: string) => void`                | —       | Close by id; omit id to close all                    |
+| `promise` | `(promise, options) => Promise`        | —       | Bind Promise loading / success / error states        |
 
 Common `ToastAddOptions` fields: `title`, `description`, `type`, `timeout`, `actionProps`, `onClose`.
 
 ### Toaster
 
-| Prop           | Description                                            | Type                                                                                | Default                                 |
-| -------------- | ------------------------------------------------------ | ----------------------------------------------------------------------------------- | --------------------------------------- |
-| `position`     | Shared placement for both looks                        | `'top' \| 'top-left' \| 'top-right' \| 'bottom' \| 'bottom-left' \| 'bottom-right'` | Message `top`, Notification `top-right` |
-| `timeout`      | Default auto-dismiss duration in ms; `0` disables it   | `number`                                                                            | `5000`                                  |
-| `limit`        | Max visible toasts at once                             | `number`                                                                            | `3`                                     |
-| `toastManager` | External manager; defaults to the module-level `toast` | `ToastManager`                                                                      | `toast`                                 |
-| `children`     | App content                                            | `ReactNode`                                                                         | —                                       |
+| Prop           | Type                                                                                | Default                                 | Description                                            |
+| -------------- | ----------------------------------------------------------------------------------- | --------------------------------------- | ------------------------------------------------------ |
+| `position`     | `'top' \| 'top-left' \| 'top-right' \| 'bottom' \| 'bottom-left' \| 'bottom-right'` | Message `top`, Notification `top-right` | Shared placement for both looks                        |
+| `timeout`      | `number`                                                                            | `5000`                                  | Default auto-dismiss duration in ms; `0` disables it   |
+| `limit`        | `number`                                                                            | `3`                                     | Max visible toasts at once                             |
+| `toastManager` | `ToastManager`                                                                      | `toast`                                 | External manager; defaults to the module-level `toast` |
+| `children`     | `ReactNode`                                                                         | —                                       | App content                                            |
 
 ## Best practices
 

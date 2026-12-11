@@ -1,6 +1,7 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { Link, useLocation } from "@tanstack/react-router";
 import {
+  Badge,
   Button,
   ScrollArea,
   Tooltip as ShadcnTooltip,
@@ -120,9 +121,17 @@ function FluidNavRow({
         onClick={onNavigate}
         aria-current={active ? "page" : undefined}
         title={item.title}
-        className="group/nav relative flex h-8 w-full items-center gap-2 rounded-[min(var(--ff-radius),8px)] pl-2 outline-none transition-colors hover:bg-(--ff-hover) focus-visible:ring-1 focus-visible:ring-primary"
+        className="group/nav relative flex h-8 w-full items-center gap-2 rounded-[min(var(--ff-radius),8px)] pr-2 pl-2 outline-none transition-colors hover:bg-(--ff-hover) focus-visible:ring-1 focus-visible:ring-primary"
       >
         <FluidLabel text={item.title} active={active} />
+        {item.badge ? (
+          <Badge
+            variant="secondary"
+            className="ml-auto h-4 px-1.5 font-mono text-[10px] font-semibold tracking-wide uppercase"
+          >
+            {item.badge}
+          </Badge>
+        ) : null}
       </Link>
     </li>
   );

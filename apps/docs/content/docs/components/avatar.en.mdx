@@ -60,64 +60,64 @@ When the request fails, Base UI moves the loading status to `error` and `AvatarF
 
 ### Avatar
 
-| Prop        | Description                                                      | Type                        | Default     |
-| ----------- | ---------------------------------------------------------------- | --------------------------- | ----------- |
-| `size`      | Size preset, mapping to 24px / 32px / 40px                       | `'sm' \| 'default' \| 'lg'` | `'default'` |
-| `className` | Classes merged into the root element                             | `string`                    | —           |
-| `children`  | Composed content: `AvatarImage`, `AvatarFallback`, `AvatarBadge` | `ReactNode`                 | —           |
+| Prop        | Type                        | Default     | Description                                                      |
+| ----------- | --------------------------- | ----------- | ---------------------------------------------------------------- |
+| `size`      | `'sm' \| 'default' \| 'lg'` | `'default'` | Size preset, mapping to 24px / 32px / 40px                       |
+| `className` | `string`                    | —           | Classes merged into the root element                             |
+| `children`  | `ReactNode`                 | —           | Composed content: `AvatarImage`, `AvatarFallback`, `AvatarBadge` |
 
 Other props are inherited from Base UI `Avatar.Root`, such as `render`. The root follows the global shape and has no `shape` prop.
 
 ### AvatarImage
 
-| Prop                    | Description                                       | Type                                                           | Default |
-| ----------------------- | ------------------------------------------------- | -------------------------------------------------------------- | ------- |
-| `src`                   | Image URL                                         | `string`                                                       | —       |
-| `alt`                   | Alternative text; use the person's name           | `string`                                                       | —       |
-| `srcSet`                | Responsive image candidates                       | `string`                                                       | —       |
-| `sizes`                 | Responsive image size hint                        | `string`                                                       | —       |
-| `crossOrigin`           | Cross-origin request policy                       | `'anonymous' \| 'use-credentials' \| ''`                       | —       |
-| `referrerPolicy`        | Referrer policy                                   | `React.HTMLAttributeReferrerPolicy`                            | —       |
-| `onLoadingStatusChange` | Loading status change callback                    | `(status: 'idle' \| 'loading' \| 'loaded' \| 'error') => void` | —       |
-| `keepMounted`           | Keep the `img` mounted before it finishes loading | `boolean`                                                      | `false` |
-| `className`             | Classes merged into the image element             | `string`                                                       | —       |
+| Prop                    | Type                                                           | Default | Description                                       |
+| ----------------------- | -------------------------------------------------------------- | ------- | ------------------------------------------------- |
+| `src`                   | `string`                                                       | —       | Image URL                                         |
+| `alt`                   | `string`                                                       | —       | Alternative text; use the person's name           |
+| `srcSet`                | `string`                                                       | —       | Responsive image candidates                       |
+| `sizes`                 | `string`                                                       | —       | Responsive image size hint                        |
+| `crossOrigin`           | `'anonymous' \| 'use-credentials' \| ''`                       | —       | Cross-origin request policy                       |
+| `referrerPolicy`        | `React.HTMLAttributeReferrerPolicy`                            | —       | Referrer policy                                   |
+| `onLoadingStatusChange` | `(status: 'idle' \| 'loading' \| 'loaded' \| 'error') => void` | —       | Loading status change callback                    |
+| `keepMounted`           | `boolean`                                                      | `false` | Keep the `img` mounted before it finishes loading |
+| `className`             | `string`                                                       | —       | Classes merged into the image element             |
 
 Other props are inherited from the native `img` element.
 
 ### AvatarFallback
 
-| Prop        | Description                                         | Type        | Default |
-| ----------- | --------------------------------------------------- | ----------- | ------- |
-| `delay`     | Delay before showing the fallback, in milliseconds  | `number`    | `0`     |
-| `className` | Classes merged into the fallback element            | `string`    | —       |
-| `children`  | Fallback content: initials, an icon or custom nodes | `ReactNode` | —       |
+| Prop        | Type        | Default | Description                                         |
+| ----------- | ----------- | ------- | --------------------------------------------------- |
+| `delay`     | `number`    | `0`     | Delay before showing the fallback, in milliseconds  |
+| `className` | `string`    | —       | Classes merged into the fallback element            |
+| `children`  | `ReactNode` | —       | Fallback content: initials, an icon or custom nodes |
 
 Other props are inherited from the native `span` element.
 
 ### AvatarBadge
 
-| Prop        | Description                                            | Type        | Default |
-| ----------- | ------------------------------------------------------ | ----------- | ------- |
-| `className` | Classes merged into the badge; override the background | `string`    | —       |
-| `children`  | Badge content; an inner `svg` is hidden at `sm`        | `ReactNode` | —       |
+| Prop        | Type        | Default | Description                                            |
+| ----------- | ----------- | ------- | ------------------------------------------------------ |
+| `className` | `string`    | —       | Classes merged into the badge; override the background |
+| `children`  | `ReactNode` | —       | Badge content; an inner `svg` is hidden at `sm`        |
 
 Other props are inherited from the native `span` element. Pass `aria-label` when the badge needs an accessible name.
 
 ### AvatarGroup
 
-| Prop        | Description                             | Type        | Default |
-| ----------- | --------------------------------------- | ----------- | ------- |
-| `className` | Classes merged into the group container | `string`    | —       |
-| `children`  | Avatars and `AvatarGroupCount`          | `ReactNode` | —       |
+| Prop        | Type        | Default | Description                             |
+| ----------- | ----------- | ------- | --------------------------------------- |
+| `className` | `string`    | —       | Classes merged into the group container |
+| `children`  | `ReactNode` | —       | Avatars and `AvatarGroupCount`          |
 
 Other props are inherited from the native `div` element. Prefer `role="group"` with an `aria-label`.
 
 ### AvatarGroupCount
 
-| Prop        | Description                            | Type        | Default |
-| ----------- | -------------------------------------- | ----------- | ------- |
-| `className` | Classes merged into the count element  | `string`    | —       |
-| `children`  | Remaining count text, for example `+5` | `ReactNode` | —       |
+| Prop        | Type        | Default | Description                            |
+| ----------- | ----------- | ------- | -------------------------------------- |
+| `className` | `string`    | —       | Classes merged into the count element  |
+| `children`  | `ReactNode` | —       | Remaining count text, for example `+5` |
 
 Other props are inherited from the native `div` element. Its size follows the avatar size in the group.
 
