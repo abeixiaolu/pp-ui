@@ -124,38 +124,26 @@
 
 /* ============================================================================
    Real-Time Shape / Radius Presets (Right Settings Panel)
+   站点 chrome 的 --ff-radius* 仍由文档站维护；
+   组件圆角 --radius-* 由 @palmpay/ui/tokens.css 的 [data-pp-shape] 统一定义，
+   这里不再重复声明，避免与库里的定义冲突。
    ============================================================================ */
 [data-pp-shape="sharp"] {
   --ff-radius: 0;
   --ff-radius-frame: 0;
   --ff-radius-control: 0;
-  --pp-radius-xs: 0;
-  --pp-radius-sm: 0;
-  --pp-radius-md: 0;
-  --pp-radius-lg: 0;
-  --pp-radius-xl: 0;
 }
 
 [data-pp-shape="default"] {
   --ff-radius: 6px;
   --ff-radius-frame: 10px;
   --ff-radius-control: 6px;
-  --pp-radius-xs: 4px;
-  --pp-radius-sm: 6px;
-  --pp-radius-md: 6px;
-  --pp-radius-lg: 10px;
-  --pp-radius-xl: 12px;
 }
 
 [data-pp-shape="pill"] {
   --ff-radius: 20px;
   --ff-radius-frame: 24px;
   --ff-radius-control: 20px;
-  --pp-radius-xs: 12px;
-  --pp-radius-sm: 20px;
-  --pp-radius-md: 20px;
-  --pp-radius-lg: 24px;
-  --pp-radius-xl: 28px;
 }
 
 @font-face {

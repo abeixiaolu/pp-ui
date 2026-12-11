@@ -137,7 +137,13 @@
   --spacing-control-lg: var(--control-lg);
   --spacing-control-md: var(--control-md);
   --spacing-control-sm: var(--control-sm);
+}
 
+/* 圆角不能放在 @theme inline：inline 会把 calc 直接内联进 .rounded-* 工具类，
+   [data-pp-shape] 对 --radius-* 的覆盖就无法生效。
+   这里用非 inline 的 @theme，工具类保持 var(--radius-*)，运行时按作用域取值。
+   defaults 由 tokens.css 的 [data-pp-shape="default"] 与 :root 提供。 */
+@theme static {
   --radius-sm: calc(var(--radius) * 0.6);
   --radius-md: calc(var(--radius) * 0.8);
   --radius-lg: var(--radius);

@@ -11,22 +11,46 @@ All design tokens ship inside `@palmpay/ui/tokens.css` and use native CSS `light
 
 ## Radius, Shadows, Motion & Tabular Numerals
 
-Beyond colors, `@palmpay/ui/tokens.css` provides enterprise admin foundation tokens: a 6-step radius scale, Light/Dark-tuned elevation shadows, standardized motion durations and easing curves, and a `.pp-tabular-nums` utility for financial figures and data tables.
+Beyond colors, `@palmpay/ui/tokens.css` provides enterprise admin foundation tokens: an eight-step radius scale with three shape presets, Light/Dark-tuned elevation shadows, standardized motion durations and easing curves, and a `.pp-tabular-nums` utility for financial figures and data tables.
 
 <TokenSwatches locale="en" section="foundations" />
 
 ### Radius Scale
 
-Mapped in Tailwind v4 `@theme inline` as `rounded-pp-*` without colliding with built-in `rounded-*` utilities:
+Component `rounded-*` utilities consume `--radius-*` directly (derived from the base `--radius`) and switch across three presets through `data-pp-shape`. `@palmpay/ui/tokens.css` ships:
 
-| CSS Variable       | Tailwind Class    | Value    | Recommended Usage                   |
-| ------------------ | ----------------- | -------- | ----------------------------------- |
-| `--pp-radius-xs`   | `rounded-pp-xs`   | `4px`    | Compact buttons, badges, tags       |
-| `--pp-radius-sm`   | `rounded-pp-sm`   | `6px`    | Default buttons, inputs, menu items |
-| `--pp-radius-md`   | `rounded-pp-md`   | `8px`    | Large buttons, cards, popovers      |
-| `--pp-radius-lg`   | `rounded-pp-lg`   | `12px`   | Panels, dialogs, drawers            |
-| `--pp-radius-xl`   | `rounded-pp-xl`   | `16px`   | Feature cards, spotlight sheets     |
-| `--pp-radius-full` | `rounded-pp-full` | `9999px` | Pills, avatars, switch tracks       |
+| CSS Variable   | Tailwind Class  | default | sharp | pill   | Recommended Usage            |
+| -------------- | --------------- | ------- | ----- | ------ | ---------------------------- |
+| `--radius`     | base for `calc` | `10px`  | `0`   | `20px` | Not applied to components    |
+| `--radius-sm`  | `rounded-sm`    | `6px`   | `0`   | `12px` | Menu items, compact controls |
+| `--radius-md`  | `rounded-md`    | `8px`   | `0`   | `20px` | Buttons, inputs, popovers    |
+| `--radius-lg`  | `rounded-lg`    | `10px`  | `0`   | `24px` | Tabs lists, panels           |
+| `--radius-xl`  | `rounded-xl`    | `14px`  | `0`   | `28px` | Cards, dialogs, drawers      |
+| `--radius-2xl` | `rounded-2xl`   | `18px`  | `0`   | `32px` | Large cards                  |
+| `--radius-3xl` | `rounded-3xl`   | `22px`  | `0`   | `36px` | Oversized panels             |
+| `--radius-4xl` | `rounded-4xl`   | `26px`  | `0`   | `40px` | Full-bleed containers        |
+
+`rounded-full` does not follow shape: Avatar, Switch, Radio, Progress, Slider, and scrollbars always stay circular.
+
+Switch presets:
+
+- Globally: set `data-pp-shape="sharp|default|pill"` on `<html>`, or use `<ConfigProvider shape="...">`.
+- Locally: `<ConfigProvider shape="..." scoped>` writes `data-pp-shape` to its wrapper element, so nested components follow the same variables.
+
+### Concentric Nested Radii
+
+Nested radii follow this formula so the inner and outer arcs stay parallel:
+
+```txt
+inner radius = max(0, outer radius - inset distance - border width)
+```
+
+- Inset distance = outer padding + border width. When the outer radius changes with shape, the inner radius recalculates through `calc()`.
+- Only children that touch the outer corners or edges are constrained: first/last menu items, tabs triggers, flush Input Group buttons and kbd, edge-to-edge card images. Content with space on all sides is not forced to be concentric.
+- Beyond two levels, radii are not subtracted repeatedly; deeper levels fall back to the same calculation and clamp to zero when the result is too small.
+- With `sharp` the outer radius is 0, so the inner radius is 0; with `pill` the formula still applies and no pill value is hard-coded.
+
+For example, `DropdownMenuContent` uses `rounded-md p-1`, and its items use `calc(var(--radius-md) - 4px)`.
 
 ### Elevation Shadows
 
@@ -54,7 +78,7 @@ Automatically tuned for Light and Dark modes (combining a subtle top inner highl
 Apply `.pp-tabular-nums` (`font-variant-numeric: tabular-nums`) to monetary amounts, order IDs, FX rates, and numeric table columns so digits stay vertically aligned:
 
 ```tsx
-<div className="rounded-pp-lg bg-container p-4 shadow-pp-xs">
+<div className="rounded-lg bg-card p-4 shadow-xs">
   <span className="pp-tabular-nums text-lg font-semibold text-main">₦ 8,888,888.88</span>
 </div>
 ```
@@ -72,8 +96,6 @@ Palm UI ships with 7 built-in business-line brand presets. Hover (`--pp-primary-
 | `flexi`                | Flexi         | `#19B8EA` | `#19B8EA` |
 | `logo`                 | PalmPay Logo  | `#8F00FF` | `#8F00FF` |
 | `fluid`                | Fluid         | `#171717` | `#F5F5F5` |
-
-<ThemeShowcase locale="en" />
 
 ## Usage
 
