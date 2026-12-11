@@ -1,6 +1,104 @@
 ---
 title: Toast
-description: Toast component built on Base UI & shadcn/ui.
+description: Global lightweight feedback for admin apps. Title-only toasts use the Message look; description or action uses Notification. Built on Base UI Toast with icons from IconSlot.
 ---
 
-<ComponentPlayground name="toast" />
+Use Toast for non-blocking, page-level feedback. Typical admin scenarios:
+
+- **Form results**: save succeeded, validation failed, submitting.
+- **Async progress**: export, reconciliation, and batch review via Promise states.
+- **Actionable reminders**: settlement, inventory, and review notices with a description and action.
+
+One `Toast` covers both antd Message and Notification: title only (no description, no action) uses the **Message** look; a description or action uses **Notification**. There is no appearance toggle prop, and the two looks are not split into separate components.
+
+Icons always come from the global `IconSlot`. Local icon override props are intentionally not provided.
+
+## Basic usage
+
+Mount `Toaster` at the app root, then call `toast.add` or a semantic shortcut.
+
+<Demo src="toast/basic" padding="compact" align="top" />
+
+## Types
+
+Both `toast` and managers from `createToastManager()` expose `success` / `error` / `info` / `warning` / `loading`. Arguments match `add`, with a fixed `type`, and each call returns the toast id.
+
+<Demo src="toast/types" padding="compact" align="top" />
+
+## Message look
+
+Pass only `title` for Message: content-width, single-line icon and text, title as body copy, no close button.
+
+<Demo src="toast/message" padding="compact" align="top" />
+
+## Notification look
+
+With `description` or `actionProps`, Toast uses Notification: shadow without border, icon aligned to the top of the body, title one step larger than the description, close button in the top-right, and the action aligned to the end below the content. Without `position`, it appears at the top-right.
+
+<Demo src="toast/notification" padding="compact" align="top" />
+
+## Duration
+
+`Toaster` `timeout` sets the default auto-dismiss duration; each toast may override it. `0` disables auto-dismiss.
+
+<Demo src="toast/duration" padding="compact" align="top" />
+
+## Update and Promise
+
+Use the returned id with `update` to change copy and type, or bind an async flow with `promise` loading / success / error states.
+
+<Demo src="toast/update-promise" padding="compact" align="top" />
+
+## Position
+
+`position` moves both Message and Notification. Per-toast position is not supported. When omitted, Message stays top center and Notification stays top-right. Top placements stack downward and enter/exit from above; bottom placements stack upward.
+
+<Demo src="toast/position" padding="compact" align="top" />
+
+## Close and close all
+
+Notification toasts can be dismissed with the top-right close button. `toast.close(id)` closes one toast; `toast.close()` with no id closes all.
+
+<Demo src="toast/close-all" padding="compact" align="top" />
+
+## Stacking
+
+`limit` caps how many toasts stay visible; extras are marked limited and hidden. Hover or focus the viewport to expand the stack.
+
+<Demo src="toast/stack" padding="compact" align="top" />
+
+## API
+
+### toast / createToastManager()
+
+| Method    | Description                                          | Type                                   | Default |
+| --------- | ---------------------------------------------------- | -------------------------------------- | ------- |
+| `add`     | Add a toast and return its id                        | `(options: ToastAddOptions) => string` | —       |
+| `success` | Shortcut with `type: 'success'`                      | `(options: ToastAddOptions) => string` | —       |
+| `error`   | Shortcut with `type: 'error'`                        | `(options: ToastAddOptions) => string` | —       |
+| `info`    | Shortcut with `type: 'info'`                         | `(options: ToastAddOptions) => string` | —       |
+| `warning` | Shortcut with `type: 'warning'`                      | `(options: ToastAddOptions) => string` | —       |
+| `loading` | Shortcut with `type: 'loading'`                      | `(options: ToastAddOptions) => string` | —       |
+| `update`  | Update copy, type, timeout, and related fields by id | `(id: string, updates) => void`        | —       |
+| `close`   | Close by id; omit id to close all                    | `(id?: string) => void`                | —       |
+| `promise` | Bind Promise loading / success / error states        | `(promise, options) => Promise`        | —       |
+
+Common `ToastAddOptions` fields: `title`, `description`, `type`, `timeout`, `actionProps`, `onClose`.
+
+### Toaster
+
+| Prop           | Description                                            | Type                                                                                | Default                                 |
+| -------------- | ------------------------------------------------------ | ----------------------------------------------------------------------------------- | --------------------------------------- |
+| `position`     | Shared placement for both looks                        | `'top' \| 'top-left' \| 'top-right' \| 'bottom' \| 'bottom-left' \| 'bottom-right'` | Message `top`, Notification `top-right` |
+| `timeout`      | Default auto-dismiss duration in ms; `0` disables it   | `number`                                                                            | `5000`                                  |
+| `limit`        | Max visible toasts at once                             | `number`                                                                            | `3`                                     |
+| `toastManager` | External manager; defaults to the module-level `toast` | `ToastManager`                                                                      | `toast`                                 |
+| `children`     | App content                                            | `ReactNode`                                                                         | —                                       |
+
+## Best practices
+
+- **Choose the look by content**: short feedback should be title-only (Message); add a description or `actionProps` only when the extra detail or action is needed (Notification).
+- **Icons**: replace icons globally through `IconProvider` or `ConfigProvider` `icons`. Do not pass local icon props to Toast — those APIs are intentionally omitted.
+- **Position**: set `position` once on the root `Toaster`. When omitted, Message is top center and Notification is top-right. Do not place individual toasts.
+- **Close all**: use `toast.close()` for batch dismissal; use the returned id for a single toast.
+- **Motion preference**: stacking and enter/exit transitions respect `prefers-reduced-motion`.
