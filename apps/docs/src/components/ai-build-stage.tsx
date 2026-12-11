@@ -1,10 +1,30 @@
-import { useEffect, useState, type CSSProperties } from "react";
+import {
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+  type CSSProperties,
+  type ReactNode,
+} from "react";
 import {
   Avatar,
   AvatarFallback,
   Badge,
   Button,
+  Card,
+  CardContent,
+  ChartContainer,
+  ChartTooltip,
+  ChartTooltipContent,
   Input,
+  Item,
+  ItemContent,
+  ItemDescription,
+  ItemGroup,
+  ItemMedia,
+  ItemTitle,
   Select,
   SelectContent,
   SelectItem,
@@ -17,198 +37,718 @@ import {
   TableHeader,
   TableRow,
 } from "@palmpay/ui";
-import { PlusIcon, SearchIcon } from "@palmpay/icons";
+import { PlusIcon, RefreshIcon, SearchIcon, SparklesIcon, ArrowUpRightIcon } from "@palmpay/icons";
+import { Bar, BarChart, CartesianGrid, XAxis } from "recharts";
 
-type CursorId = "cursor" | "claude" | "hanako";
-type StagePhase = "idle" | "build" | "done" | "out";
+type Locale = "zh" | "en";
+type ScenarioId = "refunds" | "orders" | "members";
+type Phase = "typing" | "submit" | "building" | "done";
+type BlockId = string;
 
-interface Point {
+interface Box {
   x: number;
   y: number;
+  w: number;
+  h: number;
 }
 
-interface Frame {
-  /** ms this frame stays on screen */
-  hold: number;
-  /** number of page blocks placed so far (0–6) */
-  shown: number;
-  active: CursorId | null;
-  phase: StagePhase;
-  /** cursors are on the canvas */
-  enter: boolean;
-  move?: Partial<Record<CursorId, Point>>;
+interface BlockDef {
+  id: BlockId;
+  adding: Record<Locale, string>;
+  wire: ReactNode;
+  real: ReactNode;
 }
 
-const AGENTS = [
-  { id: "cursor", name: "Cursor", color: "#5b6cff" },
-  { id: "claude", name: "Claude", color: "#d97757" },
-  { id: "hanako", name: "Hanako", color: "#0e9f8a" },
-] as const satisfies readonly { id: CursorId; name: string; color: string }[];
+interface ScenarioDef {
+  id: ScenarioId;
+  title: Record<Locale, string>;
+  prompt: Record<Locale, string>;
+  blocks: BlockDef[];
+}
 
-const START: Record<CursorId, Point> = {
-  cursor: { x: -8, y: 44 },
-  claude: { x: 40, y: 122 },
-  hanako: { x: 108, y: 90 },
-};
+const SCENARIO_IDS: ScenarioId[] = ["refunds", "orders", "members"];
+const TYPE_MS = 28;
+const SUBMIT_MS = 360;
+const BLOCK_MS = 1100;
+const REVEAL_AT = 0.38;
+const AGENT_COLOR = "var(--primary)";
 
-const PARK: Record<CursorId, Point> = {
-  cursor: { x: 24, y: 88 },
-  claude: { x: 48, y: 88 },
-  hanako: { x: 72, y: 88 },
-};
-
-const FRAME_SCRIPT: readonly Frame[] = [
-  { hold: 420, shown: 0, active: null, phase: "idle", enter: false, move: START },
-  { hold: 460, shown: 0, active: null, phase: "build", enter: true, move: PARK },
-  // Cursor places the page title, then the primary button.
-  {
-    hold: 520,
-    shown: 0,
-    active: "cursor",
-    phase: "build",
-    enter: true,
-    move: { cursor: { x: 28, y: 12 } },
-  },
-  { hold: 460, shown: 1, active: "cursor", phase: "build", enter: true },
-  {
-    hold: 420,
-    shown: 1,
-    active: "cursor",
-    phase: "build",
-    enter: true,
-    move: { cursor: { x: 81, y: 10 } },
-  },
-  { hold: 460, shown: 2, active: "cursor", phase: "build", enter: true },
-  // Claude places the search input, then the status filter.
-  {
-    hold: 420,
-    shown: 2,
-    active: "claude",
-    phase: "build",
-    enter: true,
-    move: { claude: { x: 20, y: 29 }, cursor: PARK.cursor },
-  },
-  { hold: 460, shown: 3, active: "claude", phase: "build", enter: true },
-  {
-    hold: 420,
-    shown: 3,
-    active: "claude",
-    phase: "build",
-    enter: true,
-    move: { claude: { x: 69, y: 29 } },
-  },
-  { hold: 460, shown: 4, active: "claude", phase: "build", enter: true },
-  // Hanako fills the table: header + first row, then the rest.
-  {
-    hold: 400,
-    shown: 4,
-    active: "hanako",
-    phase: "build",
-    enter: true,
-    move: { hanako: { x: 30, y: 48 }, claude: PARK.claude },
-  },
-  { hold: 460, shown: 5, active: "hanako", phase: "build", enter: true },
-  {
-    hold: 420,
-    shown: 5,
-    active: "hanako",
-    phase: "build",
-    enter: true,
-    move: { hanako: { x: 52, y: 70 } },
-  },
-  { hold: 520, shown: 6, active: "hanako", phase: "build", enter: true },
-  // Hold the finished page, then fade the whole scene out and loop.
-  {
-    hold: 2000,
-    shown: 6,
-    active: null,
-    phase: "done",
-    enter: true,
-    move: { hanako: PARK.hanako },
-  },
-  { hold: 520, shown: 6, active: null, phase: "out", enter: true },
-];
-
-const FRAME_POSITIONS: Record<CursorId, Point>[] = (() => {
-  const current = { ...START };
-  return FRAME_SCRIPT.map((frame) => {
-    if (frame.move) Object.assign(current, frame.move);
-    return { ...current };
-  });
-})();
-
-const TOTAL_BLOCKS = 6;
-
-const COPY = {
+const UI = {
   zh: {
-    tag: "AI 协作生成",
-    url: "internal.palmpay.design/refunds",
-    pageEyebrow: "FINANCE OPS · REFUNDS",
-    pageTitle: "退款审批队列",
-    pageSub: "由 3 个 AI 助手拼装，全部使用 @palmpay/ui 组件",
-    pageAction: "新建审批",
-    searchPlaceholder: "搜索商户或单号",
-    filterAll: "全部状态",
-    filterPending: "待审批",
-    filterDone: "已完成",
-    filterCount: "24 待审",
-    colMerchant: "商户",
-    colAmount: "金额",
-    colStatus: "状态",
-    statusPending: "待审批",
-    statusReview: "复核中",
-    statusDone: "已完成",
-    idle: "3 个 AI 助手已就位",
-    building: "正在拼装页面",
-    done: "页面已生成",
-    out: "重新开始…",
-    placed: "组件",
-    a11y: "演示：Cursor、Claude 与 Hanako 三个 AI 助手用 @palmpay/ui 组件协作生成一个退款审批页面。",
+    waitingTitle: "等待开始",
+    waitingSub: "尚未开始生成",
+    buildingTitle: (done: number, total: number) => `正在搭建布局 · ${done} / ${total}`,
+    buildingSub: (label: string, pct: number, left: string) => `${label} · ${pct}% · 约 ${left}`,
+    doneSub: (n: number, time: string) => `${n} 个区块 · 用时 ${time}`,
+    enter: "Enter",
+    refresh: "重新生成",
+    a11y: "演示：提示词逐字输入并发送后，Agent 按区块把灰色线框生成成真实的 @palmpay/ui 组件页面。",
   },
   en: {
-    tag: "AI BUILD SESSION",
-    url: "internal.palmpay.design/refunds",
-    pageEyebrow: "FINANCE OPS · REFUNDS",
-    pageTitle: "Refund approval queue",
-    pageSub: "Assembled by 3 AI agents from @palmpay/ui components",
-    pageAction: "New approval",
-    searchPlaceholder: "Search merchant or ID",
-    filterAll: "All status",
-    filterPending: "Pending",
-    filterDone: "Done",
-    filterCount: "24 pending",
-    colMerchant: "Merchant",
-    colAmount: "Amount",
-    colStatus: "Status",
-    statusPending: "Pending",
-    statusReview: "In review",
-    statusDone: "Done",
-    idle: "3 AI agents ready",
-    building: "Building the page",
-    done: "Page generated",
-    out: "Restarting…",
-    placed: "components",
-    a11y: "Demo: three AI agents — Cursor, Claude and Hanako — assemble a refund approval page from @palmpay/ui components.",
+    waitingTitle: "Waiting to start",
+    waitingSub: "Generation has not started",
+    buildingTitle: (done: number, total: number) => `Building layout · ${done} of ${total}`,
+    buildingSub: (label: string, pct: number, left: string) => `${label} · ${pct}% · about ${left}`,
+    doneSub: (n: number, time: string) => `${n} blocks · built in ${time}`,
+    enter: "Enter",
+    refresh: "Regenerate",
+    a11y: "Demo: after the prompt is typed and submitted, Agent builds a page block by block from wireframes into real @palmpay/ui components.",
   },
 } as const;
 
-const ROWS = [
-  { id: "NR", merchant: "Northline Retail", amount: "₦ 1,284,500", status: "pending" },
-  { id: "KL", merchant: "Kola Logistics", amount: "₦ 860,200", status: "review" },
-  { id: "ZD", merchant: "Zuri Digital", amount: "₦ 412,000", status: "done" },
-] as const;
+function WireBars({ lines }: { lines: Array<{ w: string | number; h?: number }> }) {
+  return (
+    <span className="ai-wire-stack">
+      {lines.map((line, i) => (
+        <span key={i} className="ai-wire-bar" style={{ width: line.w, height: line.h ?? 7 }} />
+      ))}
+    </span>
+  );
+}
 
-const DROP_OFFSETS: Record<number, { x: string; y: string }> = {
-  1: { x: "16px", y: "12px" },
-  2: { x: "-14px", y: "10px" },
-  3: { x: "18px", y: "10px" },
-  4: { x: "-16px", y: "8px" },
-  5: { x: "20px", y: "14px" },
-};
+function WireCard({ children, className = "" }: { children: ReactNode; className?: string }) {
+  return <span className={`ai-wire-card ${className}`.trim()}>{children}</span>;
+}
+
+const REFUND_ROWS = [
+  { id: "NR", merchant: "Northline Retail", amount: "₦ 1,284,500", status: "pending" as const },
+  { id: "KL", merchant: "Kola Logistics", amount: "₦ 860,200", status: "review" as const },
+  { id: "ZD", merchant: "Zuri Digital", amount: "₦ 412,000", status: "done" as const },
+];
+
+const ORDER_CHART = [
+  { day: "Mon", orders: 118 },
+  { day: "Tue", orders: 142 },
+  { day: "Wed", orders: 126 },
+  { day: "Thu", orders: 168 },
+  { day: "Fri", orders: 154 },
+  { day: "Sat", orders: 132 },
+  { day: "Sun", orders: 121 },
+];
+
+const ORDER_ROWS = [
+  { id: "A1", buyer: "Ava Moore", total: "₦ 42,800", status: "paid" as const },
+  { id: "B2", buyer: "Liam Park", total: "₦ 18,650", status: "shipped" as const },
+  { id: "C3", buyer: "Nia Okoye", total: "₦ 9,420", status: "refund" as const },
+];
+
+const MEMBER_ROWS = [
+  { id: "AM", name: "Ada Musa", role: "Admin", mail: "ada@palmpay.io" },
+  { id: "JK", name: "Jonah Kane", role: "Ops", mail: "jonah@palmpay.io" },
+  { id: "SL", name: "Sana Lee", role: "Risk", mail: "sana@palmpay.io" },
+];
+
+function buildScenarios(locale: Locale): ScenarioDef[] {
+  const statusLabel = (s: "pending" | "review" | "done") =>
+    locale === "zh"
+      ? s === "pending"
+        ? "待审批"
+        : s === "review"
+          ? "复核中"
+          : "已完成"
+      : s === "pending"
+        ? "Pending"
+        : s === "review"
+          ? "In review"
+          : "Done";
+
+  const orderStatus = (s: "paid" | "shipped" | "refund") =>
+    locale === "zh"
+      ? s === "paid"
+        ? "已支付"
+        : s === "shipped"
+          ? "已发货"
+          : "已退款"
+      : s === "paid"
+        ? "Paid"
+        : s === "shipped"
+          ? "Shipped"
+          : "Refunded";
+
+  const refundFilter = [
+    { value: "all", label: locale === "zh" ? "全部状态" : "All status" },
+    { value: "pending", label: locale === "zh" ? "待审批" : "Pending" },
+    { value: "done", label: locale === "zh" ? "已完成" : "Done" },
+  ];
+
+  const memberFilter = [
+    { value: "all", label: locale === "zh" ? "全部角色" : "All roles" },
+    { value: "admin", label: "Admin" },
+    { value: "ops", label: "Ops" },
+  ];
+
+  const refunds: ScenarioDef = {
+    id: "refunds",
+    title: { zh: "退款审批", en: "Refund approval" },
+    prompt: {
+      zh: "用 @palmpay/ui 生成退款审批页：标题、统计卡、筛选、待办列表和审批表格",
+      en: "Build a refund approval page with @palmpay/ui: header, stats, filters, todo list and table",
+    },
+    blocks: [
+      {
+        id: "header",
+        adding: { zh: "正在添加标题", en: "Adding header" },
+        wire: (
+          <WireCard className="ai-wire-header">
+            <WireBars
+              lines={[
+                { w: 72, h: 6 },
+                { w: "48%", h: 12 },
+                { w: "70%", h: 6 },
+              ]}
+            />
+            <span className="ai-wire-btn" />
+          </WireCard>
+        ),
+        real: (
+          <div className="flex items-start justify-between gap-3">
+            <div className="min-w-0">
+              <div className="font-mono text-[9px] tracking-[0.14em] text-[var(--ff-subtle)] uppercase">
+                Finance · Refunds
+              </div>
+              <div className="mt-0.5 text-[15px] leading-tight tracking-[-0.02em] text-[var(--ff-fg)]">
+                {locale === "zh" ? "退款审批队列" : "Refund approval queue"}
+              </div>
+              <div className="mt-0.5 text-[10.5px] text-[var(--ff-muted)]">
+                {locale === "zh"
+                  ? "优先处理高额与超时单据"
+                  : "Prioritize high-value and overdue cases"}
+              </div>
+            </div>
+            <Button size="sm" tabIndex={-1} className="shrink-0 text-[11px]">
+              <PlusIcon className="size-3.5" />
+              {locale === "zh" ? "新建" : "New"}
+            </Button>
+          </div>
+        ),
+      },
+      {
+        id: "stats",
+        adding: { zh: "正在添加统计卡", en: "Adding stats" },
+        wire: (
+          <div className="grid grid-cols-3 gap-1.5">
+            {[1, 2, 3].map((i) => (
+              <WireCard key={i} className="ai-wire-stat">
+                <WireBars lines={[{ w: "42%" }, { w: "68%", h: 10 }, { w: "36%", h: 5 }]} />
+              </WireCard>
+            ))}
+          </div>
+        ),
+        real: (
+          <div className="grid grid-cols-3 gap-1.5">
+            {(
+              [
+                { label: locale === "zh" ? "待审批" : "Pending", value: "24", delta: "+3" },
+                { label: locale === "zh" ? "复核中" : "In review", value: "7", delta: "-1" },
+                { label: locale === "zh" ? "今日通过" : "Approved", value: "61", delta: "+12" },
+              ] as const
+            ).map((item) => (
+              <Card
+                key={item.label}
+                size="sm"
+                className="gap-1 bg-[var(--ff-surface-3)] py-2 shadow-none"
+              >
+                <CardContent className="px-2.5">
+                  <div className="text-[10px] text-[var(--ff-subtle)]">{item.label}</div>
+                  <div className="pp-tabular-nums mt-0.5 text-[15px] font-medium text-[var(--ff-fg)]">
+                    {item.value}
+                  </div>
+                  <div className="text-[9.5px] text-success">{item.delta}</div>
+                </CardContent>
+              </Card>
+            ))}
+          </div>
+        ),
+      },
+      {
+        id: "toolbar",
+        adding: { zh: "正在添加筛选", en: "Adding filters" },
+        wire: (
+          <WireCard className="ai-wire-toolbar">
+            <span className="ai-wire-dot" />
+            <WireBars lines={[{ w: "38%" }]} />
+            <span className="ai-wire-select" />
+          </WireCard>
+        ),
+        real: (
+          <div className="flex items-center gap-1.5">
+            <div className="relative min-w-0 flex-1">
+              <SearchIcon className="pointer-events-none absolute top-1/2 left-2 size-3.5 -translate-y-1/2 text-[var(--ff-subtle)]" />
+              <Input
+                size="sm"
+                readOnly
+                tabIndex={-1}
+                placeholder={locale === "zh" ? "搜索商户或单号" : "Search merchant or ID"}
+                className="pl-7 text-[11px]"
+              />
+            </div>
+            <Select items={refundFilter} defaultValue="all">
+              <SelectTrigger size="sm" tabIndex={-1} className="w-[92px] text-[11px]">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent alignItemWithTrigger={false}>
+                {refundFilter.map((item) => (
+                  <SelectItem key={item.value} value={item.value}>
+                    {item.label}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
+        ),
+      },
+      {
+        id: "list",
+        adding: { zh: "正在添加列表", en: "Adding list" },
+        wire: (
+          <WireCard className="ai-wire-list">
+            {[1, 2].map((i) => (
+              <span key={i} className="ai-wire-list-row">
+                <span className="ai-wire-avatar" />
+                <WireBars lines={[{ w: "55%" }, { w: "38%", h: 5 }]} />
+              </span>
+            ))}
+          </WireCard>
+        ),
+        real: (
+          <ItemGroup className="gap-1">
+            {(
+              [
+                {
+                  title: locale === "zh" ? "超时待审 · Northline" : "Overdue · Northline",
+                  desc: locale === "zh" ? "已等待 18 小时" : "Waiting 18h",
+                },
+                {
+                  title: locale === "zh" ? "高额复核 · Kola" : "High value · Kola",
+                  desc: locale === "zh" ? "金额超过阈值" : "Above risk threshold",
+                },
+              ] as const
+            ).map((item) => (
+              <Item
+                key={item.title}
+                variant="outline"
+                size="xs"
+                className="bg-[var(--ff-surface-3)]"
+              >
+                <ItemMedia variant="icon">
+                  <span className="size-1.5 rounded-full bg-warning" />
+                </ItemMedia>
+                <ItemContent>
+                  <ItemTitle className="text-[11px]">{item.title}</ItemTitle>
+                  <ItemDescription className="text-[10px]">{item.desc}</ItemDescription>
+                </ItemContent>
+              </Item>
+            ))}
+          </ItemGroup>
+        ),
+      },
+      {
+        id: "table",
+        adding: { zh: "正在添加表格", en: "Adding table" },
+        wire: (
+          <WireCard className="ai-wire-table">
+            <span className="ai-wire-table-head" />
+            <span className="ai-wire-table-row" style={{ top: 34 }} />
+            <span className="ai-wire-table-row" style={{ top: 58 }} />
+            <span className="ai-wire-table-row" style={{ top: 82 }} />
+          </WireCard>
+        ),
+        real: (
+          <div className="ai-table-shell overflow-hidden rounded-lg border border-[var(--ff-hairline)]">
+            <Table className="text-[11px]">
+              <TableHeader>
+                <TableRow className="hover:bg-transparent">
+                  <TableHead style={{ height: 26 }} className="px-2 text-[10px]">
+                    {locale === "zh" ? "商户" : "Merchant"}
+                  </TableHead>
+                  <TableHead style={{ height: 26 }} className="px-2 text-right text-[10px]">
+                    {locale === "zh" ? "金额" : "Amount"}
+                  </TableHead>
+                  <TableHead style={{ height: 26 }} className="px-2 text-right text-[10px]">
+                    {locale === "zh" ? "状态" : "Status"}
+                  </TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {REFUND_ROWS.map((row) => (
+                  <TableRow key={row.id} className="hover:bg-transparent" style={{ height: 30 }}>
+                    <TableCell className="px-2 py-1">
+                      <span className="flex items-center gap-1.5">
+                        <Avatar size="sm">
+                          <AvatarFallback>{row.id}</AvatarFallback>
+                        </Avatar>
+                        <span className="truncate text-[11px]">{row.merchant}</span>
+                      </span>
+                    </TableCell>
+                    <TableCell className="pp-tabular-nums px-2 py-1 text-right">
+                      {row.amount}
+                    </TableCell>
+                    <TableCell className="px-2 py-1 text-right">
+                      <Badge variant="outline" className="text-[9.5px] font-normal">
+                        {statusLabel(row.status)}
+                      </Badge>
+                    </TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+          </div>
+        ),
+      },
+    ],
+  };
+
+  const orders: ScenarioDef = {
+    id: "orders",
+    title: { zh: "订单列表", en: "Order list" },
+    prompt: {
+      zh: "用 @palmpay/ui 做一个订单列表：页头、指标卡、近七日趋势图和最近订单表",
+      en: "Build an order list with @palmpay/ui: header, metrics, 7-day trend chart and recent orders table",
+    },
+    blocks: [
+      {
+        id: "header",
+        adding: { zh: "正在添加标题", en: "Adding header" },
+        wire: (
+          <WireCard className="ai-wire-header">
+            <WireBars
+              lines={[
+                { w: 64, h: 6 },
+                { w: "44%", h: 12 },
+                { w: "62%", h: 6 },
+              ]}
+            />
+            <span className="ai-wire-btn" />
+          </WireCard>
+        ),
+        real: (
+          <div className="flex items-start justify-between gap-3">
+            <div>
+              <div className="font-mono text-[9px] tracking-[0.14em] text-[var(--ff-subtle)] uppercase">
+                Commerce · Orders
+              </div>
+              <div className="mt-0.5 text-[15px] leading-tight tracking-[-0.02em] text-[var(--ff-fg)]">
+                {locale === "zh" ? "今日订单" : "Today's orders"}
+              </div>
+            </div>
+            <Button size="sm" variant="outline" tabIndex={-1} className="text-[11px]">
+              {locale === "zh" ? "导出" : "Export"}
+            </Button>
+          </div>
+        ),
+      },
+      {
+        id: "stats",
+        adding: { zh: "正在添加统计卡", en: "Adding stats" },
+        wire: (
+          <div className="grid grid-cols-3 gap-1.5">
+            {[1, 2, 3].map((i) => (
+              <WireCard key={i} className="ai-wire-stat">
+                <WireBars lines={[{ w: "40%" }, { w: "72%", h: 10 }]} />
+              </WireCard>
+            ))}
+          </div>
+        ),
+        real: (
+          <div className="grid grid-cols-3 gap-1.5">
+            {(
+              [
+                { label: locale === "zh" ? "订单数" : "Orders", value: "1,286", delta: "+8.1%" },
+                { label: locale === "zh" ? "成交额" : "GMV", value: "₦ 84.2m", delta: "+12%" },
+                { label: locale === "zh" ? "客单价" : "AOV", value: "₦ 65.5k", delta: "+3.9%" },
+              ] as const
+            ).map((item) => (
+              <Card
+                key={item.label}
+                size="sm"
+                className="gap-1 bg-[var(--ff-surface-3)] py-2 shadow-none"
+              >
+                <CardContent className="px-2.5">
+                  <div className="text-[10px] text-[var(--ff-subtle)]">{item.label}</div>
+                  <div className="pp-tabular-nums mt-0.5 text-[14px] font-medium">{item.value}</div>
+                  <div className="text-[9.5px] text-success">{item.delta}</div>
+                </CardContent>
+              </Card>
+            ))}
+          </div>
+        ),
+      },
+      {
+        id: "chart",
+        adding: { zh: "正在添加图表", en: "Adding chart" },
+        wire: (
+          <WireCard className="ai-wire-chart">
+            <WireBars lines={[{ w: "36%" }, { w: "22%", h: 10 }]} />
+            <span className="ai-wire-chart-bars">
+              {[40, 62, 48, 78, 66, 54, 46].map((h, i) => (
+                <span key={i} style={{ height: `${h}%` }} />
+              ))}
+            </span>
+          </WireCard>
+        ),
+        real: (
+          <Card size="sm" className="gap-1 bg-[var(--ff-surface-3)] py-2 shadow-none">
+            <CardContent className="px-2.5">
+              <div className="mb-1 flex items-baseline justify-between">
+                <span className="text-[11px] font-medium text-[var(--ff-fg)]">
+                  {locale === "zh" ? "近 7 日订单" : "Orders by day"}
+                </span>
+                <span className="pp-tabular-nums text-[10px] text-[var(--ff-subtle)]">1,286</span>
+              </div>
+              <ChartContainer
+                config={{
+                  orders: { label: locale === "zh" ? "订单" : "Orders", color: "var(--primary)" },
+                }}
+                className="aspect-auto h-[64px] w-full"
+                initialDimension={{ width: 280, height: 64 }}
+              >
+                <BarChart accessibilityLayer data={ORDER_CHART}>
+                  <CartesianGrid vertical={false} />
+                  <XAxis
+                    dataKey="day"
+                    tickLine={false}
+                    axisLine={false}
+                    tickMargin={4}
+                    fontSize={9}
+                  />
+                  <ChartTooltip content={<ChartTooltipContent hideLabel />} />
+                  <Bar dataKey="orders" fill="var(--color-orders)" radius={3} />
+                </BarChart>
+              </ChartContainer>
+            </CardContent>
+          </Card>
+        ),
+      },
+      {
+        id: "table",
+        adding: { zh: "正在添加表格", en: "Adding table" },
+        wire: (
+          <WireCard className="ai-wire-table ai-wire-table-sm">
+            <span className="ai-wire-table-head" />
+            <span className="ai-wire-table-row" style={{ top: 30 }} />
+            <span className="ai-wire-table-row" style={{ top: 50 }} />
+            <span className="ai-wire-table-row" style={{ top: 70 }} />
+          </WireCard>
+        ),
+        real: (
+          <div className="ai-table-shell overflow-hidden rounded-lg border border-[var(--ff-hairline)]">
+            <Table className="text-[11px]">
+              <TableHeader>
+                <TableRow className="hover:bg-transparent">
+                  <TableHead style={{ height: 24 }} className="px-2 text-[10px]">
+                    {locale === "zh" ? "买家" : "Buyer"}
+                  </TableHead>
+                  <TableHead style={{ height: 24 }} className="px-2 text-right text-[10px]">
+                    {locale === "zh" ? "金额" : "Total"}
+                  </TableHead>
+                  <TableHead style={{ height: 24 }} className="px-2 text-right text-[10px]">
+                    {locale === "zh" ? "状态" : "Status"}
+                  </TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {ORDER_ROWS.map((row) => (
+                  <TableRow key={row.id} className="hover:bg-transparent" style={{ height: 28 }}>
+                    <TableCell className="px-2 py-0.5">{row.buyer}</TableCell>
+                    <TableCell className="pp-tabular-nums px-2 py-0.5 text-right">
+                      {row.total}
+                    </TableCell>
+                    <TableCell className="px-2 py-0.5 text-right">
+                      <Badge
+                        variant={row.status === "refund" ? "secondary" : "outline"}
+                        className="text-[9.5px] font-normal"
+                      >
+                        {orderStatus(row.status)}
+                      </Badge>
+                    </TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+          </div>
+        ),
+      },
+    ],
+  };
+
+  const members: ScenarioDef = {
+    id: "members",
+    title: { zh: "成员管理", en: "Member admin" },
+    prompt: {
+      zh: "用 @palmpay/ui 生成成员管理页：标题、搜索筛选、角色概览和带头像的成员列表",
+      en: "Build a member admin page with @palmpay/ui: header, search, role overview and avatar member list",
+    },
+    blocks: [
+      {
+        id: "header",
+        adding: { zh: "正在添加标题", en: "Adding header" },
+        wire: (
+          <WireCard className="ai-wire-header">
+            <WireBars
+              lines={[
+                { w: 70, h: 6 },
+                { w: "50%", h: 12 },
+                { w: "66%", h: 6 },
+              ]}
+            />
+            <span className="ai-wire-btn" />
+          </WireCard>
+        ),
+        real: (
+          <div className="flex items-start justify-between gap-3">
+            <div>
+              <div className="font-mono text-[9px] tracking-[0.14em] text-[var(--ff-subtle)] uppercase">
+                Workspace · People
+              </div>
+              <div className="mt-0.5 text-[15px] leading-tight tracking-[-0.02em] text-[var(--ff-fg)]">
+                {locale === "zh" ? "成员与权限" : "Members & roles"}
+              </div>
+              <div className="mt-0.5 text-[10.5px] text-[var(--ff-muted)]">
+                {locale === "zh"
+                  ? "管理团队访问与角色分配"
+                  : "Manage team access and role assignment"}
+              </div>
+            </div>
+            <Button size="sm" tabIndex={-1} className="text-[11px]">
+              <PlusIcon className="size-3.5" />
+              {locale === "zh" ? "邀请" : "Invite"}
+            </Button>
+          </div>
+        ),
+      },
+      {
+        id: "toolbar",
+        adding: { zh: "正在添加筛选", en: "Adding filters" },
+        wire: (
+          <WireCard className="ai-wire-toolbar">
+            <span className="ai-wire-dot" />
+            <WireBars lines={[{ w: "44%" }]} />
+            <span className="ai-wire-select" />
+          </WireCard>
+        ),
+        real: (
+          <div className="flex items-center gap-1.5">
+            <div className="relative min-w-0 flex-1">
+              <SearchIcon className="pointer-events-none absolute top-1/2 left-2 size-3.5 -translate-y-1/2 text-[var(--ff-subtle)]" />
+              <Input
+                size="sm"
+                readOnly
+                tabIndex={-1}
+                placeholder={locale === "zh" ? "搜索姓名或邮箱" : "Search name or email"}
+                className="pl-7 text-[11px]"
+              />
+            </div>
+            <Select items={memberFilter} defaultValue="all">
+              <SelectTrigger size="sm" tabIndex={-1} className="w-[96px] text-[11px]">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent alignItemWithTrigger={false}>
+                {memberFilter.map((item) => (
+                  <SelectItem key={item.value} value={item.value}>
+                    {item.label}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
+        ),
+      },
+      {
+        id: "stats",
+        adding: { zh: "正在添加统计卡", en: "Adding stats" },
+        wire: (
+          <div className="grid grid-cols-4 gap-1.5">
+            {[1, 2, 3, 4].map((i) => (
+              <WireCard key={i} className="ai-wire-stat ai-wire-stat-sm">
+                <WireBars lines={[{ w: "60%" }, { w: "40%", h: 9 }]} />
+              </WireCard>
+            ))}
+          </div>
+        ),
+        real: (
+          <div className="grid grid-cols-4 gap-1.5">
+            {(
+              [
+                { label: locale === "zh" ? "全部" : "All", value: "48" },
+                { label: "Admin", value: "6" },
+                { label: "Ops", value: "19" },
+                { label: "Risk", value: "23" },
+              ] as const
+            ).map((item) => (
+              <Card
+                key={item.label}
+                size="sm"
+                className="gap-0.5 bg-[var(--ff-surface-3)] py-1.5 shadow-none"
+              >
+                <CardContent className="px-2">
+                  <div className="text-[9.5px] text-[var(--ff-subtle)]">{item.label}</div>
+                  <div className="pp-tabular-nums text-[13px] font-medium">{item.value}</div>
+                </CardContent>
+              </Card>
+            ))}
+          </div>
+        ),
+      },
+      {
+        id: "list",
+        adding: { zh: "正在添加列表", en: "Adding list" },
+        wire: (
+          <WireCard className="ai-wire-list">
+            {[1, 2, 3].map((i) => (
+              <span key={i} className="ai-wire-list-row">
+                <span className="ai-wire-avatar" />
+                <WireBars lines={[{ w: "50%" }, { w: "40%", h: 5 }]} />
+                <span className="ai-wire-pill" />
+              </span>
+            ))}
+          </WireCard>
+        ),
+        real: (
+          <ItemGroup className="gap-1">
+            {MEMBER_ROWS.map((row) => (
+              <Item key={row.id} variant="outline" size="xs" className="bg-[var(--ff-surface-3)]">
+                <ItemMedia variant="image">
+                  <Avatar size="sm">
+                    <AvatarFallback>{row.id}</AvatarFallback>
+                  </Avatar>
+                </ItemMedia>
+                <ItemContent>
+                  <ItemTitle className="text-[11px]">{row.name}</ItemTitle>
+                  <ItemDescription className="text-[10px]">{row.mail}</ItemDescription>
+                </ItemContent>
+                <Badge variant="secondary" className="text-[9.5px]">
+                  {row.role}
+                </Badge>
+              </Item>
+            ))}
+          </ItemGroup>
+        ),
+      },
+    ],
+  };
+
+  return [refunds, orders, members];
+}
+
+function pickScenario(exclude?: ScenarioId): ScenarioId {
+  const pool = exclude ? SCENARIO_IDS.filter((id) => id !== exclude) : SCENARIO_IDS;
+  return pool[Math.floor(Math.random() * pool.length)] ?? "refunds";
+}
+
+function formatClock(ms: number) {
+  const total = Math.max(0, Math.round(ms / 1000));
+  const m = Math.floor(total / 60);
+  const s = total % 60;
+  return `${m}:${String(s).padStart(2, "0")}`;
+}
+
+function formatLeft(ms: number, locale: Locale) {
+  const sec = Math.max(1, Math.ceil(ms / 1000));
+  return locale === "zh" ? `${sec}s` : `${sec}s left`;
+}
 
 function useReducedMotion() {
   const [reduced, setReduced] = useState(false);
-
   useEffect(() => {
     const media = window.matchMedia("(prefers-reduced-motion: reduce)");
     const update = () => setReduced(media.matches);
@@ -216,11 +756,10 @@ function useReducedMotion() {
     media.addEventListener("change", update);
     return () => media.removeEventListener("change", update);
   }, []);
-
   return reduced;
 }
 
-function CursorGlyph({ color }: { color: string }) {
+function CursorGlyph() {
   return (
     <svg
       aria-hidden="true"
@@ -229,7 +768,6 @@ function CursorGlyph({ color }: { color: string }) {
       viewBox="0 0 15 17"
       fill="none"
       className="ai-cursor-glyph"
-      style={{ color }}
     >
       <path
         d="M1.4 1.5 13.3 7.7c.8.4.7 1.5-.1 1.8l-4.5 1.6-1.6 4.5c-.3.8-1.4.9-1.8.1L1.4 1.5Z"
@@ -242,297 +780,352 @@ function CursorGlyph({ color }: { color: string }) {
   );
 }
 
+function BlockFrame({
+  state,
+  showContent,
+  wire,
+  real,
+  blockRef,
+}: {
+  state: "wire" | "active" | "done";
+  showContent: boolean;
+  wire: ReactNode;
+  real: ReactNode;
+  blockRef: (el: HTMLElement | null) => void;
+}) {
+  return (
+    <div ref={blockRef} className="ai-block" data-state={state} data-content={showContent}>
+      <div className="ai-wire" aria-hidden="true">
+        {wire}
+      </div>
+      <div className="ai-real" data-live={showContent ? "true" : undefined}>
+        {real}
+      </div>
+      {state === "active" ? <span className="ai-sweep" aria-hidden="true" /> : null}
+    </div>
+  );
+}
+
 export interface AiBuildStageProps {
   lang?: string;
 }
 
 export function AiBuildStage({ lang = "zh" }: AiBuildStageProps) {
-  const locale = lang === "en" ? "en" : "zh";
-  const t = COPY[locale];
+  const locale: Locale = lang === "en" ? "en" : "zh";
+  const t = UI[locale];
   const reducedMotion = useReducedMotion();
+  const scenarios = useMemo(() => buildScenarios(locale), [locale]);
 
-  const [frameIndex, setFrameIndex] = useState(0);
+  const [scenarioId, setScenarioId] = useState<ScenarioId>(() => pickScenario());
+  const [phase, setPhase] = useState<Phase>("typing");
+  const [typed, setTyped] = useState(0);
+  const [activeIndex, setActiveIndex] = useState(0);
+  const [revealed, setRevealed] = useState(false);
+  const [elapsedMs, setElapsedMs] = useState(0);
+  const [rects, setRects] = useState<Partial<Record<BlockId, Box>>>({});
+  const [runId, setRunId] = useState(0);
+
+  const canvasRef = useRef<HTMLDivElement>(null);
+  const pageRef = useRef<HTMLDivElement>(null);
+  const blockRefs = useRef<Partial<Record<BlockId, HTMLElement | null>>>({});
+  const buildStartedAt = useRef(0);
+
+  const scenario = scenarios.find((s) => s.id === scenarioId) ?? scenarios[0];
+  const blocks = scenario.blocks;
+  const total = blocks.length;
+  const prompt = scenario.prompt[locale];
+  const promptChars = useMemo(() => Array.from(prompt), [prompt]);
+
+  const resetRun = useCallback(
+    (nextId: ScenarioId, instantDone: boolean) => {
+      setScenarioId(nextId);
+      setTyped(
+        instantDone
+          ? Array.from((scenarios.find((s) => s.id === nextId) ?? scenarios[0]).prompt[locale])
+              .length
+          : 0
+      );
+      setActiveIndex(
+        instantDone ? (scenarios.find((s) => s.id === nextId) ?? scenarios[0]).blocks.length - 1 : 0
+      );
+      setRevealed(instantDone);
+      setElapsedMs(instantDone ? 6000 : 0);
+      setPhase(instantDone ? "done" : "typing");
+      setRunId((n) => n + 1);
+      buildStartedAt.current = 0;
+    },
+    [locale, scenarios]
+  );
 
   useEffect(() => {
     if (reducedMotion) return;
-    let index = 0;
-    let timer = 0;
 
-    const step = () => {
-      setFrameIndex(index);
-      timer = window.setTimeout(() => {
-        index = (index + 1) % FRAME_SCRIPT.length;
-        step();
-      }, FRAME_SCRIPT[index].hold);
+    if (phase === "typing") {
+      if (typed >= promptChars.length) {
+        const timer = window.setTimeout(() => setPhase("submit"), 280);
+        return () => window.clearTimeout(timer);
+      }
+      const timer = window.setTimeout(() => setTyped((n) => n + 1), TYPE_MS);
+      return () => window.clearTimeout(timer);
+    }
+
+    if (phase === "submit") {
+      const timer = window.setTimeout(() => {
+        buildStartedAt.current = performance.now();
+        setActiveIndex(0);
+        setRevealed(false);
+        setPhase("building");
+      }, SUBMIT_MS);
+      return () => window.clearTimeout(timer);
+    }
+
+    if (phase === "building") {
+      const revealTimer = window.setTimeout(() => setRevealed(true), BLOCK_MS * REVEAL_AT);
+      const nextTimer = window.setTimeout(() => {
+        if (activeIndex >= total - 1) {
+          setElapsedMs(performance.now() - buildStartedAt.current);
+          setPhase("done");
+          return;
+        }
+        setActiveIndex((i) => i + 1);
+        setRevealed(false);
+      }, BLOCK_MS);
+      return () => {
+        window.clearTimeout(revealTimer);
+        window.clearTimeout(nextTimer);
+      };
+    }
+    return undefined;
+  }, [phase, typed, promptChars.length, reducedMotion, activeIndex, total, runId]);
+
+  useEffect(() => {
+    if (phase !== "building" || reducedMotion) return;
+    const id = window.setInterval(() => {
+      if (!buildStartedAt.current) return;
+      setElapsedMs(performance.now() - buildStartedAt.current);
+    }, 200);
+    return () => window.clearInterval(id);
+  }, [phase, reducedMotion, runId]);
+
+  useLayoutEffect(() => {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+
+    const measure = () => {
+      const base = canvas.getBoundingClientRect();
+      const next: Partial<Record<BlockId, Box>> = {};
+      for (const block of blocks) {
+        const el = blockRefs.current[block.id];
+        if (!el) continue;
+        const rect = el.getBoundingClientRect();
+        next[block.id] = {
+          x: rect.left - base.left,
+          y: rect.top - base.top,
+          w: rect.width,
+          h: rect.height,
+        };
+      }
+      setRects((prev) => {
+        const ids = Object.keys(next) as BlockId[];
+        const same = ids.every((id) => {
+          const a = prev[id];
+          const b = next[id];
+          return (
+            a &&
+            b &&
+            Math.abs(a.x - b.x) < 0.5 &&
+            Math.abs(a.y - b.y) < 0.5 &&
+            Math.abs(a.w - b.w) < 0.5 &&
+            Math.abs(a.h - b.h) < 0.5
+          );
+        });
+        return same ? prev : next;
+      });
     };
 
-    step();
-    return () => window.clearTimeout(timer);
-  }, [reducedMotion]);
+    measure();
+    const observer = new ResizeObserver(measure);
+    if (pageRef.current) observer.observe(pageRef.current);
+    Object.values(blockRefs.current).forEach((el) => {
+      if (el) observer.observe(el);
+    });
+    window.addEventListener("resize", measure);
+    document.fonts?.ready.then(measure).catch(() => {});
+    return () => {
+      observer.disconnect();
+      window.removeEventListener("resize", measure);
+    };
+  }, [blocks, scenarioId, phase, revealed, runId]);
 
-  const frame = FRAME_SCRIPT[frameIndex];
-  const prevShown = frameIndex === 0 ? 0 : FRAME_SCRIPT[frameIndex - 1].shown;
-  const positions = FRAME_POSITIONS[frameIndex];
+  const setBlockRef = (id: BlockId) => (el: HTMLElement | null) => {
+    blockRefs.current[id] = el;
+  };
 
-  const shown = reducedMotion ? TOTAL_BLOCKS : frame.shown;
-  const phase: StagePhase = reducedMotion ? "done" : frame.phase;
-  const active = reducedMotion ? null : frame.active;
-  const cursorsVisible = !reducedMotion && frame.enter && phase !== "done" && phase !== "out";
-  const isDrop = !reducedMotion && frame.shown > prevShown;
+  const visualPhase: Phase = reducedMotion ? "done" : phase;
+  const visualActiveIndex = reducedMotion ? total - 1 : activeIndex;
 
-  const filterItems = [
-    { value: "all", label: t.filterAll },
-    { value: "pending", label: t.filterPending },
-    { value: "done", label: t.filterDone },
-  ];
+  const blockState = (index: number): "wire" | "active" | "done" => {
+    if (visualPhase === "done") return "done";
+    if (visualPhase === "typing" || visualPhase === "submit") return "wire";
+    if (index < visualActiveIndex) return "done";
+    if (index === visualActiveIndex) return "active";
+    return "wire";
+  };
 
-  const statusLabel =
-    phase === "done"
-      ? t.done
-      : phase === "out"
-        ? t.out
-        : active
-          ? `${AGENTS.find((agent) => agent.id === active)?.name} · ${t.building}`
-          : t.idle;
+  const contentVisible = (index: number) => {
+    const state = blockState(index);
+    if (state === "done") return true;
+    if (state === "active") return reducedMotion || revealed;
+    return false;
+  };
+
+  const progressPct = (() => {
+    if (visualPhase === "done") return 100;
+    if (visualPhase !== "building") return 0;
+    const base = (visualActiveIndex / total) * 100;
+    const within = (revealed ? 0.75 : 0.25) * (100 / total);
+    return Math.min(99, Math.round(base + within));
+  })();
+
+  const activeBlock = blocks[Math.min(visualActiveIndex, total - 1)];
+  const remainingMs = Math.max(0, total * BLOCK_MS - elapsedMs);
+  const doneElapsed = elapsedMs || (reducedMotion ? 6000 : 0);
+
+  const statusTitle =
+    visualPhase === "done"
+      ? scenario.title[locale]
+      : visualPhase === "building"
+        ? t.buildingTitle(Math.min(visualActiveIndex + 1, total), total)
+        : t.waitingTitle;
+
+  const statusSub =
+    visualPhase === "done"
+      ? t.doneSub(total, formatClock(doneElapsed))
+      : visualPhase === "building"
+        ? t.buildingSub(activeBlock.adding[locale], progressPct, formatLeft(remainingMs, locale))
+        : t.waitingSub;
+
+  const shownPrompt = visualPhase === "typing" ? promptChars.slice(0, typed).join("") : prompt;
+
+  const activeBox = visualPhase === "building" ? rects[activeBlock.id] : undefined;
+
+  // 光标跟在状态标签右侧外侧，避免压住区块内容
+  const cursorPos = activeBox
+    ? {
+        x: Math.min(activeBox.x + 132, activeBox.x + Math.max(activeBox.w - 12, 48)),
+        y: Math.max(2, activeBox.y - 26),
+      }
+    : null;
+
+  const showAgent = Boolean(cursorPos) && visualPhase === "building";
+
+  const handleRefresh = () => {
+    if (visualPhase !== "done") return;
+    resetRun(pickScenario(scenarioId), reducedMotion);
+  };
 
   return (
-    <div className="ai-stage" data-phase={phase}>
-      <p className="sr-only">{t.a11y}</p>
+    <div className="ai-stage" data-phase={visualPhase} data-scenario={scenarioId}>
+      <p className="sr-only" aria-live="polite">
+        {t.a11y} {statusTitle}. {statusSub}.
+      </p>
+
       <div className="ai-stage-frame">
-        <div className="ai-stage-chrome">
-          <span aria-hidden="true" className="ai-stage-dots">
-            <span />
-            <span />
-            <span />
-          </span>
-          <span className="ai-stage-url">
-            <span aria-hidden="true" className="ai-stage-lock" />
-            {t.url}
-          </span>
-          <span className="ai-stage-tag" data-live={phase === "build" ? "true" : undefined}>
-            <span aria-hidden="true" className="ai-stage-tag-dot" />
-            {t.tag}
-          </span>
+        <div className="ai-status">
+          <div className="ai-status-main">
+            <span className="ai-status-icon" aria-hidden="true">
+              <SparklesIcon className="size-3.5" />
+            </span>
+            <div className="min-w-0">
+              <div className="ai-status-title">{statusTitle}</div>
+              <div className="ai-status-sub">{statusSub}</div>
+            </div>
+          </div>
+          {visualPhase === "done" ? (
+            <Button size="sm" variant="outline" className="ai-refresh" onClick={handleRefresh}>
+              <RefreshIcon className="size-3.5" />
+              {t.refresh}
+            </Button>
+          ) : null}
         </div>
 
-        <div className="ai-stage-canvas" inert aria-hidden="true">
-          <div className="ai-stage-scene">
-            <div className="ai-page">
-              <div className="flex items-start justify-between gap-3">
-                <div
-                  className="ai-block min-w-0"
-                  data-on={shown >= 1}
-                  style={
-                    {
-                      "--drop-x": DROP_OFFSETS[1].x,
-                      "--drop-y": DROP_OFFSETS[1].y,
-                    } as CSSProperties
-                  }
-                >
-                  <div className="font-mono text-[9px] tracking-[0.16em] text-[var(--ff-subtle)] uppercase">
-                    {t.pageEyebrow}
-                  </div>
-                  <div className="mt-1 truncate text-[15.5px] leading-tight tracking-[-0.02em] text-[var(--ff-fg)]">
-                    {t.pageTitle}
-                  </div>
-                  <div className="mt-1 line-clamp-2 text-[10.5px] leading-[15px] text-[var(--ff-muted)]">
-                    {t.pageSub}
-                  </div>
-                </div>
-
-                <div
-                  className="ai-block shrink-0"
-                  data-on={shown >= 2}
-                  style={
-                    {
-                      "--drop-x": DROP_OFFSETS[2].x,
-                      "--drop-y": DROP_OFFSETS[2].y,
-                    } as CSSProperties
-                  }
-                >
-                  <Button size="sm" tabIndex={-1} className="text-[11.5px]">
-                    <PlusIcon className="size-3.5" />
-                    {t.pageAction}
-                  </Button>
-                </div>
-              </div>
-
-              <div className="mt-3 flex items-center gap-2">
-                <div
-                  className="ai-block relative min-w-0 flex-1"
-                  data-on={shown >= 3}
-                  style={
-                    {
-                      "--drop-x": DROP_OFFSETS[3].x,
-                      "--drop-y": DROP_OFFSETS[3].y,
-                    } as CSSProperties
-                  }
-                >
-                  <SearchIcon
-                    aria-hidden="true"
-                    className="pointer-events-none absolute top-1/2 left-2.5 z-10 size-3.5 -translate-y-1/2 text-[var(--ff-subtle)]"
-                  />
-                  <Input
-                    size="sm"
-                    readOnly
-                    tabIndex={-1}
-                    placeholder={t.searchPlaceholder}
-                    className="h-8 pl-8 text-[11.5px]"
-                  />
-                </div>
-
-                <div
-                  className="ai-block flex shrink-0 items-center gap-1.5"
-                  data-on={shown >= 4}
-                  style={
-                    {
-                      "--drop-x": DROP_OFFSETS[4].x,
-                      "--drop-y": DROP_OFFSETS[4].y,
-                    } as CSSProperties
-                  }
-                >
-                  <Select items={filterItems} defaultValue="all">
-                    <SelectTrigger size="sm" tabIndex={-1} className="h-8 w-[88px] text-[11.5px]">
-                      <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent alignItemWithTrigger={false}>
-                      {filterItems.map((item) => (
-                        <SelectItem key={item.value} value={item.value}>
-                          {item.label}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                  <Badge variant="secondary" className="hidden text-[10px] sm:inline-flex">
-                    {t.filterCount}
-                  </Badge>
-                </div>
-              </div>
-
-              <div
-                className="ai-block mt-3 overflow-hidden rounded-[min(var(--ff-radius),8px)] border border-[var(--ff-hairline)]"
-                data-on={shown >= 5}
-                style={
-                  {
-                    "--drop-x": DROP_OFFSETS[5].x,
-                    "--drop-y": DROP_OFFSETS[5].y,
-                  } as CSSProperties
-                }
+        <div className="ai-prompt" data-pressed={visualPhase === "submit" || undefined}>
+          <span className="ai-prompt-icon" aria-hidden="true">
+            <SparklesIcon className="size-3.5" />
+          </span>
+          <span className="ai-prompt-text" data-placeholder={shownPrompt ? undefined : "true"}>
+            {shownPrompt || (locale === "zh" ? "描述要生成的页面…" : "Describe the page…")}
+            {visualPhase === "typing" ? <span className="ai-caret" /> : null}
+          </span>
+          {visualPhase === "typing" || visualPhase === "submit" ? (
+            <span className="ai-prompt-actions">
+              <kbd className="ai-kbd" data-pressed={visualPhase === "submit"}>
+                {t.enter}
+              </kbd>
+              <Button
+                size="sm"
+                tabIndex={-1}
+                className="ai-send size-6 p-0"
+                data-pressed={visualPhase === "submit"}
+                aria-hidden="true"
               >
-                <Table className="text-[11px]">
-                  <TableHeader>
-                    <TableRow className="hover:bg-transparent">
-                      <TableHead className="h-7 px-2 text-[10px] font-medium text-[var(--ff-subtle)]">
-                        {t.colMerchant}
-                      </TableHead>
-                      <TableHead className="h-7 px-2 text-right text-[10px] font-medium text-[var(--ff-subtle)]">
-                        {t.colAmount}
-                      </TableHead>
-                      <TableHead className="h-7 px-2 text-right text-[10px] font-medium text-[var(--ff-subtle)]">
-                        {t.colStatus}
-                      </TableHead>
-                    </TableRow>
-                  </TableHeader>
-                  <TableBody>
-                    {ROWS.map((row, index) => {
-                      const rowOn = index === 0 ? shown >= 5 : shown >= 6;
-                      return (
-                        <TableRow
-                          key={row.id}
-                          className="ai-row hover:bg-transparent"
-                          data-on={rowOn}
-                          style={
-                            index > 0 ? { transitionDelay: `${(index - 1) * 90}ms` } : undefined
-                          }
-                        >
-                          <TableCell className="p-2">
-                            <span className="flex items-center gap-2">
-                              <Avatar size="sm">
-                                <AvatarFallback>{row.id}</AvatarFallback>
-                              </Avatar>
-                              <span className="truncate text-[11px] text-[var(--ff-fg)]">
-                                {row.merchant}
-                              </span>
-                            </span>
-                          </TableCell>
-                          <TableCell className="pp-tabular-nums p-2 text-right text-[11px] text-[var(--ff-fg)]">
-                            {row.amount}
-                          </TableCell>
-                          <TableCell className="p-2 text-right">
-                            <Badge
-                              variant="outline"
-                              className="gap-1 text-[10px] font-normal text-[var(--ff-muted)]"
-                            >
-                              <span
-                                aria-hidden="true"
-                                className={`size-1.5 rounded-full ${
-                                  row.status === "pending"
-                                    ? "bg-warning"
-                                    : row.status === "review"
-                                      ? "bg-primary"
-                                      : "bg-success"
-                                }`}
-                              />
-                              {row.status === "pending"
-                                ? t.statusPending
-                                : row.status === "review"
-                                  ? t.statusReview
-                                  : t.statusDone}
-                            </Badge>
-                          </TableCell>
-                        </TableRow>
-                      );
-                    })}
-                  </TableBody>
-                </Table>
-              </div>
-            </div>
-
-            <div className="ai-cursors">
-              {AGENTS.map((agent) => {
-                const point = positions[agent.id];
-                return (
-                  <span
-                    key={agent.id}
-                    className="ai-cursor"
-                    data-in={cursorsVisible}
-                    data-active={active === agent.id}
-                    data-press={isDrop && active === agent.id}
-                    data-label={point.x > 55 ? "left" : "right"}
-                    style={{ "--x": point.x, "--y": point.y } as CSSProperties}
-                  >
-                    <CursorGlyph color={agent.color} />
-                    <span className="ai-cursor-label" style={{ backgroundColor: agent.color }}>
-                      {agent.name}
-                    </span>
-                  </span>
-                );
-              })}
-            </div>
-          </div>
+                <ArrowUpRightIcon className="size-3.5" />
+              </Button>
+            </span>
+          ) : null}
         </div>
 
-        <div className="ai-stage-foot">
-          <div className="flex items-center gap-1.5">
-            {AGENTS.map((agent) => (
-              <span key={agent.id} className="ai-agent-chip" data-active={active === agent.id}>
-                <span
-                  aria-hidden="true"
-                  className="size-1.5 rounded-full"
-                  style={{ backgroundColor: agent.color }}
+        <div ref={canvasRef} className="ai-stage-canvas" inert aria-hidden="true">
+          <div ref={pageRef} className="ai-page" data-scenario={scenarioId}>
+            {blocks.map((block, index) => {
+              const state = blockState(index);
+              return (
+                <BlockFrame
+                  key={`${scenarioId}-${block.id}-${runId}`}
+                  state={state}
+                  showContent={contentVisible(index)}
+                  wire={block.wire}
+                  real={block.real}
+                  blockRef={setBlockRef(block.id)}
                 />
-                {agent.name}
+              );
+            })}
+          </div>
+
+          {visualPhase === "building" && activeBox ? (
+            <>
+              <span
+                className="ai-active-ring"
+                style={{
+                  left: activeBox.x - 3,
+                  top: activeBox.y - 3,
+                  width: activeBox.w + 6,
+                  height: activeBox.h + 6,
+                }}
+              />
+              <span className="ai-active-label" style={{ left: activeBox.x, top: activeBox.y }}>
+                {activeBlock.adding[locale]}
               </span>
-            ))}
-          </div>
-          <div className="flex items-center gap-2 text-[10.5px] text-[var(--ff-subtle)]">
-            <span className="ai-stage-status" data-tone={phase}>
-              {statusLabel}
+            </>
+          ) : null}
+
+          {showAgent && cursorPos ? (
+            <span
+              className="ai-cursor"
+              data-in="true"
+              data-active="true"
+              style={
+                {
+                  left: cursorPos.x,
+                  top: cursorPos.y,
+                  "--c": AGENT_COLOR,
+                } as CSSProperties
+              }
+            >
+              <CursorGlyph />
+              <span className="ai-cursor-label">Agent</span>
             </span>
-            <span className="pp-tabular-nums font-mono text-[10px]">
-              {shown}/{TOTAL_BLOCKS} {t.placed}
-            </span>
-          </div>
+          ) : null}
         </div>
       </div>
     </div>

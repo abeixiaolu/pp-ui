@@ -20,7 +20,6 @@ import {
   BoltIcon,
 } from "@palmpay/icons";
 import { AiBuildStage } from "@/components/ai-build-stage";
-import { FluidLatticeBg } from "@/components/fluid-lattice-bg";
 import { PalmLogoMark } from "@/components/palm-logo";
 import { copyToClipboard } from "@/lib/clipboard";
 import { useDocsSettings, type AppearanceMode, type ShapePreset } from "@/lib/docs-settings";
@@ -129,7 +128,6 @@ export function HomeHero({ lang = "zh" }: HomeHeroProps) {
   const [primaryCopied, setPrimaryCopied] = useState(false);
   const [miniCopied, setMiniCopied] = useState(false);
   const [cardPulse, setCardPulse] = useState(false);
-  const [pulseCount, setPulseCount] = useState(0);
 
   const instrumentRef = useRef<HTMLDivElement>(null);
   const tabGroupRef = useRef<HTMLDivElement>(null);
@@ -161,8 +159,7 @@ export function HomeHero({ lang = "zh" }: HomeHeroProps) {
     activePill.style.opacity = "1";
   }, [mode]);
 
-  const triggerCardAndLatticeFeedback = useCallback(() => {
-    setPulseCount((c) => c + 1);
+  const triggerCardFeedback = useCallback(() => {
     setCardPulse(true);
     if (pulseTimerRef.current !== null) {
       window.clearTimeout(pulseTimerRef.current);
@@ -173,7 +170,6 @@ export function HomeHero({ lang = "zh" }: HomeHeroProps) {
   const handleSelectAccent = useCallback(
     (preset: ThemePreset, viaKeyboard = false) => {
       commitTheme({ type: "preset", value: preset });
-      setPulseCount((c) => c + 1);
       if (viaKeyboard) {
         showToast(
           "A",
@@ -197,13 +193,13 @@ export function HomeHero({ lang = "zh" }: HomeHeroProps) {
       return;
     }
     setPrimaryCopied(true);
-    triggerCardAndLatticeFeedback();
+    triggerCardFeedback();
 
     if (primaryTimerRef.current !== null) {
       window.clearTimeout(primaryTimerRef.current);
     }
     primaryTimerRef.current = window.setTimeout(() => setPrimaryCopied(false), 2200);
-  }, [installPromptText, showToast, t.copyFailed, triggerCardAndLatticeFeedback]);
+  }, [installPromptText, showToast, t.copyFailed, triggerCardFeedback]);
 
   const handleMiniCopy = useCallback(async () => {
     const content =
@@ -218,13 +214,13 @@ export function HomeHero({ lang = "zh" }: HomeHeroProps) {
       return;
     }
     setMiniCopied(true);
-    triggerCardAndLatticeFeedback();
+    triggerCardFeedback();
 
     if (miniTimerRef.current !== null) {
       window.clearTimeout(miniTimerRef.current);
     }
     miniTimerRef.current = window.setTimeout(() => setMiniCopied(false), 2200);
-  }, [installPromptText, mode, showToast, t.copyFailed, triggerCardAndLatticeFeedback]);
+  }, [installPromptText, mode, showToast, t.copyFailed, triggerCardFeedback]);
 
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
@@ -340,20 +336,13 @@ export function HomeHero({ lang = "zh" }: HomeHeroProps) {
 
   const activePresetKey: ThemePreset =
     themeState.type === "preset" ? themeState.value : DEFAULT_THEME_PRESET;
-  const activePresetLabel =
-    themeState.type === "preset" ? THEME_PRESETS[themeState.value].label : "Custom";
-  const activePresetHex =
-    themeState.type === "preset" ? THEME_PRESETS[themeState.value].light : themeState.light;
 
   const isDarkAppearance = settings.appearance === "dark";
 
   return (
-    <div className="relative flex min-h-dvh w-full flex-col overflow-hidden bg-[var(--ff-bg)] text-[var(--ff-fg)]">
-      {/* Full-viewport interactive spring-damped Fluid Lattice & live constellation threads */}
-      <FluidLatticeBg
-        pulseCount={pulseCount}
-        statusRight={`${activePresetLabel} · ${activePresetHex}`}
-      />
+    <div className="home-hero relative flex min-h-dvh w-full flex-col overflow-hidden bg-[var(--ff-bg)] text-[var(--ff-fg)]">
+      {/* 干净浅底 + 极淡品牌色渐变，无点阵 */}
+      <div className="home-hero-bg" aria-hidden="true" />
 
       {/* ====================================================================
           FLOATING PRECISION TOP NAVIGATION BAR
@@ -828,7 +817,7 @@ export function HomeHero({ lang = "zh" }: HomeHeroProps) {
             </div>
           </div>
 
-          {/* RIGHT COLUMN: Three AI agents assembling a page from real @palmpay/ui components */}
+          {/* RIGHT COLUMN: AI 按区块把线框生成成真实 @palmpay/ui 页面 */}
           <div
             className="ff-reveal flex flex-col gap-3 lg:col-span-5"
             style={{ animationDelay: "150ms" }}
@@ -837,8 +826,8 @@ export function HomeHero({ lang = "zh" }: HomeHeroProps) {
 
             <p className="px-0.5 text-[11.5px] leading-[18px] text-[var(--ff-subtle)]">
               {isZh
-                ? "Cursor、Claude 与 Hanako 各负责一段界面，落点处生成的都是 @palmpay/ui 的真实组件。"
-                : "Cursor, Claude and Hanako each own a slice of the UI — every block they drop is a real @palmpay/ui component."}
+                ? "提示词逐字输入后，Agent 按区块把灰色线框生成成真实的 @palmpay/ui 组件页面。"
+                : "After the prompt is typed, Agent builds each block from wireframe into real @palmpay/ui components."}
             </p>
           </div>
         </div>
