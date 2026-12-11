@@ -218,6 +218,6 @@ describe("ConfigProvider shape and icons", () => {
       </ConfigProvider>
     );
 
-    expect(screen.getByTestId("config-search-icon").getAttribute("stroke-width")).toBe("0.833");
+    expect(screen.getByTestId("config-search-icon").getAttribute("stroke-width")).toBe("1");
   });
 });

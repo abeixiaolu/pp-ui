@@ -116,6 +116,6 @@ describe("IconProvider and useIcon", () => {
   it("renders IconSlot with the source stroke width from the icon component", () => {
     render(<IconSlot name="check" data-testid="slot-check" size={20} />);
 
-    expect(screen.getByTestId("slot-check").getAttribute("stroke-width")).toBe("0.833");
+    expect(screen.getByTestId("slot-check").getAttribute("stroke-width")).toBe("1");
   });
 });

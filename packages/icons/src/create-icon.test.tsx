@@ -13,7 +13,7 @@ const AddIcon = createIcon({
   attrs: {
     fill: "none",
     stroke: "currentColor",
-    strokeWidth: "0.833",
+    strokeWidth: "1",
     strokeLinecap: "round",
     strokeLinejoin: "round",
   },
@@ -27,7 +27,7 @@ const SelectedIcon = createIcon({
   attrs: {
     fill: "none",
     stroke: "currentColor",
-    strokeWidth: "0.833",
+    strokeWidth: "1",
     strokeLinecap: "round",
     strokeLinejoin: "round",
   },
@@ -45,7 +45,7 @@ describe("@palmpay/icons", () => {
     expect(svg?.getAttribute("height")).toBe("16");
     expect(svg?.getAttribute("fill")).toBe("none");
     expect(svg?.getAttribute("stroke")).toBe("currentColor");
-    expect(svg?.getAttribute("stroke-width")).toBe("0.833");
+    expect(svg?.getAttribute("stroke-width")).toBe("1");
     expect(svg?.getAttribute("stroke-linecap")).toBe("round");
     expect(svg?.getAttribute("stroke-linejoin")).toBe("round");
     expect(svg?.getAttribute("aria-hidden")).toBe("true");
@@ -77,8 +77,8 @@ describe("@palmpay/icons", () => {
     const ignoredStroke = container.querySelector('[data-testid="ignored-stroke"]');
     const filled = container.querySelector('[data-testid="filled"]');
 
-    expect(sourceStroke?.getAttribute("stroke-width")).toBe("0.833");
-    expect(ignoredStroke?.getAttribute("stroke-width")).toBe("0.833");
+    expect(sourceStroke?.getAttribute("stroke-width")).toBe("1");
+    expect(ignoredStroke?.getAttribute("stroke-width")).toBe("1");
     expect(filled?.getAttribute("fill")).toBe("currentColor");
     expect(filled?.getAttribute("stroke-width")).toBeNull();
   });
@@ -203,7 +203,7 @@ describe("@palmpay/icons", () => {
     const arrow = container.querySelector('[data-testid="arrow-left"]');
 
     expect(alert?.getAttribute("viewBox")).toBe("0 0 16 16");
-    expect(alert?.getAttribute("stroke-width")).toBe("0.833");
+    expect(alert?.getAttribute("stroke-width")).toBe("1");
     expect(alert?.innerHTML.includes("scale(1.5)")).toBe(false);
 
     expect(chevron?.querySelector("g")?.getAttribute("transform")).toBe("rotate(90 8 8)");

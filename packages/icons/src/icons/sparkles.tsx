@@ -2,4 +2,4 @@
 
 import { createIcon } from "../create-icon";
 
-export const SparklesIcon = createIcon({"name":"SparklesIcon","viewBox":"0 0 16 16","category":"outline","attrs":{"fill":"none","stroke":"currentColor","strokeWidth":"0.833","strokeLinecap":"round","strokeLinejoin":"round"},"nodes":[["g",{},[["path",{"d":"M7 4 C7.5 7.25 8.75 8.5 12 9 C8.75 9.5 7.5 10.75 7 14 C6.5 10.75 5.25 9.5 2 9 C5.25 8.5 6.5 7.25 7 4 Z"}],["path",{"d":"M12 1.75 C12.225 3.212 12.787 3.775 14.25 4 C12.787 4.225 12.225 4.787 12 6.25 C11.775 4.787 11.213 4.225 9.75 4 C11.213 3.775 11.775 3.212 12 1.75 Z"}]]]]});
+export const SparklesIcon = createIcon({"name":"SparklesIcon","viewBox":"0 0 16 16","category":"outline","attrs":{"fill":"none","stroke":"currentColor","strokeWidth":"1","strokeLinecap":"round","strokeLinejoin":"round"},"nodes":[["g",{},[["path",{"d":"M7 4 C7.5 7.25 8.75 8.5 12 9 C8.75 9.5 7.5 10.75 7 14 C6.5 10.75 5.25 9.5 2 9 C5.25 8.5 6.5 7.25 7 4 Z"}],["path",{"d":"M12 1.75 C12.225 3.212 12.787 3.775 14.25 4 C12.787 4.225 12.225 4.787 12 6.25 C11.775 4.787 11.213 4.225 9.75 4 C11.213 3.775 11.775 3.212 12 1.75 Z"}]]]]});
