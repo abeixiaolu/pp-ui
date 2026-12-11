@@ -1,7 +1,27 @@
 "use client";
 
+import * as React from "react";
 import { Switch as SwitchPrimitive } from "@base-ui/react/switch";
+import { motion, useReducedMotion } from "motion/react";
 import { cn } from "../lib/cn";
+import { spring } from "../lib/springs";
+
+const motionConflictKeys = [
+  "onDrag",
+  "onDragStart",
+  "onDragEnd",
+  "onAnimationStart",
+  "onAnimationEnd",
+  "onAnimationIteration",
+] as const;
+
+function omitMotionProps<T extends object>(props: T) {
+  const next = { ...props } as Record<string, unknown>;
+  for (const key of motionConflictKeys) {
+    delete next[key];
+  }
+  return next as Omit<T, (typeof motionConflictKeys)[number]>;
+}
 
 function Switch({
   className,
@@ -10,19 +30,68 @@ function Switch({
 }: SwitchPrimitive.Root.Props & {
   size?: "sm" | "default";
 }) {
+  const trackRef = React.useRef<HTMLElement>(null);
+  const thumbRef = React.useRef<HTMLSpanElement>(null);
+  const [travel, setTravel] = React.useState(0);
+  const [motionEnabled, setMotionEnabled] = React.useState(false);
+  const reduceMotion = useReducedMotion() ?? false;
+
+  React.useLayoutEffect(() => {
+    const track = trackRef.current;
+    const thumb = thumbRef.current;
+    if (!track || !thumb) return;
+
+    const measure = () => {
+      const inset = 4;
+      setTravel(Math.max(0, track.clientWidth - thumb.offsetWidth - inset));
+    };
+
+    measure();
+    // jsdom 等环境可能没有 ResizeObserver，仅做一次性测量。
+    if (typeof ResizeObserver === "undefined") return;
+    const ro = new ResizeObserver(measure);
+    ro.observe(track);
+    ro.observe(thumb);
+    return () => ro.disconnect();
+  }, [size]);
+
+  React.useLayoutEffect(() => {
+    const id = requestAnimationFrame(() => setMotionEnabled(true));
+    return () => cancelAnimationFrame(id);
+  }, []);
+
+  const xTransition =
+    reduceMotion || !motionEnabled ? { duration: 0 } : spring.moderate;
+
   return (
     <SwitchPrimitive.Root
+      ref={trackRef}
       data-slot="switch"
       data-size={size}
       className={cn(
-        "data-checked:bg-primary data-unchecked:bg-input focus-visible:border-ring focus-visible:ring-ring/50 aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 aria-invalid:border-destructive dark:aria-invalid:border-destructive/50 dark:data-unchecked:bg-input/80 shrink-0 rounded-full border border-transparent shadow-xs focus-visible:ring-3 aria-invalid:ring-3 group-has-[:focus-visible]/field-label:ring-0 group-has-[:focus-visible]/field-label:border-transparent data-[size=default]:h-[18.4px] data-[size=default]:w-[32px] data-[size=sm]:h-[14px] data-[size=sm]:w-[24px] peer group/switch relative inline-flex items-center transition-all outline-none after:absolute after:-inset-x-3 after:-inset-y-2 data-disabled:cursor-not-allowed data-disabled:opacity-50",
+        "data-checked:bg-primary data-unchecked:bg-input focus-visible:border-ring focus-visible:ring-ring/50 aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 aria-invalid:border-destructive dark:aria-invalid:border-destructive/50 dark:data-unchecked:bg-input/80 shrink-0 rounded-full border border-transparent shadow-xs focus-visible:ring-3 aria-invalid:ring-3 group-has-[:focus-visible]/field-label:ring-0 group-has-[:focus-visible]/field-label:border-transparent data-[size=default]:h-[18.4px] data-[size=default]:w-[32px] data-[size=sm]:h-[14px] data-[size=sm]:w-[24px] peer group/switch relative inline-flex items-center outline-none after:absolute after:-inset-x-3 after:-inset-y-2 data-disabled:cursor-not-allowed data-disabled:opacity-50",
         className
       )}
       {...props}
     >
       <SwitchPrimitive.Thumb
         data-slot="switch-thumb"
-        className="bg-background dark:data-unchecked:bg-foreground dark:data-checked:bg-primary-foreground rounded-full group-data-[size=default]/switch:size-4 group-data-[size=sm]/switch:size-3 group-data-[size=default]/switch:data-checked:translate-x-[calc(100%-2px)] group-data-[size=sm]/switch:data-checked:translate-x-[calc(100%-2px)] group-data-[size=default]/switch:data-unchecked:translate-x-0 group-data-[size=sm]/switch:data-unchecked:translate-x-0 pointer-events-none block ring-0 transition-transform"
+        render={(thumbProps, state) => {
+          const rest = omitMotionProps(thumbProps as React.HTMLAttributes<HTMLSpanElement>);
+          return (
+            <motion.span
+              {...rest}
+              ref={thumbRef}
+              className={cn(
+                rest.className,
+                "bg-background dark:data-unchecked:bg-foreground dark:data-checked:bg-primary-foreground rounded-full group-data-[size=default]/switch:size-4 group-data-[size=sm]/switch:size-3 pointer-events-none block ring-0 will-change-transform"
+              )}
+              initial={false}
+              animate={{ x: state.checked ? travel : 0 }}
+              transition={{ x: xTransition }}
+            />
+          );
+        }}
       />
     </SwitchPrimitive.Root>
   );

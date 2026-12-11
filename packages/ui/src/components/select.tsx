@@ -2,11 +2,77 @@
 
 import * as React from "react";
 import { Select as SelectPrimitive } from "@base-ui/react/select";
+import { motion, useReducedMotion } from "motion/react";
 import { cn } from "../lib/cn";
+import { spring, exitFallbackMs } from "../lib/springs";
+import { isDisabledRow, popupMotionClass } from "../lib/popup";
+import { usePopupExit } from "../hooks/use-popup-exit";
+import { useFluidHover } from "../hooks/use-fluid-hover";
+import {
+  FluidHoverListProvider,
+  useFluidHoverListItem,
+} from "../hooks/use-fluid-hover-list-context";
+import { FluidHoverHighlight } from "./fluid-hover-highlight";
 
 import { IconSlot } from "../config/icon-context";
 
-const Select = SelectPrimitive.Root;
+type SelectActions = SelectPrimitive.Root.Actions;
+
+const SelectExitContext = React.createContext<{
+  open: boolean;
+  actionsRef: React.RefObject<SelectActions | null>;
+} | null>(null);
+
+const motionConflictKeys = [
+  "onDrag",
+  "onDragStart",
+  "onDragEnd",
+  "onAnimationStart",
+  "onAnimationEnd",
+  "onAnimationIteration",
+] as const;
+
+function omitMotionProps<T extends object>(props: T) {
+  const next = { ...props } as Record<string, unknown>;
+  for (const key of motionConflictKeys) {
+    delete next[key];
+  }
+  return next as Omit<T, (typeof motionConflictKeys)[number]>;
+}
+
+function Select<Value, Multiple extends boolean | undefined = false>({
+  open: openProp,
+  defaultOpen = false,
+  onOpenChange,
+  ...rest
+}: SelectPrimitive.Root.Props<Value, Multiple>) {
+  const [uncontrolledOpen, setUncontrolledOpen] = React.useState(defaultOpen);
+  const open = openProp ?? uncontrolledOpen;
+  const setOpen = React.useCallback(
+    (next: boolean, eventDetails: SelectPrimitive.Root.OpenChangeEventDetails) => {
+      if (openProp === undefined) setUncontrolledOpen(next);
+      onOpenChange?.(next, eventDetails);
+    },
+    [openProp, onOpenChange]
+  );
+  const { actionsRef, rootOpen, onOpenChange: handleOpenChange } = usePopupExit<
+    SelectActions,
+    SelectPrimitive.Root.OpenChangeEventDetails
+  >(open, setOpen);
+  const exit = React.useMemo(() => ({ open, actionsRef }), [open]);
+
+  return (
+    <SelectExitContext.Provider value={exit}>
+      <SelectPrimitive.Root
+        data-slot="select"
+        open={rootOpen}
+        onOpenChange={handleOpenChange}
+        actionsRef={actionsRef}
+        {...rest}
+      />
+    </SelectExitContext.Provider>
+  );
+}
 
 function SelectGroup({ className, ...props }: SelectPrimitive.Group.Props) {
   return (
@@ -59,6 +125,9 @@ function SelectTrigger({
   );
 }
 
+const selectPopupClass =
+  "bg-popover text-popover-foreground ring-foreground/10 min-w-36 rounded-md shadow-md ring-1 relative bg-popover/70 before:pointer-events-none before:absolute before:inset-0 before:-z-1 before:rounded-[inherit] before:backdrop-blur-2xl before:backdrop-saturate-150 **:data-[slot$=-separator]:bg-foreground/5 **:data-[variant=destructive]:text-accent-foreground! **:data-[variant=destructive]:**:text-accent-foreground! relative isolate z-50 max-h-(--available-height) min-w-(--anchor-width) overflow-x-hidden overflow-y-auto";
+
 function SelectContent({
   className,
   children,
@@ -73,6 +142,28 @@ function SelectContent({
     SelectPrimitive.Positioner.Props,
     "align" | "alignOffset" | "side" | "sideOffset" | "alignItemWithTrigger"
   >) {
+  const exit = React.useContext(SelectExitContext);
+  const exitOpen = exit?.open ?? true;
+  const exitActionsRef = exit?.actionsRef;
+  const reduceMotion = useReducedMotion() ?? false;
+  const listRef = React.useRef<HTMLDivElement>(null);
+  const hover = useFluidHover(listRef, { isItemDisabled: isDisabledRow, gapClick: true });
+  const { handlers, registerItem, remeasure } = hover;
+
+  React.useEffect(() => {
+    if (!exitOpen) return;
+    remeasure();
+  }, [exitOpen, remeasure]);
+
+  React.useEffect(() => {
+    if (exitOpen) return;
+    const id = setTimeout(
+      () => exitActionsRef?.current?.unmount(),
+      exitFallbackMs(spring.fast)
+    );
+    return () => clearTimeout(id);
+  }, [exitOpen, exitActionsRef]);
+
   return (
     <SelectPrimitive.Portal>
       <SelectPrimitive.Positioner
@@ -86,16 +177,66 @@ function SelectContent({
         <SelectPrimitive.Popup
           data-slot="select-content"
           data-align-trigger={alignItemWithTrigger}
-          className={cn(
-            "bg-popover text-popover-foreground data-open:animate-in data-closed:animate-out data-closed:fade-out-0 data-open:fade-in-0 data-closed:zoom-out-95 data-open:zoom-in-95 data-[side=bottom]:slide-in-from-top-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2 ring-foreground/10 min-w-36 rounded-md shadow-md ring-1 duration-100 data-[side=inline-start]:slide-in-from-right-2 data-[side=inline-end]:slide-in-from-left-2 animate-none! relative bg-popover/70 before:pointer-events-none before:absolute before:inset-0 before:-z-1 before:rounded-[inherit] before:backdrop-blur-2xl before:backdrop-saturate-150 **:data-[slot$=-item]:focus:bg-foreground/10 **:data-[slot$=-item]:data-highlighted:bg-foreground/10 **:data-[slot$=-separator]:bg-foreground/5 **:data-[slot$=-trigger]:focus:bg-foreground/10 **:data-[slot$=-trigger]:aria-expanded:bg-foreground/10! **:data-[variant=destructive]:focus:bg-foreground/10! **:data-[variant=destructive]:text-accent-foreground! **:data-[variant=destructive]:**:text-accent-foreground! relative isolate z-50 max-h-(--available-height) min-w-(--anchor-width) origin-(--transform-origin) overflow-x-hidden overflow-y-auto data-[align-trigger=true]:animate-none",
-            className
-          )}
-          {...props}
-        >
-          <SelectScrollUpButton />
-          <SelectPrimitive.List>{children}</SelectPrimitive.List>
-          <SelectScrollDownButton />
-        </SelectPrimitive.Popup>
+          render={(popupProps, state) => {
+            const ending = state.transitionStatus === "ending";
+            const openOrNotEnding = exitOpen && !ending;
+            const { style: baseStyle, ...baseProps } =
+              popupProps as React.HTMLAttributes<HTMLDivElement>;
+            const rest = omitMotionProps(baseProps);
+            const consumerProps = omitMotionProps(
+              props as React.HTMLAttributes<HTMLDivElement>
+            );
+            const enterY = reduceMotion ? 0 : "var(--popup-enter-y)";
+            const scaleY = reduceMotion ? 1 : 0.96;
+            return (
+              <motion.div
+                {...rest}
+                {...consumerProps}
+                className={cn(selectPopupClass, popupMotionClass, className)}
+                style={{
+                  ...(baseStyle as React.CSSProperties | undefined),
+                  ...(props.style as React.CSSProperties | undefined),
+                }}
+                initial={{ opacity: 0, y: enterY, scaleY }}
+                animate={
+                  openOrNotEnding
+                    ? { opacity: 1, y: 0, scaleY: 1 }
+                    : { opacity: 0, y: enterY, scaleY }
+                }
+                transition={
+                  reduceMotion
+                    ? { duration: 0 }
+                    : exitOpen
+                      ? spring.fast
+                      : spring.fast.exit
+                }
+                onAnimationComplete={() => {
+                  if (!exitOpen) exitActionsRef?.current?.unmount();
+                }}
+              >
+                <SelectScrollUpButton />
+                <div
+                  ref={listRef}
+                  className="relative min-h-0 flex-1"
+                  onMouseEnter={handlers.onMouseEnter}
+                  onMouseMove={handlers.onMouseMove}
+                  onMouseLeave={handlers.onMouseLeave}
+                  onClick={handlers.onClick}
+                >
+                  <FluidHoverHighlight
+                    hover={hover}
+                    hidden={!exitOpen}
+                    className="rounded-md z-0"
+                  />
+                  <FluidHoverListProvider registerItem={registerItem}>
+                    <SelectPrimitive.List>{children}</SelectPrimitive.List>
+                  </FluidHoverListProvider>
+                </div>
+                <SelectScrollDownButton />
+              </motion.div>
+            );
+          }}
+        />
       </SelectPrimitive.Positioner>
     </SelectPrimitive.Portal>
   );
@@ -112,11 +253,15 @@ function SelectLabel({ className, ...props }: SelectPrimitive.GroupLabel.Props) 
 }
 
 function SelectItem({ className, children, ...props }: SelectPrimitive.Item.Props) {
+  const itemRef = React.useRef<HTMLDivElement>(null);
+  const index = useFluidHoverListItem(itemRef);
   return (
     <SelectPrimitive.Item
+      ref={itemRef}
       data-slot="select-item"
+      data-fluid-hover-index={index}
       className={cn(
-        "focus:bg-accent focus:text-accent-foreground not-data-[variant=destructive]:focus:**:text-accent-foreground gap-2 rounded-md in-data-[slot=select-group]:rounded-[max(0px,calc(var(--radius-md)-4px))] py-1.5 pr-8 pl-2 text-sm [&_svg:not([class*='size-'])]:size-4 *:[span]:last:flex *:[span]:last:items-center *:[span]:last:gap-2 relative flex w-full cursor-default items-center outline-hidden select-none data-disabled:pointer-events-none data-disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0",
+        "gap-2 rounded-md in-data-[slot=select-group]:rounded-[max(0px,calc(var(--radius-md)-4px))] py-1.5 pr-8 pl-2 text-sm [&_svg:not([class*='size-'])]:size-4 *:[span]:last:flex *:[span]:last:items-center *:[span]:last:gap-2 relative z-10 flex w-full cursor-default items-center outline-hidden select-none data-disabled:pointer-events-none data-disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0",
         className
       )}
       {...props}

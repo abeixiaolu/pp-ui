@@ -1,14 +1,73 @@
 "use client";
 
+import * as React from "react";
 import { Tooltip as TooltipPrimitive } from "@base-ui/react/tooltip";
+import { motion, useReducedMotion } from "motion/react";
 import { cn } from "../lib/cn";
+import { spring, exitFallbackMs } from "../lib/springs";
+import { popupMotionClass } from "../lib/popup";
+import { usePopupExit } from "../hooks/use-popup-exit";
+
+type TooltipActions = TooltipPrimitive.Root.Actions;
+
+const TooltipExitContext = React.createContext<{
+  open: boolean;
+  actionsRef: React.RefObject<TooltipActions | null>;
+} | null>(null);
+
+const motionConflictKeys = [
+  "onDrag",
+  "onDragStart",
+  "onDragEnd",
+  "onAnimationStart",
+  "onAnimationEnd",
+  "onAnimationIteration",
+] as const;
+
+function omitMotionProps<T extends object>(props: T) {
+  const next = { ...props } as Record<string, unknown>;
+  for (const key of motionConflictKeys) {
+    delete next[key];
+  }
+  return next as Omit<T, (typeof motionConflictKeys)[number]>;
+}
 
 function TooltipProvider({ delay = 0, ...props }: TooltipPrimitive.Provider.Props) {
   return <TooltipPrimitive.Provider data-slot="tooltip-provider" delay={delay} {...props} />;
 }
 
-function Tooltip({ ...props }: TooltipPrimitive.Root.Props) {
-  return <TooltipPrimitive.Root data-slot="tooltip" {...props} />;
+function Tooltip({
+  open: openProp,
+  defaultOpen = false,
+  onOpenChange,
+  ...rest
+}: TooltipPrimitive.Root.Props) {
+  const [uncontrolledOpen, setUncontrolledOpen] = React.useState(defaultOpen);
+  const open = openProp ?? uncontrolledOpen;
+  const setOpen = React.useCallback(
+    (next: boolean, eventDetails: TooltipPrimitive.Root.ChangeEventDetails) => {
+      if (openProp === undefined) setUncontrolledOpen(next);
+      onOpenChange?.(next, eventDetails);
+    },
+    [openProp, onOpenChange]
+  );
+  const { actionsRef, rootOpen, onOpenChange: handleOpenChange } = usePopupExit<
+    TooltipActions,
+    TooltipPrimitive.Root.ChangeEventDetails
+  >(open, setOpen);
+  const exit = React.useMemo(() => ({ open, actionsRef }), [open]);
+
+  return (
+    <TooltipExitContext.Provider value={exit}>
+      <TooltipPrimitive.Root
+        data-slot="tooltip"
+        open={rootOpen}
+        onOpenChange={handleOpenChange}
+        actionsRef={actionsRef}
+        {...rest}
+      />
+    </TooltipExitContext.Provider>
+  );
 }
 
 function TooltipTrigger({ ...props }: TooltipPrimitive.Trigger.Props) {
@@ -25,6 +84,20 @@ function TooltipContent({
   ...props
 }: TooltipPrimitive.Popup.Props &
   Pick<TooltipPrimitive.Positioner.Props, "align" | "alignOffset" | "side" | "sideOffset">) {
+  const exit = React.useContext(TooltipExitContext);
+  const exitOpen = exit?.open ?? true;
+  const exitActionsRef = exit?.actionsRef;
+  const reduceMotion = useReducedMotion() ?? false;
+
+  React.useEffect(() => {
+    if (exitOpen) return;
+    const id = setTimeout(
+      () => exitActionsRef?.current?.unmount(),
+      exitFallbackMs(spring.fast)
+    );
+    return () => clearTimeout(id);
+  }, [exitOpen, exitActionsRef]);
+
   return (
     <TooltipPrimitive.Portal>
       <TooltipPrimitive.Positioner
@@ -36,15 +109,53 @@ function TooltipContent({
       >
         <TooltipPrimitive.Popup
           data-slot="tooltip-content"
-          className={cn(
-            "data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-[state=delayed-open]:animate-in data-[state=delayed-open]:fade-in-0 data-[state=delayed-open]:zoom-in-95 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95 data-[side=bottom]:slide-in-from-top-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2 inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs has-data-[slot=kbd]:pr-1.5 **:data-[slot=kbd]:relative **:data-[slot=kbd]:isolate **:data-[slot=kbd]:z-50 **:data-[slot=kbd]:rounded-sm data-[side=inline-start]:slide-in-from-right-2 data-[side=inline-end]:slide-in-from-left-2 z-50 w-fit max-w-xs origin-(--transform-origin) bg-foreground text-background",
-            className
-          )}
-          {...props}
-        >
-          {children}
-          <TooltipPrimitive.Arrow className="size-2.5 translate-y-[calc(-50%-2px)] rotate-45 rounded-[2px] data-[side=inline-end]:top-1/2! data-[side=inline-end]:-left-1 data-[side=inline-end]:-translate-y-1/2 data-[side=inline-start]:top-1/2! data-[side=inline-start]:-right-1 data-[side=inline-start]:-translate-y-1/2 z-50 bg-foreground fill-foreground data-[side=bottom]:top-1 data-[side=left]:top-1/2! data-[side=left]:-right-1 data-[side=left]:-translate-y-1/2 data-[side=right]:top-1/2! data-[side=right]:-left-1 data-[side=right]:-translate-y-1/2 data-[side=top]:-bottom-2.5" />
-        </TooltipPrimitive.Popup>
+          render={(popupProps, state) => {
+            const ending = state.transitionStatus === "ending";
+            const openOrNotEnding = exitOpen && !ending;
+            const { style: baseStyle, ...baseProps } =
+              popupProps as React.HTMLAttributes<HTMLDivElement>;
+            const rest = omitMotionProps(baseProps);
+            const consumerProps = omitMotionProps(
+              props as React.HTMLAttributes<HTMLDivElement>
+            );
+            const enterY = reduceMotion ? 0 : "var(--popup-enter-y)";
+            const scaleY = reduceMotion ? 1 : 0.96;
+            return (
+              <motion.div
+                {...rest}
+                {...consumerProps}
+                className={cn(
+                  "inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs has-data-[slot=kbd]:pr-1.5 **:data-[slot=kbd]:relative **:data-[slot=kbd]:isolate **:data-[slot=kbd]:z-50 **:data-[slot=kbd]:rounded-sm z-50 w-fit max-w-xs bg-foreground text-background",
+                  popupMotionClass,
+                  className
+                )}
+                style={{
+                  ...(baseStyle as React.CSSProperties | undefined),
+                  ...(props.style as React.CSSProperties | undefined),
+                }}
+                initial={{ opacity: 0, y: enterY, scaleY }}
+                animate={
+                  openOrNotEnding
+                    ? { opacity: 1, y: 0, scaleY: 1 }
+                    : { opacity: 0, y: enterY, scaleY }
+                }
+                transition={
+                  reduceMotion
+                    ? { duration: 0 }
+                    : exitOpen
+                      ? spring.fast
+                      : spring.fast.exit
+                }
+                onAnimationComplete={() => {
+                  if (!exitOpen) exitActionsRef?.current?.unmount();
+                }}
+              >
+                {children}
+                <TooltipPrimitive.Arrow className="size-2.5 translate-y-[calc(-50%-2px)] rotate-45 rounded-[2px] data-[side=inline-end]:top-1/2! data-[side=inline-end]:-left-1 data-[side=inline-end]:-translate-y-1/2 data-[side=inline-start]:top-1/2! data-[side=inline-start]:-right-1 data-[side=inline-start]:-translate-y-1/2 z-50 bg-foreground fill-foreground data-[side=bottom]:top-1 data-[side=left]:top-1/2! data-[side=left]:-right-1 data-[side=left]:-translate-y-1/2 data-[side=right]:top-1/2! data-[side=right]:-left-1 data-[side=right]:-translate-y-1/2 data-[side=top]:-bottom-2.5" />
+              </motion.div>
+            );
+          }}
+        />
       </TooltipPrimitive.Positioner>
     </TooltipPrimitive.Portal>
   );

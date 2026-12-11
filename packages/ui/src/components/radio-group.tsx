@@ -2,7 +2,9 @@
 
 import { Radio as RadioPrimitive } from "@base-ui/react/radio";
 import { RadioGroup as RadioGroupPrimitive } from "@base-ui/react/radio-group";
+import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { cn } from "../lib/cn";
+import { spring } from "../lib/springs";
 
 function RadioGroup({ className, ...props }: RadioGroupPrimitive.Props) {
   return (
@@ -15,6 +17,12 @@ function RadioGroup({ className, ...props }: RadioGroupPrimitive.Props) {
 }
 
 function RadioGroupItem({ className, ...props }: RadioPrimitive.Root.Props) {
+  const reduceMotion = useReducedMotion() ?? false;
+  const enter = reduceMotion ? { duration: 0 } : spring.fast;
+  const leave = reduceMotion
+    ? { duration: 0 }
+    : { scale: 0.3, opacity: 0, transition: { duration: 0.04 } };
+
   return (
     <RadioPrimitive.Root
       data-slot="radio-group-item"
@@ -25,11 +33,26 @@ function RadioGroupItem({ className, ...props }: RadioPrimitive.Root.Props) {
       {...props}
     >
       <RadioPrimitive.Indicator
+        keepMounted
         data-slot="radio-group-indicator"
         className="flex size-4 items-center justify-center"
-      >
-        <span className="bg-primary-foreground absolute top-1/2 left-1/2 size-2 -translate-x-1/2 -translate-y-1/2 rounded-full" />
-      </RadioPrimitive.Indicator>
+        render={(indicatorProps, state) => (
+          <span {...indicatorProps}>
+            <AnimatePresence initial={false}>
+              {state.checked && (
+                <motion.span
+                  key="dot"
+                  className="bg-primary-foreground absolute top-1/2 left-1/2 size-2 -translate-x-1/2 -translate-y-1/2 rounded-full"
+                  initial={{ opacity: 0, scale: 0 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  exit={{ opacity: 0, scale: 0.3, transition: leave }}
+                  transition={enter}
+                />
+              )}
+            </AnimatePresence>
+          </span>
+        )}
+      />
     </RadioPrimitive.Root>
   );
 }

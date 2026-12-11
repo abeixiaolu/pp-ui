@@ -2,12 +2,82 @@
 
 import * as React from "react";
 import { Menu as MenuPrimitive } from "@base-ui/react/menu";
+import { motion, useReducedMotion } from "motion/react";
 import { cn } from "../lib/cn";
+import { spring, exitFallbackMs } from "../lib/springs";
+import { isDisabledRow, popupMotionClass } from "../lib/popup";
+import { usePopupExit } from "../hooks/use-popup-exit";
+import { useFluidHover } from "../hooks/use-fluid-hover";
+import {
+  FluidHoverListProvider,
+  useFluidHoverListItem,
+} from "../hooks/use-fluid-hover-list-context";
+import { FluidHoverHighlight } from "./fluid-hover-highlight";
 
 import { IconSlot } from "../config/icon-context";
 
-function DropdownMenu({ ...props }: MenuPrimitive.Root.Props) {
-  return <MenuPrimitive.Root data-slot="dropdown-menu" {...props} />;
+type MenuActions = MenuPrimitive.Root.Actions;
+
+const DropdownMenuExitContext = React.createContext<{
+  open: boolean;
+  actionsRef: React.RefObject<MenuActions | null>;
+} | null>(null);
+
+const motionConflictKeys = [
+  "onDrag",
+  "onDragStart",
+  "onDragEnd",
+  "onAnimationStart",
+  "onAnimationEnd",
+  "onAnimationIteration",
+] as const;
+
+function omitMotionProps<T extends object>(props: T) {
+  const next = { ...props } as Record<string, unknown>;
+  for (const key of motionConflictKeys) {
+    delete next[key];
+  }
+  return next as Omit<T, (typeof motionConflictKeys)[number]>;
+}
+
+function useDropdownMenuExit(
+  openProp: boolean | undefined,
+  defaultOpen: boolean,
+  onOpenChange: MenuPrimitive.Root.Props["onOpenChange"]
+) {
+  const [uncontrolledOpen, setUncontrolledOpen] = React.useState(defaultOpen);
+  const open = openProp ?? uncontrolledOpen;
+  const setOpen = React.useCallback(
+    (next: boolean, eventDetails: MenuPrimitive.Root.ChangeEventDetails) => {
+      if (openProp === undefined) setUncontrolledOpen(next);
+      onOpenChange?.(next, eventDetails);
+    },
+    [openProp, onOpenChange]
+  );
+  return { ...usePopupExit<MenuActions, MenuPrimitive.Root.ChangeEventDetails>(open, setOpen), open };
+}
+
+function DropdownMenu({
+  open: openProp,
+  defaultOpen = false,
+  onOpenChange,
+  ...rest
+}: MenuPrimitive.Root.Props) {
+  const { actionsRef, rootOpen, onOpenChange: handleOpenChange, open } =
+    useDropdownMenuExit(openProp, defaultOpen, onOpenChange);
+  const exit = React.useMemo(() => ({ open, actionsRef }), [open]);
+
+  return (
+    <DropdownMenuExitContext.Provider value={exit}>
+      <MenuPrimitive.Root
+        data-slot="dropdown-menu"
+        open={rootOpen}
+        onOpenChange={handleOpenChange}
+        actionsRef={actionsRef}
+        {...rest}
+      />
+    </DropdownMenuExitContext.Provider>
+  );
 }
 
 function DropdownMenuPortal({ ...props }: MenuPrimitive.Portal.Props) {
@@ -18,15 +88,41 @@ function DropdownMenuTrigger({ ...props }: MenuPrimitive.Trigger.Props) {
   return <MenuPrimitive.Trigger data-slot="dropdown-menu-trigger" {...props} />;
 }
 
+const dropdownMenuPopupClass =
+  "ring-foreground/10 bg-popover text-popover-foreground min-w-32 rounded-md p-1 shadow-md ring-1 relative bg-popover/70 before:pointer-events-none before:absolute before:inset-0 before:-z-1 before:rounded-[inherit] before:backdrop-blur-2xl before:backdrop-saturate-150 **:data-[slot$=-separator]:bg-foreground/5 **:data-[slot$=-trigger]:aria-expanded:bg-foreground/10! **:data-[variant=destructive]:text-accent-foreground! **:data-[variant=destructive]:**:text-accent-foreground! z-50 max-h-(--available-height) w-(--anchor-width) overflow-x-hidden overflow-y-auto outline-none data-closed:overflow-hidden";
+
 function DropdownMenuContent({
   align = "start",
   alignOffset = 0,
   side = "bottom",
   sideOffset = 4,
   className,
+  children,
   ...props
 }: MenuPrimitive.Popup.Props &
   Pick<MenuPrimitive.Positioner.Props, "align" | "alignOffset" | "side" | "sideOffset">) {
+  const exit = React.useContext(DropdownMenuExitContext);
+  const exitOpen = exit?.open ?? true;
+  const exitActionsRef = exit?.actionsRef;
+  const reduceMotion = useReducedMotion() ?? false;
+  const containerRef = React.useRef<HTMLDivElement>(null);
+  const hover = useFluidHover(containerRef, { isItemDisabled: isDisabledRow, gapClick: true });
+  const { handlers, registerItem, remeasure } = hover;
+
+  React.useEffect(() => {
+    if (!exitOpen) return;
+    remeasure();
+  }, [exitOpen, remeasure]);
+
+  React.useEffect(() => {
+    if (exitOpen) return;
+    const id = setTimeout(
+      () => exitActionsRef?.current?.unmount(),
+      exitFallbackMs(spring.fast)
+    );
+    return () => clearTimeout(id);
+  }, [exitOpen, exitActionsRef]);
+
   return (
     <MenuPrimitive.Portal>
       <MenuPrimitive.Positioner
@@ -38,11 +134,59 @@ function DropdownMenuContent({
       >
         <MenuPrimitive.Popup
           data-slot="dropdown-menu-content"
-          className={cn(
-            "data-open:animate-in data-closed:animate-out data-closed:fade-out-0 data-open:fade-in-0 data-closed:zoom-out-95 data-open:zoom-in-95 data-[side=bottom]:slide-in-from-top-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2 ring-foreground/10 bg-popover text-popover-foreground min-w-32 rounded-md p-1 shadow-md ring-1 duration-100 data-[side=inline-start]:slide-in-from-right-2 data-[side=inline-end]:slide-in-from-left-2 animate-none! relative bg-popover/70 before:pointer-events-none before:absolute before:inset-0 before:-z-1 before:rounded-[inherit] before:backdrop-blur-2xl before:backdrop-saturate-150 **:data-[slot$=-item]:focus:bg-foreground/10 **:data-[slot$=-item]:data-highlighted:bg-foreground/10 **:data-[slot$=-separator]:bg-foreground/5 **:data-[slot$=-trigger]:focus:bg-foreground/10 **:data-[slot$=-trigger]:aria-expanded:bg-foreground/10! **:data-[variant=destructive]:focus:bg-foreground/10! **:data-[variant=destructive]:text-accent-foreground! **:data-[variant=destructive]:**:text-accent-foreground! z-50 max-h-(--available-height) w-(--anchor-width) origin-(--transform-origin) overflow-x-hidden overflow-y-auto outline-none data-closed:overflow-hidden",
-            className
-          )}
-          {...props}
+          render={(popupProps, state) => {
+            const ending = state.transitionStatus === "ending";
+            const openOrNotEnding = exitOpen && !ending;
+            const { style: baseStyle, ...baseProps } =
+              popupProps as React.HTMLAttributes<HTMLDivElement>;
+            const rest = omitMotionProps(baseProps);
+            const consumerProps = omitMotionProps(
+              props as React.HTMLAttributes<HTMLDivElement>
+            );
+            const enterY = reduceMotion ? 0 : "var(--popup-enter-y)";
+            const scaleY = reduceMotion ? 1 : 0.96;
+            return (
+              <motion.div
+                {...rest}
+                {...consumerProps}
+                ref={containerRef}
+                className={cn(dropdownMenuPopupClass, popupMotionClass, className)}
+                style={{
+                  ...(baseStyle as React.CSSProperties | undefined),
+                  ...(props.style as React.CSSProperties | undefined),
+                }}
+                onMouseEnter={handlers.onMouseEnter}
+                onMouseMove={handlers.onMouseMove}
+                onMouseLeave={handlers.onMouseLeave}
+                onClick={handlers.onClick}
+                initial={{ opacity: 0, y: enterY, scaleY }}
+                animate={
+                  openOrNotEnding
+                    ? { opacity: 1, y: 0, scaleY: 1 }
+                    : { opacity: 0, y: enterY, scaleY }
+                }
+                transition={
+                  reduceMotion
+                    ? { duration: 0 }
+                    : exitOpen
+                      ? spring.fast
+                      : spring.fast.exit
+                }
+                onAnimationComplete={() => {
+                  if (!exitOpen) exitActionsRef?.current?.unmount();
+                }}
+              >
+                <FluidHoverHighlight
+                  hover={hover}
+                  hidden={!exitOpen}
+                  className="rounded-[max(0px,calc(var(--radius-md)-4px))] z-0"
+                />
+                <FluidHoverListProvider registerItem={registerItem}>
+                  {children}
+                </FluidHoverListProvider>
+              </motion.div>
+            );
+          }}
         />
       </MenuPrimitive.Positioner>
     </MenuPrimitive.Portal>
@@ -82,13 +226,17 @@ function DropdownMenuItem({
   inset?: boolean;
   variant?: "default" | "destructive";
 }) {
+  const itemRef = React.useRef<HTMLDivElement>(null);
+  const index = useFluidHoverListItem(itemRef);
   return (
     <MenuPrimitive.Item
+      ref={itemRef}
       data-slot="dropdown-menu-item"
       data-inset={inset}
       data-variant={variant}
+      data-fluid-hover-index={index}
       className={cn(
-        "focus:bg-accent focus:text-accent-foreground data-[variant=destructive]:text-destructive data-[variant=destructive]:focus:bg-destructive/10 dark:data-[variant=destructive]:focus:bg-destructive/20 data-[variant=destructive]:focus:text-destructive data-[variant=destructive]:*:[svg]:text-destructive not-data-[variant=destructive]:focus:**:text-accent-foreground gap-2 rounded-[max(0px,calc(var(--radius-md)-4px))] px-2 py-1.5 text-sm data-inset:pl-8 [&_svg:not([class*='size-'])]:size-4 group/dropdown-menu-item relative flex cursor-default items-center outline-hidden select-none data-disabled:pointer-events-none data-disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0",
+        "focus-visible:ring-ring/50 data-[variant=destructive]:text-destructive data-[variant=destructive]:focus-visible:bg-destructive/10 dark:data-[variant=destructive]:focus-visible:bg-destructive/20 data-[variant=destructive]:focus-visible:text-destructive data-[variant=destructive]:*:[svg]:text-destructive gap-2 rounded-[max(0px,calc(var(--radius-md)-4px))] px-2 py-1.5 text-sm data-inset:pl-8 [&_svg:not([class*='size-'])]:size-4 group/dropdown-menu-item relative z-10 flex cursor-default items-center outline-hidden select-none data-disabled:pointer-events-none data-disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0",
         className
       )}
       {...props}
@@ -96,8 +244,27 @@ function DropdownMenuItem({
   );
 }
 
-function DropdownMenuSub({ ...props }: MenuPrimitive.SubmenuRoot.Props) {
-  return <MenuPrimitive.SubmenuRoot data-slot="dropdown-menu-sub" {...props} />;
+function DropdownMenuSub({
+  open: openProp,
+  defaultOpen = false,
+  onOpenChange,
+  ...rest
+}: MenuPrimitive.SubmenuRoot.Props) {
+  const { actionsRef, rootOpen, onOpenChange: handleOpenChange, open } =
+    useDropdownMenuExit(openProp, defaultOpen, onOpenChange);
+  const exit = React.useMemo(() => ({ open, actionsRef }), [open]);
+
+  return (
+    <DropdownMenuExitContext.Provider value={exit}>
+      <MenuPrimitive.SubmenuRoot
+        data-slot="dropdown-menu-sub"
+        open={rootOpen}
+        onOpenChange={handleOpenChange}
+        actionsRef={actionsRef}
+        {...rest}
+      />
+    </DropdownMenuExitContext.Provider>
+  );
 }
 
 function DropdownMenuSubTrigger({
@@ -108,12 +275,16 @@ function DropdownMenuSubTrigger({
 }: MenuPrimitive.SubmenuTrigger.Props & {
   inset?: boolean;
 }) {
+  const itemRef = React.useRef<HTMLDivElement>(null);
+  const index = useFluidHoverListItem(itemRef);
   return (
     <MenuPrimitive.SubmenuTrigger
+      ref={itemRef}
       data-slot="dropdown-menu-sub-trigger"
       data-inset={inset}
+      data-fluid-hover-index={index}
       className={cn(
-        "focus:bg-accent focus:text-accent-foreground data-open:bg-accent data-open:text-accent-foreground not-data-[variant=destructive]:focus:**:text-accent-foreground gap-2 rounded-[max(0px,calc(var(--radius-md)-4px))] px-2 py-1.5 text-sm data-inset:pl-8 [&_svg:not([class*='size-'])]:size-4 flex cursor-default items-center outline-hidden select-none data-popup-open:bg-accent data-popup-open:text-accent-foreground [&_svg]:pointer-events-none [&_svg]:shrink-0",
+        "data-open:bg-accent data-open:text-accent-foreground gap-2 rounded-[max(0px,calc(var(--radius-md)-4px))] px-2 py-1.5 text-sm data-inset:pl-8 [&_svg:not([class*='size-'])]:size-4 relative z-10 flex cursor-default items-center outline-hidden select-none data-popup-open:bg-accent data-popup-open:text-accent-foreground [&_svg]:pointer-events-none [&_svg]:shrink-0",
         className
       )}
       {...props}
@@ -135,10 +306,7 @@ function DropdownMenuSubContent({
   return (
     <DropdownMenuContent
       data-slot="dropdown-menu-sub-content"
-      className={cn(
-        "data-open:animate-in data-closed:animate-out data-closed:fade-out-0 data-open:fade-in-0 data-closed:zoom-out-95 data-open:zoom-in-95 data-[side=bottom]:slide-in-from-top-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2 ring-foreground/10 bg-popover text-popover-foreground min-w-[96px] rounded-md p-1 shadow-lg ring-1 duration-100 animate-none! relative bg-popover/70 before:pointer-events-none before:absolute before:inset-0 before:-z-1 before:rounded-[inherit] before:backdrop-blur-2xl before:backdrop-saturate-150 **:data-[slot$=-item]:focus:bg-foreground/10 **:data-[slot$=-item]:data-highlighted:bg-foreground/10 **:data-[slot$=-separator]:bg-foreground/5 **:data-[slot$=-trigger]:focus:bg-foreground/10 **:data-[slot$=-trigger]:aria-expanded:bg-foreground/10! **:data-[variant=destructive]:focus:bg-foreground/10! **:data-[variant=destructive]:text-accent-foreground! **:data-[variant=destructive]:**:text-accent-foreground! w-auto",
-        className
-      )}
+      className={cn("min-w-[96px] shadow-lg w-auto", className)}
       align={align}
       alignOffset={alignOffset}
       side={side}
@@ -157,12 +325,16 @@ function DropdownMenuCheckboxItem({
 }: MenuPrimitive.CheckboxItem.Props & {
   inset?: boolean;
 }) {
+  const itemRef = React.useRef<HTMLDivElement>(null);
+  const index = useFluidHoverListItem(itemRef);
   return (
     <MenuPrimitive.CheckboxItem
+      ref={itemRef}
       data-slot="dropdown-menu-checkbox-item"
       data-inset={inset}
+      data-fluid-hover-index={index}
       className={cn(
-        "focus:bg-accent focus:text-accent-foreground focus:**:text-accent-foreground gap-2 rounded-[max(0px,calc(var(--radius-md)-4px))] py-1.5 pr-8 pl-2 text-sm data-inset:pl-8 [&_svg:not([class*='size-'])]:size-4 relative flex cursor-default items-center outline-hidden select-none data-disabled:pointer-events-none data-disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0",
+        "gap-2 rounded-[max(0px,calc(var(--radius-md)-4px))] py-1.5 pr-8 pl-2 text-sm data-inset:pl-8 [&_svg:not([class*='size-'])]:size-4 relative z-10 flex cursor-default items-center outline-hidden select-none data-disabled:pointer-events-none data-disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0",
         className
       )}
       checked={checked}
@@ -193,12 +365,16 @@ function DropdownMenuRadioItem({
 }: MenuPrimitive.RadioItem.Props & {
   inset?: boolean;
 }) {
+  const itemRef = React.useRef<HTMLDivElement>(null);
+  const index = useFluidHoverListItem(itemRef);
   return (
     <MenuPrimitive.RadioItem
+      ref={itemRef}
       data-slot="dropdown-menu-radio-item"
       data-inset={inset}
+      data-fluid-hover-index={index}
       className={cn(
-        "focus:bg-accent focus:text-accent-foreground focus:**:text-accent-foreground gap-2 rounded-[max(0px,calc(var(--radius-md)-4px))] py-1.5 pr-8 pl-2 text-sm data-inset:pl-8 [&_svg:not([class*='size-'])]:size-4 relative flex cursor-default items-center outline-hidden select-none data-disabled:pointer-events-none data-disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0",
+        "gap-2 rounded-[max(0px,calc(var(--radius-md)-4px))] py-1.5 pr-8 pl-2 text-sm data-inset:pl-8 [&_svg:not([class*='size-'])]:size-4 relative z-10 flex cursor-default items-center outline-hidden select-none data-disabled:pointer-events-none data-disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0",
         className
       )}
       {...props}

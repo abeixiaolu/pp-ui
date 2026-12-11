@@ -3,8 +3,30 @@
 import * as React from "react";
 import { Accordion as AccordionPrimitive } from "@base-ui/react/accordion";
 import { cva, type VariantProps } from "class-variance-authority";
+import { motion, useReducedMotion } from "motion/react";
 import { cn } from "../lib/cn";
+import { spring } from "../lib/springs";
 import { IconSlot } from "../config/icon-context";
+
+const useIsoLayoutEffect =
+  typeof window !== "undefined" ? React.useLayoutEffect : React.useEffect;
+
+const motionConflictKeys = [
+  "onDrag",
+  "onDragStart",
+  "onDragEnd",
+  "onAnimationStart",
+  "onAnimationEnd",
+  "onAnimationIteration",
+] as const;
+
+function omitMotionProps<T extends object>(props: T) {
+  const next = { ...props } as Record<string, unknown>;
+  for (const key of motionConflictKeys) {
+    delete next[key];
+  }
+  return next as Omit<T, (typeof motionConflictKeys)[number]>;
+}
 
 /* -------------------------------------------------------------------------------------------------
  * Types
@@ -236,14 +258,17 @@ function AccordionExpandIcon({ isOpen }: { isOpen: boolean }) {
   }
 
   return (
-    <IconSlot
-      name="chevron-down"
-      data-slot="accordion-trigger-icon"
-      className={cn(
-        "pointer-events-none size-4 shrink-0 text-muted-foreground transition-transform",
-        isOpen && "rotate-180"
-      )}
-    />
+    <motion.span
+      className="pointer-events-none inline-flex shrink-0"
+      animate={{ rotate: isOpen ? 180 : 0 }}
+      transition={spring.fast}
+    >
+      <IconSlot
+        name="chevron-down"
+        data-slot="accordion-trigger-icon"
+        className="size-4 text-muted-foreground"
+      />
+    </motion.span>
   );
 }
 
@@ -637,26 +662,98 @@ export interface AccordionContentProps extends Omit<AccordionPrimitive.Panel.Pro
 }
 
 const AccordionContent = React.forwardRef<HTMLDivElement, AccordionContentProps>(
-  function AccordionContent({ className, children, keepMounted: keepMountedProp, ...props }, ref) {
+  function AccordionContent(
+    { className, children, keepMounted: keepMountedProp, style: _panelStyle, ...props },
+    ref
+  ) {
     const { variant, size, keepMounted: contextKeepMounted } = useAccordionContext();
     const itemOverrides = React.useContext(AccordionItemOverridesContext);
+    const isOpen = useAccordionItemOpen();
+    const reduceMotion = useReducedMotion() ?? false;
 
     const keepMounted = keepMountedProp ?? itemOverrides.keepMounted ?? contextKeepMounted;
 
+    const innerRef = React.useRef<HTMLDivElement | null>(null);
+    const roRef = React.useRef<ResizeObserver | null>(null);
+    const [contentHeight, setContentHeight] = React.useState<number | null>(null);
+
+    const [prevOpen, setPrevOpen] = React.useState(isOpen);
+    const [toggling, setToggling] = React.useState(false);
+    if (prevOpen !== isOpen) {
+      setPrevOpen(isOpen);
+      setToggling(true);
+    }
+
+    const [exitComplete, setExitComplete] = React.useState(!isOpen);
+    if (isOpen && exitComplete) {
+      setExitComplete(false);
+    }
+
+    const measureRef = React.useCallback((el: HTMLDivElement | null) => {
+      roRef.current?.disconnect();
+      roRef.current = null;
+      innerRef.current = el;
+      if (!el) return;
+      if (el.offsetHeight > 0) setContentHeight(el.offsetHeight);
+      // jsdom 等环境可能没有 ResizeObserver，仅做一次性测量。
+      if (typeof ResizeObserver === "undefined") return;
+      const ro = new ResizeObserver(() => {
+        if (el.offsetHeight > 0) setContentHeight(el.offsetHeight);
+      });
+      ro.observe(el);
+      roRef.current = ro;
+    }, []);
+
+    useIsoLayoutEffect(() => {
+      if (isOpen && innerRef.current && innerRef.current.offsetHeight > 0) {
+        setContentHeight(innerRef.current.offsetHeight);
+      }
+    }, [isOpen]);
+
+    const panelKeepMounted = keepMounted || isOpen || !exitComplete;
+
     return (
       <AccordionPrimitive.Panel
-        ref={ref}
         data-slot="accordion-content"
-        keepMounted={keepMounted}
-        className={cn(
-          "h-(--accordion-panel-height) overflow-hidden transition-[height] duration-200 ease-out data-ending-style:h-0 data-starting-style:h-0"
-        )}
-        {...props}
-      >
-        <div className={cn(accordionContentInnerVariants({ variant, size }), className)}>
-          {children}
-        </div>
-      </AccordionPrimitive.Panel>
+        keepMounted={panelKeepMounted}
+        render={(panelProps) => {
+          const { hidden: _hidden, style: _style, ...restPanel } =
+            panelProps as React.HTMLAttributes<HTMLDivElement> & { hidden?: boolean };
+          const useHidden = !keepMounted && !isOpen && exitComplete;
+          return (
+            <div {...restPanel} hidden={useHidden}>
+              <motion.div
+                ref={ref}
+                className="overflow-hidden"
+                initial={{ height: isOpen ? "auto" : 0 }}
+                animate={{
+                  height: isOpen ? (contentHeight ?? 0) : 0,
+                  opacity: isOpen ? 1 : 0,
+                }}
+                transition={
+                  reduceMotion || !toggling
+                    ? { duration: 0 }
+                    : isOpen
+                      ? { ...spring.fast, opacity: { duration: 0.06 } }
+                      : { ...spring.fast.exit, opacity: { duration: 0.04 } }
+                }
+                onAnimationComplete={() => {
+                  setToggling(false);
+                  if (!isOpen) setExitComplete(true);
+                }}
+                {...omitMotionProps(props)}
+              >
+                <div
+                  ref={measureRef}
+                  className={cn(accordionContentInnerVariants({ variant, size }), className)}
+                >
+                  {children}
+                </div>
+              </motion.div>
+            </div>
+          );
+        }}
+      />
     );
   }
 );

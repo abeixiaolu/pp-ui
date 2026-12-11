@@ -8,6 +8,7 @@ import {
   type CSSProperties,
   type ReactNode,
 } from "react";
+import { MotionConfig } from "motion/react";
 import { IconProvider, type IconSlotMap } from "./icon-context";
 import { zhCN, type Locale } from "./locales";
 import { DEFAULT_THEME_PRESET, isThemePreset, resolveThemeCss, type ThemeColor } from "./theme";
@@ -137,7 +138,12 @@ export function ConfigProvider({
     };
   }, [hasShape, scoped, shape]);
 
-  const content = icons ? <IconProvider icons={icons}>{children}</IconProvider> : children;
+  // reducedMotion="user"：OS 开启减弱动效时自动关闭 transform/layout，保留 opacity 淡入淡出。
+  const content = (
+    <MotionConfig reducedMotion="user">
+      {icons ? <IconProvider icons={icons}>{children}</IconProvider> : children}
+    </MotionConfig>
+  );
 
   if (scoped && (hasTheme || hasShape)) {
     const scopeStyle: CSSProperties = {};

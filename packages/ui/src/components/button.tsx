@@ -10,7 +10,10 @@ import {
 } from "react";
 import { Button as ButtonPrimitive } from "@base-ui/react/button";
 import { cva, type VariantProps } from "class-variance-authority";
+import { motion, useReducedMotion } from "motion/react";
 import { cn } from "../lib/cn";
+import { spring } from "../lib/springs";
+import { IconSwap } from "./icon-swap";
 import { Spinner } from "./spinner";
 
 const buttonVariants = cva(
@@ -206,29 +209,27 @@ function LeadingSlot({
   const gap = size === "sm" ? "pe-1" : "pe-1.5";
   const box = iconBoxClass(size);
 
+  const reduceMotion = useReducedMotion() ?? false;
+  const insertTransition = reduceMotion ? { duration: 0 } : spring.fast;
+
   if (mode === "swap") {
-    // 同槽位 icon swap：缩放/模糊在 .t-icon 上，animate-spin 留在 Spinner 内层
     return (
       <span className={cn("inline-flex shrink-0 items-center", spaced && gap)}>
-        <span
-          className={cn("t-icon-swap shrink-0 place-items-center", box)}
-          data-state={loading ? "b" : "a"}
-        >
-          <span
-            className={cn("t-icon inline-flex items-center justify-center [&_svg]:size-full", box)}
-            data-icon="a"
-            aria-hidden={loading || undefined}
-          >
-            {icon}
-          </span>
-          <span
-            className={cn("t-icon inline-flex items-center justify-center", box)}
-            data-icon="b"
-            aria-hidden={!loading || undefined}
-          >
-            <ButtonSpinner size={size} />
-          </span>
-        </span>
+        <IconSwap
+          active={loading}
+          className={cn("shrink-0", box)}
+          a={
+            <span
+              className={cn(
+                "inline-flex items-center justify-center [&_svg]:size-full",
+                box
+              )}
+            >
+              {icon}
+            </span>
+          }
+          b={<ButtonSpinner size={size} />}
+        />
       </span>
     );
   }
@@ -236,20 +237,19 @@ function LeadingSlot({
   const boxH = size === "sm" ? "h-3.5" : "h-4";
 
   return (
-    <span
+    <motion.span
       aria-hidden="true"
-      className={cn(
-        "grid items-center transition-[grid-template-columns] duration-200 ease-out motion-reduce:transition-none",
-        boxH,
-        loading ? "grid-cols-[1fr]" : "grid-cols-[0fr]"
-      )}
+      className={cn("grid items-center", boxH)}
+      initial={false}
+      animate={{ gridTemplateColumns: loading ? "1fr" : "0fr" }}
+      transition={insertTransition}
     >
       <span className={cn("flex min-w-0 items-center overflow-hidden", boxH)}>
         <span className={cn("inline-flex items-center", gap)} data-slot="button-spinner">
           <ButtonSpinner size={size} />
         </span>
       </span>
-    </span>
+    </motion.span>
   );
 }
 
@@ -295,6 +295,14 @@ function Button({
 
   const resolvedRender = inactive ? stripLinkNavigation(render) : render;
   const contentGap = size === "sm" ? "gap-1" : "gap-1.5";
+  const rootRender =
+    resolvedRender ??
+    (
+      <motion.button
+        whileTap={inactive ? undefined : { scale: 0.98 }}
+        transition={spring.fast}
+      />
+    );
 
   return (
     <ButtonPrimitive
@@ -304,7 +312,7 @@ function Button({
       aria-busy={loading || undefined}
       disabled={inactive}
       focusableWhenDisabled={focusableWhenDisabled ?? loading}
-      render={resolvedRender}
+      render={rootRender}
       className={cn(
         buttonVariants({
           variant,

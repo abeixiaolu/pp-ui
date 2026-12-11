@@ -1,9 +1,10 @@
-import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import * as React from "react";
 import { afterEach, describe, expect, it, vi } from "vite-plus/test";
 
 import { Alert, AlertAction, AlertDescription, AlertTitle } from "./alert";
 import { IconProvider, type IconComponentProps } from "../config/icon-context";
+import { exitFallbackMs, spring } from "../lib/springs";
 
 afterEach(() => {
   cleanup();
@@ -173,8 +174,10 @@ describe("Alert icon and size variants", () => {
   });
 });
 
+const ALERT_CLOSE_FALLBACK_MS = exitFallbackMs(spring.moderate);
+
 describe("Alert open state", () => {
-  it("unmounts automatically after the 250ms fallback", () => {
+  it("unmounts automatically after the exit fallback", () => {
     vi.useFakeTimers();
 
     render(<Alert title="可关闭提示" closable />);
@@ -186,34 +189,25 @@ describe("Alert open state", () => {
     );
 
     act(() => {
-      vi.advanceTimersByTime(250);
+      vi.advanceTimersByTime(ALERT_CLOSE_FALLBACK_MS);
     });
 
     expect(screen.queryByText("可关闭提示")).toBeNull();
   });
 
-  it("unmounts on the grid transition end without waiting for the fallback", () => {
-    vi.useFakeTimers();
-
+  it("unmounts when the collapse animation completes without waiting for the fallback", async () => {
     render(<Alert title="过渡结束卸载" closable />);
 
     fireEvent.click(screen.getByRole("button", { name: "关闭" }));
 
-    const collapse = document.querySelector("[data-slot='alert-collapse']");
-    expect(collapse).not.toBeNull();
+    expect(document.querySelector("[data-slot='alert-collapse']")).not.toBeNull();
 
-    const transitionEvent = new Event("transitionend", { bubbles: true });
-    Object.defineProperty(transitionEvent, "propertyName", {
-      value: "grid-template-rows",
-    });
-    fireEvent(collapse as Element, transitionEvent);
-
-    expect(screen.queryByText("过渡结束卸载")).toBeNull();
-
-    act(() => {
-      vi.advanceTimersByTime(250);
-    });
-    expect(screen.queryByText("过渡结束卸载")).toBeNull();
+    await waitFor(
+      () => {
+        expect(screen.queryByText("过渡结束卸载")).toBeNull();
+      },
+      { timeout: ALERT_CLOSE_FALLBACK_MS }
+    );
   });
 
   it("keeps controlled open stable and clears the close fallback when reopened", () => {

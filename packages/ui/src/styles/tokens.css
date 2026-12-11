@@ -73,10 +73,13 @@
   --control-sm: 24px;
 
   /* Icon swap（transitions.dev）：同槽位双图标交叉过渡 */
-  --icon-swap-dur: 200ms;
-  --icon-swap-blur: 2px;
-  --icon-swap-start-scale: 0.25;
-  --icon-swap-ease: ease-in-out;
+  /* 对齐 springs.fast：入场 0.08s / 离场 0.06s；blur 4px、scale 0.6 */
+  --icon-swap-dur: 80ms;
+  --icon-swap-exit-dur: 60ms;
+  --icon-swap-blur: 4px;
+  --icon-swap-start-scale: 0.6;
+  --icon-swap-ease: ease-out;
+  --icon-swap-exit-ease: ease-in;
 }
 
 /* Shape presets：组件圆角（--radius-*）随 data-pp-shape 切换。
@@ -130,23 +133,29 @@
 }
 .t-icon-swap > .t-icon {
   grid-area: 1 / 1;
-  transition:
-    opacity var(--icon-swap-dur) var(--icon-swap-ease),
-    filter var(--icon-swap-dur) var(--icon-swap-ease),
-    transform var(--icon-swap-dur) var(--icon-swap-ease);
   will-change: opacity, filter, transform;
 }
+/* 显示态：入场用 fast.duration + easeOut */
 .t-icon-swap[data-state="a"] > .t-icon[data-icon="a"],
 .t-icon-swap[data-state="b"] > .t-icon[data-icon="b"] {
   opacity: 1;
   filter: blur(0);
   transform: scale(1);
+  transition:
+    opacity var(--icon-swap-dur) var(--icon-swap-ease),
+    filter var(--icon-swap-dur) var(--icon-swap-ease),
+    transform var(--icon-swap-dur) var(--icon-swap-ease);
 }
+/* 隐藏态：离场用 fast.exit + easeIn */
 .t-icon-swap[data-state="a"] > .t-icon[data-icon="b"],
 .t-icon-swap[data-state="b"] > .t-icon[data-icon="a"] {
   opacity: 0;
   filter: blur(var(--icon-swap-blur));
   transform: scale(var(--icon-swap-start-scale));
+  transition:
+    opacity var(--icon-swap-exit-dur) var(--icon-swap-exit-ease),
+    filter var(--icon-swap-exit-dur) var(--icon-swap-exit-ease),
+    transform var(--icon-swap-exit-dur) var(--icon-swap-exit-ease);
 }
 
 @media (prefers-reduced-motion: reduce) {

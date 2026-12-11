@@ -2,16 +2,48 @@
 
 import * as React from "react";
 import { cn } from "../lib/cn";
+import { useFluidHover, useRegisterFluidHoverItem } from "../hooks/use-fluid-hover";
+import { FluidHoverHighlight } from "./fluid-hover-highlight";
+
+type TableHoverContextValue = {
+  registerItem: ReturnType<typeof useFluidHover>["registerItem"];
+};
+
+const TableHoverContext = React.createContext<TableHoverContextValue | null>(null);
+
+type TableBodyIndexContextValue = {
+  claimIndex: () => number;
+};
+
+const TableBodyIndexContext = React.createContext<TableBodyIndexContextValue | null>(null);
 
 function Table({ className, ...props }: React.ComponentProps<"table">) {
+  const containerRef = React.useRef<HTMLDivElement>(null);
+  const hover = useFluidHover(containerRef, { followScroll: true });
+  const hoverCtx = React.useMemo(
+    () => ({ registerItem: hover.registerItem }),
+    [hover.registerItem]
+  );
+
   return (
-    <div data-slot="table-container" className="relative w-full overflow-x-auto">
-      <table
-        data-slot="table"
-        className={cn("w-full caption-bottom text-sm", className)}
-        {...props}
-      />
-    </div>
+    <TableHoverContext.Provider value={hoverCtx}>
+      <div
+        data-slot="table-container"
+        ref={containerRef}
+        className="relative w-full overflow-x-auto"
+        onMouseEnter={hover.handlers.onMouseEnter}
+        onMouseMove={hover.handlers.onMouseMove}
+        onMouseLeave={hover.handlers.onMouseLeave}
+        onClick={hover.handlers.onClick}
+      >
+        <FluidHoverHighlight hover={hover} className="z-0 rounded-md" />
+        <table
+          data-slot="table"
+          className={cn("relative z-[1] w-full caption-bottom text-sm", className)}
+          {...props}
+        />
+      </div>
+    </TableHoverContext.Provider>
   );
 }
 
@@ -19,13 +51,20 @@ function TableHeader({ className, ...props }: React.ComponentProps<"thead">) {
   return <thead data-slot="table-header" className={cn("[&_tr]:border-b", className)} {...props} />;
 }
 
-function TableBody({ className, ...props }: React.ComponentProps<"tbody">) {
+function TableBody({ className, children, ...props }: React.ComponentProps<"tbody">) {
+  const seq = React.useRef(0);
+  const claimIndex = React.useCallback(() => seq.current++, []);
+  // 每轮 TableBody 渲染从 0 重新编号
+  seq.current = 0;
+  const indexCtx = React.useRef<TableBodyIndexContextValue>({ claimIndex });
+  indexCtx.current.claimIndex = claimIndex;
+
   return (
-    <tbody
-      data-slot="table-body"
-      className={cn("[&_tr:last-child]:border-0", className)}
-      {...props}
-    />
+    <TableBodyIndexContext.Provider value={indexCtx.current}>
+      <tbody data-slot="table-body" className={cn("[&_tr:last-child]:border-0", className)} {...props}>
+        {children}
+      </tbody>
+    </TableBodyIndexContext.Provider>
   );
 }
 
@@ -39,12 +78,42 @@ function TableFooter({ className, ...props }: React.ComponentProps<"tfoot">) {
   );
 }
 
-function TableRow({ className, ...props }: React.ComponentProps<"tr">) {
+function TableRow({
+  className,
+  index,
+  ...props
+}: React.ComponentProps<"tr"> & {
+  /** 显式下标；省略时仅在 TableBody 内按顺序自动分配。 */
+  index?: number;
+}) {
+  const hoverCtx = React.useContext(TableHoverContext);
+  const bodyIndexCtx = React.useContext(TableBodyIndexContext);
+  const rowRef = React.useRef<HTMLTableRowElement>(null);
+  // 只在首次进入 body 时领取下标，避免行自身重渲染时重复 claim 造成双注册
+  const autoIndexRef = React.useRef<number | undefined>(undefined);
+  if (bodyIndexCtx && index === undefined && autoIndexRef.current === undefined) {
+    autoIndexRef.current = bodyIndexCtx.claimIndex();
+  }
+  if (!bodyIndexCtx) {
+    autoIndexRef.current = undefined;
+  }
+  const rowIndex = index ?? autoIndexRef.current;
+  const shouldRegister = hoverCtx != null && bodyIndexCtx != null && rowIndex !== undefined;
+
+  useRegisterFluidHoverItem(
+    shouldRegister ? hoverCtx.registerItem : undefined,
+    shouldRegister ? rowIndex : undefined,
+    rowRef
+  );
+
   return (
     <tr
+      ref={rowRef}
       data-slot="table-row"
+      data-fluid-hover-index={shouldRegister ? rowIndex : undefined}
       className={cn(
-        "hover:bg-muted/50 data-[state=selected]:bg-muted border-b transition-colors has-aria-expanded:bg-muted/50",
+        "data-[state=selected]:bg-muted border-b transition-colors has-aria-expanded:bg-muted/50",
+        shouldRegister && "relative z-10",
         className
       )}
       {...props}

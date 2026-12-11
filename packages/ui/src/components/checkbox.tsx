@@ -1,11 +1,19 @@
 "use client";
 
 import { Checkbox as CheckboxPrimitive } from "@base-ui/react/checkbox";
+import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { cn } from "../lib/cn";
+import { spring } from "../lib/springs";
 
 import { IconSlot } from "../config/icon-context";
 
 function Checkbox({ className, ...props }: CheckboxPrimitive.Root.Props) {
+  const reduceMotion = useReducedMotion() ?? false;
+  const enter = reduceMotion ? { duration: 0 } : spring.fast;
+  const leave = reduceMotion
+    ? { duration: 0 }
+    : { ...spring.fast.exit, scale: 0.6, opacity: 0 };
+
   return (
     <CheckboxPrimitive.Root
       data-slot="checkbox"
@@ -16,11 +24,31 @@ function Checkbox({ className, ...props }: CheckboxPrimitive.Root.Props) {
       {...props}
     >
       <CheckboxPrimitive.Indicator
+        keepMounted
         data-slot="checkbox-indicator"
-        className="[&>svg]:size-3.5 grid place-content-center text-current transition-none"
-      >
-        <IconSlot name="check" />
-      </CheckboxPrimitive.Indicator>
+        className="grid place-content-center text-current [&>svg]:size-3.5"
+        render={(indicatorProps, state) => {
+          const shown = state.checked || state.indeterminate;
+          return (
+            <span {...indicatorProps}>
+              <AnimatePresence initial={false}>
+                {shown && (
+                  <motion.span
+                    key="check"
+                    className="grid place-content-center"
+                    initial={{ opacity: 0, scale: 0.6 }}
+                    animate={{ opacity: 1, scale: 1 }}
+                    exit={{ opacity: 0, scale: 0.6, transition: leave }}
+                    transition={enter}
+                  >
+                    <IconSlot name="check" />
+                  </motion.span>
+                )}
+              </AnimatePresence>
+            </span>
+          );
+        }}
+      />
     </CheckboxPrimitive.Root>
   );
 }

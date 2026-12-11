@@ -2,9 +2,11 @@
 
 import * as React from "react";
 import { cva } from "class-variance-authority";
+import { motion, useReducedMotion, type Transition } from "motion/react";
 
 import { IconSlot, type IconName } from "../config/icon-context";
 import { cn } from "../lib/cn";
+import { exitFallbackMs, spring } from "../lib/springs";
 
 /* -------------------------------------------------------------------------------------------------
  * Types
@@ -335,7 +337,46 @@ const alertCloseVariants = cva(
  * Helpers
  * -----------------------------------------------------------------------------------------------*/
 
-const CLOSE_FALLBACK_MS = 250;
+const ALERT_CLOSE_FALLBACK_MS = exitFallbackMs(spring.moderate);
+
+const SNAP: Transition = { duration: 0 };
+const OPACITY_ENTER: Transition = {
+  type: "tween",
+  duration: spring.moderate.duration,
+  ease: "easeOut",
+};
+const OPACITY_LEAVE: Transition = {
+  type: "tween",
+  ...spring.moderate.exit,
+  ease: "easeIn",
+};
+
+function alertCollapseTransition(expanded: boolean, reduceMotion: boolean): Transition {
+  if (reduceMotion) {
+    return {
+      height: SNAP,
+      scale: SNAP,
+      opacity: expanded ? OPACITY_ENTER : OPACITY_LEAVE,
+    };
+  }
+  if (expanded) {
+    return {
+      height: spring.moderate,
+      opacity: spring.moderate,
+      scale: spring.moderate,
+    };
+  }
+  const exitHeight: Transition = {
+    type: "spring",
+    duration: spring.moderate.exit.duration,
+    bounce: 0,
+  };
+  return {
+    height: exitHeight,
+    opacity: OPACITY_LEAVE,
+    scale: OPACITY_LEAVE,
+  };
+}
 
 /** 将 `destructive` 归一化为 `error`，确保视觉与语义完全一致。 */
 function resolveVariant(variant: AlertVariant): ResolvedAlertVariant {
@@ -453,7 +494,7 @@ const Alert = React.forwardRef<HTMLDivElement, AlertProps>(function Alert(
       closeTimerRef.current = setTimeout(() => {
         closeTimerRef.current = null;
         setMounted(false);
-      }, CLOSE_FALLBACK_MS);
+      }, ALERT_CLOSE_FALLBACK_MS);
     }
 
     return () => {
@@ -476,10 +517,39 @@ const Alert = React.forwardRef<HTMLDivElement, AlertProps>(function Alert(
     onOpenChange?.(nextOpen);
   };
 
-  const handleTransitionEnd = (event: React.TransitionEvent<HTMLDivElement>) => {
-    if (event.target !== event.currentTarget) return;
-    if (event.propertyName !== "grid-template-rows" || isOpen) return;
+  const hasDescription = description != null || hasAlertDescription(children);
+  const reduceMotion = useReducedMotion() ?? false;
+  const measureRef = React.useRef<HTMLDivElement>(null);
+  const [contentHeight, setContentHeight] = React.useState(0);
 
+  React.useLayoutEffect(() => {
+    const el = measureRef.current;
+    if (!el) return;
+
+    const measure = () => {
+      setContentHeight(el.offsetHeight);
+    };
+
+    measure();
+    if (typeof ResizeObserver === "undefined") return;
+    const observer = new ResizeObserver(measure);
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [
+    children,
+    title,
+    description,
+    size,
+    banner,
+    closable,
+    action,
+    resolvedVariant,
+    appearance,
+    hasDescription,
+  ]);
+
+  const handleCollapseAnimationComplete = () => {
+    if (isOpen) return;
     clearCloseTimer();
     setMounted(false);
   };
@@ -489,7 +559,6 @@ const Alert = React.forwardRef<HTMLDivElement, AlertProps>(function Alert(
   }
 
   const expanded = isOpen;
-  const hasDescription = description != null || hasAlertDescription(children);
   const iconName: IconName = resolvedVariant === "default" ? "info" : resolvedVariant;
   const shouldShowIcon = showIcon ?? resolvedVariant !== "default";
   const { content, actions } = splitAlertChildren(children);
@@ -511,21 +580,23 @@ const Alert = React.forwardRef<HTMLDivElement, AlertProps>(function Alert(
       value={{ variant: resolvedVariant, size, appearance, withDescription: hasDescription }}
     >
       <div data-slot="alert-root" data-state={isOpen ? "open" : "closed"} className="w-full">
-        <div
+        <motion.div
           data-slot="alert-collapse"
-          className={cn(
-            "grid transition-[grid-template-rows] duration-200 ease-[cubic-bezier(0.4,0,0.2,1)] motion-reduce:transition-none",
-            expanded ? "grid-rows-[1fr]" : "grid-rows-[0fr]"
-          )}
-          onTransitionEnd={handleTransitionEnd}
+          initial={false}
+          animate={{
+            height: expanded ? contentHeight : 0,
+            opacity: expanded ? 1 : 0,
+            scale: expanded ? 1 : 0.98,
+          }}
+          style={{ overflow: "hidden", transformOrigin: "top center" }}
+          transition={alertCollapseTransition(expanded, reduceMotion)}
+          onAnimationComplete={handleCollapseAnimationComplete}
         >
           <div
+            ref={measureRef}
             data-slot="alert-body"
             aria-hidden={!expanded || undefined}
-            className={cn(
-              "min-h-0 overflow-hidden transition-[opacity,transform] duration-200 ease-[cubic-bezier(0.4,0,0.2,1)] motion-reduce:transition-none",
-              expanded ? "scale-100 opacity-100" : "scale-[0.98] opacity-0"
-            )}
+            className="min-h-0"
           >
             <div
               ref={ref}
@@ -611,7 +682,7 @@ const Alert = React.forwardRef<HTMLDivElement, AlertProps>(function Alert(
               ) : null}
             </div>
           </div>
-        </div>
+        </motion.div>
       </div>
     </AlertContext.Provider>
   );

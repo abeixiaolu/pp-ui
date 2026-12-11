@@ -83,4 +83,35 @@ export {
 } from "./config/theme";
 
 export { useIsMobile } from "./hooks/use-mobile";
+export {
+  useFluidHover,
+  useFluidHoverSelect,
+  useRegisterFluidHoverItem,
+  pickNearest,
+  isOwnEvent,
+  ACTIVE_ATTR,
+  ACTIVE_INDEX_ATTR,
+  type ItemRect,
+  type UseFluidHoverOptions,
+  type UseFluidHoverReturn,
+  type FluidHoverActiveStore,
+  type PickNearestInput,
+} from "./hooks/use-fluid-hover";
+export { usePopupExit } from "./hooks/use-popup-exit";
 export { cn } from "./lib/cn";
+export { spring, exitFallbackMs } from "./lib/springs";
+export {
+  popupMotionClass,
+  PopupShield,
+  POPUP_NAV_KEYS,
+  isDisabledRow,
+} from "./lib/popup";
+export {
+  FluidHoverHighlight,
+  toTarget,
+  resolveHighlightTransition,
+  resolveHighlightSource,
+  type FluidHoverSource,
+  type FluidHoverHighlightProps,
+} from "./components/fluid-hover-highlight";
+export { IconSwap, type IconSwapProps } from "./components/icon-swap";

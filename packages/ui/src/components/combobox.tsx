@@ -2,13 +2,73 @@
 
 import * as React from "react";
 import { Combobox as ComboboxPrimitive } from "@base-ui/react";
+import { motion, useReducedMotion } from "motion/react";
 import { cn } from "../lib/cn";
+import { spring, exitFallbackMs } from "../lib/springs";
+import { popupMotionClass } from "../lib/popup";
+import { usePopupExit } from "../hooks/use-popup-exit";
 
 import { Button } from "./button";
 import { InputGroup, InputGroupAddon, InputGroupButton, InputGroupInput } from "./input-group";
 import { IconSlot } from "../config/icon-context";
 
-const Combobox = ComboboxPrimitive.Root;
+type ComboboxActions = ComboboxPrimitive.Root.Actions;
+
+const ComboboxExitContext = React.createContext<{
+  open: boolean;
+  actionsRef: React.RefObject<ComboboxActions | null>;
+} | null>(null);
+
+const motionConflictKeys = [
+  "onDrag",
+  "onDragStart",
+  "onDragEnd",
+  "onAnimationStart",
+  "onAnimationEnd",
+  "onAnimationIteration",
+] as const;
+
+function omitMotionProps<T extends object>(props: T) {
+  const next = { ...props } as Record<string, unknown>;
+  for (const key of motionConflictKeys) {
+    delete next[key];
+  }
+  return next as Omit<T, (typeof motionConflictKeys)[number]>;
+}
+
+function Combobox<Value, Multiple extends boolean | undefined = false, Item = Value>({
+  open: openProp,
+  defaultOpen = false,
+  onOpenChange,
+  ...rest
+}: ComboboxPrimitive.Root.Props<Value, Multiple, Item>) {
+  const [uncontrolledOpen, setUncontrolledOpen] = React.useState(defaultOpen);
+  const open = openProp ?? uncontrolledOpen;
+  const setOpen = React.useCallback(
+    (next: boolean, eventDetails: ComboboxPrimitive.Root.OpenChangeEventDetails) => {
+      if (openProp === undefined) setUncontrolledOpen(next);
+      onOpenChange?.(next, eventDetails);
+    },
+    [openProp, onOpenChange]
+  );
+  const { actionsRef, rootOpen, onOpenChange: handleOpenChange } = usePopupExit<
+    ComboboxActions,
+    ComboboxPrimitive.Root.OpenChangeEventDetails
+  >(open, setOpen);
+  const exit = React.useMemo(() => ({ open, actionsRef }), [open]);
+
+  return (
+    <ComboboxExitContext.Provider value={exit}>
+      <ComboboxPrimitive.Root
+        data-slot="combobox"
+        open={rootOpen}
+        onOpenChange={handleOpenChange}
+        actionsRef={actionsRef}
+        {...rest}
+      />
+    </ComboboxExitContext.Provider>
+  );
+}
 
 function ComboboxValue({ ...props }: ComboboxPrimitive.Value.Props) {
   return <ComboboxPrimitive.Value data-slot="combobox-value" {...props} />;
@@ -72,6 +132,9 @@ function ComboboxInput({
   );
 }
 
+const comboboxPopupClass =
+  "bg-popover text-popover-foreground ring-foreground/10 *:data-[slot=input-group]:rounded-[max(0px,calc(var(--radius-md)-4px))] *:data-[slot=input-group]:bg-input/30 *:data-[slot=input-group]:border-input/30 max-h-72 min-w-36 overflow-hidden rounded-md shadow-md ring-1 *:data-[slot=input-group]:m-1 *:data-[slot=input-group]:mb-0 *:data-[slot=input-group]:h-8 *:data-[slot=input-group]:shadow-none relative bg-popover/70 before:pointer-events-none before:absolute before:inset-0 before:-z-1 before:rounded-[inherit] before:backdrop-blur-2xl before:backdrop-saturate-150 **:data-[slot$=-item]:focus:bg-foreground/10 **:data-[slot$=-item]:data-highlighted:bg-foreground/10 **:data-[slot$=-separator]:bg-foreground/5 **:data-[slot$=-trigger]:focus:bg-foreground/10 **:data-[slot$=-trigger]:aria-expanded:bg-foreground/10! **:data-[variant=destructive]:focus:bg-foreground/10! **:data-[variant=destructive]:text-accent-foreground! **:data-[variant=destructive]:**:text-accent-foreground! group/combobox-content relative max-h-(--available-height) w-(--anchor-width) max-w-(--available-width) min-w-[calc(var(--anchor-width)+--spacing(7))] data-[chips=true]:min-w-(--anchor-width)";
+
 function ComboboxContent({
   className,
   side = "bottom",
@@ -79,12 +142,27 @@ function ComboboxContent({
   align = "start",
   alignOffset = 0,
   anchor,
+  children,
   ...props
 }: ComboboxPrimitive.Popup.Props &
   Pick<
     ComboboxPrimitive.Positioner.Props,
     "side" | "align" | "sideOffset" | "alignOffset" | "anchor"
   >) {
+  const exit = React.useContext(ComboboxExitContext);
+  const exitOpen = exit?.open ?? true;
+  const exitActionsRef = exit?.actionsRef;
+  const reduceMotion = useReducedMotion() ?? false;
+
+  React.useEffect(() => {
+    if (exitOpen) return;
+    const id = setTimeout(
+      () => exitActionsRef?.current?.unmount(),
+      exitFallbackMs(spring.fast)
+    );
+    return () => clearTimeout(id);
+  }, [exitOpen, exitActionsRef]);
+
   return (
     <ComboboxPrimitive.Portal>
       <ComboboxPrimitive.Positioner
@@ -98,11 +176,47 @@ function ComboboxContent({
         <ComboboxPrimitive.Popup
           data-slot="combobox-content"
           data-chips={!!anchor}
-          className={cn(
-            "bg-popover text-popover-foreground data-open:animate-in data-closed:animate-out data-closed:fade-out-0 data-open:fade-in-0 data-closed:zoom-out-95 data-open:zoom-in-95 data-[side=bottom]:slide-in-from-top-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2 ring-foreground/10 *:data-[slot=input-group]:rounded-[max(0px,calc(var(--radius-md)-4px))] *:data-[slot=input-group]:bg-input/30 *:data-[slot=input-group]:border-input/30 max-h-72 min-w-36 overflow-hidden rounded-md shadow-md ring-1 duration-100 *:data-[slot=input-group]:m-1 *:data-[slot=input-group]:mb-0 *:data-[slot=input-group]:h-8 *:data-[slot=input-group]:shadow-none data-[side=inline-start]:slide-in-from-right-2 data-[side=inline-end]:slide-in-from-left-2 animate-none! relative bg-popover/70 before:pointer-events-none before:absolute before:inset-0 before:-z-1 before:rounded-[inherit] before:backdrop-blur-2xl before:backdrop-saturate-150 **:data-[slot$=-item]:focus:bg-foreground/10 **:data-[slot$=-item]:data-highlighted:bg-foreground/10 **:data-[slot$=-separator]:bg-foreground/5 **:data-[slot$=-trigger]:focus:bg-foreground/10 **:data-[slot$=-trigger]:aria-expanded:bg-foreground/10! **:data-[variant=destructive]:focus:bg-foreground/10! **:data-[variant=destructive]:text-accent-foreground! **:data-[variant=destructive]:**:text-accent-foreground! group/combobox-content relative max-h-(--available-height) w-(--anchor-width) max-w-(--available-width) min-w-[calc(var(--anchor-width)+--spacing(7))] origin-(--transform-origin) data-[chips=true]:min-w-(--anchor-width)",
-            className
-          )}
-          {...props}
+          render={(popupProps, state) => {
+            const ending = state.transitionStatus === "ending";
+            const openOrNotEnding = exitOpen && !ending;
+            const { style: baseStyle, ...baseProps } =
+              popupProps as React.HTMLAttributes<HTMLDivElement>;
+            const rest = omitMotionProps(baseProps);
+            const consumerProps = omitMotionProps(
+              props as React.HTMLAttributes<HTMLDivElement>
+            );
+            const enterY = reduceMotion ? 0 : "var(--popup-enter-y)";
+            const scaleY = reduceMotion ? 1 : 0.96;
+            return (
+              <motion.div
+                {...rest}
+                {...consumerProps}
+                className={cn(comboboxPopupClass, popupMotionClass, className)}
+                style={{
+                  ...(baseStyle as React.CSSProperties | undefined),
+                  ...(props.style as React.CSSProperties | undefined),
+                }}
+                initial={{ opacity: 0, y: enterY, scaleY }}
+                animate={
+                  openOrNotEnding
+                    ? { opacity: 1, y: 0, scaleY: 1 }
+                    : { opacity: 0, y: enterY, scaleY }
+                }
+                transition={
+                  reduceMotion
+                    ? { duration: 0 }
+                    : exitOpen
+                      ? spring.fast
+                      : spring.fast.exit
+                }
+                onAnimationComplete={() => {
+                  if (!exitOpen) exitActionsRef?.current?.unmount();
+                }}
+              >
+                {children}
+              </motion.div>
+            );
+          }}
         />
       </ComboboxPrimitive.Positioner>
     </ComboboxPrimitive.Portal>
