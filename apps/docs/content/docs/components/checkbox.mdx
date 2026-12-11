@@ -1,6 +1,62 @@
 ---
 title: Checkbox
-description: Checkbox component built on Base UI & shadcn/ui.
+description: 多选框，用于在一组选项中勾选任意项，或单独表示开关型的确认。
 ---
 
-<ComponentPlayground name="checkbox" />
+Checkbox 用于表单、筛选、批量操作和权限配置等多选场景。未选中时是一个 1.5px 描边的方框，悬停方框或所在的 `Field` 行时边框加深；选中后方框边框隐去，只用一笔画出的勾表达状态，取消时勾会反向收回。
+
+中后台的典型场景：
+
+- **协议确认**：提交前勾选「同意服务条款」。
+- **表格批量操作**：表头全选配合行内勾选，部分选中时显示半选。
+- **权限与配置**：一组可独立开关的选项，搭配说明文字。
+
+## 基础用法
+
+搭配 `Field` 与 `FieldLabel` 使用，`htmlFor` 指向复选框的 `id`，点击文字也能切换状态。
+
+<Demo src="checkbox/basic" />
+
+## 状态
+
+依次为未选中、选中、半选、校验失败、禁用、禁用且选中。校验失败通过 `aria-invalid` 标记，未选中时边框变为危险色。
+
+<Demo src="checkbox/states" />
+
+## 带描述
+
+需要补充说明时，把 `FieldLabel` 与 `FieldDescription` 放进 `FieldContent`，复选框会自动与标题首行对齐。
+
+<Demo src="checkbox/description" />
+
+## 全选与半选
+
+`indeterminate` 显示横线，表示「部分选中」，优先级高于 `checked`。半选状态下点击会回调 `true`，常用于表头全选。
+
+<Demo src="checkbox/indeterminate" />
+
+## API
+
+### Checkbox
+
+| 属性名            | 类型                                  | 默认值  | 说明                                     |
+| ----------------- | ------------------------------------- | ------- | ---------------------------------------- |
+| `checked`         | `boolean`                             | —       | 受控的选中状态                           |
+| `defaultChecked`  | `boolean`                             | `false` | 非受控的初始选中状态                     |
+| `indeterminate`   | `boolean`                             | `false` | 半选状态，显示横线，优先级高于 `checked` |
+| `onCheckedChange` | `(checked: boolean, details) => void` | —       | 选中状态变化回调                         |
+| `disabled`        | `boolean`                             | `false` | 禁用交互                                 |
+| `readOnly`        | `boolean`                             | `false` | 只读，可聚焦但不能切换                   |
+| `required`        | `boolean`                             | `false` | 表单提交前必须勾选                       |
+| `name`            | `string`                              | —       | 表单字段名                               |
+| `value`           | `string`                              | —       | 选中时提交的值                           |
+| `className`       | `string`                              | —       | 合并到根元素的类名                       |
+
+其余属性继承 Base UI `Checkbox.Root`，例如 `id`、`render`、`aria-invalid`。
+
+## 最佳实践
+
+- **始终提供可访问名称**：配合 `FieldLabel` 使用；单独出现（如表格行内）时传入 `aria-label`。
+- **选中不填色**：选中态只靠勾表达，不要用 `className` 再给方框加主色底，保持与表格、列表等密集场景的视觉一致。
+- **全选用半选态**：子项部分选中时把表头设为 `indeterminate`，而不是在选中与未选中之间来回跳。
+- **尊重减弱动效**：系统开启「减弱动态效果」时，勾的描线动画会直接完成，无需额外处理。

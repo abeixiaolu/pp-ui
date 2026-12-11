@@ -1,6 +1,62 @@
 ---
 title: Checkbox
-description: Checkbox component built on Base UI & shadcn/ui.
+description: Multi-select control for ticking any number of options, or confirming a single on/off choice.
 ---
 
-<ComponentPlayground name="checkbox" />
+Checkbox covers multi-select in forms, filters, bulk actions and permission settings. Unchecked, it is a box with a 1.5px border that darkens when you hover the box or the `Field` row it sits in. Checked, the border steps back and a drawn check alone marks the state; unchecking retracts the stroke.
+
+Typical admin-console scenarios:
+
+- **Agreements**: tick "Accept terms of service" before submitting.
+- **Table bulk actions**: a select-all header with per-row boxes, showing indeterminate on partial selection.
+- **Permissions and settings**: independent options with supporting descriptions.
+
+## Basic usage
+
+Pair it with `Field` and `FieldLabel`; point `htmlFor` at the checkbox `id` so clicking the text toggles it too.
+
+<Demo src="checkbox/basic" />
+
+## States
+
+Unchecked, checked, indeterminate, invalid, disabled, and disabled + checked. Mark invalid with `aria-invalid`; an unchecked box then takes the destructive border.
+
+<Demo src="checkbox/states" />
+
+## With description
+
+For supporting text, place `FieldLabel` and `FieldDescription` inside `FieldContent`; the box aligns to the first line of the title.
+
+<Demo src="checkbox/description" />
+
+## Select all and indeterminate
+
+`indeterminate` shows a dash for "some selected" and wins over `checked`. Clicking an indeterminate box reports `true`, which suits a select-all header.
+
+<Demo src="checkbox/indeterminate" />
+
+## API
+
+### Checkbox
+
+| Prop              | Type                                  | Default | Description                                   |
+| ----------------- | ------------------------------------- | ------- | --------------------------------------------- |
+| `checked`         | `boolean`                             | —       | Controlled checked state                      |
+| `defaultChecked`  | `boolean`                             | `false` | Uncontrolled initial checked state            |
+| `indeterminate`   | `boolean`                             | `false` | Shows a dash; takes precedence over `checked` |
+| `onCheckedChange` | `(checked: boolean, details) => void` | —       | Called when the checked state changes         |
+| `disabled`        | `boolean`                             | `false` | Disables interaction                          |
+| `readOnly`        | `boolean`                             | `false` | Focusable but cannot be toggled               |
+| `required`        | `boolean`                             | `false` | Must be ticked before the form submits        |
+| `name`            | `string`                              | —       | Form field name                               |
+| `value`           | `string`                              | —       | Value submitted when checked                  |
+| `className`       | `string`                              | —       | Class names merged onto the root element      |
+
+Other props come from Base UI `Checkbox.Root`, such as `id`, `render` and `aria-invalid`.
+
+## Best practices
+
+- **Always provide an accessible name**: use `FieldLabel`, or pass `aria-label` when the box stands alone (e.g. in table rows).
+- **No fill when checked**: the check alone carries the state; don't add a primary background via `className`, so dense tables and lists stay consistent.
+- **Use indeterminate for select-all**: set the header to `indeterminate` on partial selection instead of flipping between checked and unchecked.
+- **Reduced motion is respected**: with reduced motion enabled, the check stroke completes instantly; nothing else to handle.

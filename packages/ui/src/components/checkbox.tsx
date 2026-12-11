@@ -5,7 +5,11 @@ import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { cn } from "../lib/cn";
 import { spring } from "../lib/springs";
 
-import { IconSlot } from "../config/icon-context";
+// 勾与横线的路径（24×24 视图框）；半选优先于选中。
+const GLYPH_PATH = {
+  check: "M6 12L10 16L18 8",
+  dash: "M7 12H17",
+} as const;
 
 function Checkbox({ className, ...props }: CheckboxPrimitive.Root.Props) {
   const reduceMotion = useReducedMotion() ?? false;
@@ -16,7 +20,17 @@ function Checkbox({ className, ...props }: CheckboxPrimitive.Root.Props) {
     <CheckboxPrimitive.Root
       data-slot="checkbox"
       className={cn(
-        "border-input dark:bg-input/30 data-checked:bg-primary data-checked:text-primary-foreground dark:data-checked:bg-primary data-checked:border-primary aria-invalid:aria-checked:border-primary aria-invalid:border-destructive dark:aria-invalid:border-destructive/50 focus-visible:border-ring focus-visible:ring-ring/50 aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 flex size-4 items-center justify-center rounded-[4px] border shadow-xs transition-shadow group-has-disabled/field:opacity-50 focus-visible:ring-3 aria-invalid:ring-3 group-has-[:focus-visible]/field-label:ring-0 group-has-[:focus-visible]/field-label:not-data-checked:border-input group-has-[:focus-visible]/field-label:data-checked:border-primary peer relative shrink-0 outline-none after:absolute after:-inset-x-3 after:-inset-y-2 disabled:cursor-not-allowed disabled:opacity-50",
+        "peer relative inline-block size-4 shrink-0 cursor-pointer rounded-[5px] border-[1.5px] border-border bg-transparent p-0 outline-none",
+        // Base UI 隐藏的表单 input 为 fixed 定位，每个都会单独成层；改为 absolute 避免大表格里图层暴涨。
+        "[&+input]:absolute! [&+input]:inset-auto!",
+        "transition-[border-color,box-shadow] duration-80",
+        // 未选中：悬停方框或所在 Field 行时边框加深；选中后边框隐去，只靠勾表达状态，悬停时再浮现。
+        "hover:not-data-checked:border-foreground/40 group-hover/field:not-data-checked:border-foreground/40",
+        "data-checked:border-transparent data-indeterminate:border-transparent",
+        "hover:data-checked:border-foreground/40 group-hover/field:not-data-disabled:data-checked:border-foreground/40",
+        "aria-invalid:not-data-checked:border-destructive dark:aria-invalid:not-data-checked:border-destructive/50",
+        "focus-visible:ring-3 focus-visible:ring-ring/50",
+        "group-has-disabled/field:opacity-50 data-disabled:pointer-events-none data-disabled:opacity-50",
         className
       )}
       {...props}
@@ -24,25 +38,35 @@ function Checkbox({ className, ...props }: CheckboxPrimitive.Root.Props) {
       <CheckboxPrimitive.Indicator
         keepMounted
         data-slot="checkbox-indicator"
-        className="grid place-content-center text-current [&>svg]:size-3.5"
         render={(indicatorProps, state) => {
-          const shown = state.checked || state.indeterminate;
+          const glyph = state.indeterminate ? "dash" : state.checked ? "check" : null;
           return (
             <span {...indicatorProps}>
-              <AnimatePresence initial={false}>
-                {shown && (
-                  <motion.span
-                    key="check"
-                    className="grid place-content-center"
-                    initial={{ opacity: 0, scale: 0.6 }}
-                    animate={{ opacity: 1, scale: 1 }}
-                    exit={{ opacity: 0, scale: 0.6, transition: leave }}
-                    transition={enter}
-                  >
-                    <IconSlot name="check" />
-                  </motion.span>
-                )}
-              </AnimatePresence>
+              <svg
+                aria-hidden
+                width={18}
+                height={18}
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth={2}
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                className="pointer-events-none absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 text-foreground"
+              >
+                {/* 勾（或横线）以描线方式画出，取消时反向收回 */}
+                <AnimatePresence initial={false}>
+                  {glyph && (
+                    <motion.path
+                      key={glyph}
+                      d={GLYPH_PATH[glyph]}
+                      initial={{ pathLength: 0 }}
+                      animate={{ pathLength: 1, transition: enter }}
+                      exit={{ pathLength: 0, transition: leave }}
+                    />
+                  )}
+                </AnimatePresence>
+              </svg>
             </span>
           );
         }}
