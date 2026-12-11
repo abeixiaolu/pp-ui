@@ -4,3 +4,41 @@ description: Button Group component built on Base UI & shadcn/ui.
 ---
 
 <ComponentPlayground name="button-group" />
+
+Adjacent buttons join into one group, matching antd `Space.Compact`: only the outer corners keep their radius, neighboring borders overlap into a single line, hovered buttons stack on top, focus / active come next, and disabled buttons stay at the bottom.
+
+## Horizontal outline
+
+Each button keeps all four borders and shifts back by one border width, so neighboring outlines merge into a single complete divider.
+
+<Demo src="button-group/horizontal-outline" />
+
+## Horizontal solid
+
+Solid buttons have no visible border, so adjacent solid buttons get a `--primary-hover` divider; hovering either button makes the line disappear along with the hover surface.
+
+<Demo src="button-group/horizontal-solid" />
+
+## Vertical
+
+Vertical groups reuse the same joining rules with the top border as the overlap direction.
+
+<Demo src="button-group/vertical" />
+
+## Text block
+
+`ButtonGroupText` only uses the existing surface, border, and text color tokens. It matches the button height and shares a border with its neighbors.
+
+<Demo src="button-group/with-text" />
+
+## Separator
+
+`ButtonGroupSeparator` is vertical by default and sits on the shared border, staying visible between both outlined and solid buttons.
+
+<Demo src="button-group/with-separator" />
+
+## Disabled
+
+A disabled button stays at the lowest layer while keeping its full border, so neighbors never clip it.
+
+<Demo src="button-group/with-disabled" />

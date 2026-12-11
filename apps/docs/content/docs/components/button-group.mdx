@@ -4,3 +4,41 @@ description: Button Group component built on Base UI & shadcn/ui.
 ---
 
 <ComponentPlayground name="button-group" />
+
+相邻按钮拼成一组，结构对齐 antd `Space.Compact`：整组只有外侧圆角，相邻边框重叠成一条线；hover 的按钮在最上层，focus / active 次之，禁用按钮在最下层。
+
+## 横向描边
+
+后一个按钮向前压住一条边框宽度，每个按钮四边都保留自己的边框，相邻描边重叠成一条完整的分隔线。
+
+<Demo src="button-group/horizontal-outline" />
+
+## 横向实心
+
+实心按钮本身没有可见边框，相邻两个实心按钮之间补一条 `--primary-hover` 的分隔线；hover 到其中任一个时，这条线随 hover 底色一起消失。
+
+<Demo src="button-group/horizontal-solid" />
+
+## 纵向
+
+纵向沿用同一套拼接规则，只是重叠方向换成上边框。
+
+<Demo src="button-group/vertical" />
+
+## 文字块
+
+`ButtonGroupText` 只用已有的底色、边框和文字色 token，与同组按钮等高，并和相邻按钮共用一条边框。
+
+<Demo src="button-group/with-text" />
+
+## 分隔线
+
+`ButtonGroupSeparator` 默认纵向，压在相邻按钮的边框上，在描边按钮和实心按钮之间都清楚可见。
+
+<Demo src="button-group/with-separator" />
+
+## 禁用
+
+禁用按钮在组内层级最低，边框仍是完整一圈，不会被相邻按钮盖住。
+
+<Demo src="button-group/with-disabled" />
