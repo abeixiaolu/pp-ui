@@ -1,6 +1,119 @@
 ---
 title: Input
-description: Input component built on Base UI & shadcn/ui.
+description: 单行文本输入，支持 sm / md / lg 三档高度、四种形态与 allowClear 清除按钮；前缀、后缀和附加操作通过 InputGroup 组合。
 ---
 
-<ComponentPlayground name="input" />
+Input 用于表单字段、筛选栏和表格内的单行文本输入。组件只负责输入框本身的高度、形态、边框、禁用态和清除行为，前缀、后缀、按钮等组合统一交给 `InputGroup`，不新增 `prefix`、`suffix`、`addonBefore`、`addonAfter`。
+
+中后台的典型场景：
+
+- **表单字段**：登录、结算、审批表单中的文本、数字和邮箱输入。
+- **筛选栏**：列表页的订单号、商户名等关键字筛选。
+- **表格内联编辑**：单元格内的快速修改。
+- **可清空的搜索**：输入后需要一键恢复空值的搜索和筛选输入。
+
+## 基础用法
+
+`Input` 接收原生 `input` 属性。默认高度为 `md`（34px），与 `Button` 的 `md` 档一致。
+
+<Demo src="input/basic" />
+
+## 尺寸
+
+`sm` 为 24px、`md` 为 34px、`lg` 为 40px，分别对应 `h-control-sm`、`h-control-md`、`h-control-lg`，默认 `md`。三档高度与 `Button` 完全对齐，便于在同一行混排。
+
+尺寸只改变控件高度，不改变圆角和字号：圆角继续使用 `rounded-md` 并跟随全局 shape，文字仍使用组件既有的字号。
+
+<Demo src="input/sizes" />
+
+## 形态变体
+
+`variant` 表示控件的**形态**，和 Button 的语义层级（default、outline、secondary、ghost、destructive、link）不是同一套概念，取值不要混用。Input 提供 `outlined`、`filled`、`borderless`、`underlined` 四种形态，默认 `outlined`，外观与之前的描边输入完全一致。
+
+- **outlined**：描边形态，边框 `border-input`，hover 用 `primary-hover`，聚焦边框 `ring`。
+- **filled**：浅底形态，底色 `bg-muted/60`，hover 加深到 `bg-muted`，边框透明；聚焦时出现 `ring` 色边框，不另造颜色。
+- **borderless**：无边框、无底色、无阴影，hover 使用浅底色，键盘聚焦时用 `ring` 焦点环提示。
+- **underlined**：只保留底边 `border-b-input`，圆角固定为 `rounded-none`，不跟随全局 shape；聚焦和错误态分别用底边 `ring` / `destructive` 表达。
+
+四种形态都保留 1px 边框宽度（透明边框或仅底边），高度仍完全由 `size` 决定，切换形态不会跳高。禁用态统一使用 `bg-muted` 与弱化文字色；错误态继续由 `aria-invalid` 驱动，outlined / filled 使用 destructive 边框和焦点环，borderless 使用 destructive 焦点环，underlined 使用 destructive 底边。
+
+<Demo src="input/variants" />
+
+`allowClear` 在四种形态下都可用，清除按钮位于输入框右侧预留区内，不会被底色或底边遮住。
+
+`InputGroup` 也接受同一套 `variant`，形态作用在组外框上；内部的 `InputGroupInput` 保持无边框、无底色，只负责输入和清除按钮，避免叠加第二层边框。
+
+<Demo src="input/input-group-variants" />
+
+## 清除按钮
+
+`allowClear` 默认关闭。开启后，只有输入框有值且未禁用、未只读时才显示清除按钮；空值、`disabled` 和 `readOnly` 状态下选择**不渲染按钮**，避免出现不可点击的残留图标。
+
+点击清除后：
+
+- 输入内容被清空，焦点回到输入框。
+- 非受控用法会同步内部状态；受控用法会触发调用方能收到的 `onChange`，由调用方更新 `value`。
+- 输入框右侧预留了清除按钮的空间，按钮不会盖住已输入的文字。
+
+<Demo src="input/allow-clear" />
+
+受控用法下，清除同样走 `onChange`：
+
+<Demo src="input/allow-clear-controlled" />
+
+清除按钮的可访问名称取自当前 locale 的 `common.clear`（中文「清空」、英文「Clear」），可通过 `ConfigProvider` 的 `locale` 切换。图标使用全局 `IconSlot` 的 `close` 槽位，组件不提供替换清除图标的 prop。
+
+## 禁用
+
+禁用态使用禁用底色 `bg-muted` 与弱化文字色表达不可编辑，不再只依赖 `opacity-50`；同时保留 `cursor-not-allowed` 并禁用指针事件。
+
+<Demo src="input/disabled" />
+
+`readOnly` 与 `disabled` 不同：内容仍可聚焦和选中，只是不可修改。两种状态下都不会显示 `allowClear` 的清除按钮。
+
+## 错误态
+
+错误态继续使用 `aria-invalid="true"`，边框和焦点环切换为 `destructive` 语义色；`borderless` 用焦点环，`underlined` 用底边表达。组件不提供 `status="warning"`，形态请用 `variant`，错误语义仍由 `aria-invalid` 承担。
+
+<Demo src="input/invalid" />
+
+## 与 InputGroup 组合
+
+前缀、后缀、前后置按钮继续用 `InputGroup` 组合：`InputGroupAddon` 放文案或图标，`InputGroupInput` 作为输入控件。组内输入框与 `InputGroup` 共用同一条边框和焦点环。
+
+<Demo src="input/input-group" />
+
+`InputGroup` 的默认高度已与 `Input` 的 `md` 对齐为 34px（`h-control-md`）。当组内 `InputGroupInput` 传入 `size` 时，`InputGroup` 会读取控件的 `data-size` 自动切到同一档高度，不需要也不能给 `InputGroup` 单独传 size。`InputGroupTextarea` 仍保持自适应高度。
+
+`allowClear` 可以与 `InputGroup` 同时使用：清除按钮位于输入框自身的包裹层内，右侧留白只作用于输入框，不会挤压 addon；addon 的排列顺序和焦点行为保持不变。
+
+<Demo src="input/input-group-clear" />
+
+## API
+
+### Input
+
+| 属性名         | 说明                                                  | 类型                                                     | 默认值       |
+| -------------- | ----------------------------------------------------- | -------------------------------------------------------- | ------------ |
+| `size`         | 控件高度档位，对应 24px / 34px / 40px，与 Button 对齐 | `'sm' \| 'md' \| 'lg'`                                   | `'md'`       |
+| `variant`      | 控件形态，不是 Button 的语义层级                      | `'outlined' \| 'filled' \| 'borderless' \| 'underlined'` | `'outlined'` |
+| `allowClear`   | 有值时显示清除按钮；空值、禁用或只读时不渲染          | `boolean`                                                | `false`      |
+| `className`    | 合并到输入框元素的类名                                | `string`                                                 | —            |
+| `disabled`     | 禁用输入；使用禁用底色而非透明度                      | `boolean`                                                | `false`      |
+| `readOnly`     | 只读；内容可聚焦选中但不可修改                        | `boolean`                                                | `false`      |
+| `value`        | 受控值                                                | `string \| number`                                       | —            |
+| `defaultValue` | 非受控初始值                                          | `string \| number`                                       | —            |
+| `onChange`     | 输入变化回调；点击清除按钮同样会触发                  | `React.ChangeEventHandler<HTMLInputElement>`             | —            |
+
+其余属性继承原生 `input` 元素。注意 `size` 在这里表示组件高度档位，占用原生 `size` 属性的位置，不再支持原生字符宽度语义。`InputGroup` 同样接受 `variant`，取值一致，作用在组外框上。
+
+## 最佳实践
+
+- **按场景选尺寸**：常规表单用默认 `md`；表格、筛选栏等紧凑区域用 `sm`；只有需要强调的少量输入才用 `lg`，避免同一页面出现过多高度。
+- **形态按容器选择**：常规表单用 `outlined`；浅色面板或分组区域可用 `filled`；工具栏和低干扰区域可用 `borderless`；`underlined` 适合弱边框的详情区。同一组表单内尽量只用一种形态。
+- **variant 不是语义层级**：Input 的 `variant` 只管形态，不要用 `filled` 或 `borderless` 表达成功、警告等状态；状态仍用 `aria-invalid` 和相邻文案。
+- **清除按钮用于可撤销输入**：筛选、搜索类输入适合 `allowClear`；关键业务字段如需清空，建议配合明确的确认或撤销逻辑，避免误触。
+- **受控时由调用方更新值**：`allowClear` 只负责清空 DOM 并触发 `onChange`，受控用法必须根据 `onChange` 更新 `value`，否则输入框会保持原值。
+- **错误态配文字说明**：`aria-invalid` 只提供视觉与无障碍语义，具体错误原因仍需在输入框附近用文字说明，不要只依赖颜色。
+- **前缀后缀走 InputGroup**：不要在 Input 外面套自定义 `div` 模拟前后缀；需要图标、单位或按钮时使用 `InputGroupAddon`。
+- **补可访问名称**：Input 本身不渲染标签，请用 `Label` 的 `htmlFor` 或 `aria-label` 关联字段名称，保证读屏可识别。

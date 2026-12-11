@@ -5,18 +5,75 @@ import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "../lib/cn";
 
 import { Button } from "./button";
-import { Input } from "./input";
+import { Input, type InputProps, type InputVariant } from "./input";
 import { Textarea } from "./textarea";
 
-function InputGroup({ className, ...props }: React.ComponentProps<"div">) {
+const groupFocusRing =
+  "has-[[data-slot=input-group-control]:focus-visible]:[&:not(:has([popover]_[data-slot=input-group-control]:focus-visible))]:ring-ring/50 has-[[data-slot=input-group-control]:focus-visible]:[&:not(:has([popover]_[data-slot=input-group-control]:focus-visible))]:ring-3";
+const groupFocusBorder =
+  "has-[[data-slot=input-group-control]:focus-visible]:[&:not(:has([popover]_[data-slot=input-group-control]:focus-visible))]:border-ring";
+const groupInvalidRing =
+  "has-[[data-slot][aria-invalid=true]]:[&:not(:has([popover]_[data-slot][aria-invalid=true]))]:ring-destructive/20 dark:has-[[data-slot][aria-invalid=true]]:[&:not(:has([popover]_[data-slot][aria-invalid=true]))]:ring-destructive/40 has-[[data-slot][aria-invalid=true]]:[&:not(:has([popover]_[data-slot][aria-invalid=true]))]:ring-3";
+const groupInvalidBorder =
+  "has-[[data-slot][aria-invalid=true]]:[&:not(:has([popover]_[data-slot][aria-invalid=true]))]:border-destructive";
+const groupUnderlineFocus =
+  "has-[[data-slot=input-group-control]:focus-visible]:[&:not(:has([popover]_[data-slot=input-group-control]:focus-visible))]:border-b-ring";
+const groupUnderlineInvalid =
+  "has-[[data-slot][aria-invalid=true]]:[&:not(:has([popover]_[data-slot][aria-invalid=true]))]:border-b-destructive dark:has-[[data-slot][aria-invalid=true]]:[&:not(:has([popover]_[data-slot][aria-invalid=true]))]:border-b-destructive/50";
+
+const inputGroupVariants = cva(
+  "group/input-group h-control-md rounded-md border transition-[color,box-shadow] in-data-[slot=combobox-content]:focus-within:border-inherit in-data-[slot=combobox-content]:focus-within:ring-0 has-[[data-slot=input-group-control][data-size=sm]]:h-control-sm has-[[data-slot=input-group-control][data-size=lg]]:h-control-lg has-[[data-slot=input-group-control]:disabled]:bg-muted has-[>[data-align=block-end]]:h-auto has-[>[data-align=block-end]]:flex-col has-[>[data-align=block-start]]:h-auto has-[>[data-align=block-start]]:flex-col has-[>[data-align=block-end]]:[&>input]:pt-3 has-[>[data-align=block-start]]:[&>input]:pb-3 has-[>[data-align=inline-end]]:[&>input]:pr-1.5 has-[>[data-align=inline-start]]:[&>input]:pl-1.5 relative flex w-full min-w-0 items-center outline-none has-[>textarea]:h-auto",
+  {
+    variants: {
+      variant: {
+        outlined: cn(
+          "border-input bg-transparent shadow-xs hover:border-primary-hover dark:bg-input/30 has-[[data-slot=input-group-control]:disabled]:border-border",
+          groupFocusBorder,
+          groupFocusRing,
+          groupInvalidBorder,
+          groupInvalidRing
+        ),
+        filled: cn(
+          "border-transparent bg-muted/60 shadow-xs hover:bg-muted has-[[data-slot=input-group-control]:disabled]:border-transparent",
+          groupFocusBorder,
+          groupFocusRing,
+          groupInvalidBorder,
+          groupInvalidRing
+        ),
+        borderless: cn(
+          "border-transparent bg-transparent shadow-none hover:bg-muted has-[[data-slot=input-group-control]:disabled]:border-transparent",
+          groupFocusRing,
+          groupInvalidRing
+        ),
+        underlined: cn(
+          "rounded-none border-x-0 border-t-0 border-b-input bg-transparent shadow-none hover:border-b-primary-hover has-[[data-slot=input-group-control]:disabled]:border-b-border",
+          groupUnderlineFocus,
+          groupUnderlineInvalid
+        ),
+      },
+    },
+    defaultVariants: {
+      variant: "outlined",
+    },
+  }
+);
+
+export interface InputGroupProps extends React.ComponentProps<"div"> {
+  /**
+   * Visual shape of the group frame. Same values as Input; not a semantic hierarchy.
+   * @zh 组外框的形态，与 Input 使用同一套取值，不是语义层级。
+   * @default "outlined"
+   */
+  variant?: InputVariant;
+}
+
+function InputGroup({ className, variant = "outlined", ...props }: InputGroupProps) {
   return (
     <div
       data-slot="input-group"
+      data-variant={variant}
       role="group"
-      className={cn(
-        "group/input-group border-input dark:bg-input/30 has-[[data-slot=input-group-control]:focus-visible]:[&:not(:has([popover]_[data-slot=input-group-control]:focus-visible))]:border-ring has-[[data-slot=input-group-control]:focus-visible]:[&:not(:has([popover]_[data-slot=input-group-control]:focus-visible))]:ring-ring/50 has-[[data-slot][aria-invalid=true]]:[&:not(:has([popover]_[data-slot][aria-invalid=true]))]:ring-destructive/20 has-[[data-slot][aria-invalid=true]]:[&:not(:has([popover]_[data-slot][aria-invalid=true]))]:border-destructive dark:has-[[data-slot][aria-invalid=true]]:[&:not(:has([popover]_[data-slot][aria-invalid=true]))]:ring-destructive/40 h-9 rounded-md border shadow-xs transition-[color,box-shadow] in-data-[slot=combobox-content]:focus-within:border-inherit in-data-[slot=combobox-content]:focus-within:ring-0 has-[[data-slot=input-group-control]:focus-visible]:[&:not(:has([popover]_[data-slot=input-group-control]:focus-visible))]:ring-3 has-[[data-slot][aria-invalid=true]]:[&:not(:has([popover]_[data-slot][aria-invalid=true]))]:ring-3 has-[>[data-align=block-end]]:h-auto has-[>[data-align=block-end]]:flex-col has-[>[data-align=block-start]]:h-auto has-[>[data-align=block-start]]:flex-col has-[>[data-align=block-end]]:[&>input]:pt-3 has-[>[data-align=block-start]]:[&>input]:pb-3 has-[>[data-align=inline-end]]:[&>input]:pr-1.5 has-[>[data-align=inline-start]]:[&>input]:pl-1.5 relative flex w-full min-w-0 items-center outline-none has-[>textarea]:h-auto",
-        className
-      )}
+      className={cn(inputGroupVariants({ variant }), className)}
       {...props}
     />
   );
@@ -114,12 +171,13 @@ function InputGroupText({ className, ...props }: React.ComponentProps<"span">) {
   );
 }
 
-function InputGroupInput({ className, ...props }: React.ComponentProps<"input">) {
+function InputGroupInput({ className, ...props }: Omit<InputProps, "variant">) {
   return (
     <Input
       data-slot="input-group-control"
+      variant="borderless"
       className={cn(
-        "rounded-none border-0 bg-transparent shadow-none ring-0 focus-visible:ring-0 aria-invalid:ring-0 dark:bg-transparent flex-1",
+        "rounded-none border-0 bg-transparent shadow-none ring-0 hover:bg-transparent focus-visible:ring-0 aria-invalid:ring-0 disabled:bg-transparent dark:bg-transparent flex-1",
         className
       )}
       {...props}

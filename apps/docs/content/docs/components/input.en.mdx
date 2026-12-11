@@ -1,6 +1,119 @@
 ---
 title: Input
-description: Input component built on Base UI & shadcn/ui.
+description: Single-line text input with sm / md / lg heights, four shape variants and an allowClear button. Prefixes, suffixes and addons are composed with InputGroup.
 ---
 
-<ComponentPlayground name="input" />
+Input handles single-line text for form fields, filter bars and inline table editing. The component owns only the control height, shape, border, disabled surface and clear behavior. Prefixes, suffixes and buttons stay composable through `InputGroup`; there are no `prefix`, `suffix`, `addonBefore` or `addonAfter` props.
+
+Typical back-office scenarios:
+
+- **Form fields**: text, number and email fields in sign-in, settlement and approval forms.
+- **Filter bars**: keyword filters for order IDs or merchant names.
+- **Inline table editing**: quick edits inside a cell.
+- **Clearable search**: search and filter inputs that need a one-click reset.
+
+## Basic usage
+
+`Input` accepts native `input` attributes. The default height is `md` (34px), matching the `md` height of `Button`.
+
+<Demo src="input/basic" />
+
+## Sizes
+
+`sm` is 24px, `md` is 34px and `lg` is 40px, using `h-control-sm`, `h-control-md` and `h-control-lg`. The default is `md`. All three heights match `Button`, so the two components can sit on the same row.
+
+Size only changes the control height; radius and type scale stay the same. The radius remains `rounded-md` and follows the global shape.
+
+<Demo src="input/sizes" />
+
+## Shape variants
+
+`variant` describes the **shape** of the control. It is a separate concept from Button's semantic hierarchy (default, outline, secondary, ghost, destructive, link); do not mix the two value sets. Input provides `outlined`, `filled`, `borderless` and `underlined`, defaulting to `outlined`. The default appearance is identical to the previous outlined input.
+
+- **outlined**: the existing stroke. Border uses `border-input`, hover uses `primary-hover`, and focus uses the `ring` color.
+- **filled**: a light surface using `bg-muted/60`, deepening to `bg-muted` on hover, with a transparent border. Focus reveals a `ring`-colored border without introducing new colors.
+- **borderless**: no border, no background and no shadow. Hover adds a muted surface, and keyboard focus uses the `ring` focus ring.
+- **underlined**: only the bottom edge (`border-b-input`), with a fixed `rounded-none` radius that does not follow the global shape. Focus and error use the bottom edge in `ring` / `destructive`.
+
+All four variants keep the 1px border box (transparent or bottom-only), so height is still controlled solely by `size` and never jumps when switching shape. Disabled always uses `bg-muted` with muted text. The invalid state stays driven by `aria-invalid`: outlined / filled use a destructive border and focus ring, borderless uses a destructive focus ring, and underlined uses a destructive bottom edge.
+
+<Demo src="input/variants" />
+
+`allowClear` works in all four variants. The clear button stays inside the input's reserved right padding and is never hidden by the surface or underline.
+
+`InputGroup` accepts the same `variant`, applied to the group frame. The inner `InputGroupInput` stays borderless and transparent, so it never paints a second border over the group.
+
+<Demo src="input/input-group-variants" />
+
+## Clear button
+
+`allowClear` is off by default. When enabled, the clear button appears only when the input has a value and is neither disabled nor read-only. Empty, `disabled` and `readOnly` states **do not render the button**, avoiding an unusable leftover icon.
+
+Clearing an input:
+
+- Empties the value and moves focus back to the input.
+- Updates internal state for uncontrolled usage, and fires `onChange` for controlled usage so the caller can update `value`.
+- Reserves space on the right so the button never covers typed text.
+
+<Demo src="input/allow-clear" />
+
+Controlled usage also receives the change through `onChange`:
+
+<Demo src="input/allow-clear-controlled" />
+
+The accessible name comes from the active locale's `common.clear` ("清空" in Chinese, "Clear" in English) and follows `ConfigProvider`'s `locale`. The icon uses the global `IconSlot` `close` slot; no prop is exposed to replace it.
+
+## Disabled
+
+The disabled state uses the muted surface with muted text instead of relying on `opacity-50`. Pointer events are disabled and the cursor becomes `not-allowed`.
+
+<Demo src="input/disabled" />
+
+`readOnly` differs from `disabled`: content can still be focused and selected, but not edited. Neither state shows the `allowClear` button.
+
+## Invalid state
+
+Use `aria-invalid="true"` for the invalid state. The border and focus ring switch to the `destructive` semantic color; borderless uses the focus ring and underlined uses the bottom edge. There is no `status="warning"` prop: use `variant` for shape and keep error semantics on `aria-invalid`.
+
+<Demo src="input/invalid" />
+
+## Composing with InputGroup
+
+Prefixes, suffixes and addon buttons stay with `InputGroup`: put text or icons in `InputGroupAddon`, and use `InputGroupInput` as the control. The control shares one border and focus ring with the group.
+
+<Demo src="input/input-group" />
+
+`InputGroup` now defaults to 34px (`h-control-md`) to match `Input` at `md`. When `InputGroupInput` receives a `size`, `InputGroup` reads the control's `data-size` and follows the same height automatically; there is no separate `InputGroup` size prop. `InputGroupTextarea` still keeps its auto height.
+
+`allowClear` works together with `InputGroup`: the clear button lives inside the input's own wrapper, so the reserved right padding applies only to the input and never squeezes the addons. Addon order and focus behavior stay unchanged.
+
+<Demo src="input/input-group-clear" />
+
+## API
+
+### Input
+
+| Prop           | Description                                                                                    | Type                                                     | Default      |
+| -------------- | ---------------------------------------------------------------------------------------------- | -------------------------------------------------------- | ------------ |
+| `size`         | Control height preset: 24px / 34px / 40px, aligned with Button                                 | `'sm' \| 'md' \| 'lg'`                                   | `'md'`       |
+| `variant`      | Shape of the control, not Button's semantic hierarchy                                          | `'outlined' \| 'filled' \| 'borderless' \| 'underlined'` | `'outlined'` |
+| `allowClear`   | Shows a clear button when a value exists; not rendered for empty, disabled or read-only inputs | `boolean`                                                | `false`      |
+| `className`    | Classes merged onto the input element                                                          | `string`                                                 | —            |
+| `disabled`     | Disables the input; uses the muted surface instead of opacity                                  | `boolean`                                                | `false`      |
+| `readOnly`     | Read-only; the value can be focused and selected but not edited                                | `boolean`                                                | `false`      |
+| `value`        | Controlled value                                                                               | `string \| number`                                       | —            |
+| `defaultValue` | Initial uncontrolled value                                                                     | `string \| number`                                       | —            |
+| `onChange`     | Change handler; also fired when the clear button is used                                       | `React.ChangeEventHandler<HTMLInputElement>`             | —            |
+
+Other props are inherited from the native `input` element. Note that `size` here means the component height preset and occupies the native `size` attribute slot; the native character-width meaning is no longer supported. `InputGroup` accepts the same `variant` values on its frame.
+
+## Best practices
+
+- **Pick sizes by context**: use the default `md` for forms, `sm` for tables and dense filter bars, and `lg` sparingly for emphasized inputs. Avoid mixing many heights on one page.
+- **Pick shapes by container**: use `outlined` for regular forms, `filled` on tinted panels or grouped sections, `borderless` in toolbars and low-chrome areas, and `underlined` in soft detail layouts. Prefer one shape per form group.
+- **variant is shape, not semantics**: Input's `variant` never expresses success or warning. Keep state on `aria-invalid` and adjacent text.
+- **Use clear for reversible input**: `allowClear` fits filters and search. For critical business fields, pair clearing with explicit confirmation or undo logic to prevent accidental loss.
+- **Controlled callers must update the value**: `allowClear` clears the DOM value and fires `onChange`; controlled usage has to write the new value back, otherwise the input keeps the old one.
+- **Explain invalid states in text**: `aria-invalid` provides visual and assistive semantics; describe the actual error near the field instead of relying on color alone.
+- **Compose prefixes with InputGroup**: do not wrap Input in custom `div`s to fake affixes. Use `InputGroupAddon` for icons, units and buttons.
+- **Provide an accessible name**: Input does not render a label. Associate a `Label` via `htmlFor` or pass `aria-label` so screen readers can identify the field.
