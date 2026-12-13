@@ -11,7 +11,7 @@ export default function SelectDisabledDemo() {
       {
         // demo-code-start
         <Select items={accountTypes} defaultValue="corporate" disabled>
-          <SelectTrigger aria-label="结算账户类型（已锁定）">
+          <SelectTrigger aria-label="结算账户类型（已锁定）" className="min-w-48">
             <SelectValue placeholder="请选择账户类型" />
           </SelectTrigger>
           <SelectContent>

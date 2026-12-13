@@ -18,7 +18,7 @@ Select 用于从一组已知选项中做出选择。组件基于 Base UI 的 `Se
 
 <Demo src="select/basic" />
 
-需要提供可访问名称：用 `Label` 的 `htmlFor` 关联触发器的 `id`，或直接传 `aria-label`。选项较多时浮层会自动限制高度并出现滚动箭头。
+需要提供可访问名称：用 `Label` 的 `htmlFor` 关联触发器的 `id`，或直接传 `aria-label`。选项较多时浮层会自动限制高度，并在内部 `ScrollArea` 中滚动。
 
 ## 选中确认
 
@@ -96,6 +96,12 @@ Select 用于从一组已知选项中做出选择。组件基于 Base UI 的 `Se
 `SelectGroup` 与 `SelectLabel` 用于给选项分组，`SelectSeparator` 画分隔线。分组只影响视觉组织，选中值仍是 `SelectItem` 的 `value`。
 
 <Demo src="select/group" />
+
+## 长列表与滚动
+
+选项较多时，弹层高度受 `--available-height` 限制，超出部分在内部 `ScrollArea` 中滚动（滚轮、触摸与键盘导航均可），右侧显示自定义滚动条；列表四周保留 `p-1` 内边距，滚动时高亮块不会贴边。
+
+<Demo src="select/long-list" />
 
 ## 空状态
 
@@ -185,7 +191,7 @@ Select 用于从一组已知选项中做出选择。组件基于 Base UI 的 `Se
 
 ### SelectScrollUpButton / SelectScrollDownButton
 
-浮层内容超出可用高度时自动出现，分别使用 `IconSlot` 的 `chevron-up` 与 `chevron-down`。一般不需要手动传入。
+长列表默认由内部 `ScrollArea` 的自定义滚动条提供滚动指示；这两个组件（使用 `IconSlot` 的 `chevron-up` / `chevron-down`）保留给需要显式滚动按钮的场景，一般无需手动传入。
 
 ## 最佳实践
 

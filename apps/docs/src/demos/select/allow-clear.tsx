@@ -12,7 +12,7 @@ export default function SelectAllowClearDemo() {
       {
         // demo-code-start
         <Select items={payoutCycles} defaultValue="t1">
-          <SelectTrigger allowClear aria-label="结算周期">
+          <SelectTrigger allowClear aria-label="结算周期" className="min-w-48">
             <SelectValue placeholder="请选择结算周期" />
           </SelectTrigger>
           <SelectContent>

@@ -15,6 +15,7 @@ import {
   useFluidHoverListItem,
 } from "../hooks/use-fluid-hover-list-context";
 import { FluidHoverHighlight } from "./fluid-hover-highlight";
+import { ScrollArea } from "./scroll-area";
 
 import { useLocale } from "../config/config-provider";
 import { IconSlot } from "../config/icon-context";
@@ -592,7 +593,7 @@ export type SelectContentProps = SelectPrimitive.Popup.Props &
   >;
 
 const selectPopupClass =
-  "bg-elevated text-default ring-divider min-w-36 rounded-popup shadow-popover ring-1 relative **:data-[slot$=-separator]:bg-divider **:data-[variant=error]:text-error! **:data-[variant=error]:**:text-error! isolate z-50 max-h-(--available-height) min-w-(--anchor-width) overflow-x-hidden overflow-y-auto";
+  "bg-elevated text-default ring-divider min-w-36 rounded-popup shadow-popover ring-1 relative **:data-[slot$=-separator]:bg-divider **:data-[variant=error]:text-error! **:data-[variant=error]:**:text-error! isolate z-50 max-h-(--available-height) min-w-(--anchor-width) flex flex-col overflow-hidden";
 
 function SelectContent({
   className,
@@ -687,25 +688,30 @@ function SelectContent({
                   if (!exitOpen) finishExit();
                 }}
               >
-                <SelectScrollUpButton />
-                <div
-                  ref={mergeRefs(listRef, keyboardRef)}
-                  className="relative min-h-0 flex-1"
-                  onMouseEnter={handlers.onMouseEnter}
-                  onMouseMove={handlers.onMouseMove}
-                  onMouseLeave={handlers.onMouseLeave}
-                  onClick={handlers.onClick}
+                {/* 行放在 ScrollArea 内：Base UI 的滚动箭头不会渲染，改由
+                    ScrollArea 的滚动条提供长列表的滚动指示（参考 fluid-functionalism）。 */}
+                <ScrollArea
+                  className="min-h-0 flex-1"
+                  viewportClassName="h-auto max-h-(--available-height)"
                 >
-                  <FluidHoverHighlight
-                    hover={hover}
-                    hidden={!exitOpen}
-                    className="rounded-sm z-0"
-                  />
-                  <FluidHoverListProvider registerItem={registerItem}>
-                    <SelectPrimitive.List>{children}</SelectPrimitive.List>
-                  </FluidHoverListProvider>
-                </div>
-                <SelectScrollDownButton />
+                  <div
+                    ref={mergeRefs(listRef, keyboardRef)}
+                    className="relative p-1"
+                    onMouseEnter={handlers.onMouseEnter}
+                    onMouseMove={handlers.onMouseMove}
+                    onMouseLeave={handlers.onMouseLeave}
+                    onClick={handlers.onClick}
+                  >
+                    <FluidHoverHighlight
+                      hover={hover}
+                      hidden={!exitOpen}
+                      className="rounded-sm z-0"
+                    />
+                    <FluidHoverListProvider registerItem={registerItem}>
+                      <SelectPrimitive.List>{children}</SelectPrimitive.List>
+                    </FluidHoverListProvider>
+                  </div>
+                </ScrollArea>
               </motion.div>
             );
           }}

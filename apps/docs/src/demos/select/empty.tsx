@@ -6,7 +6,7 @@ export default function SelectEmptyDemo() {
       {
         // demo-code-start
         <Select>
-          <SelectTrigger aria-label="待分配服务商">
+          <SelectTrigger aria-label="待分配服务商" className="min-w-48">
             <SelectValue placeholder="暂无可用服务商" />
           </SelectTrigger>
           <SelectContent>

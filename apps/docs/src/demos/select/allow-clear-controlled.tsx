@@ -16,7 +16,7 @@ export default function SelectAllowClearControlledDemo() {
         // demo-code-start
         <>
           <Select items={channels} value={channel} onValueChange={(next) => setChannel(next)}>
-            <SelectTrigger allowClear aria-label="收款渠道">
+            <SelectTrigger allowClear aria-label="收款渠道" className="min-w-48">
               <SelectValue placeholder="请选择收款渠道" />
             </SelectTrigger>
             <SelectContent>

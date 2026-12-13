@@ -18,7 +18,7 @@ Typical back-office scenarios:
 
 <Demo src="select/basic" />
 
-Always provide an accessible name: associate a `Label` with the trigger `id` through `htmlFor`, or pass `aria-label`. Long option lists automatically cap the popup height and show scroll arrows.
+Always provide an accessible name: associate a `Label` with the trigger `id` through `htmlFor`, or pass `aria-label`. Long option lists automatically cap the popup height and scroll inside a `ScrollArea`.
 
 ## Selection acknowledgment
 
@@ -96,6 +96,12 @@ Use `aria-invalid="true"` for the invalid state. Outlined and filled use an erro
 `SelectGroup` and `SelectLabel` organize options, while `SelectSeparator` draws a divider. Grouping is visual only; the selected value is still the `SelectItem` `value`.
 
 <Demo src="select/group" />
+
+## Long lists and scrolling
+
+With many options the popup height is capped by `--available-height`; the overflow scrolls inside an inner `ScrollArea` (wheel, touch and keyboard navigation all work) with a custom scrollbar on the right. The list keeps a `p-1` inset so the highlight never sticks to the popup edge while scrolling.
+
+<Demo src="select/long-list" />
 
 ## Empty state
 
@@ -185,7 +191,7 @@ The active item uses no background highlight: rows draw no selected background a
 
 ### SelectScrollUpButton / SelectScrollDownButton
 
-Rendered automatically when the popup exceeds the available height, using the `IconSlot` `chevron-up` and `chevron-down` slots. Manual usage is rarely needed.
+Long lists use the inner `ScrollArea` thumb as the scroll affordance; these two components (`chevron-up` / `chevron-down` from `IconSlot`) remain for cases that need explicit scroll buttons and usually need not be passed.
 
 ## Best practices
 

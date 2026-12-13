@@ -13,7 +13,7 @@ export default function SelectInvalidDemo() {
         // demo-code-start
         <>
           <Select items={businessTypes} defaultValue="retail">
-            <SelectTrigger aria-invalid="true" aria-label="经营类目">
+            <SelectTrigger aria-invalid="true" aria-label="经营类目" className="min-w-48">
               <SelectValue placeholder="请选择经营类目" />
             </SelectTrigger>
             <SelectContent>

@@ -11,7 +11,7 @@ export default function SelectReadOnlyDemo() {
       {
         // demo-code-start
         <Select items={auditScopes} defaultValue="high-risk" readOnly>
-          <SelectTrigger aria-label="稽核范围（只读）">
+          <SelectTrigger aria-label="稽核范围（只读）" className="min-w-48">
             <SelectValue placeholder="请选择稽核范围" />
           </SelectTrigger>
           <SelectContent>
@@ -24,9 +24,7 @@ export default function SelectReadOnlyDemo() {
         </Select>
         // demo-code-end
       }
-      <p className="text-tertiary text-xs">
-        稽核范围由风控策略下发，可聚焦查看但不能修改。
-      </p>
+      <p className="text-tertiary text-xs">稽核范围由风控策略下发，可聚焦查看但不能修改。</p>
     </div>
   );
 }

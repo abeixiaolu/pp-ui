@@ -27,7 +27,7 @@ export default function SelectGroupDemo() {
       {
         // demo-code-start
         <Select items={allMerchants} defaultValue="sz-retail">
-          <SelectTrigger aria-label="交易商户">
+          <SelectTrigger aria-label="交易商户" className="min-w-48">
             <SelectValue placeholder="请选择交易商户" />
           </SelectTrigger>
           <SelectContent>

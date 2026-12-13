@@ -12,7 +12,7 @@ export default function SelectBasicDemo() {
       {
         // demo-code-start
         <Select items={settlementStatuses} defaultValue="pending">
-          <SelectTrigger aria-label="结算单状态">
+          <SelectTrigger aria-label="结算单状态" className="min-w-48">
             <SelectValue placeholder="请选择结算单状态" />
           </SelectTrigger>
           <SelectContent>

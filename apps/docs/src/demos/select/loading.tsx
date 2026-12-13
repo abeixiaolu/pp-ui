@@ -11,7 +11,7 @@ export default function SelectLoadingDemo() {
       {
         // demo-code-start
         <Select items={stores} defaultValue="shenzhen">
-          <SelectTrigger loading aria-label="门店（加载中）">
+          <SelectTrigger loading aria-label="门店（加载中）" className="min-w-48">
             <SelectValue placeholder="正在加载门店" />
           </SelectTrigger>
           <SelectContent>
