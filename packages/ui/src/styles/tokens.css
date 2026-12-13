@@ -20,6 +20,8 @@
     color-mix(in oklab, var(--primary) 68%, black)
   );
   --primary-subtle: color-mix(in oklab, var(--primary) 14%, var(--card, #ffffff));
+  /* 选中/激活态表面；Select 的单块滑动选中背景使用。 */
+  --active: var(--primary-subtle);
   --ring: var(--primary);
   --sidebar-primary: var(--primary);
   --sidebar-primary-foreground: var(--primary-foreground);

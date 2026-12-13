@@ -1,6 +1,199 @@
 ---
 title: Select
-description: Select component built on Base UI & shadcn/ui.
+description: 下拉选择器，支持 sm / md / lg 三档高度、四种形态、一键清除与加载态；分组、空状态和表单提交继续通过组合式子组件完成。
+badge: New
 ---
 
-<ComponentPlayground name="select" />
+Select 用于从一组已知选项中做出选择。组件基于 Base UI 的 `Select` 原语，保留完整的组合式 API：触发器、浮层、选项、分组、分隔线和空状态都由独立子组件组合，不新增 `options` 配置化入口，也不内置搜索、标签或新建项。
+
+中后台的典型场景：
+
+- **表单字段**：结算周期、商户类型、审批状态等固定枚举。
+- **筛选栏**：列表页按状态、渠道、门店快速筛选。
+- **批量操作**：为多条记录统一设置审核范围或结算账户。
+
+## 基础用法
+
+`Select` 负责状态，`SelectTrigger` 与 `SelectValue` 负责触发器展示，`SelectContent` 与 `SelectItem` 负责浮层选项。传入 `items` 后，`SelectValue` 会用选项文案而不是原始值展示当前选择。
+
+<Demo src="select/basic" />
+
+需要提供可访问名称：用 `Label` 的 `htmlFor` 关联触发器的 `id`，或直接传 `aria-label`。选项较多时浮层会自动限制高度并出现滚动箭头。
+
+## 选中确认
+
+点选选项后不会立刻收起面板：勾选路径约 80ms 画完，单块选中背景以 `moderate` 弹簧滑到新行，约 300ms 后才开始 60ms 退场。让用户在关闭前看清「选了什么」。
+
+- 指针点击与键盘 Enter / Space 走同一条确认路径；连续选中会重置 300ms 计时。
+- Escape、点击外部、再点触发器、焦点移出立即关闭，并取消待执行的确认延迟。
+- 指针选中后焦点回到触发器，但下一次按键前不显示 focus ring。
+- 系统开启减少动态效果时去掉位移与缩放，保留透明度/颜色变化。
+
+## 尺寸
+
+`sm` 为 24px、`md` 为 34px、`lg` 为 40px，分别对应 `h-control-sm`、`h-control-md`、`h-control-lg`，默认 `md`，与 `Input`、`Button` 的三档高度完全对齐。旧值 `default` 仍可使用，会映射为 `md`，但已标记为废弃。
+
+尺寸只改变控件高度，圆角继续使用 `rounded-md` 并跟随全局 `[data-pp-shape]`，组件不提供单独的 `shape` prop。
+
+<Demo src="select/sizes" />
+
+## 形态变体
+
+`variant` 表示触发器的**形态**，和 Button 的语义层级不是同一套概念。Select 提供 `outlined`、`filled`、`borderless`、`underlined` 四种形态，默认 `outlined`，样式与 `Input` 的同名形态一一对应。
+
+- **outlined**：描边形态，边框 `border-input`，hover 用 `primary-hover`，展开与键盘聚焦使用 `ring`。
+- **filled**：浅底形态，底色 `bg-muted/60`，hover 加深到 `bg-muted`，边框透明。
+- **borderless**：无边框、无底色、无阴影，hover 与展开使用浅底色，键盘聚焦使用焦点环。
+- **underlined**：只保留底边 `border-b-input`，圆角固定为 `rounded-none`，不跟随全局 shape。
+
+四种形态都保留 1px 边框盒，高度完全由 `size` 决定，切换形态不会跳高。展开态、错误态和禁用态都按形态分别落到边框、焦点环或底边上。
+
+<Demo src="select/variants" />
+
+## 一键清除
+
+`allowClear` 默认关闭。开启后，只有已经存在选中值且未 `disabled` / `readOnly` 时才显示清除按钮；空值、禁用和只读状态下不渲染按钮，避免留下不可点击的残留图标。
+
+点击清除后：
+
+- 单选值变为 `null`，并触发 `onValueChange`。
+- 不会展开下拉面板，焦点回到触发器。
+- 清除按钮是触发器外层的兄弟节点，不会出现 `<button>` 嵌套 `<button>` 的非法结构。
+- 清除按钮位于下拉箭头的左侧，值文本、清除按钮与箭头之间保留固定间距，互不遮挡。
+
+<Demo src="select/allow-clear" />
+
+受控用法必须根据 `onValueChange` 更新 `value`，否则会保持原值：
+
+<Demo src="select/allow-clear-controlled" />
+
+清除按钮的可访问名称来自当前 locale 的 `common.clear`（中文「清空」、英文「Clear」），可通过 `ConfigProvider` 的 `locale` 切换。图标固定使用全局 `IconSlot` 的 `close` 槽位。
+
+## 加载态
+
+`loading` 会设置 `aria-busy`，并把右侧箭头替换为 `IconSlot` 的 `spinner`。加载期间仍可保留已有选中值，恢复后自动回到箭头与展开旋转动效。
+
+<Demo src="select/loading" />
+
+## 禁用与只读
+
+禁用态使用禁用底色 `bg-muted` 与弱化文字色，搭配 `cursor-not-allowed` 并禁用指针事件，不再只依赖 `opacity-50`。禁用不会展示清除按钮。
+
+`readOnly` 与 `disabled` 不同：触发器仍可聚焦和查看，但不会改变选项，也不会展示清除按钮。
+
+<Demo src="select/disabled" />
+
+<Demo src="select/read-only" />
+
+## 错误态
+
+错误态继续由 `aria-invalid="true"` 驱动：outlined / filled 使用 destructive 边框与焦点环，borderless 使用 destructive 焦点环，underlined 使用 destructive 底边。组件不提供 `status="warning"`，形态请用 `variant`，错误语义仍由 `aria-invalid` 承担。
+
+<Demo src="select/invalid" />
+
+## 分组与分隔线
+
+`SelectGroup` 与 `SelectLabel` 用于给选项分组，`SelectSeparator` 画分隔线。分组只影响视觉组织，选中值仍是 `SelectItem` 的 `value`。
+
+<Demo src="select/group" />
+
+## 空状态
+
+`SelectEmpty` 默认渲染 `useLocale().common.empty`（中文「暂无数据」、英文「No data」），也可以传入自定义内容。它只是一个普通内容区节点，不会改变 `Select` 的选项或值。
+
+<Demo src="select/empty" />
+
+## 表单配合使用
+
+`Select` 支持 `name` 与 `form`，会在表单中渲染隐藏输入并提交选中值。配合 `Field`、`FieldLabel`、`FieldDescription` 可以补齐标签与辅助说明。
+
+<Demo src="select/form" />
+
+## API
+
+`SelectSize`、`SelectVariant` 以及各子组件的 Props 类型都从包入口 `@palmpay/ui` 导出，可直接用于二次封装，不需要从内部路径引用。
+
+### Select
+
+| 属性名          | 类型                                                           | 默认值  | 说明                                      |
+| --------------- | -------------------------------------------------------------- | ------- | ----------------------------------------- |
+| `items`         | `Record<string, ReactNode> \| ReadonlyArray<{ label, value }>` | —       | 选项数据，用于 `SelectValue` 展示选项文案 |
+| `value`         | `Value \| null`                                                | —       | 受控值                                    |
+| `defaultValue`  | `Value \| null`                                                | —       | 非受控初始值                              |
+| `onValueChange` | `(value, eventDetails) => void`                                | —       | 值变化回调；清除按钮同样会触发            |
+| `open`          | `boolean`                                                      | —       | 受控展开状态                              |
+| `defaultOpen`   | `boolean`                                                      | `false` | 非受控初始展开状态                        |
+| `onOpenChange`  | `(open, eventDetails) => void`                                 | —       | 展开状态变化回调                          |
+| `name`          | `string`                                                       | —       | 表单提交字段名                            |
+| `form`          | `string`                                                       | —       | 关联的表单 id                             |
+| `disabled`      | `boolean`                                                      | `false` | 禁用整个选择器                            |
+| `readOnly`      | `boolean`                                                      | `false` | 只读，不可改变选项                        |
+| `required`      | `boolean`                                                      | `false` | 表单必填                                  |
+| `modal`         | `boolean`                                                      | `true`  | 展开时是否进入模态交互                    |
+| `actionsRef`    | `RefObject<{ unmount, close }>`                                | —       | 浮层退出动画的 imperative actions         |
+
+### SelectTrigger
+
+| 属性名       | 类型                                                     | 默认值       | 说明                                             |
+| ------------ | -------------------------------------------------------- | ------------ | ------------------------------------------------ |
+| `size`       | `'sm' \| 'md' \| 'lg' \| 'default'`                      | `'md'`       | 高度档位；`'default'` 已废弃并映射为 `'md'`      |
+| `variant`    | `'outlined' \| 'filled' \| 'borderless' \| 'underlined'` | `'outlined'` | 触发器形态                                       |
+| `allowClear` | `boolean`                                                | `false`      | 有值时显示清除按钮；空值、禁用或只读时不渲染     |
+| `loading`    | `boolean`                                                | `false`      | 显示 spinner 并设置 `aria-busy`                  |
+| `disabled`   | `boolean`                                                | `false`      | 禁用触发器                                       |
+| `className`  | `string`                                                 | —            | 合并到触发器；影响宽度的工具类会同步到外层包裹层 |
+
+### SelectValue
+
+| 属性名        | 类型                                | 默认值 | 说明               |
+| ------------- | ----------------------------------- | ------ | ------------------ |
+| `placeholder` | `ReactNode`                         | —      | 未选中时的占位内容 |
+| `children`    | `ReactNode \| (value) => ReactNode` | —      | 自定义选中值摘要   |
+
+### SelectContent
+
+| 属性名                 | 类型                                     | 默认值     | 说明                             |
+| ---------------------- | ---------------------------------------- | ---------- | -------------------------------- |
+| `side`                 | `'top' \| 'bottom' \| 'left' \| 'right'` | `'bottom'` | 浮层相对触发器的方位             |
+| `sideOffset`           | `number`                                 | `4`        | 与触发器的间距                   |
+| `align`                | `'start' \| 'center' \| 'end'`           | `'start'`  | 与触发器的对齐方式，默认左对齐   |
+| `alignOffset`          | `number`                                 | `0`        | 对齐方向的偏移                   |
+| `alignItemWithTrigger` | `boolean`                                | `false`    | 是否让选中项覆盖触发器；默认关闭 |
+| `className`            | `string`                                 | —          | 合并到浮层容器                   |
+
+浮层继续使用仓内 `motion/react` 的 `spring.fast`、`spring.moderate`、`popupMotionClass` 和 `FluidHoverHighlight`，并遵守 `useReducedMotion()`。浮层使用实色 `bg-popover`，不加渐变或半透明磨砂；进场为 `fast`，退场固定 60ms tween；选项悬停由 `FluidHoverHighlight` 跟随指针滑动。触发器箭头展开时的 180° 旋转使用纯 CSS，`motion-reduce` 下关闭位移与缩放、保留淡入淡出。
+
+### SelectItem
+
+| 属性名      | 类型      | 默认值  | 说明                   |
+| ----------- | --------- | ------- | ---------------------- |
+| `value`     | `any`     | —       | 选项值，必填           |
+| `disabled`  | `boolean` | `false` | 禁用该选项             |
+| `label`     | `string`  | —       | 键盘字母导航使用的文本 |
+| `className` | `string`  | —       | 合并到选项             |
+
+选中背景由面板内唯一一块 `bg-active` 覆盖层绘制，打开时按行的 `offsetTop / offsetLeft / offsetWidth / offsetHeight` 测量，值变化只切换 `checkedIndex` 并滑到新行；行本身不画选中底色。右侧勾选槽位常驻，默认 16×16、`sm` 触发器 14×14，勾为自绘 SVG path，默认值首次渲染不播放入场。选中行文字从 muted 变 foreground、图标描边从 1.5 变 2，均使用 80ms 过渡。超长选项使用 `min-w-0 flex-1 truncate` 单行省略，不会撑破面板。
+
+### SelectGroup / SelectLabel / SelectSeparator / SelectEmpty
+
+| 组件              | 主要属性    | 说明                                        |
+| ----------------- | ----------- | ------------------------------------------- |
+| `SelectGroup`     | `className` | 选项分组容器，带内边距                      |
+| `SelectLabel`     | `className` | 分组标题，使用弱化小字号                    |
+| `SelectSeparator` | `className` | 1px 分隔线                                  |
+| `SelectEmpty`     | `children`  | 空状态，默认读取 `useLocale().common.empty` |
+
+### SelectScrollUpButton / SelectScrollDownButton
+
+浮层内容超出可用高度时自动出现，分别使用 `IconSlot` 的 `chevron-up` 与 `chevron-down`。一般不需要手动传入。
+
+## 最佳实践
+
+- **固定枚举用 Select，可搜索场景用 Combobox**：Select 面向已知、有限的选项集合；需要关键字搜索、远程加载、标签输入、新建选项或自定义过滤时，请使用 `Combobox`，不要给 Select 增加 `options` 或搜索配置。
+- **图标统一走 IconSlot**：箭头、勾选、清除和加载图标都来自全局 `IconSlot`，需要换图标时通过 `ConfigProvider` 的 `icons` 统一覆盖，组件不提供局部替换 prop。
+- **文案跟随 ConfigProvider**：清除按钮与空状态分别读取 `locale.common.clear` 与 `locale.common.empty`，不要在每个调用点硬编码中英文。
+- **按场景选尺寸与形态**：表格和筛选栏用 `sm`，常规表单用默认 `md`，只有强调场景用 `lg`；同一组表单尽量只使用一种 `variant`。
+- **variant 不是语义层级**：不要用 `filled` 或 `borderless` 表达成功、警告；错误态继续使用 `aria-invalid`，并在旁边给出文字说明。
+- **受控清除要回写值**：`allowClear` 只触发 `onValueChange`，受控用法必须更新 `value`。
+- **补可访问名称**：Select 本身不渲染标签，请用 `FieldLabel` 的 `htmlFor` 关联触发器 `id`，或传 `aria-label`。
+- **长选项交给组件截断**：不要在 `SelectItem` 内额外包一层 `div` 或手动加省略号，组件已提供单行截断与浮层宽度约束。
