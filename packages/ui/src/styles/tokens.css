@@ -94,6 +94,8 @@
   --z-index-modal: 1050;
   --z-index-popover: 1060;
   --z-index-toast: 1080;
+  /* Tooltip 气泡专用层级（低于弹层，高于普通内容）。 */
+  --z-tooltip: 70;
 
   /* --- 动效 (Motion) --- */
   --duration-fast: 100ms;

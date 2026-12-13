@@ -1,6 +1,49 @@
 ---
 title: Tooltip
-description: Tooltip component built on Base UI & shadcn/ui.
+description: An inverted tooltip with a shared gliding bubble, cursor following, and shortcut key caps.
 ---
 
-<ComponentPlayground name="tooltip" />
+<TooltipPlayground />
+
+## Shared bubble across a group
+
+Adjacent tooltips inside a `TooltipGroup` share one bubble: moving across the row springs the bubble from the previous rectangle to the next and crossfades the labels instead of closing and reopening. Keep every tooltip in a group on the same `side`.
+
+<Demo src="tooltip/group" />
+
+## Shortcut key caps
+
+`shortcut` places key caps to the right of the label, one cap per key. Negative vertical margins keep the single line bubble from growing taller; the caps are hidden from assistive tech.
+
+<Demo src="tooltip/shortcut" />
+
+## Follow cursor
+
+`followCursor="y"` / `"x"` follows the pointer on one axis only, while the other axis stays anchored by `side`. The offset is driven by a motion value, so moving the pointer does not re-render React.
+
+<Demo src="tooltip/follow-cursor" />
+
+## Non-hoverable
+
+With `hoverable={false}` the bubble is `pointer-events: none` and closes as soon as the pointer leaves the trigger — useful for dense rows where the bubble would cover the next action.
+
+<Demo src="tooltip/hoverable" />
+
+## Controlled and portalled
+
+- `forceOpen` forces the tooltip open or closed; `onOpenChange` fires when the internal state changes.
+- `TooltipPortalContainer` renders every tooltip into a given container, for use inside Dialogs, Sheets, or clipped scroll containers.
+
+## API
+
+<AutoTypeTable path="../../packages/ui/src/components/tooltip/tooltip.tsx" name="TooltipProps" />
+
+<AutoTypeTable
+  path="../../packages/ui/src/components/tooltip/tooltip.tsx"
+  name="TooltipGroupProps"
+/>
+
+<AutoTypeTable
+  path="../../packages/ui/src/components/tooltip/tooltip.tsx"
+  name="TooltipProviderProps"
+/>

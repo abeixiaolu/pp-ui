@@ -1,6 +1,49 @@
 ---
 title: Tooltip
-description: Tooltip component built on Base UI & shadcn/ui.
+description: 反色提示气泡，支持组内共享气泡滑动、跟随指针与快捷键键帽。
 ---
 
-<ComponentPlayground name="tooltip" />
+<TooltipPlayground />
+
+## 组内滑动
+
+一组相邻 Tooltip 共享一个气泡：指针在组内横移时，气泡从上一个矩形 spring 到下一个矩形，标签交叉淡入淡出，而不是关掉再开。用 `TooltipGroup` 包裹这一行，并让组内所有 Tooltip 使用同一个 `side`。
+
+<Demo src="tooltip/group" />
+
+## 快捷键
+
+`shortcut` 把键帽放在标签右侧，组合键每个键一个 cap。键帽带负的上下 margin，不会让单行气泡变高；读屏会忽略键帽，只读气泡文本。
+
+<Demo src="tooltip/shortcut" />
+
+## 跟随指针
+
+`followCursor="y"` / `"x"` 让气泡只沿一个轴跟随指针，另一个轴仍由 `side` 锚定。偏移由 motion value 驱动，移动时不会触发 React 重渲染。
+
+<Demo src="tooltip/follow-cursor" />
+
+## 不接收指针
+
+`hoverable={false}` 时气泡 `pointer-events: none`，指针离开 trigger 即关闭，适合气泡会盖住相邻操作的密集行。
+
+<Demo src="tooltip/hoverable" />
+
+## 受控与挂载
+
+- `forceOpen` 可强制开合，适合文档演示；`onOpenChange` 在内部状态变化时回调。
+- `TooltipPortalContainer` 让 Tooltip 渲染到指定容器，放进 Dialog、Sheet 或被裁切的滚动容器时使用。
+
+## API
+
+<AutoTypeTable path="../../packages/ui/src/components/tooltip/tooltip.tsx" name="TooltipProps" />
+
+<AutoTypeTable
+  path="../../packages/ui/src/components/tooltip/tooltip.tsx"
+  name="TooltipGroupProps"
+/>
+
+<AutoTypeTable
+  path="../../packages/ui/src/components/tooltip/tooltip.tsx"
+  name="TooltipProviderProps"
+/>

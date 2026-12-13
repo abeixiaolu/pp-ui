@@ -69,9 +69,7 @@ import {
   ToggleGroup,
   ToggleGroupItem,
   Tooltip,
-  TooltipContent,
-  TooltipProvider,
-  TooltipTrigger,
+  TooltipGroup,
   toast,
   Toaster,
 } from "@palmpay/ui";
@@ -425,13 +423,26 @@ export const PLAYGROUNDS_B: Record<string, PlaygroundEntry> = {
   },
   tooltip: {
     render: () => (
-      <TooltipProvider>
-        <Tooltip>
-          <TooltipTrigger render={<Button variant="outline" />}>Hover me</TooltipTrigger>
-          <TooltipContent>Add to library</TooltipContent>
-        </Tooltip>
-      </TooltipProvider>
+      <TooltipGroup>
+        <div className="flex items-center gap-1">
+          <Tooltip content="加粗" shortcut="⌘B">
+            <Button variant="outline" aria-label="Bold">
+              <BoldIcon className="size-4" />
+            </Button>
+          </Tooltip>
+          <Tooltip content="斜体" shortcut="⌘I">
+            <Button variant="outline" aria-label="Italic">
+              <ItalicIcon className="size-4" />
+            </Button>
+          </Tooltip>
+          <Tooltip content="下划线" shortcut="⌘U">
+            <Button variant="outline" aria-label="Underline">
+              <UnderlineIcon className="size-4" />
+            </Button>
+          </Tooltip>
+        </div>
+      </TooltipGroup>
     ),
-    code: `<TooltipProvider>\n  <Tooltip>\n    <TooltipTrigger render={<Button variant="outline" />}>Hover me</TooltipTrigger>\n    <TooltipContent>Add to library</TooltipContent>\n  </Tooltip>\n</TooltipProvider>`,
+    code: `<TooltipGroup>\n  <Tooltip content="加粗" shortcut="⌘B"><Button aria-label="Bold"><BoldIcon /></Button></Tooltip>\n  <Tooltip content="斜体" shortcut="⌘I"><Button aria-label="Italic"><ItalicIcon /></Button></Tooltip>\n  <Tooltip content="下划线" shortcut="⌘U"><Button aria-label="Underline"><UnderlineIcon /></Button></Tooltip>\n</TooltipGroup>`,
   },
 };

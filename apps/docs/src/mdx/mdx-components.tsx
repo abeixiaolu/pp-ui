@@ -23,6 +23,7 @@ import { ButtonGroupPlayground } from "@/components/demos/button-group-playgroun
 import { ButtonPlayground } from "@/components/demos/button-playground";
 import { CheckboxPlayground } from "@/components/demos/checkbox-playground";
 import { InputPlayground } from "@/components/demos/input-playground";
+import { TooltipPlayground } from "@/components/demos/tooltip-playground";
 import { AccordionPlayground } from "@/components/demos/accordion-playground";
 import { RadioGroupPlayground } from "@/components/demos/radio-group-playground";
 import { SelectPlayground } from "@/components/demos/select-playground";
@@ -295,6 +296,9 @@ export function createMdxComponents(locale: "zh" | "en"): Record<string, Compone
     ),
     TextareaPlayground: (props: { locale?: "zh" | "en" }) => (
       <TextareaPlayground locale={locale} {...props} />
+    ),
+    TooltipPlayground: (props: { locale?: "zh" | "en" }) => (
+      <TooltipPlayground locale={locale} {...props} />
     ),
     SelectPlayground: (props: { locale?: "zh" | "en" }) => (
       <SelectPlayground locale={locale} {...props} />
