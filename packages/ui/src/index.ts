@@ -57,13 +57,13 @@ export * from "./components/tooltip";
 export {
   ConfigProvider,
   useConfig,
-  useLocale,
-  useShape,
-  useTheme,
-  type ComponentShape,
-  type ConfigContextValue,
   type ConfigProviderProps,
-} from "./config/config-provider";
+  type ConfigPreferences,
+  type ConfigShape,
+  type ConfigSize,
+  type ConfigTheme,
+} from "./components/config-provider";
+export { useLocale, useShape, useTheme, type ComponentShape } from "./config/config-provider";
 
 export { IconSlot, useIcon, type IconName, type IconSlotMap } from "./config/icon-context";
 
@@ -109,12 +109,7 @@ export {
 } from "./primitives/useFluidHover";
 export { cn } from "./lib/cn";
 export { spring, exitFallbackMs } from "./lib/springs";
-export {
-  popupMotionClass,
-  PopupShield,
-  POPUP_NAV_KEYS,
-  isDisabledRow,
-} from "./lib/popup";
+export { popupMotionClass, PopupShield, POPUP_NAV_KEYS, isDisabledRow } from "./lib/popup";
 export {
   FluidHoverHighlight,
   toTarget,
