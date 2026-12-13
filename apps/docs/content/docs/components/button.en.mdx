@@ -3,41 +3,21 @@ title: Button
 description: Button component built on Base UI & shadcn/ui.
 ---
 
-These demos cover what Button supports today: hierarchy, size, icons, loading, block, links, disabled, and grouping.
+## Playground
 
-## Variants
-
-Normal, hover, active, and disabled states follow antd's relationships: solid lightens on hover and deepens on active; outlined only shifts border and text color; filled steps down in surface; text gains a light surface; link only shifts text color and never underlines.
-
-<Demo src="button/variants" />
-
-## Sizes
-
-Heights map to `--control-lg` 40px, `--control-md` 34px, and `--control-sm` 24px. Default is `md`.
-
-<Demo src="button/sizes" />
+<ButtonPlayground />
 
 ## Icon only
 
-Icon-only buttons reuse the same heights and become square. Provide an accessible name.
+Icon-only buttons reuse the same heights and become square; provide an accessible name.
 
 <Demo src="button/icon-only" />
 
 ## Leading / trailing icons
 
+Mark the icon position with `data-icon="inline-start"` / `"inline-end"`.
+
 <Demo src="button/with-icon" />
-
-## Loading
-
-Use the toggle in the demo below. With a leading icon or icon-only, the icon and spinner cross via icon swap—outgoing shrinks and blurs, incoming settles clear; text-only still uses a width transition; trailing icons stay.
-
-<Demo src="button/loading" />
-
-## Full width
-
-Use `block` for full-width primary actions in forms or narrow columns.
-
-<Demo src="button/block" />
 
 ## Render as link
 
@@ -45,18 +25,10 @@ When `disabled` or `loading`, navigation is removed and Enter / Space do nothing
 
 <Demo src="button/link" />
 
-## Disabled
+## Choosing
 
-Disabled and loading states no longer fade the whole button; they switch to muted text, surface, and border colors.
-
-<Demo src="button/disabled" />
-
-## Button group
-
-Side-by-side buttons stay on `ButtonGroup`. It is not part of the Button API.
-
-<Demo src="button/group" />
+- **Button vs ButtonGroup**: side-by-side buttons use `ButtonGroup`, not the Button API.
 
 ## API
 
-<AutoTypeTable path="../../packages/ui/src/components/button.tsx" name="ButtonProps" />
+<AutoTypeTable path="../../packages/ui/src/components/button/button.tsx" name="ButtonProps" />

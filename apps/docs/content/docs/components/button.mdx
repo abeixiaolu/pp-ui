@@ -3,41 +3,21 @@ title: Button
 description: Button component built on Base UI & shadcn/ui.
 ---
 
-下面覆盖 Button 当前支持的能力：层级、尺寸、图标、loading、block、链接、禁用与成组。
+## Playground
 
-## 变体
-
-各档的常态、hover、active 与禁用态按 antd 的关系组织：实心 hover 变浅、active 变深；描边只换边框与文字色；填充逐级加深；文字态出现浅底；链接只换文字色、不加下划线。
-
-<Demo src="button/variants" />
-
-## 尺寸
-
-高度对应 `--control-lg` 40px、`--control-md` 34px、`--control-sm` 24px，默认 `md`。
-
-<Demo src="button/sizes" />
+<ButtonPlayground />
 
 ## 纯图标
 
-纯图标按钮沿用同一套高度，并呈正方形；需提供可访问名称。
+纯图标按钮沿用同一套高度并呈正方形，需提供可访问名称。
 
 <Demo src="button/icon-only" />
 
 ## 前置 / 后置图标
 
+用 `data-icon="inline-start"` / `"inline-end"` 标记图标位置。
+
 <Demo src="button/with-icon" />
-
-## 加载中
-
-用下方示例中的按钮切换 loading。有前置图标或纯图标时，图标和 spinner 用 icon swap 交叉过渡，离开的缩小并模糊，进来的恢复清晰；纯文字仍是宽度过渡；后置图标保留。
-
-<Demo src="button/loading" />
-
-## 撑满宽度
-
-表单底部或窄栏主按钮可用 `block` 撑满容器。
-
-<Demo src="button/block" />
 
 ## 渲染为链接
 
@@ -45,18 +25,10 @@ description: Button component built on Base UI & shadcn/ui.
 
 <Demo src="button/link" />
 
-## 禁用
+## 选型
 
-禁用与 loading 不再整体降低透明度，而是换成中性的文字色、底色与边框色。
-
-<Demo src="button/disabled" />
-
-## 按钮组
-
-并排按钮继续用 `ButtonGroup`，不塞进 Button API。
-
-<Demo src="button/group" />
+- **Button vs ButtonGroup**：并排按钮用 `ButtonGroup`，不塞进 Button API。
 
 ## API
 
-<AutoTypeTable path="../../packages/ui/src/components/button.tsx" name="ButtonProps" />
+<AutoTypeTable path="../../packages/ui/src/components/button/button.tsx" name="ButtonProps" />

@@ -3,80 +3,33 @@ title: Alert
 description: 企业级警告提示，支持配置化与组合式双模式、语义变体、soft/solid 外观、banner 通栏、受控关闭与全局图标替换。
 ---
 
-用于在页面中承载需要用户注意的反馈信息。中后台典型场景：
+## Playground
 
-- **表单校验提示**：登录失败、字段校验错误、提交结果反馈。
-- **全局公告 Banner**：系统维护、版本升级、安全提醒。
-- **操作引导**：额度不足、认证即将过期、需要补充资料等带操作入口的提示。
+<AlertPlayground />
 
-组件默认克制：只有标题时保持单行垂直居中，标题就是这一行正文；存在描述时加大内边距与图标间距，图标、操作区、关闭按钮与标题首行顶部对齐，标题字号大于描述。图标、关闭图标全部走全局 `IconSlot`，不提供局部图标替换 Prop。
+## 组合式模式
 
-## 基础用法
-
-### 配置化模式
-
-适合中后台高频快捷提示，直接传 `title` / `description` / `action`。
-
-<Demo src="alert/basic-config" padding="compact" align="top" />
-
-### 组合式模式
-
-完全兼容 shadcn/ui 原生用法。`AlertDescription` 使用 `div` 渲染，可安全传入段落与列表。
+完全兼容 shadcn/ui 原生用法，`AlertDescription` 使用 `div` 渲染，可安全传入段落与列表；配置化 Props 与 `children` 同时存在时，先渲染配置化内容。
 
 <Demo src="alert/composition" padding="compact" align="top" />
 
-配置化 Props 与 `children` 同时存在时，先渲染配置化标题/描述，再渲染 `children`。
-
-## 语义变体与外观风格
-
-### 语义变体
-
-`default` / `info` / `success` / `warning` / `error` 对应不同语义色。`error` 是 `error` 的向后兼容别名，视觉与无障碍语义完全一致。
-
-<Demo src="alert/variants" padding="compact" align="top" />
-
-### soft 与 solid
-
-- `soft`：浅色语义背景 + 柔和语义边框，适合页面内嵌提示。
-- `solid`：强语义色填充 + 白色文字，适合高优先级强提醒。
-
-<Demo src="alert/appearance" padding="compact" align="top" />
-
-### banner 通栏
+## banner 通栏
 
 `banner` 无边框、无圆角并全宽展示，可与 `soft` / `solid` 自由组合。
 
 <Demo src="alert/banner" padding="compact" align="top" />
 
-## 尺寸与图标
-
-`sm` 适配表单内嵌、弹窗顶部、表格上方；`md` 适配常规页面区块。
-
-`showIcon` 仅控制图标显隐：非 `default` 变体默认显示，`default` 变体默认不显示。图标内容由全局 `IconSlot` 决定；存在描述时图标按现有尺寸档放大一档。
-
-<Demo src="alert/sizes" padding="compact" align="top" />
-
 ## 操作区
 
-配置化模式使用 `action`；组合式模式使用 `<AlertAction>`。单行时操作区靠右居中，存在多行描述时自动与标题顶部对齐。
+配置化用 `action`，组合式用 `<AlertAction>`；单行时靠右居中，多行描述时与标题顶部对齐。
 
 <Demo src="alert/action" padding="compact" align="top" />
 
-## 可关闭
+## 受控
 
-### 非受控
-
-默认 `defaultOpen={true}`，关闭后自动进入退场动画并在动画结束后卸载。
-
-<Demo src="alert/closable" padding="compact" align="top" />
-
-### 受控
-
-传入 `open` 后由外部完全控制显隐，关闭按钮只触发 `onOpenChange(false)`。
+传入 `open` 后由外部控制显隐，关闭按钮只触发 `onOpenChange(false)`；占位行用 Grid `0fr ↔ 1fr` 过渡，前后内容不跳动。
 
 <Demo src="alert/controlled" padding="compact" align="top" />
-
-占位行使用 CSS Grid `0fr ↔ 1fr` 过渡，无需读取内容高度，并在 flex 纵向容器中同步扣回一个 gap，前后内容不跳动。展开时行先打开，提示稍后淡入并带轻微回弹长出；收起时提示随行缩小淡出。动画被节流未完成时由 340ms 兜底定时器卸载 DOM。
 
 ## API
 

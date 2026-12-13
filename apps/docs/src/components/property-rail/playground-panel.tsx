@@ -1,23 +1,7 @@
 "use client";
 
-import {
-  useCallback,
-  useEffect,
-  useId,
-  useMemo,
-  useRef,
-  useState,
-  type ReactNode,
-} from "react";
-import {
-  Button,
-  Input,
-  Kbd,
-  Tooltip,
-  TooltipContent,
-  TooltipTrigger,
-  cn,
-} from "@palmpay/ui";
+import { useCallback, useEffect, useId, useMemo, useRef, useState, type ReactNode } from "react";
+import { Button, Input, Kbd, Tooltip, TooltipContent, TooltipTrigger, cn } from "@palmpay/ui";
 import { CloseIcon, SearchIcon, ShuffleIcon } from "@palmpay/icons";
 import { RailGroup } from "./rail-group";
 import { RailHairline } from "./rail-hairline";
@@ -97,10 +81,7 @@ export function PlaygroundPanel({
       const target = e.target as HTMLElement | null;
       const tag = target?.tagName;
       const editable =
-        tag === "INPUT" ||
-        tag === "TEXTAREA" ||
-        tag === "SELECT" ||
-        target?.isContentEditable;
+        tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT" || target?.isContentEditable;
 
       if (e.key === "/" && !editable && showSearch) {
         e.preventDefault();
@@ -142,10 +123,7 @@ export function PlaygroundPanel({
         <span className="inline-flex items-center gap-1">
           <Kbd
             aria-hidden
-            className={cn(
-              "transition-transform duration-fast",
-              pulsing && "scale-90"
-            )}
+            className={cn("transition-transform duration-fast", pulsing && "scale-90")}
           >
             X
           </Kbd>
@@ -157,12 +135,7 @@ export function PlaygroundPanel({
   ) : null;
 
   return (
-    <RailGroup
-      title={title}
-      action={shuffleAction}
-      spacing={spacing}
-      className={className}
-    >
+    <RailGroup title={title} action={shuffleAction} spacing={spacing} className={className}>
       <RailFluidScope popupOpen={popupOpen}>
         {showSearch ? (
           <div className="relative z-10 flex h-8 items-center gap-2 px-2">

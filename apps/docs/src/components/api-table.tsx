@@ -14,6 +14,19 @@ export interface ApiTableProps {
   lang?: string;
 }
 
+export type ApiStackedRow = {
+  /** React key；也可作为锚点后缀 */
+  id: string;
+  /** 锚点后缀，缺省用 id；AutoTypeTable 用纯属性名以保持 `#api-variant` */
+  anchorId?: string;
+  name: ReactNode;
+  type: ReactNode;
+  defaultValue?: ReactNode;
+  description?: ReactNode;
+  required?: boolean;
+  deprecated?: boolean;
+};
+
 /** 优先展示简化类型，避免展开长 import 路径 */
 function formatDisplayType(entry: ApiPropEntry): string {
   const full = entry.type.replace(/\s+/g, " ").trim();
@@ -35,6 +48,69 @@ function renderInlineMarkdown(text: string): ReactNode {
     }
     return <span key={idx}>{segment}</span>;
   });
+}
+
+/** 堆叠式属性列表：AutoTypeTable 与手写 Markdown API 表共用 */
+export function ApiStackedList({
+  rows,
+  defaultLabel,
+  requiredLabel,
+  deprecatedLabel,
+}: {
+  rows: ApiStackedRow[];
+  defaultLabel: string;
+  requiredLabel?: string;
+  deprecatedLabel?: string;
+}) {
+  return (
+    <dl className="not-prose w-full min-w-0">
+      {rows.map((row) => (
+        <div
+          key={row.id}
+          id={`api-${row.anchorId ?? row.id}`}
+          className="border-b border-[var(--ff-hairline)] py-3 last:border-b-0"
+        >
+          <dt className="flex flex-wrap items-baseline gap-x-2 gap-y-1">
+            <code
+              className={`font-mono text-site-caption font-semibold text-[var(--ff-fg)] ${
+                row.deprecated ? "line-through opacity-50" : ""
+              }`}
+            >
+              {row.name}
+            </code>
+            {row.required && requiredLabel ? (
+              <span
+                className="text-site-caption text-[var(--ff-muted)]"
+                title={requiredLabel}
+                aria-label={requiredLabel}
+              >
+                *
+              </span>
+            ) : null}
+            {row.defaultValue != null ? (
+              <span className="inline-flex items-baseline gap-1 text-site-caption text-[var(--ff-subtle)]">
+                <span>{defaultLabel}:</span>
+                <code className="font-mono text-[var(--ff-muted)]">{row.defaultValue}</code>
+              </span>
+            ) : null}
+            {row.deprecated && deprecatedLabel ? (
+              <span className="text-site-micro text-warning">{deprecatedLabel}</span>
+            ) : null}
+          </dt>
+
+          <dd className="mt-1.5 font-mono text-site-caption break-words whitespace-pre-wrap text-[var(--ff-muted)] [&_code]:font-mono [&_code]:text-site-caption [&_code]:break-words [&_code]:whitespace-pre-wrap [&_code]:text-[var(--ff-muted)]">
+            {row.type}
+          </dd>
+
+          {row.description != null ? (
+            <dd className="text-site-body mt-1.5 leading-relaxed text-[var(--ff-muted)]">
+              {row.description}
+            </dd>
+          ) : null}
+        </div>
+      ))}
+    </dl>
+  );
 }
 
 /** 堆叠式属性列表：消除横向滚动，类型与说明均可自然换行 */
@@ -59,63 +135,27 @@ export function ApiTable({ path, name, lang = "zh" }: ApiTableProps) {
     );
   }
 
+  const rows: ApiStackedRow[] = entries.map(({ docName, entry }) => {
+    const defaultVal = resolvePropDefault(entry);
+    const description = resolvePropDescription(entry, locale, docName);
+    return {
+      id: `${docName}-${entry.name}`,
+      anchorId: entry.name,
+      name: entry.name,
+      type: formatDisplayType(entry),
+      defaultValue: defaultVal,
+      description: renderInlineMarkdown(description),
+      required: entry.required,
+      deprecated: entry.deprecated,
+    };
+  });
+
   return (
-    <dl className="not-prose w-full min-w-0">
-      {entries.map(({ docName, entry }) => {
-        const rowKey = `${docName}-${entry.name}`;
-        const displayType = formatDisplayType(entry);
-        const defaultVal = resolvePropDefault(entry);
-        const description = resolvePropDescription(entry, locale, docName);
-
-        return (
-          <div
-            key={rowKey}
-            id={`api-${entry.name}`}
-            className="border-b border-[var(--ff-hairline)] py-3 last:border-b-0"
-          >
-            {/* 第一行：属性名 + 必填 + 默认值 + 废弃 */}
-            <dt className="flex flex-wrap items-baseline gap-x-2 gap-y-1">
-              <code
-                className={`font-mono text-site-caption font-semibold text-[var(--ff-fg)] ${
-                  entry.deprecated ? "line-through opacity-50" : ""
-                }`}
-              >
-                {entry.name}
-              </code>
-              {entry.required && (
-                <span
-                  className="text-site-caption text-[var(--ff-muted)]"
-                  title={headers.required}
-                  aria-label={headers.required}
-                >
-                  *
-                </span>
-              )}
-              {defaultVal ? (
-                <span className="inline-flex items-baseline gap-1 text-site-caption text-[var(--ff-subtle)]">
-                  <span>{headers.defaultValue}:</span>
-                  <code className="font-mono text-[var(--ff-muted)]">{defaultVal}</code>
-                </span>
-              ) : null}
-              {entry.deprecated && (
-                <span className="text-site-micro text-warning">{headers.deprecated}</span>
-              )}
-            </dt>
-
-            {/* 第二行：完整类型，自然换行 */}
-            <dd className="mt-1.5">
-              <code className="font-mono text-site-caption break-words whitespace-pre-wrap text-[var(--ff-muted)]">
-                {displayType}
-              </code>
-            </dd>
-
-            {/* 第三行：说明文案 */}
-            <dd className="text-site-body mt-1.5 leading-relaxed text-[var(--ff-muted)]">
-              {renderInlineMarkdown(description)}
-            </dd>
-          </div>
-        );
-      })}
-    </dl>
+    <ApiStackedList
+      rows={rows}
+      defaultLabel={headers.defaultValue}
+      requiredLabel={headers.required}
+      deprecatedLabel={headers.deprecated}
+    />
   );
 }

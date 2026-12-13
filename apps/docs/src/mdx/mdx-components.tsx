@@ -8,11 +8,27 @@ import {
 } from "react";
 import { Link } from "@tanstack/react-router";
 import { ScrollArea } from "@palmpay/ui";
-import { ApiTable, type ApiTableProps } from "@/components/api-table";
+import {
+  ApiStackedList,
+  ApiTable,
+  type ApiStackedRow,
+  type ApiTableProps,
+} from "@/components/api-table";
 import { Demo } from "@/components/demo";
 import { DemoBox } from "@/components/demo-box";
 import { ComponentPlayground, IconGallery, TokenSwatches } from "@/components/demos";
+import { AlertPlayground } from "@/components/demos/alert-playground";
+import { AvatarPlayground } from "@/components/demos/avatar-playground";
+import { ButtonGroupPlayground } from "@/components/demos/button-group-playground";
+import { ButtonPlayground } from "@/components/demos/button-playground";
+import { CheckboxPlayground } from "@/components/demos/checkbox-playground";
+import { InputPlayground } from "@/components/demos/input-playground";
+import { AccordionPlayground } from "@/components/demos/accordion-playground";
 import { RadioGroupPlayground } from "@/components/demos/radio-group-playground";
+import { SelectPlayground } from "@/components/demos/select-playground";
+import { ToastPlayground } from "@/components/demos/toast-playground";
+import { TextareaPlayground } from "@/components/demos/textarea-playground";
+import { API_TABLE_HEADERS } from "@/lib/api-i18n";
 import { copyToClipboard } from "@/lib/clipboard";
 import { useDocsSettings } from "@/lib/docs-settings";
 import { CodeBlock } from "@/mdx/code-block";
@@ -69,6 +85,66 @@ function isApiPropTable(headers: string[]): boolean {
     (type === "类型" || type === "Type") &&
     (defaultValue === "默认值" || defaultValue === "Default")
   );
+}
+
+function collectTableRows(children: ReactNode): ReactElement[] {
+  const rows: ReactElement[] = [];
+
+  Children.forEach(children, (child) => {
+    if (!isValidElement(child)) return;
+    const type = child.type;
+    const childProps = child.props as { children?: ReactNode };
+
+    if (type === "thead" || type === "tbody") {
+      Children.forEach(childProps.children, (row) => {
+        if (isValidElement(row) && row.type === "tr") rows.push(row);
+      });
+      return;
+    }
+
+    if (type === "tr") rows.push(child);
+  });
+
+  return rows;
+}
+
+function extractCellNodes(row: ReactElement): ReactNode[] {
+  const cells: ReactNode[] = [];
+  Children.forEach((row.props as { children?: ReactNode }).children, (cell) => {
+    if (!isValidElement(cell)) return;
+    if (cell.type !== "th" && cell.type !== "td") return;
+    cells.push((cell.props as { children?: ReactNode }).children);
+  });
+  return cells;
+}
+
+function isEmptyDefault(text: string): boolean {
+  const trimmed = text.trim();
+  return trimmed.length === 0 || trimmed === "—" || trimmed === "-" || trimmed === "–";
+}
+
+/** 把手写四列表头 API Markdown 表转成与 ApiTable 一致的堆叠列表 */
+function markdownTableToStackedRows(children: ReactNode): ApiStackedRow[] {
+  const rows = collectTableRows(children);
+  // 跳过表头行
+  return rows.slice(1).flatMap((row, index) => {
+    const cells = extractCellNodes(row);
+    if (cells.length < 4) return [];
+
+    const [nameNode, typeNode, defaultNode, descriptionNode] = cells;
+    const nameText = textOfNode(nameNode).trim().replace(/^`|`$/g, "");
+    const defaultText = textOfNode(defaultNode).trim().replace(/^`|`$/g, "");
+
+    return [
+      {
+        id: nameText || `row-${index}`,
+        name: nameText || nameNode,
+        type: typeNode,
+        defaultValue: isEmptyDefault(defaultText) ? undefined : defaultText,
+        description: descriptionNode,
+      },
+    ];
+  });
 }
 
 function HeadingWithAnchor({
@@ -143,9 +219,28 @@ function MdxLink({ href = "", children, ...props }: ComponentPropsWithoutRef<"a"
   );
 }
 
-function MdxTable({ children, ...props }: ComponentPropsWithoutRef<"table">) {
+function MdxTable({
+  children,
+  locale,
+  ...props
+}: ComponentPropsWithoutRef<"table"> & { locale: "zh" | "en" }) {
   const headers = extractTableHeaders(children);
   const apiTable = isApiPropTable(headers);
+
+  // 手写 API 属性表走堆叠列表，与 AutoTypeTable 视觉一致
+  if (apiTable) {
+    const rows = markdownTableToStackedRows(children);
+    const labels = API_TABLE_HEADERS[locale];
+    return (
+      <ApiStackedList
+        rows={rows}
+        defaultLabel={labels.defaultValue}
+        requiredLabel={labels.required}
+        deprecatedLabel={labels.deprecated}
+      />
+    );
+  }
+
   const descriptionLast =
     headers.length > 0 &&
     (headers[headers.length - 1] === "说明" || headers[headers.length - 1] === "Description");
@@ -154,7 +249,6 @@ function MdxTable({ children, ...props }: ComponentPropsWithoutRef<"table">) {
     <ScrollArea className="typeset-scroll w-full min-w-0">
       <table
         {...props}
-        data-api-table={apiTable ? "" : undefined}
         data-desc-last={descriptionLast ? "" : undefined}
         className="m-0 w-full min-w-[520px]"
       >
@@ -174,12 +268,42 @@ export function createMdxComponents(locale: "zh" | "en"): Record<string, Compone
     ),
     a: MdxLink,
     pre: (props: ComponentPropsWithoutRef<"pre">) => <CodeBlock {...props} locale={locale} />,
-    table: MdxTable,
+    table: (props: ComponentPropsWithoutRef<"table">) => <MdxTable locale={locale} {...props} />,
     Demo,
     DemoBox,
     ComponentPlayground,
     RadioGroupPlayground: (props: { locale?: "zh" | "en" }) => (
       <RadioGroupPlayground locale={locale} {...props} />
+    ),
+    ButtonPlayground: (props: { locale?: "zh" | "en" }) => (
+      <ButtonPlayground locale={locale} {...props} />
+    ),
+    ButtonGroupPlayground: (props: { locale?: "zh" | "en" }) => (
+      <ButtonGroupPlayground locale={locale} {...props} />
+    ),
+    AlertPlayground: (props: { locale?: "zh" | "en" }) => (
+      <AlertPlayground locale={locale} {...props} />
+    ),
+    AvatarPlayground: (props: { locale?: "zh" | "en" }) => (
+      <AvatarPlayground locale={locale} {...props} />
+    ),
+    CheckboxPlayground: (props: { locale?: "zh" | "en" }) => (
+      <CheckboxPlayground locale={locale} {...props} />
+    ),
+    InputPlayground: (props: { locale?: "zh" | "en" }) => (
+      <InputPlayground locale={locale} {...props} />
+    ),
+    TextareaPlayground: (props: { locale?: "zh" | "en" }) => (
+      <TextareaPlayground locale={locale} {...props} />
+    ),
+    SelectPlayground: (props: { locale?: "zh" | "en" }) => (
+      <SelectPlayground locale={locale} {...props} />
+    ),
+    AccordionPlayground: (props: { locale?: "zh" | "en" }) => (
+      <AccordionPlayground locale={locale} {...props} />
+    ),
+    ToastPlayground: (props: { locale?: "zh" | "en" }) => (
+      <ToastPlayground locale={locale} {...props} />
     ),
     IconGallery,
     TokenSwatches,

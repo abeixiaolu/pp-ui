@@ -3,19 +3,15 @@ title: Radio Group
 description: 单选组，用于在一组互斥选项中选择一个；支持 default、button、card 三种形态。
 ---
 
-Radio Group 用于在一组互斥选项中选择一个值，常用于结算方式、账单周期、账户类型等表单字段，也适合视图切换和套餐选择。下面的 Playground 可以直接切换形态、尺寸、方向与状态，并同步生成对应代码。
-
 ## Playground
 
 <RadioGroupPlayground />
 
-## 形态与尺寸
+## 单项禁用
 
-<Demo src="radio-group/variants-sizes" />
+单个选项可独立禁用。
 
-## 状态
-
-<Demo src="radio-group/states" />
+<Demo src="radio-group/item-disabled" />
 
 ## API
 
@@ -64,14 +60,12 @@ Radio Group 用于在一组互斥选项中选择一个值，常用于结算方�
 
 ## 选型边界
 
-- **RadioGroup vs Select**：选项少且需要直接对比时用 RadioGroup（一般不超过 7 个）；选项多、空间受限或需要搜索时用 Select。
-- **RadioGroup vs Switch**：互斥多选一用 RadioGroup；单个布尔开关（开 / 关）用 Switch。
-- **default vs button**：常规表单字段用 `default`；工具条、视图切换等紧凑场景用 `button`。
-- **card 的适用场景**：需要标题 + 说明、强调选项差异（如套餐、方案、模板）时用 `card`。
+- **RadioGroup vs Select**：选项少且需直接对比时用 RadioGroup；选项多或需搜索时用 Select。
+- **RadioGroup vs Switch**：互斥多选一用 RadioGroup；单个布尔开关用 Switch。
+- **default / button / card**：表单字段用 `default`；紧凑切换用 `button`；需标题+说明时用 `card`。
 
 ## 最佳实践
 
-- **提供可访问名称**：用 `label` 或外部 `Label` 的 `htmlFor` 关联选项；整组建议传入 `aria-label` 或 `aria-labelledby`。
-- **不要嵌套交互元素**：`button` 和 `card` 已经让整块区域可点击，内部不要再放按钮或链接。
-- **长文案让文字换行**：圆圈使用固定尺寸且不收缩，文案区域负责换行，并与首行对齐。
-- **错误态配文字说明**：`aria-invalid` 只提供语义与视觉提示，具体原因仍需在附近用文字说明。
+- 整组提供 `aria-label` 或 `aria-labelledby`。
+- `button` / `card` 整块可点，内部不要再嵌按钮或链接。
+- `aria-invalid` 只给语义与样式，错误原因需用附近文案说明。

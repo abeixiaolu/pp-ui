@@ -3,56 +3,25 @@ title: Avatar
 description: Identity surface for people and entities, with image, text and icon fallbacks, status badges and avatar groups.
 ---
 
-Avatar identifies a person or entity in tables, approval flows, member lists, comments and audit logs. The component stays composable: `Avatar` only provides the container shape and size, content comes from `AvatarImage` / `AvatarFallback`, status uses `AvatarBadge`, and multiple avatars use `AvatarGroup` with `AvatarGroupCount`.
+## Playground
 
-Typical admin-console scenarios:
-
-- **Member lists and tables**: distinguish operators with an avatar plus initials.
-- **Approvals and tickets**: show online, busy or pending state with a status badge.
-- **Projects and teams**: show participants as an overlapping avatar group; the caller decides how many to keep.
-- **System entities**: use an icon fallback for system accounts or bots without a photo.
-
-## Basic usage
-
-### Image avatar
-
-`AvatarImage` loads the photo, and `alt` supplies the accessible name. `AvatarFallback` takes over while the image is loading or after it fails.
-
-<Demo src="avatar/image" />
-
-### Text fallback
-
-When there is no photo, use initials. Chinese names usually take the surname or the first character; English names use initials. Do not rely on the component to shrink long text.
-
-<Demo src="avatar/fallback-text" />
-
-### Icon fallback
-
-System accounts, bots or entities without a photo can use an icon. Icons go through the global `IconSlot` and are replaced via `ConfigProvider`'s `icons`; Avatar does not expose local icon props.
-
-<Demo src="avatar/fallback-icon" />
-
-## Sizes
-
-`sm` is 24px, `default` is 32px and `lg` is 40px; `default` is used when omitted. Size only changes the dimensions, never the shape. The frame follows the global shape: `sharp` is square, `default` uses `--radius-lg` (12px), and `pill` is circular. The image, fallback and group count share the same shape.
-
-<Demo src="avatar/sizes" />
+<AvatarPlayground />
 
 ## Status badge
 
-`AvatarBadge` is anchored to the bottom-right corner and scales with the avatar size. At `sm`, an inner `svg` is hidden and only the color dot remains. The badge sits outside the avatar clipping layer, so it is never cut by the frame; it stays an independent circular status dot and does not turn square or rounded-square with the shape.
+`AvatarBadge` sits at the bottom-right corner and scales with the size; at `sm` only the color dot remains.
 
 <Demo src="avatar/badge" />
 
 ## Avatar group and count
 
-`AvatarGroup` overlaps avatars with negative spacing and adds a `ring-background` separator ring to each one; the ring follows the avatar frame shape, so square avatars never get a circular ring. `AvatarGroupCount` follows the size of the avatars in the group and shows the remainder that the caller has already sliced off. The component does not auto-collapse with `max.count` and provides no popover.
+`AvatarGroup` overlaps avatars with negative spacing, and `AvatarGroupCount` shows the remainder the caller has already sliced off.
 
 <Demo src="avatar/group" />
 
 ## Image load failure fallback
 
-When the request fails, Base UI moves the loading status to `error` and `AvatarFallback` appears. Provide both `AvatarImage`'s `alt` and fallback content so the identity remains readable after a failure.
+When the request fails `AvatarFallback` appears; provide both `alt` and fallback content.
 
 <Demo src="avatar/image-error" />
 

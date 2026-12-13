@@ -415,10 +415,7 @@ export function FluidDocsShell({ locale, groups, children }: FluidDocsShellProps
             {children}
           </main>
 
-          <PropertyRail
-            open={rightRailOpen}
-            aria-label="Live settings"
-          >
+          <PropertyRail open={rightRailOpen} aria-label="Live settings">
             <SettingsPanel
               locale={locale}
               headerAction={

@@ -279,9 +279,22 @@ function extractTags(symbol: ts.Symbol): ApiPropTag[] {
   }));
 }
 
-function extractTypeTable(docsRoot: string, relPath: string, typeName: string): ApiDocTable[] {
+/** 解析组件源文件；兼容迁入子目录后的旧路径（accordion.tsx → accordion/accordion.tsx） */
+function resolveSourcePath(docsRoot: string, relPath: string): string | null {
   const absolutePath = path.resolve(docsRoot, relPath);
-  if (!fs.existsSync(absolutePath)) {
+  if (fs.existsSync(absolutePath)) return absolutePath;
+
+  const ext = path.extname(absolutePath);
+  const base = path.basename(absolutePath, ext);
+  const nested = path.join(path.dirname(absolutePath), base, `${base}${ext}`);
+  if (fs.existsSync(nested)) return nested;
+
+  return null;
+}
+
+function extractTypeTable(docsRoot: string, relPath: string, typeName: string): ApiDocTable[] {
+  const absolutePath = resolveSourcePath(docsRoot, relPath);
+  if (!absolutePath) {
     return [];
   }
 

@@ -3,19 +3,15 @@ title: Radio Group
 description: A single-select group for choosing one of several mutually exclusive options, with default, button, and card forms.
 ---
 
-Radio Group lets users pick one value from a set of mutually exclusive options. It is commonly used for fields such as settlement method, billing cycle, and account type, and also fits view switching and plan selection. The Playground below switches form, size, orientation, and state, and keeps the matching code in sync.
-
 ## Playground
 
 <RadioGroupPlayground />
 
-## Variants and sizes
+## Item disabled
 
-<Demo src="radio-group/variants-sizes" />
+Disable a single option independently.
 
-## States
-
-<Demo src="radio-group/states" />
+<Demo src="radio-group/item-disabled" />
 
 ## API
 
@@ -64,14 +60,12 @@ Other props are inherited from Base UI `Radio.Root`, such as `id` and `render`.
 
 ## When to use
 
-- **RadioGroup vs Select**: use RadioGroup when there are few options and users should compare them directly (usually no more than 7); use Select when there are many options, space is limited, or search is needed.
-- **RadioGroup vs Switch**: use RadioGroup to pick one of several mutually exclusive options; use Switch for a single boolean on/off control.
-- **default vs button**: use `default` for regular form fields; use `button` in toolbars and view switching, where a compact horizontal group saves space.
-- **When to use card**: use `card` when options need a title plus description and the differences matter (plans, templates, schemes).
+- **RadioGroup vs Select**: few options that need comparison → RadioGroup; many options or search → Select.
+- **RadioGroup vs Switch**: pick one of several → RadioGroup; single boolean → Switch.
+- **default / button / card**: form fields → `default`; compact toggles → `button`; title + description → `card`.
 
 ## Best practices
 
-- **Provide an accessible name**: associate options with a `label` or an external `Label` via `htmlFor`; give the group an `aria-label` or `aria-labelledby`.
-- **Do not nest interactive elements**: `button` and `card` already make the whole surface clickable; do not put buttons or links inside.
-- **Let long text wrap**: the circle keeps a fixed size and never shrinks, while the text region wraps and aligns with the first line.
-- **Pair invalid state with text**: `aria-invalid` only adds semantics and visual styling; explain the actual error in nearby text.
+- Give the group an `aria-label` or `aria-labelledby`.
+- Do not nest buttons or links inside `button` / `card` surfaces.
+- Pair `aria-invalid` with nearby explanatory text.

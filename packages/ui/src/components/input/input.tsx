@@ -183,10 +183,12 @@ function Input({
     return input;
   }
 
+  // 不默认挂 flex-1：DemoBox 等 flex 容器里会被拉满导致预览不居中。
+  // InputGroup 需要拉伸时仍可通过 className="flex-1" 传到 wrapperSizing。
   return (
     <span
       data-slot="input-wrapper"
-      className={cn("relative flex w-full min-w-0 flex-1 items-center", wrapperSizing)}
+      className={cn("relative flex w-full min-w-0 items-center", wrapperSizing)}
     >
       {input}
       {showClear ? (

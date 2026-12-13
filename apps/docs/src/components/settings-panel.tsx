@@ -457,13 +457,7 @@ export function SettingsPanel({
     <Tooltip>
       <TooltipTrigger
         render={
-          <Button
-            type="button"
-            variant="ghost"
-            size="sm"
-            onClick={resetAll}
-            aria-label={t.reset}
-          />
+          <Button type="button" variant="ghost" size="sm" onClick={resetAll} aria-label={t.reset} />
         }
       >
         <RotateCcwIcon className="size-3.5!" />
@@ -860,7 +854,11 @@ export function SettingsPanel({
             className="w-full justify-between"
           >
             <span className="inline-flex min-w-0 items-center gap-1.5 truncate">
-              {promptCopied ? <CheckIcon className="shrink-0" /> : <CopyIcon className="shrink-0" />}
+              {promptCopied ? (
+                <CheckIcon className="shrink-0" />
+              ) : (
+                <CopyIcon className="shrink-0" />
+              )}
               <span className="truncate">{t.copyPrompt}</span>
             </span>
             {isModified && (

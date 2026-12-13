@@ -3,56 +3,25 @@ title: Avatar
 description: 用户与实体的头像标识，支持图片、文字与图标回退、状态角标和头像组。
 ---
 
-Avatar 用于在表格、审批流、成员列表、评论和操作日志中标识用户或实体。组件保持组合式：`Avatar` 只负责容器形状与尺寸，内容由 `AvatarImage` / `AvatarFallback` 组合，状态角标用 `AvatarBadge`，多个头像用 `AvatarGroup` 与 `AvatarGroupCount`。
+## Playground
 
-中后台的典型场景：
-
-- **成员列表与表格**：用头像加姓名缩写快速区分操作人。
-- **审批与工单**：用状态角标表示在线、忙碌或待处理。
-- **项目与群组**：用叠放的头像组展示参与人，剩余人数由调用方自行截取。
-- **系统实体**：系统账号、机器人等没有图片时，用图标回退。
-
-## 基础用法
-
-### 图片头像
-
-`AvatarImage` 负责加载图片，`alt` 提供可访问名称。图片加载完成前或加载失败时，`AvatarFallback` 会接管显示。
-
-<Demo src="avatar/image" />
-
-### 文字回退
-
-没有头像图片时，用姓名缩写作为回退内容。中文通常取姓氏或姓名首字，英文取首字母缩写；不要依赖组件自动缩小文字。
-
-<Demo src="avatar/fallback-text" />
-
-### 图标回退
-
-系统账号、机器人或未绑定头像的实体可以用图标。图标统一走全局 `IconSlot`，通过 `ConfigProvider` 的 `icons` 替换；Avatar 不提供局部图标替换 props。
-
-<Demo src="avatar/fallback-icon" />
-
-## 尺寸
-
-`sm` 为 24px、`default` 为 32px、`lg` 为 40px，默认 `default`。尺寸只影响大小，不改变形状；外框圆角跟随全局 shape：`sharp` 为直角，`default` 使用 `--radius-lg`（12px），`pill` 为圆形。图片、回退内容和头像组计数沿用同一形状。
-
-<Demo src="avatar/sizes" />
+<AvatarPlayground />
 
 ## 状态角标
 
-`AvatarBadge` 绝对定位在头像右下角，尺寸随头像档位变化；`sm` 档下隐藏内部 `svg`，只保留色点。角标位于头像裁切层之外，不会被头像外框切掉；它保持独立的圆形状态点，不跟随 shape 变成直角或圆角方形。
+`AvatarBadge` 定位在头像右下角，尺寸随档位变化，`sm` 档只保留色点。
 
 <Demo src="avatar/badge" />
 
 ## 头像组与计数
 
-`AvatarGroup` 用负间距叠放头像，并为每个头像加上 `ring-background` 分隔环；分隔环跟随头像外框形状，方形头像不会留下圆形环。`AvatarGroupCount` 的尺寸跟随组内头像，用于展示调用方自己截取后的剩余数量；组件不做 `max.count` 自动收起，也不提供浮层。
+`AvatarGroup` 负间距叠放头像，`AvatarGroupCount` 展示调用方自己截取后的剩余数量。
 
 <Demo src="avatar/group" />
 
 ## 图片加载失败回退
 
-图片请求失败时，Base UI 会把加载状态切到 `error`，`AvatarFallback` 随即显示。请同时提供 `AvatarImage` 的 `alt` 和 fallback 内容，保证加载失败后仍有可读的标识。
+图片请求失败时 `AvatarFallback` 随即显示，请同时提供 `alt` 与 fallback 内容。
 
 <Demo src="avatar/image-error" />
 

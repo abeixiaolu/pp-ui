@@ -3,67 +3,33 @@ title: Toast
 description: Global lightweight feedback for admin apps. Title-only toasts use the Message look; description or action uses Notification. Built on Base UI Toast with icons from IconSlot.
 ---
 
-Use Toast for non-blocking, page-level feedback. Typical admin scenarios:
+## Playground
 
-- **Form results**: save succeeded, validation failed, submitting.
-- **Async progress**: export, reconciliation, and batch review via Promise states.
-- **Actionable reminders**: settlement, inventory, and review notices with a description and action.
+<ToastPlayground />
 
-One `Toast` covers both antd Message and Notification: title only (no description, no action) uses the **Message** look; a description or action uses **Notification**. There is no appearance toggle prop, and the two looks are not split into separate components.
-
-Icons always come from the global `IconSlot`. Local icon override props are intentionally not provided.
-
-## Basic usage
-
-Mount `Toaster` at the app root, then call `toast.add` or a semantic shortcut.
-
-<Demo src="toast/basic" padding="compact" align="top" />
-
-## Types
-
-Both `toast` and managers from `createToastManager()` expose `success` / `error` / `info` / `warning` / `loading`. Arguments match `add`, with a fixed `type`, and each call returns the toast id.
-
-<Demo src="toast/types" padding="compact" align="top" />
-
-## Message look
-
-Pass only `title` for Message: content-width, single-line icon and text, title as body copy, no close button.
-
-<Demo src="toast/message" padding="compact" align="top" />
+A title-only toast uses the Message look; adding `description` or `actionProps` switches to the Notification look. `position` applies to both.
 
 ## Notification look
 
-With `description` or `actionProps`, Toast uses Notification: shadow without border, icon aligned to the top of the body, title one step larger than the description, close button in the top-right, and the action aligned to the end below the content. Without `position`, it appears at the top-right.
+A Notification with an action button; it appears at the top right when `position` is unset.
 
 <Demo src="toast/notification" padding="compact" align="top" />
 
-## Duration
-
-`Toaster` `timeout` sets the default auto-dismiss duration; each toast may override it. `0` disables auto-dismiss.
-
-<Demo src="toast/duration" padding="compact" align="top" />
-
 ## Update and Promise
 
-Use the returned id with `update` to change copy and type, or bind an async flow with `promise` loading / success / error states.
+Call `update` with the returned id to change copy and type, or bind an async flow with `promise`.
 
 <Demo src="toast/update-promise" padding="compact" align="top" />
 
-## Position
-
-`position` moves both Message and Notification. Per-toast position is not supported. When omitted, Message stays top center and Notification stays top-right. Top placements stack downward and enter/exit from above; bottom placements stack upward.
-
-<Demo src="toast/position" padding="compact" align="top" />
-
 ## Close and close all
 
-Notification toasts can be dismissed with the top-right close button. `toast.close(id)` closes one toast; `toast.close()` with no id closes all.
+`toast.close(id)` closes one toast; `toast.close()` without an id closes all of them.
 
 <Demo src="toast/close-all" padding="compact" align="top" />
 
 ## Stacking
 
-`limit` caps how many toasts stay visible; extras are marked limited and hidden. Hover or focus the viewport to expand the stack.
+`limit` caps how many toasts show at once; hover or focus the viewport to expand the stack.
 
 <Demo src="toast/stack" padding="compact" align="top" />
 
