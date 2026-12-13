@@ -28,14 +28,14 @@ Size only changes the control height; radius and type scale stay the same. The r
 
 ## Shape variants
 
-`variant` describes the **shape** of the control. It is a separate concept from Button's semantic hierarchy (default, outline, secondary, ghost, destructive, link); do not mix the two value sets. Input provides `outlined`, `filled`, `borderless` and `underlined`, defaulting to `outlined`. The default appearance is identical to the previous outlined input.
+`variant` describes the **shape** of the control. It is a separate concept from Button's semantic hierarchy (default, outline, secondary, ghost, error, link); do not mix the two value sets. Input provides `outlined`, `filled`, `borderless` and `underlined`, defaulting to `outlined`. The default appearance is identical to the previous outlined input.
 
-- **outlined**: the existing stroke. Border uses `border-input`, hover uses `primary-hover`, and focus uses the `ring` color.
-- **filled**: a light surface using `bg-muted/60`, deepening to `bg-muted` on hover, with a transparent border. Focus reveals a `ring`-colored border without introducing new colors.
-- **borderless**: no border, no background and no shadow. Hover adds a muted surface, and keyboard focus uses the `ring` focus ring.
-- **underlined**: only the bottom edge (`border-b-input`), with a fixed `rounded-none` radius that does not follow the global shape. Focus and error use the bottom edge in `ring` / `destructive`.
+- **outlined**: the existing stroke. Border uses `border-default`, hover uses `primary-hover`, and focus uses the `border-focus` color.
+- **filled**: a light surface using `bg-fill-tertiary`, deepening to `bg-fill-secondary` on hover, with a transparent border. Focus reveals a `border-focus`-colored border without introducing new colors.
+- **borderless**: no border, no background and no shadow. Hover adds a muted surface, and keyboard focus uses the `border-focus` focus ring.
+- **underlined**: only the bottom edge (`border-b-default`), with a fixed `rounded-none` radius that does not follow the global shape. Focus and error use the bottom edge in `border-focus` / `error`.
 
-All four variants keep the 1px border box (transparent or bottom-only), so height is still controlled solely by `size` and never jumps when switching shape. Disabled always uses `bg-muted` with muted text. The invalid state stays driven by `aria-invalid`: outlined / filled use a destructive border and focus ring, borderless uses a destructive focus ring, and underlined uses a destructive bottom edge.
+All four variants keep the 1px border box (transparent or bottom-only), so height is still controlled solely by `size` and never jumps when switching shape. Disabled always uses `bg-fill-quaternary` with muted text. The invalid state stays driven by `aria-invalid`: outlined / filled use an error border and focus ring, borderless uses an error focus ring, and underlined uses an error bottom edge.
 
 <Demo src="input/variants" />
 
@@ -73,7 +73,7 @@ The disabled state uses the muted surface with muted text instead of relying on 
 
 ## Invalid state
 
-Use `aria-invalid="true"` for the invalid state. The border and focus ring switch to the `destructive` semantic color; borderless uses the focus ring and underlined uses the bottom edge. There is no `status="warning"` prop: use `variant` for shape and keep error semantics on `aria-invalid`.
+Use `aria-invalid="true"` for the invalid state. The border and focus ring switch to the `error` semantic color; borderless uses the focus ring and underlined uses the bottom edge. There is no `status="warning"` prop: use `variant` for shape and keep error semantics on `aria-invalid`.
 
 <Demo src="input/invalid" />
 

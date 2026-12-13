@@ -40,7 +40,7 @@ function Menubar({ className, children, ref, ...props }: MenubarPrimitive.Props)
       ref={mergeRefs(barRef, barSyncRef, ref)}
       data-slot="menubar"
       className={cn(
-        "h-9 gap-1 rounded-md border p-1 shadow-xs relative flex items-center",
+        "h-9 gap-1 rounded-md border p-1 shadow-sm relative flex items-center",
         className
       )}
       {...barHandlers}
@@ -48,7 +48,7 @@ function Menubar({ className, children, ref, ...props }: MenubarPrimitive.Props)
     >
       <FluidHoverHighlight
         hover={hover}
-        className="rounded-[max(0px,calc(var(--radius-md)-4px))] bg-muted z-0"
+        className="rounded-[max(0px,calc(var(--radius-md)-4px))] bg-fill-secondary z-0"
       />
       <FluidHoverListProvider registerItem={hover.registerItem}>{children}</FluidHoverListProvider>
     </MenubarPrimitive>
@@ -102,7 +102,7 @@ function MenubarContent({
       alignOffset={alignOffset}
       sideOffset={sideOffset}
       className={cn(
-        "bg-popover text-popover-foreground data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-[side=bottom]:slide-in-from-top-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2 ring-foreground/10 min-w-36 rounded-md p-1 shadow-md ring-1 duration-100 data-[side=inline-start]:slide-in-from-right-2 data-[side=inline-end]:slide-in-from-left-2 animate-none! relative bg-popover/70 before:pointer-events-none before:absolute before:inset-0 before:-z-1 before:rounded-[inherit] before:backdrop-blur-2xl before:backdrop-saturate-150 **:data-[slot$=-separator]:bg-foreground/5 **:data-[slot$=-trigger]:aria-expanded:bg-foreground/10! **:data-[variant=destructive]:text-accent-foreground! **:data-[variant=destructive]:**:text-accent-foreground!",
+        "bg-elevated text-default data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-[side=bottom]:slide-in-from-top-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2 ring-divider min-w-36 rounded-md p-1 shadow-popover ring-1 duration-fast data-[side=inline-start]:slide-in-from-right-2 data-[side=inline-end]:slide-in-from-left-2 animate-none! relative **:data-[slot$=-separator]:bg-divider **:data-[slot$=-trigger]:aria-expanded:bg-fill-secondary! **:data-[variant=error]:text-error! **:data-[variant=error]:**:text-error!",
         className
       )}
       {...props}
@@ -122,7 +122,7 @@ function MenubarItem({
       data-inset={inset}
       data-variant={variant}
       className={cn(
-        "data-[variant=destructive]:text-destructive data-[variant=destructive]:*:[svg]:text-destructive! gap-2 rounded-[max(0px,calc(var(--radius-md)-4px))] px-2 py-1.5 text-sm data-disabled:opacity-50 data-inset:pl-8 [&_svg:not([class*='size-'])]:size-4 group/menubar-item",
+        "data-[variant=error]:text-error data-[variant=error]:*:[svg]:text-error! gap-2 rounded-[max(0px,calc(var(--radius-md)-4px))] px-2 py-1.5 text-sm data-disabled:opacity-50 data-inset:pl-8 [&_svg:not([class*='size-'])]:size-4 group/menubar-item",
         className
       )}
       {...props}
@@ -226,7 +226,7 @@ function MenubarSeparator({
   return (
     <DropdownMenuSeparator
       data-slot="menubar-separator"
-      className={cn("bg-border -mx-1 my-1 h-px", className)}
+      className={cn("bg-divider -mx-1 my-1 h-px", className)}
       {...props}
     />
   );
@@ -240,7 +240,7 @@ function MenubarShortcut({
     <DropdownMenuShortcut
       data-slot="menubar-shortcut"
       className={cn(
-        "text-muted-foreground group-focus/menubar-item:text-accent-foreground text-xs tracking-widest ml-auto",
+        "text-tertiary group-focus/menubar-item:text-default text-xs tracking-widest ml-auto",
         className
       )}
       {...props}
@@ -264,7 +264,7 @@ function MenubarSubTrigger({
       data-slot="menubar-sub-trigger"
       data-inset={inset}
       className={cn(
-        "data-open:bg-accent data-open:text-accent-foreground gap-2 rounded-[max(0px,calc(var(--radius-md)-4px))] px-2 py-1.5 text-sm data-inset:pl-8 [&_svg:not([class*='size-'])]:size-4",
+        "data-open:bg-fill-secondary data-open:text-default gap-2 rounded-[max(0px,calc(var(--radius-md)-4px))] px-2 py-1.5 text-sm data-inset:pl-8 [&_svg:not([class*='size-'])]:size-4",
         className
       )}
       {...props}
@@ -280,7 +280,7 @@ function MenubarSubContent({
     <DropdownMenuSubContent
       data-slot="menubar-sub-content"
       className={cn(
-        "bg-popover text-popover-foreground data-open:animate-in data-closed:animate-out data-closed:fade-out-0 data-open:fade-in-0 data-closed:zoom-out-95 data-open:zoom-in-95 data-[side=bottom]:slide-in-from-top-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2 ring-foreground/10 min-w-32 rounded-md p-1 shadow-lg ring-1 duration-100 animate-none! relative bg-popover/70 before:pointer-events-none before:absolute before:inset-0 before:-z-1 before:rounded-[inherit] before:backdrop-blur-2xl before:backdrop-saturate-150 **:data-[slot$=-separator]:bg-foreground/5 **:data-[slot$=-trigger]:aria-expanded:bg-foreground/10! **:data-[variant=destructive]:text-accent-foreground! **:data-[variant=destructive]:**:text-accent-foreground!",
+        "bg-elevated text-default data-open:animate-in data-closed:animate-out data-closed:fade-out-0 data-open:fade-in-0 data-closed:zoom-out-95 data-open:zoom-in-95 data-[side=bottom]:slide-in-from-top-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2 ring-divider min-w-32 rounded-md p-1 shadow-popover ring-1 duration-fast animate-none! relative **:data-[slot$=-separator]:bg-divider **:data-[slot$=-trigger]:aria-expanded:bg-fill-secondary! **:data-[variant=error]:text-error! **:data-[variant=error]:**:text-error!",
         className
       )}
       {...props}

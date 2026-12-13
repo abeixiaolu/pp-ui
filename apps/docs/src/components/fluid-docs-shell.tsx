@@ -253,7 +253,7 @@ export function FluidDocsShell({ locale, groups, children }: FluidDocsShellProps
               aria-label={t.expandLeft}
               aria-keyshortcuts="["
               tabIndex={leftRailOpen ? -1 : 0}
-              className={`fixed top-4 left-4 z-40 hidden size-8 rounded-[min(var(--ff-radius),8px)] bg-(--ff-bg)/70 backdrop-blur-md transition-[opacity,transform,color,background-color] duration-200 xl:inline-flex [&_svg]:size-4 ${
+              className={`fixed top-4 left-4 z-40 hidden size-8 rounded-[min(var(--ff-radius),8px)] bg-(--ff-bg)/70 backdrop-blur-md transition-[opacity,transform,color,background-color] duration-normal xl:inline-flex [&_svg]:size-4 ${
                 leftRailOpen
                   ? "pointer-events-none -translate-x-2 opacity-0"
                   : "translate-x-0 opacity-100"
@@ -271,7 +271,7 @@ export function FluidDocsShell({ locale, groups, children }: FluidDocsShellProps
               aria-label={t.expandRight}
               aria-keyshortcuts="]"
               tabIndex={rightRailOpen ? -1 : 0}
-              className={`fixed top-4 right-4 z-40 hidden size-8 rounded-[min(var(--ff-radius),8px)] bg-(--ff-bg)/70 backdrop-blur-md transition-[opacity,transform,color,background-color] duration-200 xl:inline-flex [&_svg]:size-4 ${
+              className={`fixed top-4 right-4 z-40 hidden size-8 rounded-[min(var(--ff-radius),8px)] bg-(--ff-bg)/70 backdrop-blur-md transition-[opacity,transform,color,background-color] duration-normal xl:inline-flex [&_svg]:size-4 ${
                 rightRailOpen
                   ? "pointer-events-none translate-x-2 opacity-0"
                   : "translate-x-0 opacity-100"
@@ -458,13 +458,13 @@ export function FluidDocsShell({ locale, groups, children }: FluidDocsShellProps
               <div
                 aria-hidden="true"
                 onClick={() => setMobileOpen(false)}
-                className={`ff-backdrop fixed inset-0 bg-black/40 dark:bg-black/80 ${mobilePresence.stateClass}`}
+                className={`ff-backdrop fixed inset-0 bg-mask ${mobilePresence.stateClass}`}
               />
               <dialog
                 open
                 aria-modal="true"
                 aria-label={t.menu}
-                className={`ff-drawer relative z-10 m-0 flex h-full w-72 max-w-[88vw] flex-col overflow-hidden border-0 bg-(--ff-bg) p-0 text-(--ff-fg) shadow-2xl ${mobilePresence.stateClass}`}
+                className={`ff-drawer relative z-10 m-0 flex h-full w-72 max-w-[88vw] flex-col overflow-hidden border-0 bg-(--ff-bg) p-0 text-(--ff-fg) shadow-popover ${mobilePresence.stateClass}`}
               >
                 <div className="flex shrink-0 items-center justify-between px-4 pt-4 pb-2">
                   <span

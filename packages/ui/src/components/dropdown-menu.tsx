@@ -104,7 +104,7 @@ function DropdownMenuTrigger({ ...props }: MenuPrimitive.Trigger.Props) {
 }
 
 const dropdownMenuPopupClass =
-  "ring-foreground/10 bg-popover text-popover-foreground min-w-32 rounded-md p-1 shadow-md ring-1 relative bg-popover/70 before:pointer-events-none before:absolute before:inset-0 before:-z-1 before:rounded-[inherit] before:backdrop-blur-2xl before:backdrop-saturate-150 **:data-[slot$=-separator]:bg-foreground/5 **:data-[slot$=-trigger]:aria-expanded:bg-foreground/10! **:data-[variant=destructive]:text-accent-foreground! **:data-[variant=destructive]:**:text-accent-foreground! z-50 max-h-(--available-height) w-(--anchor-width) overflow-x-hidden overflow-y-auto outline-none data-closed:overflow-hidden";
+  "ring-divider bg-elevated text-default min-w-32 rounded-md p-1 shadow-popover ring-1 relative **:data-[slot$=-separator]:bg-divider **:data-[slot$=-trigger]:aria-expanded:bg-fill-secondary! **:data-[variant=error]:text-error! **:data-[variant=error]:**:text-error! z-50 max-h-(--available-height) w-(--anchor-width) overflow-x-hidden overflow-y-auto outline-none data-closed:overflow-hidden";
 
 function DropdownMenuContent({
   align = "start",
@@ -233,7 +233,7 @@ function DropdownMenuLabel({
       data-slot="dropdown-menu-label"
       data-inset={inset}
       className={cn(
-        "text-muted-foreground px-2 py-1.5 text-xs font-medium data-inset:pl-8",
+        "text-tertiary px-2 py-1.5 text-xs font-medium data-inset:pl-8",
         className
       )}
       {...props}
@@ -249,7 +249,7 @@ function DropdownMenuItem({
   ...props
 }: MenuPrimitive.Item.Props & {
   inset?: boolean;
-  variant?: "default" | "destructive";
+  variant?: "default" | "error";
 }) {
   const itemRef = React.useRef<HTMLDivElement>(null);
   const index = useFluidHoverListItem(itemRef);
@@ -261,7 +261,7 @@ function DropdownMenuItem({
       data-variant={variant}
       data-fluid-hover-index={index}
       className={cn(
-        "focus-visible:ring-ring/50 data-[variant=destructive]:text-destructive data-[variant=destructive]:focus-visible:bg-destructive/10 dark:data-[variant=destructive]:focus-visible:bg-destructive/20 data-[variant=destructive]:focus-visible:text-destructive data-[variant=destructive]:*:[svg]:text-destructive gap-2 rounded-[max(0px,calc(var(--radius-md)-4px))] px-2 py-1.5 text-sm data-inset:pl-8 [&_svg:not([class*='size-'])]:size-4 group/dropdown-menu-item relative z-10 flex cursor-default items-center outline-hidden select-none data-disabled:pointer-events-none data-disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0",
+        "focus-visible:ring-primary/50 data-[variant=error]:text-error data-[variant=error]:focus-visible:bg-error/10 dark:data-[variant=error]:focus-visible:bg-error/20 data-[variant=error]:focus-visible:text-error data-[variant=error]:*:[svg]:text-error gap-2 rounded-[max(0px,calc(var(--radius-md)-4px))] px-2 py-1.5 text-sm data-inset:pl-8 [&_svg:not([class*='size-'])]:size-4 group/dropdown-menu-item relative z-10 flex cursor-default items-center outline-hidden select-none data-disabled:pointer-events-none data-disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0",
         className
       )}
       {...props}
@@ -315,7 +315,7 @@ function DropdownMenuSubTrigger({
       data-inset={inset}
       data-fluid-hover-index={index}
       className={cn(
-        "data-open:bg-accent data-open:text-accent-foreground gap-2 rounded-[max(0px,calc(var(--radius-md)-4px))] px-2 py-1.5 text-sm data-inset:pl-8 [&_svg:not([class*='size-'])]:size-4 relative z-10 flex cursor-default items-center outline-hidden select-none data-popup-open:bg-accent data-popup-open:text-accent-foreground [&_svg]:pointer-events-none [&_svg]:shrink-0",
+        "data-open:bg-fill-secondary data-open:text-default gap-2 rounded-[max(0px,calc(var(--radius-md)-4px))] px-2 py-1.5 text-sm data-inset:pl-8 [&_svg:not([class*='size-'])]:size-4 relative z-10 flex cursor-default items-center outline-hidden select-none data-popup-open:bg-fill-secondary data-popup-open:text-default [&_svg]:pointer-events-none [&_svg]:shrink-0",
         className
       )}
       {...props}
@@ -337,7 +337,7 @@ function DropdownMenuSubContent({
   return (
     <DropdownMenuContent
       data-slot="dropdown-menu-sub-content"
-      className={cn("min-w-[96px] shadow-lg w-auto", className)}
+      className={cn("min-w-[96px] shadow-popover w-auto", className)}
       align={align}
       alignOffset={alignOffset}
       side={side}
@@ -429,7 +429,7 @@ function DropdownMenuSeparator({ className, ...props }: MenuPrimitive.Separator.
   return (
     <MenuPrimitive.Separator
       data-slot="dropdown-menu-separator"
-      className={cn("bg-border -mx-1 my-1 h-px", className)}
+      className={cn("bg-divider -mx-1 my-1 h-px", className)}
       {...props}
     />
   );
@@ -440,7 +440,7 @@ function DropdownMenuShortcut({ className, ...props }: React.ComponentProps<"spa
     <span
       data-slot="dropdown-menu-shortcut"
       className={cn(
-        "text-muted-foreground group-focus/dropdown-menu-item:text-accent-foreground ml-auto text-xs tracking-widest",
+        "text-tertiary group-focus/dropdown-menu-item:text-default ml-auto text-xs tracking-widest",
         className
       )}
       {...props}

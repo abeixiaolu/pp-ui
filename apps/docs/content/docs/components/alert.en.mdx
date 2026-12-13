@@ -27,7 +27,7 @@ When configuration props and `children` are both present, the configured title a
 
 ### Semantic variants
 
-`default` / `info` / `success` / `warning` / `error` map to different semantic colors. `destructive` is a backward-compatible alias for `error`, with identical visuals and accessibility semantics.
+`default` / `info` / `success` / `warning` / `error` map to different semantic colors. `error` is a backward-compatible alias for `error`, with identical visuals and accessibility semantics.
 
 <Demo src="alert/variants" padding="compact" align="top" />
 
@@ -84,5 +84,5 @@ The space the alert takes animates as a CSS Grid row between `0fr` and `1fr`, so
 - **Do not duplicate the title**: passing both `title` and `<AlertTitle>` renders two copies, with configuration content first and `children` after.
 - **Global icons**: override through `<IconProvider icons={{ info, success, warning, error, close }}>` or `ConfigProvider`. `Alert` intentionally does not expose `icon` or `closeIcon`.
 - **Form safety**: the close button uses `type="button"` and never submits a `<form>`.
-- **Accessibility**: `error` / `destructive` / `warning` default to `role="alert"` with `aria-live="assertive"`; `info` / `success` / `default` default to `role="status"` with `aria-live="polite"`. Override `role` / `aria-live` only when the urgency genuinely differs.
+- **Accessibility**: `error` / `error` / `warning` default to `role="alert"` with `aria-live="assertive"`; `info` / `success` / `default` default to `role="status"` with `aria-live="polite"`. Override `role` / `aria-live` only when the urgency genuinely differs.
 - **Motion preference**: with `prefers-reduced-motion`, only the fades remain and the row snaps; the 340ms fallback still unmounts the DOM.

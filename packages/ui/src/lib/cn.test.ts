@@ -3,8 +3,8 @@ import { cn } from "./cn";
 
 describe("cn", () => {
   it("preserves typography token alongside text color token", () => {
-    expect(cn("text-sm", "text-foreground")).toBe("text-sm text-foreground");
-    expect(cn("text-foreground", "text-xs")).toBe("text-foreground text-xs");
+    expect(cn("text-sm", "text-default")).toBe("text-sm text-default");
+    expect(cn("text-default", "text-xs")).toBe("text-default text-xs");
   });
 
   it("merges conflicting size and radius tokens cleanly", () => {

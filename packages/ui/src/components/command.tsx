@@ -21,7 +21,7 @@ function Command({ className, ...props }: React.ComponentProps<typeof CommandPri
     <CommandPrimitive
       data-slot="command"
       className={cn(
-        "bg-popover text-popover-foreground rounded-xl! p-1 flex size-full flex-col overflow-hidden",
+        "bg-elevated text-default rounded-lg! p-1 flex size-full flex-col overflow-hidden",
         className
       )}
       {...props}
@@ -50,7 +50,7 @@ function CommandDialog({
         <DialogDescription>{description}</DialogDescription>
       </DialogHeader>
       <DialogContent
-        className={cn("rounded-xl! top-1/3 translate-y-0 overflow-hidden p-0", className)}
+        className={cn("rounded-lg! top-1/3 translate-y-0 overflow-hidden p-0", className)}
         showCloseButton={showCloseButton}
       >
         {children}
@@ -65,7 +65,7 @@ function CommandInput({
 }: React.ComponentProps<typeof CommandPrimitive.Input>) {
   return (
     <div data-slot="command-input-wrapper" className="p-1 pb-0">
-      <InputGroup className="bg-input/30 border-input/30 h-8! rounded-[max(0px,calc(var(--radius-xl)-4px))]! shadow-none! *:data-[slot=input-group-addon]:pl-2!">
+      <InputGroup className="bg-fill-tertiary/30 border-default/30 h-8! rounded-[max(0px,calc(var(--radius-lg)-4px))]! shadow-none! *:data-[slot=input-group-addon]:pl-2!">
         <CommandPrimitive.Input
           data-slot="command-input"
           className={cn(
@@ -117,7 +117,7 @@ function CommandList({
     >
       <FluidHoverHighlight
         hover={hover}
-        className="rounded-[max(0px,calc(var(--radius-xl)-4px))] bg-muted z-0"
+        className="rounded-[max(0px,calc(var(--radius-lg)-4px))] bg-fill-secondary z-0"
       />
       <FluidHoverListProvider registerItem={registerItem}>{children}</FluidHoverListProvider>
     </CommandPrimitive.List>
@@ -145,7 +145,7 @@ function CommandGroup({
     <CommandPrimitive.Group
       data-slot="command-group"
       className={cn(
-        "text-foreground **:[[cmdk-group-heading]]:text-muted-foreground overflow-hidden p-1 **:[[cmdk-group-heading]]:px-2 **:[[cmdk-group-heading]]:py-1.5 **:[[cmdk-group-heading]]:text-xs **:[[cmdk-group-heading]]:font-medium",
+        "text-default **:[[cmdk-group-heading]]:text-tertiary overflow-hidden p-1 **:[[cmdk-group-heading]]:px-2 **:[[cmdk-group-heading]]:py-1.5 **:[[cmdk-group-heading]]:text-xs **:[[cmdk-group-heading]]:font-medium",
         className
       )}
       {...props}
@@ -160,7 +160,7 @@ function CommandSeparator({
   return (
     <CommandPrimitive.Separator
       data-slot="command-separator"
-      className={cn("bg-border -mx-1 h-px w-auto", className)}
+      className={cn("bg-divider -mx-1 h-px w-auto", className)}
       {...props}
     />
   );
@@ -181,7 +181,7 @@ function CommandItem({
       data-slot="command-item"
       data-fluid-hover-index={index}
       className={cn(
-        "data-[selected=true]:text-foreground data-[selected=true]:**:[svg]:text-foreground relative z-10 flex cursor-default items-center gap-2 rounded-[max(0px,calc(var(--radius-xl)-4px))] px-2 py-1.5 text-sm outline-hidden select-none [&_svg:not([class*='size-'])]:size-4 group/command-item data-[disabled=true]:pointer-events-none data-[disabled=true]:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0",
+        "data-[selected=true]:text-default data-[selected=true]:**:[svg]:text-default relative z-10 flex cursor-default items-center gap-2 rounded-[max(0px,calc(var(--radius-lg)-4px))] px-2 py-1.5 text-sm outline-hidden select-none [&_svg:not([class*='size-'])]:size-4 group/command-item data-[disabled=true]:pointer-events-none data-[disabled=true]:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0",
         className
       )}
       {...props}
@@ -200,7 +200,7 @@ function CommandShortcut({ className, ...props }: React.ComponentProps<"span">) 
     <span
       data-slot="command-shortcut"
       className={cn(
-        "text-muted-foreground group-data-selected/command-item:text-foreground ml-auto text-xs tracking-widest",
+        "text-tertiary group-data-selected/command-item:text-default ml-auto text-xs tracking-widest",
         className
       )}
       {...props}

@@ -20,16 +20,16 @@ function Checkbox({ className, ...props }: CheckboxPrimitive.Root.Props) {
     <CheckboxPrimitive.Root
       data-slot="checkbox"
       className={cn(
-        "peer relative inline-block size-4 shrink-0 cursor-pointer rounded-[5px] border-[1.5px] border-border bg-transparent p-0 outline-none",
+        "peer relative inline-block size-4 shrink-0 cursor-pointer rounded-[5px] border-[1.5px] border-subtle bg-transparent p-0 outline-none",
         // Base UI 隐藏的表单 input 为 fixed 定位，每个都会单独成层；改为 absolute 避免大表格里图层暴涨。
         "[&+input]:absolute! [&+input]:inset-auto!",
         "transition-[border-color,box-shadow] duration-80",
         // 未选中：悬停方框或所在 Field 行时边框加深；选中后边框隐去，只靠勾表达状态，悬停时再浮现。
-        "hover:not-data-checked:border-foreground/40 group-hover/field:not-data-checked:border-foreground/40",
+        "hover:not-data-checked:border-strong group-hover/field:not-data-checked:border-strong",
         "data-checked:border-transparent data-indeterminate:border-transparent",
-        "hover:data-checked:border-foreground/40 group-hover/field:not-data-disabled:data-checked:border-foreground/40",
-        "aria-invalid:not-data-checked:border-destructive dark:aria-invalid:not-data-checked:border-destructive/50",
-        "focus-visible:ring-3 focus-visible:ring-ring/50",
+        "hover:data-checked:border-strong group-hover/field:not-data-disabled:data-checked:border-strong",
+        "aria-invalid:not-data-checked:border-error dark:aria-invalid:not-data-checked:border-error/50",
+        "focus-visible:ring-3 focus-visible:ring-primary/50",
         "group-has-disabled/field:opacity-50 data-disabled:pointer-events-none data-disabled:opacity-50",
         className
       )}
@@ -52,7 +52,7 @@ function Checkbox({ className, ...props }: CheckboxPrimitive.Root.Props) {
                 strokeWidth={2}
                 strokeLinecap="round"
                 strokeLinejoin="round"
-                className="pointer-events-none absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 text-foreground"
+                className="pointer-events-none absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 text-default"
               >
                 {/* 勾（或横线）以描线方式画出，取消时反向收回 */}
                 <AnimatePresence initial={false}>

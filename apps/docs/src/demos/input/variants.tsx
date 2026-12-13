@@ -7,19 +7,19 @@ export default function InputVariantsDemo() {
         // demo-code-start
         <>
           <div className="grid gap-2">
-            <span className="text-xs text-muted-foreground">outlined · 描边（默认）</span>
+            <span className="text-xs text-tertiary">outlined · 描边（默认）</span>
             <Input variant="outlined" defaultValue="Palm UI" />
           </div>
           <div className="grid gap-2">
-            <span className="text-xs text-muted-foreground">filled · 浅底</span>
+            <span className="text-xs text-tertiary">filled · 浅底</span>
             <Input variant="filled" defaultValue="Palm UI" />
           </div>
           <div className="grid gap-2">
-            <span className="text-xs text-muted-foreground">borderless · 无边框</span>
+            <span className="text-xs text-tertiary">borderless · 无边框</span>
             <Input variant="borderless" defaultValue="Palm UI" />
           </div>
           <div className="grid gap-2">
-            <span className="text-xs text-muted-foreground">underlined · 仅底边</span>
+            <span className="text-xs text-tertiary">underlined · 仅底边</span>
             <Input variant="underlined" defaultValue="Palm UI" />
           </div>
         </>

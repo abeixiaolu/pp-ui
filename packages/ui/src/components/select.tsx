@@ -122,18 +122,18 @@ export type SelectSize = "sm" | "md" | "lg";
 export type SelectVariant = "outlined" | "filled" | "borderless" | "underlined";
 
 const selectTriggerVariants = cva(
-  "group/select-trigger data-placeholder:text-muted-foreground *:data-[slot=select-value]:flex *:data-[slot=select-value]:items-center *:data-[slot=select-value]:gap-1.5 [&_svg:not([class*='size-'])]:size-4 flex w-fit max-w-full items-center justify-between gap-1.5 whitespace-nowrap border py-1 pr-2 pl-2.5 text-sm shadow-xs transition-[color,background-color,border-color,box-shadow] outline-none data-[focus-ring-suppressed]:focus-visible:ring-0 disabled:pointer-events-none disabled:cursor-not-allowed disabled:text-muted-foreground [&_svg]:pointer-events-none [&_svg]:shrink-0",
+  "group/select-trigger data-placeholder:text-tertiary *:data-[slot=select-value]:flex *:data-[slot=select-value]:items-center *:data-[slot=select-value]:gap-1.5 [&_svg:not([class*='size-'])]:size-4 flex w-fit max-w-full items-center justify-between gap-1.5 whitespace-nowrap border py-1 pr-2 pl-2.5 text-sm shadow-sm transition-[color,background-color,border-color,box-shadow] outline-none data-[focus-ring-suppressed]:focus-visible:ring-0 disabled:pointer-events-none disabled:cursor-not-allowed disabled:text-tertiary [&_svg]:pointer-events-none [&_svg]:shrink-0",
   {
     variants: {
       variant: {
         outlined:
-          "rounded-md border-input bg-transparent hover:border-primary-hover focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 data-popup-open:border-ring data-popup-open:ring-3 data-popup-open:ring-ring/50 aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 dark:bg-input/30 dark:aria-invalid:border-destructive/50 dark:aria-invalid:ring-destructive/40 disabled:border-border disabled:bg-muted",
+          "rounded-md border-default bg-transparent hover:border-primary-hover focus-visible:border-focus focus-visible:ring-3 focus-visible:ring-primary/50 data-popup-open:border-focus data-popup-open:ring-3 data-popup-open:ring-primary/50 aria-invalid:border-error aria-invalid:ring-3 aria-invalid:ring-error/20 dark:aria-invalid:border-error/50 dark:aria-invalid:ring-error/40 disabled:border-subtle disabled:bg-fill-quaternary",
         filled:
-          "rounded-md border-transparent bg-muted/60 hover:bg-muted focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 data-popup-open:border-ring data-popup-open:ring-3 data-popup-open:ring-ring/50 aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 dark:aria-invalid:border-destructive/50 dark:aria-invalid:ring-destructive/40 disabled:border-transparent disabled:bg-muted",
+          "rounded-md border-transparent bg-fill-tertiary hover:bg-fill-secondary focus-visible:border-focus focus-visible:ring-3 focus-visible:ring-primary/50 data-popup-open:border-focus data-popup-open:ring-3 data-popup-open:ring-primary/50 aria-invalid:border-error aria-invalid:ring-3 aria-invalid:ring-error/20 dark:aria-invalid:border-error/50 dark:aria-invalid:ring-error/40 disabled:border-transparent disabled:bg-fill-quaternary",
         borderless:
-          "rounded-md border-transparent bg-transparent shadow-none hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50 data-popup-open:bg-muted aria-invalid:ring-3 aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 disabled:border-transparent disabled:bg-muted",
+          "rounded-md border-transparent bg-transparent shadow-none hover:bg-fill-tertiary focus-visible:ring-3 focus-visible:ring-primary/50 data-popup-open:bg-fill-secondary aria-invalid:ring-3 aria-invalid:ring-error/20 dark:aria-invalid:ring-error/40 disabled:border-transparent disabled:bg-fill-quaternary",
         underlined:
-          "rounded-none border-x-0 border-t-0 border-b-input bg-transparent shadow-none hover:border-b-primary-hover focus-visible:border-b-ring data-popup-open:border-b-ring aria-invalid:border-b-destructive dark:aria-invalid:border-b-destructive/50 disabled:border-b-border disabled:bg-muted",
+          "rounded-none border-x-0 border-t-0 border-b-default bg-transparent shadow-none hover:border-b-primary-hover focus-visible:border-b-focus data-popup-open:border-b-focus aria-invalid:border-b-error dark:aria-invalid:border-b-error/50 disabled:border-b-divider disabled:bg-fill-quaternary",
       },
       size: {
         sm: "h-control-sm",
@@ -227,8 +227,8 @@ function Select<Value>({
       // 确保各 variant 的 focus ring 都不会闪一下；下一次按键时恢复。
       const previousTransition = element.style.transition;
       element.style.transition = "none";
-      element.style.setProperty("--tw-ring-shadow", "0 0 #0000");
-      element.style.setProperty("--tw-inset-ring-shadow", "0 0 #0000");
+      element.style.setProperty("--tw-ring-shadow", "0 0 transparent");
+      element.style.setProperty("--tw-inset-ring-shadow", "0 0 transparent");
       element.focus({ preventScroll: true });
       requestAnimationFrame(() => {
         if (previousTransition) element.style.transition = previousTransition;
@@ -570,7 +570,7 @@ const SelectTrigger = React.forwardRef<HTMLButtonElement, SelectTriggerProps>(
             loading ? (
               <IconSlot
                 name="spinner"
-                className={cn("text-muted-foreground size-4", allowClear && clearIconGapClass)}
+                className={cn("text-tertiary size-4", allowClear && clearIconGapClass)}
                 aria-hidden="true"
                 data-slot="select-trigger-spinner"
               />
@@ -578,7 +578,7 @@ const SelectTrigger = React.forwardRef<HTMLButtonElement, SelectTriggerProps>(
               <IconSlot
                 name="chevron-down"
                 className={cn(
-                  "text-muted-foreground size-4 transition-transform duration-150 group-data-popup-open/select-trigger:rotate-180 motion-reduce:transition-none",
+                  "text-tertiary size-4 transition-transform duration-fast group-data-popup-open/select-trigger:rotate-180 motion-reduce:transition-none",
                   allowClear && clearIconGapClass
                 )}
                 aria-hidden="true"
@@ -610,7 +610,7 @@ const SelectTrigger = React.forwardRef<HTMLButtonElement, SelectTriggerProps>(
             onMouseDown={(event) => event.preventDefault()}
             onClick={handleClear}
             className={cn(
-              "text-muted-foreground hover:text-foreground focus-visible:ring-ring/50 absolute top-1/2 flex size-4 -translate-y-1/2 items-center justify-center rounded-sm transition-colors outline-none focus-visible:ring-2",
+              "text-tertiary hover:text-default focus-visible:ring-primary/50 absolute top-1/2 flex size-4 -translate-y-1/2 items-center justify-center rounded-sm transition-colors outline-none focus-visible:ring-2",
               clearButtonPositionClass
             )}
           >
@@ -631,7 +631,7 @@ export type SelectContentProps = SelectPrimitive.Popup.Props &
   >;
 
 const selectPopupClass =
-  "bg-popover text-popover-foreground ring-foreground/10 min-w-36 rounded-md shadow-md ring-1 relative **:data-[slot$=-separator]:bg-foreground/5 **:data-[variant=destructive]:text-accent-foreground! **:data-[variant=destructive]:**:text-accent-foreground! isolate z-50 max-h-(--available-height) min-w-(--anchor-width) overflow-x-hidden overflow-y-auto";
+  "bg-elevated text-default ring-divider min-w-36 rounded-md shadow-popover ring-1 relative **:data-[slot$=-separator]:bg-divider **:data-[variant=error]:text-error! **:data-[variant=error]:**:text-error! isolate z-50 max-h-(--available-height) min-w-(--anchor-width) overflow-x-hidden overflow-y-auto";
 
 function SelectContent({
   className,
@@ -802,7 +802,7 @@ function SelectContent({
                         borderRadius: checkedRect.borderRadius,
                       }}
                       transition={reduceMotion ? { duration: 0 } : spring.moderate}
-                      className="bg-active pointer-events-none absolute z-0"
+                      className="bg-fill-secondary pointer-events-none absolute z-0"
                     />
                   ) : null}
                   <FluidHoverHighlight
@@ -832,7 +832,7 @@ function SelectLabel({ className, ...props }: SelectLabelProps) {
   return (
     <SelectPrimitive.GroupLabel
       data-slot="select-label"
-      className={cn("text-muted-foreground px-2 py-1.5 text-xs", className)}
+      className={cn("text-tertiary px-2 py-1.5 text-xs", className)}
       {...props}
     />
   );
@@ -857,7 +857,7 @@ const SelectItem = React.forwardRef<HTMLDivElement, SelectItemProps>(function Se
       data-slot="select-item"
       data-fluid-hover-index={index}
       className={cn(
-        "text-muted-foreground gap-2 rounded-md in-data-[slot=select-group]:rounded-[max(0px,calc(var(--radius-md)-4px))] py-1.5 pr-8 pl-2 text-sm transition-colors duration-[80ms] ease-out [&_svg:not([class*='size-'])]:size-4 *:[span]:last:flex *:[span]:last:items-center *:[span]:last:gap-2 relative z-10 flex w-full cursor-default items-center outline-hidden select-none data-disabled:pointer-events-none data-disabled:opacity-50 data-[selected]:font-medium data-[selected]:text-foreground [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg]:stroke-[1.5] [&_svg]:transition-[stroke-width,color] [&_svg]:duration-[80ms] data-[selected]:[&_svg]:stroke-2",
+        "text-tertiary gap-2 rounded-md in-data-[slot=select-group]:rounded-[max(0px,calc(var(--radius-md)-4px))] py-1.5 pr-8 pl-2 text-sm transition-colors duration-[80ms] ease-out [&_svg:not([class*='size-'])]:size-4 *:[span]:last:flex *:[span]:last:items-center *:[span]:last:gap-2 relative z-10 flex w-full cursor-default items-center outline-hidden select-none data-disabled:pointer-events-none data-disabled:opacity-50 data-[selected]:font-medium data-[selected]:text-default [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg]:stroke-[1.5] [&_svg]:transition-[stroke-width,color] [&_svg]:duration-[80ms] data-[selected]:[&_svg]:stroke-2",
         className
       )}
       {...props}
@@ -920,7 +920,7 @@ function SelectSeparator({ className, ...props }: SelectSeparatorProps) {
   return (
     <SelectPrimitive.Separator
       data-slot="select-separator"
-      className={cn("bg-border -mx-1 my-1 h-px pointer-events-none", className)}
+      className={cn("bg-divider -mx-1 my-1 h-px pointer-events-none", className)}
       {...props}
     />
   );
@@ -935,7 +935,7 @@ function SelectEmpty({ className, children, ...props }: SelectEmptyProps) {
   return (
     <div
       data-slot="select-empty"
-      className={cn("text-muted-foreground py-6 text-center text-sm", className)}
+      className={cn("text-tertiary py-6 text-center text-sm", className)}
       {...props}
     >
       {children ?? locale.common.empty}
@@ -952,7 +952,7 @@ function SelectScrollUpButton({ className, ...props }: SelectScrollUpButtonProps
     <SelectPrimitive.ScrollUpArrow
       data-slot="select-scroll-up-button"
       className={cn(
-        "bg-popover z-10 flex cursor-default items-center justify-center py-1 [&_svg:not([class*='size-'])]:size-4 top-0 w-full",
+        "bg-elevated z-10 flex cursor-default items-center justify-center py-1 [&_svg:not([class*='size-'])]:size-4 top-0 w-full",
         className
       )}
       {...props}
@@ -973,7 +973,7 @@ function SelectScrollDownButton({ className, ...props }: SelectScrollDownButtonP
     <SelectPrimitive.ScrollDownArrow
       data-slot="select-scroll-down-button"
       className={cn(
-        "bg-popover z-10 flex cursor-default items-center justify-center py-1 [&_svg:not([class*='size-'])]:size-4 bottom-0 w-full",
+        "bg-elevated z-10 flex cursor-default items-center justify-center py-1 [&_svg:not([class*='size-'])]:size-4 bottom-0 w-full",
         className
       )}
       {...props}

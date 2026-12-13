@@ -15,7 +15,7 @@ export default function InputAllowClearControlledDemo() {
             onChange={(event) => setValue(event.target.value)}
             placeholder="输入后可清除"
           />
-          <p className="text-xs text-muted-foreground">当前值：{value || "（空）"}</p>
+          <p className="text-xs text-tertiary">当前值：{value || "（空）"}</p>
         </>
         // demo-code-end
       }

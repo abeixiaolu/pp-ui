@@ -97,7 +97,7 @@ export function FluidHoverHighlight(props: FluidHoverHighlightProps) {
           key={session}
           data-slot="fluid-hover-highlight"
           className={cn(
-            "pointer-events-none absolute left-0 top-0 bg-accent",
+            "pointer-events-none absolute left-0 top-0 bg-fill-secondary",
             className
           )}
           initial={{ opacity: fadeIn ? 0 : 1, ...toTarget(from ?? rect) }}

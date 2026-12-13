@@ -95,7 +95,7 @@ describe("Avatar behavior", () => {
     const group = screen.getByTestId("group");
     expect(group.className).toContain("-space-x-2");
     expect(group.className).toContain("*:data-[slot=avatar]:ring-2");
-    expect(group.className).toContain("*:data-[slot=avatar]:ring-background");
+    expect(group.className).toContain("*:data-[slot=avatar]:ring-layout");
     expect(container.querySelectorAll('[data-slot="avatar"]')).toHaveLength(2);
     expect(screen.getByText("+5")).toBeTruthy();
   });

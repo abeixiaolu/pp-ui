@@ -63,7 +63,7 @@ const ALIGN = {
 } as const;
 
 const FRAME =
-  "rounded-(--ff-radius-frame) border border-(--ff-hairline)/60 bg-(--ff-bg) transition-[border-color] duration-150 ease-out focus-within:border-[color-mix(in_oklab,var(--ff-fg)_40%,transparent)]";
+  "rounded-(--ff-radius-frame) border border-(--ff-hairline)/60 bg-(--ff-bg) transition-[border-color] duration-fast ease-out focus-within:border-[color-mix(in_oklab,var(--ff-fg)_40%,transparent)]";
 
 function ShikiCodeView({
   code,

@@ -9,16 +9,7 @@ import { describe, expect, it } from "vite-plus/test";
 const tokensCss = readFileSync(resolve(process.cwd(), "src/styles/tokens.css"), "utf8");
 const themeCss = readFileSync(resolve(process.cwd(), "src/styles/theme.css"), "utf8");
 
-const RADIUS_VARS = [
-  "--radius",
-  "--radius-sm",
-  "--radius-md",
-  "--radius-lg",
-  "--radius-xl",
-  "--radius-2xl",
-  "--radius-3xl",
-  "--radius-4xl",
-] as const;
+const RADIUS_VARS = ["--radius-sm", "--radius-md", "--radius-lg", "--radius-full"] as const;
 
 type RadiusVar = (typeof RADIUS_VARS)[number];
 
@@ -75,52 +66,40 @@ describe("radius shape contract", () => {
     }
   );
 
-  it("sharp zeroes every radius", () => {
-    for (const value of Object.values(shapeValues("sharp"))) {
-      expect(toPx(value)).toBe(0);
+  it("sharp zeroes every rectangular radius", () => {
+    const values = shapeValues("sharp");
+    for (const name of ["--radius-sm", "--radius-md", "--radius-lg"] as const) {
+      expect(toPx(values[name])).toBe(0);
     }
+    expect(toPx(values["--radius-full"])).toBe(9999);
   });
 
-  it("default keeps the current component radii", () => {
+  it("default keeps the new component radii", () => {
     const defaults = shapeValues("default");
     expect(Object.fromEntries(Object.entries(defaults).map(([k, v]) => [k, toPx(v)]))).toEqual({
-      "--radius": 10,
-      "--radius-sm": 6,
-      "--radius-md": 8,
-      "--radius-lg": 10,
-      "--radius-xl": 14,
-      "--radius-2xl": 18,
-      "--radius-3xl": 22,
-      "--radius-4xl": 26,
+      "--radius-sm": 4,
+      "--radius-md": 6,
+      "--radius-lg": 12,
+      "--radius-full": 9999,
     });
   });
 
-  it("pill grows the scale monotonically", () => {
+  it("pill expands rectangular radii while keeping full circular", () => {
     const pill = shapeValues("pill");
-    const scale = [
-      "--radius-sm",
-      "--radius-md",
-      "--radius-lg",
-      "--radius-xl",
-      "--radius-2xl",
-      "--radius-3xl",
-      "--radius-4xl",
-    ] as const;
-    const values = scale.map((name) => toPx(pill[name]));
-
-    values.slice(1).forEach((value, index) => {
-      expect(value).toBeGreaterThan(values[index]);
-    });
+    expect(toPx(pill["--radius-sm"])).toBe(8);
+    expect(toPx(pill["--radius-md"])).toBe(9999);
+    expect(toPx(pill["--radius-lg"])).toBe(20);
+    expect(toPx(pill["--radius-full"])).toBe(9999);
   });
 
   it("binds rounded-* utilities to the overridable variables instead of inlining values", () => {
-    const themeBlock = themeCss.match(/@theme(?:\s+static)?\s*\{([\s\S]*?)\n\}/);
+    const themeBlock = themeCss.match(/@theme\s+static\s*\{([\s\S]*?)\n\}/);
     const inlineBlock = themeCss.match(/@theme\s+inline\s*\{([\s\S]*?)\n\}/);
 
     expect(themeBlock?.[1]).toBeDefined();
     expect(inlineBlock?.[1]).toBeDefined();
 
-    for (const radiusVar of RADIUS_VARS.filter((name) => name !== "--radius")) {
+    for (const radiusVar of RADIUS_VARS) {
       expect(themeBlock?.[1]).toContain(`${radiusVar}:`);
       expect(inlineBlock?.[1]).not.toContain(`${radiusVar}:`);
     }

@@ -31,7 +31,7 @@ description: 企业级警告提示，支持配置化与组合式双模式、语�
 
 ### 语义变体
 
-`default` / `info` / `success` / `warning` / `error` 对应不同语义色。`destructive` 是 `error` 的向后兼容别名，视觉与无障碍语义完全一致。
+`default` / `info` / `success` / `warning` / `error` 对应不同语义色。`error` 是 `error` 的向后兼容别名，视觉与无障碍语义完全一致。
 
 <Demo src="alert/variants" padding="compact" align="top" />
 
@@ -84,7 +84,7 @@ description: 企业级警告提示，支持配置化与组合式双模式、语�
 
 | 属性名         | 类型                      | 默认值                                       | 说明                                                    |
 | -------------- | ------------------------- | -------------------------------------------- | ------------------------------------------------------- |
-| `variant`      | `AlertVariant`            | `'default'`                                  | 语义状态；`destructive` 为 `error` 的兼容别名           |
+| `variant`      | `AlertVariant`            | `'default'`                                  | 语义状态；`error` 为 `error` 的兼容别名           |
 | `appearance`   | `'soft' \| 'solid'`       | `'soft'`                                     | 外观风格，浅色内嵌或实色强提醒                          |
 | `size`         | `'sm' \| 'md'`            | `'md'`                                       | 尺寸规格，紧凑或标准                                    |
 | `banner`       | `boolean`                 | `false`                                      | 顶部通栏形态：无边框、无圆角、全宽                      |
@@ -99,7 +99,7 @@ description: 企业级警告提示，支持配置化与组合式双模式、语�
 | `className`    | `string`                  | —                                            | 合并到提示根元素的类名                                  |
 | `children`     | `ReactNode`               | —                                            | 组合式子组件内容                                        |
 
-`AlertVariant`：`'default' | 'info' | 'success' | 'warning' | 'error' | 'destructive'`。其余原生 `div` 属性（`id`、`style` 等）会透传到提示根元素；`title` 已被组件占用，不再透传原生 title 属性。
+`AlertVariant`：`'default' | 'info' | 'success' | 'warning' | 'error' | 'error'`。其余原生 `div` 属性（`id`、`style` 等）会透传到提示根元素；`title` 已被组件占用，不再透传原生 title 属性。
 
 ### AlertTitle
 
@@ -134,5 +134,5 @@ description: 企业级警告提示，支持配置化与组合式双模式、语�
 - **不要重复标题**：同时传 `title` 与 `<AlertTitle>` 会按“配置化在前、children 在后”渲染两份内容。
 - **全局替换图标**：通过 `<IconProvider icons={{ info, success, warning, error, close }}>` 或 `ConfigProvider` 统一覆盖，业务侧不要自行传入图标组件。`Alert` 刻意不暴露 `icon` / `closeIcon`。
 - **表单防误触**：关闭按钮已内置 `type="button"`，不会在 `<form>` 中触发提交。
-- **无障碍语义**：`error` / `destructive` / `warning` 默认 `role="alert"` + `aria-live="assertive"`；`info` / `success` / `default` 默认 `role="status"` + `aria-live="polite"`。确有需要时可显式覆盖 `role` / `aria-live`，但应保持语义与提示紧急程度一致。
+- **无障碍语义**：`error` / `error` / `warning` 默认 `role="alert"` + `aria-live="assertive"`；`info` / `success` / `default` 默认 `role="status"` + `aria-live="polite"`。确有需要时可显式覆盖 `role` / `aria-live`，但应保持语义与提示紧急程度一致。
 - **动效偏好**：遵循系统“减少动态效果”设置：只保留淡入淡出，占位行直接就位；并由 340ms 兜底定时器保证 DOM 最终卸载。

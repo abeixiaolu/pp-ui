@@ -44,7 +44,7 @@ export interface UseFluidHoverOptions {
    * between items but across the seam between two rows (a few px), and only
    * a click there is routed. Pass `false` where empty
    * space should stay
-   * inert (rows with destructive actions, generous whitespace), or
+   * inert (rows with error actions, generous whitespace), or
    * `{ maxDistance }` to route only clicks within that many pixels of the
    * highlighted item's edge.
    */

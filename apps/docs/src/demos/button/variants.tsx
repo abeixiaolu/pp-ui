@@ -10,7 +10,7 @@ export default function ButtonVariantsDemo() {
           <Button variant="secondary">Secondary</Button>
           <Button variant="outline">Outline</Button>
           <Button variant="ghost">Ghost</Button>
-          <Button variant="destructive">Destructive</Button>
+          <Button variant="error">Error</Button>
           <Button variant="link">Link</Button>
         </>
         // demo-code-end

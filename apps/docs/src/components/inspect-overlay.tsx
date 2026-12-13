@@ -267,7 +267,7 @@ export function InspectOverlay({ containerRef }: InspectOverlayProps) {
           {target.padStrips.map((strip, index) => (
             <div
               key={`pad-${index}`}
-              className="pointer-events-none absolute flex items-center justify-center bg-emerald-500/24"
+              className="pointer-events-none absolute flex items-center justify-center bg-success/24"
               style={{
                 left: strip.left,
                 top: strip.top,
@@ -276,7 +276,7 @@ export function InspectOverlay({ containerRef }: InspectOverlayProps) {
               }}
             >
               {strip.width >= 14 && strip.height >= 12 && (
-                <span className="font-mono text-[9px] leading-none font-medium text-emerald-950 dark:text-emerald-100">
+                <span className="font-mono text-[9px] leading-none font-medium text-default dark:text-default">
                   {strip.label}
                 </span>
               )}
@@ -327,7 +327,7 @@ export function InspectOverlay({ containerRef }: InspectOverlayProps) {
               <span>{target.text.summary}</span>
               <span className="inline-flex items-center gap-1">
                 <span
-                  className="inline-block size-2.5 rounded-xs border border-(--ff-hairline-strong)"
+                  className="inline-block size-2.5 rounded-sm border border-(--ff-hairline-strong)"
                   style={{ backgroundColor: target.text.color }}
                 />
                 <span>{target.text.color}</span>

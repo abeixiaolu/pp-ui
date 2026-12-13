@@ -28,14 +28,14 @@ Input 用于表单字段、筛选栏和表格内的单行文本输入。组件�
 
 ## 形态变体
 
-`variant` 表示控件的**形态**，和 Button 的语义层级（default、outline、secondary、ghost、destructive、link）不是同一套概念，取值不要混用。Input 提供 `outlined`、`filled`、`borderless`、`underlined` 四种形态，默认 `outlined`，外观与之前的描边输入完全一致。
+`variant` 表示控件的**形态**，和 Button 的语义层级（default、outline、secondary、ghost、error、link）不是同一套概念，取值不要混用。Input 提供 `outlined`、`filled`、`borderless`、`underlined` 四种形态，默认 `outlined`，外观与之前的描边输入完全一致。
 
-- **outlined**：描边形态，边框 `border-input`，hover 用 `primary-hover`，聚焦边框 `ring`。
-- **filled**：浅底形态，底色 `bg-muted/60`，hover 加深到 `bg-muted`，边框透明；聚焦时出现 `ring` 色边框，不另造颜色。
-- **borderless**：无边框、无底色、无阴影，hover 使用浅底色，键盘聚焦时用 `ring` 焦点环提示。
-- **underlined**：只保留底边 `border-b-input`，圆角固定为 `rounded-none`，不跟随全局 shape；聚焦和错误态分别用底边 `ring` / `destructive` 表达。
+- **outlined**：描边形态，边框 `border-default`，hover 用 `primary-hover`，聚焦边框 `border-focus`。
+- **filled**：浅底形态，底色 `bg-fill-tertiary`，hover 加深到 `bg-fill-secondary`，边框透明；聚焦时出现 `border-focus` 色边框，不另造颜色。
+- **borderless**：无边框、无底色、无阴影，hover 使用浅底色，键盘聚焦时用 `border-focus` 焦点环提示。
+- **underlined**：只保留底边 `border-b-default`，圆角固定为 `rounded-none`，不跟随全局 shape；聚焦和错误态分别用底边 `border-focus` / `error` 表达。
 
-四种形态都保留 1px 边框宽度（透明边框或仅底边），高度仍完全由 `size` 决定，切换形态不会跳高。禁用态统一使用 `bg-muted` 与弱化文字色；错误态继续由 `aria-invalid` 驱动，outlined / filled 使用 destructive 边框和焦点环，borderless 使用 destructive 焦点环，underlined 使用 destructive 底边。
+四种形态都保留 1px 边框宽度（透明边框或仅底边），高度仍完全由 `size` 决定，切换形态不会跳高。禁用态统一使用 `bg-fill-quaternary` 与弱化文字色；错误态继续由 `aria-invalid` 驱动，outlined / filled 使用 error 边框和焦点环，borderless 使用 error 焦点环，underlined 使用 error 底边。
 
 <Demo src="input/variants" />
 
@@ -65,7 +65,7 @@ Input 用于表单字段、筛选栏和表格内的单行文本输入。组件�
 
 ## 禁用
 
-禁用态使用禁用底色 `bg-muted` 与弱化文字色表达不可编辑，不再只依赖 `opacity-50`；同时保留 `cursor-not-allowed` 并禁用指针事件。
+禁用态使用 `bg-fill-quaternary` 与弱化文字色表达不可编辑，不再只依赖 `opacity-50`；同时保留 `cursor-not-allowed` 并禁用指针事件。
 
 <Demo src="input/disabled" />
 
@@ -73,7 +73,7 @@ Input 用于表单字段、筛选栏和表格内的单行文本输入。组件�
 
 ## 错误态
 
-错误态继续使用 `aria-invalid="true"`，边框和焦点环切换为 `destructive` 语义色；`borderless` 用焦点环，`underlined` 用底边表达。组件不提供 `status="warning"`，形态请用 `variant`，错误语义仍由 `aria-invalid` 承担。
+错误态继续使用 `aria-invalid="true"`，边框和焦点环切换为 `error` 语义色；`borderless` 用焦点环，`underlined` 用底边表达。组件不提供 `status="warning"`，形态请用 `variant`，错误语义仍由 `aria-invalid` 承担。
 
 <Demo src="input/invalid" />
 

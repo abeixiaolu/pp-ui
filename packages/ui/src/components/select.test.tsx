@@ -234,7 +234,7 @@ describe("SelectTrigger variants", () => {
 
     expect(trigger.getAttribute("data-variant")).toBe("outlined");
     expect(classesOf(trigger)).toEqual(
-      expect.arrayContaining(["rounded-md", "border-input", "bg-transparent"])
+      expect.arrayContaining(["rounded-md", "border-default", "bg-transparent"])
     );
 
     rerender(<StatusSelect variant="filled" />);
@@ -242,13 +242,13 @@ describe("SelectTrigger variants", () => {
     expect(classesOf(trigger)).toEqual(
       expect.arrayContaining([
         "border-transparent",
-        "bg-muted/60",
-        "hover:bg-muted",
-        "data-popup-open:border-ring",
-        "disabled:bg-muted",
+        "bg-fill-tertiary",
+        "hover:bg-fill-secondary",
+        "data-popup-open:border-focus",
+        "disabled:bg-fill-quaternary",
       ])
     );
-    expect(classesOf(trigger)).not.toContain("border-input");
+    expect(classesOf(trigger)).not.toContain("border-default");
 
     rerender(<StatusSelect variant="borderless" />);
     expect(trigger.getAttribute("data-variant")).toBe("borderless");
@@ -257,9 +257,9 @@ describe("SelectTrigger variants", () => {
         "border-transparent",
         "bg-transparent",
         "shadow-none",
-        "hover:bg-muted",
-        "data-popup-open:bg-muted",
-        "disabled:bg-muted",
+        "hover:bg-fill-tertiary",
+        "data-popup-open:bg-fill-secondary",
+        "disabled:bg-fill-quaternary",
       ])
     );
 
@@ -270,10 +270,10 @@ describe("SelectTrigger variants", () => {
         "rounded-none",
         "border-x-0",
         "border-t-0",
-        "border-b-input",
-        "data-popup-open:border-b-ring",
-        "aria-invalid:border-b-destructive",
-        "disabled:bg-muted",
+        "border-b-default",
+        "data-popup-open:border-b-focus",
+        "aria-invalid:border-b-error",
+        "disabled:bg-fill-quaternary",
       ])
     );
   });
@@ -373,8 +373,8 @@ describe("SelectTrigger loading and states", () => {
     expect((trigger as HTMLButtonElement).disabled).toBe(true);
     expect(classes).toEqual(
       expect.arrayContaining([
-        "disabled:bg-muted",
-        "disabled:text-muted-foreground",
+        "disabled:bg-fill-quaternary",
+        "disabled:text-tertiary",
         "disabled:pointer-events-none",
         "disabled:cursor-not-allowed",
       ])
@@ -389,9 +389,9 @@ describe("SelectTrigger loading and states", () => {
     expect(trigger.getAttribute("aria-invalid")).toBe("true");
     expect(classesOf(trigger)).toEqual(
       expect.arrayContaining([
-        "aria-invalid:border-destructive",
+        "aria-invalid:border-error",
         "aria-invalid:ring-3",
-        "aria-invalid:ring-destructive/20",
+        "aria-invalid:ring-error/20",
       ])
     );
   });
@@ -434,15 +434,15 @@ describe("Select composition", () => {
       return found;
     });
 
-    expect(classesOf(popup)).toEqual(expect.arrayContaining(["bg-popover", "isolate", "z-50"]));
-    expect(classesOf(popup)).not.toContain("bg-popover/70");
+    expect(classesOf(popup)).toEqual(expect.arrayContaining(["bg-elevated", "isolate", "z-50"]));
+    expect(popup.className).not.toContain("bg-elevated/");
     expect(popup.className).not.toContain("backdrop-blur");
 
     // 选中背景只由一层覆盖层绘制，行本身不再画选中底色。
     const selected = screen.getByRole("option", { name: "审批中" });
-    expect(classesOf(selected)).not.toContain("data-[selected]:bg-primary-subtle");
+    expect(classesOf(selected)).not.toContain("data-[selected]:bg-primary-bg");
     expect(classesOf(selected)).toEqual(
-      expect.arrayContaining(["data-[selected]:font-medium", "data-[selected]:text-foreground"])
+      expect.arrayContaining(["data-[selected]:font-medium", "data-[selected]:text-default"])
     );
     await waitFor(() => {
       const background = document.querySelectorAll("[data-slot='select-selection-background']");
@@ -520,12 +520,12 @@ describe("SelectItem", () => {
     expect(classesOf(option)).toEqual(
       expect.arrayContaining([
         "data-[selected]:font-medium",
-        "data-[selected]:text-foreground",
+        "data-[selected]:text-default",
         "data-[selected]:[&_svg]:stroke-2",
         "[&_svg]:stroke-[1.5]",
       ])
     );
-    expect(classesOf(option)).not.toContain("data-[selected]:bg-primary-subtle");
+    expect(classesOf(option)).not.toContain("data-[selected]:bg-primary-bg");
     expect(option.getAttribute("data-selected")).not.toBeNull();
 
     const itemText = option.querySelector("[data-slot='select-item-text']") as Element | null;

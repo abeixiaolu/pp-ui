@@ -5,30 +5,26 @@ description: Semantic color palette, radius scale, 7 business-line presets, and 
 
 ## Semantic Palette
 
-All design tokens ship inside `@palmpay/ui/tokens.css` and use native CSS `light-dark()` to adapt between Light and Dark modes without scattering `dark:` classes across components. The swatches read live computed colors; changing the brand accent, preset, or radius in the **Custom Theme** panel on the right updates the values below.
+All design tokens ship inside `@palmpay/ui/tokens.css`, with separate `.light` / `.dark` semantic layers. Brand derivatives follow `--primary` through `color-mix()`, so components never need scattered `dark:` classes. The swatches read live computed colors; changing the brand accent, preset, or radius in the **Custom Theme** panel on the right updates the values below.
 
 <TokenSwatches locale="en" />
 
 ## Radius
 
-Beyond colors, `@palmpay/ui/tokens.css` provides a radius scale switched by `data-pp-shape`. The radius demo inside the palette preview above follows the preset in **Custom Theme**.
+Beyond colors, `@palmpay/ui/tokens.css` provides four radius variables switched across three shape presets by `data-pp-shape`. The radius demo inside the palette preview above follows the preset in **Custom Theme**.
 
 ### Radius Scale
 
-Component `rounded-*` utilities consume `--radius-*` directly (derived from the base `--radius`) and switch across three presets through `data-pp-shape`. `@palmpay/ui/tokens.css` ships:
+Component `rounded-*` utilities consume `--radius-sm` / `--radius-md` / `--radius-lg` / `--radius-full` directly and switch at runtime through `data-pp-shape`. `@palmpay/ui/tokens.css` ships:
 
-| CSS Variable   | Tailwind Class  | default | sharp | pill   | Recommended Usage            |
-| -------------- | --------------- | ------- | ----- | ------ | ---------------------------- |
-| `--radius`     | base for `calc` | `10px`  | `0`   | `20px` | Not applied to components    |
-| `--radius-sm`  | `rounded-sm`    | `6px`   | `0`   | `12px` | Menu items, compact controls |
-| `--radius-md`  | `rounded-md`    | `8px`   | `0`   | `20px` | Buttons, inputs, popovers    |
-| `--radius-lg`  | `rounded-lg`    | `10px`  | `0`   | `24px` | Tabs lists, panels           |
-| `--radius-xl`  | `rounded-xl`    | `14px`  | `0`   | `28px` | Cards, dialogs, drawers      |
-| `--radius-2xl` | `rounded-2xl`   | `18px`  | `0`   | `32px` | Large cards                  |
-| `--radius-3xl` | `rounded-3xl`   | `22px`  | `0`   | `36px` | Oversized panels             |
-| `--radius-4xl` | `rounded-4xl`   | `26px`  | `0`   | `40px` | Full-bleed containers        |
+| CSS Variable    | Tailwind Class | default  | sharp    | pill     | Recommended Usage            |
+| --------------- | -------------- | -------- | -------- | -------- | ---------------------------- |
+| `--radius-sm`   | `rounded-sm`   | `4px`    | `0`      | `8px`    | Menu items, compact controls |
+| `--radius-md`   | `rounded-md`   | `6px`    | `0`      | `9999px` | Buttons, inputs, popovers    |
+| `--radius-lg`   | `rounded-lg`   | `12px`   | `0`      | `20px`   | Cards, dialogs, drawers      |
+| `--radius-full` | `rounded-full` | `9999px` | `9999px` | `9999px` | Pills and circular controls  |
 
-`rounded-full` does not follow shape: Switch, Radio, Progress, Slider, and scrollbars always stay circular; the Avatar frame uses `rounded-lg` and follows shape.
+`rounded-full` always stays circular: Switch, Radio, Progress, Slider, scrollbars, and pill controls never collapse with shape.
 
 Switch presets:
 
@@ -46,13 +42,13 @@ inner radius = max(0, outer radius - inset distance - border width)
 - Inset distance = outer padding + border width. When the outer radius changes with shape, the inner radius recalculates through `calc()`.
 - Only children that touch the outer corners or edges are constrained: first/last menu items, tabs triggers, flush Input Group buttons and kbd, edge-to-edge card images. Content with space on all sides is not forced to be concentric.
 - Beyond two levels, radii are not subtracted repeatedly; deeper levels fall back to the same calculation and clamp to zero when the result is too small.
-- With `sharp` the outer radius is 0, so the inner radius is 0; with `pill` the formula still applies and no pill value is hard-coded.
+- With `sharp` the rectangular outer radius is 0, so the inner radius is 0; with `pill` the formula still applies and no pill value is hard-coded.
 
 For example, `DropdownMenuContent` uses `rounded-md p-1`, and its items use `calc(var(--radius-md) - 4px)`.
 
 ## Brand Theme Presets & Light/Dark Dual Accent
 
-Palm UI ships with 7 built-in business-line brand presets. Hover (`--primary-hover`), active (`--primary-active`), and tinted surface (`--primary-subtle`) tokens are derived automatically via `color-mix()`. You can also preview any preset or custom color live using **Custom Theme** on the right.
+Palm UI ships with 7 built-in business-line brand presets. Hover (`--color-primary-hover`), active (`--color-primary-active`), and tinted surface (`--color-primary-bg`) tokens are derived from `--primary` via `color-mix()`. You can also preview any preset or custom color live using **Custom Theme** on the right.
 
 | Preset (`ThemePreset`) | Business Line | Light     | Dark      |
 | ---------------------- | ------------- | --------- | --------- |

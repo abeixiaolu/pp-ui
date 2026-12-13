@@ -20,15 +20,15 @@ export default function AccordionVariantsDemo() {
         // demo-code-start
         <>
           <div className="space-y-2">
-            <p className="text-muted-foreground text-xs">default</p>
+            <p className="text-tertiary text-xs">default</p>
             <Accordion variant="default" defaultValue={["a"]} items={items} />
           </div>
           <div className="space-y-2">
-            <p className="text-muted-foreground text-xs">bordered</p>
+            <p className="text-tertiary text-xs">bordered</p>
             <Accordion variant="bordered" defaultValue={["a"]} items={items} />
           </div>
           <div className="space-y-2">
-            <p className="text-muted-foreground text-xs">card</p>
+            <p className="text-tertiary text-xs">card</p>
             <Accordion variant="card" defaultValue={["a"]} items={items} />
           </div>
         </>

@@ -199,13 +199,13 @@ export const PLAYGROUNDS_A: Record<string, PlaygroundEntry> = {
       <div className="w-72">
         <AspectRatio
           ratio={16 / 9}
-          className="flex items-center justify-center rounded-md bg-muted text-sm text-muted-foreground"
+          className="flex items-center justify-center rounded-md bg-fill-tertiary text-sm text-tertiary"
         >
           16 : 9
         </AspectRatio>
       </div>
     ),
-    code: `<AspectRatio ratio={16 / 9} className="rounded-md bg-muted">16 : 9</AspectRatio>`,
+    code: `<AspectRatio ratio={16 / 9} className="rounded-md bg-fill-tertiary">16 : 9</AspectRatio>`,
   },
   avatar: {
     render: () => (
@@ -221,10 +221,10 @@ export const PLAYGROUNDS_A: Record<string, PlaygroundEntry> = {
         <Badge>Default</Badge>
         <Badge variant="secondary">Secondary</Badge>
         <Badge variant="outline">Outline</Badge>
-        <Badge variant="destructive">Destructive</Badge>
+        <Badge variant="error">Error</Badge>
       </div>
     ),
-    code: `<Badge>Default</Badge>\n<Badge variant="secondary">Secondary</Badge>\n<Badge variant="outline">Outline</Badge>\n<Badge variant="destructive">Destructive</Badge>`,
+    code: `<Badge>Default</Badge>\n<Badge variant="secondary">Secondary</Badge>\n<Badge variant="outline">Outline</Badge>\n<Badge variant="error">Error</Badge>`,
   },
   breadcrumb: {
     render: () => (
@@ -255,7 +255,7 @@ export const PLAYGROUNDS_A: Record<string, PlaygroundEntry> = {
         <Button variant="secondary">Secondary</Button>
         <Button variant="outline">Outline</Button>
         <Button variant="ghost">Ghost</Button>
-        <Button variant="destructive">Destructive</Button>
+        <Button variant="error">Error</Button>
       </div>
     ),
     code: `<Button size="lg">Large (40px)</Button>\n<Button>Default (34px)</Button>\n<Button size="sm">Small (24px)</Button>\n<Button variant="outline">Outline</Button>`,
@@ -315,7 +315,7 @@ export const PLAYGROUNDS_A: Record<string, PlaygroundEntry> = {
   chart: {
     render: () => (
       <ChartContainer
-        config={{ desktop: { label: "Desktop", color: "var(--chart-1)" } }}
+        config={{ desktop: { label: "Desktop", color: "var(--color-primary)" } }}
         className="h-52 w-full max-w-md"
       >
         <BarChart accessibilityLayer data={CHART_DATA}>
@@ -326,7 +326,7 @@ export const PLAYGROUNDS_A: Record<string, PlaygroundEntry> = {
         </BarChart>
       </ChartContainer>
     ),
-    code: `<ChartContainer config={{ desktop: { label: "Desktop", color: "var(--chart-1)" } }} className="h-52 w-full">\n  <BarChart data={data}>\n    <CartesianGrid vertical={false} />\n    <XAxis dataKey="month" tickLine={false} axisLine={false} />\n    <ChartTooltip content={<ChartTooltipContent />} />\n    <Bar dataKey="desktop" fill="var(--color-desktop)" radius={4} />\n  </BarChart>\n</ChartContainer>`,
+    code: `<ChartContainer config={{ desktop: { label: "Desktop", color: "var(--color-primary)" } }} className="h-52 w-full">\n  <BarChart data={data}>\n    <CartesianGrid vertical={false} />\n    <XAxis dataKey="month" tickLine={false} axisLine={false} />\n    <ChartTooltip content={<ChartTooltipContent />} />\n    <Bar dataKey="desktop" fill="var(--color-desktop)" radius={4} />\n  </BarChart>\n</ChartContainer>`,
   },
   checkbox: {
     render: () => (

@@ -34,20 +34,20 @@ function omitMotionProps<T extends object>(props: T) {
 }
 
 const buttonVariants = cva(
-  "focus-visible:border-ring focus-visible:ring-ring/50 aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 aria-invalid:border-destructive dark:aria-invalid:border-destructive/50 rounded-md border bg-clip-padding text-sm font-normal focus-visible:ring-3 aria-invalid:ring-3 [&_svg:not([class*='size-'])]:size-4 group/button inline-flex shrink-0 items-center justify-center whitespace-nowrap transition-[color,background-color,border-color,box-shadow,opacity] outline-none select-none disabled:cursor-not-allowed disabled:text-muted-foreground aria-disabled:cursor-not-allowed aria-disabled:text-muted-foreground [&_svg]:pointer-events-none [&_svg]:shrink-0",
+  "focus-visible:border-focus focus-visible:ring-primary/50 aria-invalid:ring-error/20 dark:aria-invalid:ring-error/40 aria-invalid:border-error dark:aria-invalid:border-error/50 rounded-md border bg-clip-padding text-sm font-normal focus-visible:ring-3 aria-invalid:ring-3 [&_svg:not([class*='size-'])]:size-4 group/button inline-flex shrink-0 items-center justify-center whitespace-nowrap transition-[color,background-color,border-color,box-shadow,opacity] outline-none select-none disabled:cursor-not-allowed disabled:text-tertiary aria-disabled:cursor-not-allowed aria-disabled:text-tertiary [&_svg]:pointer-events-none [&_svg]:shrink-0",
   {
     variants: {
       variant: {
         default:
-          "border-transparent bg-primary text-primary-foreground hover:bg-primary-hover active:bg-primary-active disabled:border-border disabled:bg-muted aria-disabled:border-border aria-disabled:bg-muted",
+          "border-transparent bg-primary text-on-primary hover:bg-primary-hover active:bg-primary-active disabled:border-subtle disabled:bg-fill-quaternary aria-disabled:border-subtle aria-disabled:bg-fill-quaternary",
         outline:
-          "border-border bg-background text-foreground hover:border-primary-hover hover:text-primary-hover active:border-primary-active active:text-primary-active disabled:border-border disabled:bg-muted aria-disabled:border-border aria-disabled:bg-muted",
+          "border-subtle bg-transparent text-default hover:border-primary-hover hover:bg-fill-tertiary hover:text-primary-hover active:border-primary-active active:bg-fill-primary active:text-primary-active disabled:border-subtle disabled:bg-fill-quaternary aria-disabled:border-subtle aria-disabled:bg-fill-quaternary",
         secondary:
-          "border-transparent bg-secondary text-secondary-foreground hover:bg-[color-mix(in_oklch,var(--secondary),var(--foreground)_5%)] active:bg-[color-mix(in_oklch,var(--secondary),var(--foreground)_10%)] disabled:border-border disabled:bg-muted aria-disabled:border-border aria-disabled:bg-muted",
+          "border-transparent bg-fill-tertiary text-default hover:bg-fill-secondary active:bg-fill-primary disabled:border-subtle disabled:bg-fill-quaternary aria-disabled:border-subtle aria-disabled:bg-fill-quaternary",
         ghost:
-          "border-transparent text-foreground hover:bg-muted active:bg-muted disabled:bg-transparent aria-disabled:bg-transparent",
-        destructive:
-          "border-transparent bg-destructive-subtle text-destructive hover:bg-[color-mix(in_oklch,var(--destructive-subtle),var(--destructive)_10%)] active:bg-[color-mix(in_oklch,var(--destructive-subtle),var(--destructive)_18%)] focus-visible:ring-destructive/20 dark:focus-visible:ring-destructive/40 focus-visible:border-destructive/40 disabled:border-border disabled:bg-muted aria-disabled:border-border aria-disabled:bg-muted",
+          "border-transparent text-default hover:bg-fill-tertiary active:bg-fill-primary disabled:bg-transparent aria-disabled:bg-transparent",
+        error:
+          "border-transparent bg-error-bg text-error hover:bg-[color-mix(in_oklab,var(--color-error-bg),var(--color-error)_10%)] active:bg-[color-mix(in_oklab,var(--color-error-bg),var(--color-error)_18%)] focus-visible:ring-error/20 dark:focus-visible:ring-error/40 focus-visible:border-error/40 disabled:border-subtle disabled:bg-fill-quaternary aria-disabled:border-subtle aria-disabled:bg-fill-quaternary",
         link: "border-transparent text-primary hover:text-primary-hover active:text-primary-active",
       },
       size: {
@@ -88,8 +88,8 @@ export interface ButtonProps extends Omit<ButtonPrimitive.Props, "className"> {
    */
   className?: string;
   /**
-   * Visual hierarchy. Keeps the six existing styles: default, outline, secondary, ghost, destructive, link.
-   * @zh 视觉层级。保留现有 6 档：default、outline、secondary、ghost、destructive、link。
+   * Visual hierarchy. Keeps the six existing styles: default, outline, secondary, ghost, error, link.
+   * @zh 视觉层级。保留现有 6 档：default、outline、secondary、ghost、error、link。
    * @default "default"
    */
   variant?: ButtonVariant;
@@ -236,12 +236,7 @@ function LeadingSlot({
           active={loading}
           className={cn("shrink-0", box)}
           a={
-            <span
-              className={cn(
-                "inline-flex items-center justify-center [&_svg]:size-full",
-                box
-              )}
-            >
+            <span className={cn("inline-flex items-center justify-center [&_svg]:size-full", box)}>
               {icon}
             </span>
           }

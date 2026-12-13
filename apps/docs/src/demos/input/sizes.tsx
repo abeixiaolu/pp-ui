@@ -7,15 +7,15 @@ export default function InputSizesDemo() {
         // demo-code-start
         <>
           <div className="grid gap-2">
-            <span className="text-xs text-muted-foreground">sm · 24px</span>
+            <span className="text-xs text-tertiary">sm · 24px</span>
             <Input size="sm" placeholder="紧凑筛选" />
           </div>
           <div className="grid gap-2">
-            <span className="text-xs text-muted-foreground">md · 34px（默认）</span>
+            <span className="text-xs text-tertiary">md · 34px（默认）</span>
             <Input placeholder="常规表单" />
           </div>
           <div className="grid gap-2">
-            <span className="text-xs text-muted-foreground">lg · 40px</span>
+            <span className="text-xs text-tertiary">lg · 40px</span>
             <Input size="lg" placeholder="强调输入" />
           </div>
         </>

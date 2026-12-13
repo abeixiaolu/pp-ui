@@ -36,7 +36,12 @@ describe("Textarea variants", () => {
 
     expect(textarea.getAttribute("data-variant")).toBe("outlined");
     expect(classes).toEqual(
-      expect.arrayContaining(["border-input", "bg-transparent", "rounded-md", "min-h-16"])
+      expect.arrayContaining([
+        "border-default",
+        "bg-transparent",
+        "rounded-md",
+        "min-h-16",
+      ])
     );
     expect(classes).toContain("hover:border-primary-hover");
   });
@@ -49,14 +54,14 @@ describe("Textarea variants", () => {
     expect(classesOf(textarea)).toEqual(
       expect.arrayContaining([
         "border-transparent",
-        "bg-muted/60",
-        "hover:bg-muted",
-        "focus-visible:border-ring",
-        "aria-invalid:border-destructive",
-        "disabled:bg-muted",
+        "bg-fill-tertiary",
+        "hover:bg-fill-secondary",
+        "focus-visible:border-focus",
+        "aria-invalid:border-error",
+        "disabled:bg-fill-quaternary",
       ])
     );
-    expect(classesOf(textarea)).not.toContain("border-input");
+    expect(classesOf(textarea)).not.toContain("border-default");
 
     rerender(<Textarea data-testid="textarea" variant="borderless" />);
     expect(textarea.getAttribute("data-variant")).toBe("borderless");
@@ -67,7 +72,7 @@ describe("Textarea variants", () => {
         "shadow-none",
         "focus-visible:ring-3",
         "aria-invalid:ring-3",
-        "disabled:bg-muted",
+        "disabled:bg-fill-quaternary",
       ])
     );
 
@@ -78,10 +83,10 @@ describe("Textarea variants", () => {
         "rounded-none",
         "border-x-0",
         "border-t-0",
-        "border-b-input",
+        "border-b-default",
         "shadow-none",
-        "aria-invalid:border-b-destructive",
-        "disabled:bg-muted",
+        "aria-invalid:border-b-error",
+        "disabled:bg-fill-quaternary",
       ])
     );
   });
@@ -91,7 +96,7 @@ describe("Textarea variants", () => {
     const classes = classesOf(screen.getByTestId("textarea"));
 
     expect(classes).toEqual(
-      expect.arrayContaining(["disabled:bg-muted", "disabled:text-muted-foreground"])
+      expect.arrayContaining(["disabled:bg-fill-quaternary", "disabled:text-tertiary"])
     );
     expect(classes).not.toContain("disabled:opacity-50");
   });

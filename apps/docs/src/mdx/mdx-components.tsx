@@ -105,7 +105,7 @@ function HeadingWithAnchor({
           {children}
           <span
             aria-hidden="true"
-            className="text-site-caption ml-1.5 font-mono text-primary opacity-0 transition-opacity duration-100 group-hover:opacity-100"
+            className="text-site-caption ml-1.5 font-mono text-primary opacity-0 transition-opacity duration-fast group-hover:opacity-100"
           >
             #
           </span>

@@ -47,7 +47,7 @@ describe("Input size", () => {
     const classes = classesOf(screen.getByTestId("input"));
 
     expect(classes).toEqual(
-      expect.arrayContaining(["disabled:bg-muted", "disabled:text-muted-foreground"])
+      expect.arrayContaining(["disabled:bg-fill-quaternary", "disabled:text-tertiary"])
     );
     expect(classes).not.toContain("disabled:opacity-50");
   });
@@ -61,7 +61,7 @@ describe("Input variants", () => {
 
     expect(input.getAttribute("data-variant")).toBe("outlined");
     expect(classes).toEqual(
-      expect.arrayContaining(["border-input", "bg-transparent", "rounded-md"])
+      expect.arrayContaining(["border-default", "bg-transparent", "rounded-md"])
     );
   });
 
@@ -73,14 +73,14 @@ describe("Input variants", () => {
     expect(classesOf(input)).toEqual(
       expect.arrayContaining([
         "border-transparent",
-        "bg-muted/60",
-        "hover:bg-muted",
-        "focus-visible:border-ring",
-        "aria-invalid:border-destructive",
-        "disabled:bg-muted",
+        "bg-fill-tertiary",
+        "hover:bg-fill-secondary",
+        "focus-visible:border-focus",
+        "aria-invalid:border-error",
+        "disabled:bg-fill-quaternary",
       ])
     );
-    expect(classesOf(input)).not.toContain("border-input");
+    expect(classesOf(input)).not.toContain("border-default");
 
     rerender(<Input data-testid="input" variant="borderless" />);
     expect(input.getAttribute("data-variant")).toBe("borderless");
@@ -91,7 +91,7 @@ describe("Input variants", () => {
         "shadow-none",
         "focus-visible:ring-3",
         "aria-invalid:ring-3",
-        "disabled:bg-muted",
+        "disabled:bg-fill-quaternary",
       ])
     );
 
@@ -102,10 +102,10 @@ describe("Input variants", () => {
         "rounded-none",
         "border-x-0",
         "border-t-0",
-        "border-b-input",
+        "border-b-default",
         "shadow-none",
-        "aria-invalid:border-b-destructive",
-        "disabled:bg-muted",
+        "aria-invalid:border-b-error",
+        "disabled:bg-fill-quaternary",
       ])
     );
   });
@@ -264,11 +264,11 @@ describe("InputGroup variants", () => {
 
     expect(group.getAttribute("data-variant")).toBe("filled");
     expect(classesOf(group)).toEqual(
-      expect.arrayContaining(["border-transparent", "bg-muted/60", "hover:bg-muted"])
+      expect.arrayContaining(["border-transparent", "bg-fill-tertiary", "hover:bg-fill-secondary"])
     );
-    expect(classesOf(group)).not.toContain("border-input");
+    expect(classesOf(group)).not.toContain("border-default");
     expect(classesOf(input)).toContain("border-0");
-    expect(classesOf(input)).not.toContain("border-input");
+    expect(classesOf(input)).not.toContain("border-default");
     expect(input.getAttribute("data-variant")).toBe("borderless");
 
     rerender(
@@ -277,6 +277,6 @@ describe("InputGroup variants", () => {
       </InputGroup>
     );
     expect(group.getAttribute("data-variant")).toBe("outlined");
-    expect(classesOf(group)).toContain("border-input");
+    expect(classesOf(group)).toContain("border-default");
   });
 });

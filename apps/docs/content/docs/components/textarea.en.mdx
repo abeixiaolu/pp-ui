@@ -13,12 +13,12 @@ Textarea is for notes, feedback, descriptions and other multi-line text. It owns
 
 ## Shape variants
 
-`variant` describes the **shape** of the control. It is a separate concept from Button's semantic hierarchy (default, outline, secondary, ghost, destructive, link); do not mix the two value sets. Textarea shares Input's `outlined`, `filled`, `borderless` and `underlined` shapes, defaulting to `outlined` with the same outlined look as before.
+`variant` describes the **shape** of the control. It is a separate concept from Button's semantic hierarchy (default, outline, secondary, ghost, error, link); do not mix the two value sets. Textarea shares Input's `outlined`, `filled`, `borderless` and `underlined` shapes, defaulting to `outlined` with the same outlined look as before.
 
-- **outlined**: the existing stroke. Border uses `border-input`, hover uses `primary-hover`, and focus uses the `ring` color.
-- **filled**: a light surface using `bg-muted/60`, deepening to `bg-muted` on hover, with a transparent border. Focus reveals a `ring`-colored border.
-- **borderless**: no border, no background and no shadow. Hover adds a muted surface, and keyboard focus uses the `ring` focus ring.
-- **underlined**: only the bottom edge (`border-b-input`), with a fixed `rounded-none` radius that does not follow the global shape. Focus and error use the bottom edge in `ring` / `destructive`.
+- **outlined**: the existing stroke. Border uses `border-default`, hover uses `primary-hover`, and focus uses the `border-focus` color.
+- **filled**: a light surface using `bg-fill-tertiary`, deepening to `bg-fill-secondary` on hover, with a transparent border. Focus reveals a `border-focus`-colored border.
+- **borderless**: no border, no background and no shadow. Hover adds a muted surface, and keyboard focus uses the `border-focus` focus ring.
+- **underlined**: only the bottom edge (`border-b-default`), with a fixed `rounded-none` radius that does not follow the global shape. Focus and error use the bottom edge in `border-focus` / `error`.
 
 All four variants cover hover, focus-visible, disabled and `aria-invalid`. Height still comes from content and `rows`; Textarea does not adopt Input's fixed `size` heights. Radius continues to follow the global shape except for `underlined`.
 
@@ -38,7 +38,7 @@ There is no count formatter or extra count configuration.
 
 ## Disabled
 
-Disabled uses the muted surface `bg-muted` and muted text instead of relying on `opacity-50`. `cursor-not-allowed` remains, and pointer events are disabled.
+Disabled uses `bg-fill-quaternary` and muted text instead of relying on `opacity-50`. `cursor-not-allowed` remains, and pointer events are disabled.
 
 <Demo src="textarea/disabled" />
 
@@ -46,7 +46,7 @@ Disabled uses the muted surface `bg-muted` and muted text instead of relying on 
 
 ## Invalid state
 
-The invalid state stays driven by `aria-invalid="true"`, switching the border and focus ring to `destructive`. `borderless` uses the focus ring; `underlined` uses the bottom edge. There is no `status="warning"`; shape stays on `variant`, and error semantics stay on `aria-invalid`.
+The invalid state stays driven by `aria-invalid="true"`, switching the border and focus ring to `error`. `borderless` uses the focus ring; `underlined` uses the bottom edge. There is no `status="warning"`; shape stays on `variant`, and error semantics stay on `aria-invalid`.
 
 <Demo src="textarea/invalid" />
 

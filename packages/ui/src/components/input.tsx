@@ -14,18 +14,18 @@ export type InputSize = "sm" | "md" | "lg";
 export type InputVariant = "outlined" | "filled" | "borderless" | "underlined";
 
 const inputVariants = cva(
-  "w-full min-w-0 border px-2.5 py-1 text-base shadow-xs transition-[color,background-color,border-color,box-shadow] outline-none placeholder:text-muted-foreground file:inline-flex file:h-7 file:border-0 file:bg-transparent file:text-sm file:font-medium file:text-foreground md:text-sm disabled:pointer-events-none disabled:cursor-not-allowed disabled:text-muted-foreground",
+  "w-full min-w-0 border px-2.5 py-1 text-base shadow-sm transition-[color,background-color,border-color,box-shadow] outline-none placeholder:text-tertiary file:inline-flex file:h-7 file:border-0 file:bg-transparent file:text-sm file:font-medium file:text-default md:text-sm disabled:pointer-events-none disabled:cursor-not-allowed disabled:text-tertiary",
   {
     variants: {
       variant: {
         outlined:
-          "rounded-md border-input bg-transparent hover:border-primary-hover focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 dark:bg-input/30 dark:aria-invalid:border-destructive/50 dark:aria-invalid:ring-destructive/40 disabled:border-border disabled:bg-muted",
+          "rounded-md border-default bg-transparent hover:border-primary-hover focus-visible:border-focus focus-visible:ring-3 focus-visible:ring-primary/50 aria-invalid:border-error aria-invalid:ring-3 aria-invalid:ring-error/20 dark:aria-invalid:border-error/50 dark:aria-invalid:ring-error/40 disabled:border-subtle disabled:bg-fill-quaternary",
         filled:
-          "rounded-md border-transparent bg-muted/60 hover:bg-muted focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 dark:aria-invalid:border-destructive/50 dark:aria-invalid:ring-destructive/40 disabled:border-transparent disabled:bg-muted",
+          "rounded-md border-transparent bg-fill-tertiary hover:bg-fill-secondary focus-visible:border-focus focus-visible:ring-3 focus-visible:ring-primary/50 aria-invalid:border-error aria-invalid:ring-3 aria-invalid:ring-error/20 dark:aria-invalid:border-error/50 dark:aria-invalid:ring-error/40 disabled:border-transparent disabled:bg-fill-quaternary",
         borderless:
-          "rounded-md border-transparent bg-transparent shadow-none hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50 aria-invalid:ring-3 aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 disabled:border-transparent disabled:bg-muted",
+          "rounded-md border-transparent bg-transparent shadow-none hover:bg-fill-tertiary focus-visible:ring-3 focus-visible:ring-primary/50 aria-invalid:ring-3 aria-invalid:ring-error/20 dark:aria-invalid:ring-error/40 disabled:border-transparent disabled:bg-fill-quaternary",
         underlined:
-          "rounded-none border-x-0 border-t-0 border-b-input bg-transparent shadow-none hover:border-b-primary-hover focus-visible:border-b-ring aria-invalid:border-b-destructive dark:aria-invalid:border-b-destructive/50 disabled:border-b-border disabled:bg-muted",
+          "rounded-none border-x-0 border-t-0 border-b-default bg-transparent shadow-none hover:border-b-primary-hover focus-visible:border-b-focus aria-invalid:border-b-error dark:aria-invalid:border-b-error/50 disabled:border-b-divider disabled:bg-fill-quaternary",
       },
       size: {
         sm: "h-control-sm",
@@ -193,7 +193,7 @@ function Input({
           onMouseDown={(event) => event.preventDefault()}
           onClick={handleClear}
           className={cn(
-            "text-muted-foreground hover:text-foreground focus-visible:ring-ring/50 absolute top-1/2 flex -translate-y-1/2 items-center justify-center rounded-sm transition-colors outline-none focus-visible:ring-2",
+            "text-tertiary hover:text-default focus-visible:ring-primary/50 absolute top-1/2 flex -translate-y-1/2 items-center justify-center rounded-sm transition-colors outline-none focus-visible:ring-2",
             size === "sm" ? "right-1 size-4" : "right-1.5 size-5"
           )}
         >

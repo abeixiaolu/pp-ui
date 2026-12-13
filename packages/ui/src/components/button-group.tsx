@@ -10,7 +10,7 @@ import { Separator } from "./separator";
 // 结构对齐 antd Space.Compact：
 // - 相邻按钮用 -1px 负外边距互相压住一条边框，四边各自保留边框，不再 border-l-0 / border-t-0；
 // - 层级随交互状态升高（hover > focus/active > 常态 > disabled），变色的边框才会盖住邻居；
-// - 实心按钮边框透明，相邻两个实心按钮之间用 follow 按钮的右/下边框补一条 --primary-hover 分隔线。
+// - 实心按钮边框透明，相邻两个实心按钮之间用 follow 按钮的右/下边框补一条 --color-primary-hover 分隔线。
 // 实心按钮靠 class 里的 bg-primary 识别：Button 没有暴露 variant 的 data 属性，本次不改 Button。
 // 注意：类名必须是字面量，Tailwind 扫描的是构建产物，运行时拼接的类名不会生成样式。
 const buttonGroupVariants = cva(
@@ -52,7 +52,7 @@ function ButtonGroupText({ className, render, ...props }: useRender.ComponentPro
     props: mergeProps<"div">(
       {
         className: cn(
-          "bg-muted text-foreground gap-2 rounded-md border px-2.5 text-sm font-normal [&_svg:not([class*='size-'])]:size-4 flex items-center [&_svg]:pointer-events-none",
+          "bg-fill-tertiary text-default gap-2 rounded-md border px-2.5 text-sm font-normal [&_svg:not([class*='size-'])]:size-4 flex items-center [&_svg]:pointer-events-none",
           className
         ),
       },
@@ -77,7 +77,7 @@ function ButtonGroupSeparator({
       className={cn(
         // 1px 的线压在相邻项的一条边框上：纵向向左错开、横向向上错开，重叠后仍是 1px；
         // 需要高于组内常态层级（组内 * 为 z-10），否则会被后一个按钮的边框盖住
-        "bg-input relative z-20! self-stretch data-vertical:-ml-px data-horizontal:-mt-px",
+        "bg-fill-tertiary relative z-20! self-stretch data-vertical:-ml-px data-horizontal:-mt-px",
         className
       )}
       {...props}

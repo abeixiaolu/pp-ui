@@ -1,4 +1,4 @@
-@custom-variant dark (&:is(.dark *));
+@custom-variant dark (&:is(.dark *, [data-theme="dark"] *));
 
 @custom-variant data-open {
   &:where([data-state="open"]),
@@ -69,6 +69,25 @@
   }
 }
 
+/* Tailwind v4 的 duration 不读取自定义命名空间，这里显式暴露动效档位。 */
+@utility duration-fast {
+  transition-duration: var(--duration-fast);
+}
+
+@utility duration-normal {
+  transition-duration: var(--duration-normal);
+}
+
+@utility duration-slow {
+  transition-duration: var(--duration-slow);
+}
+
+/* 默认色板与阴影全部剪枝，只暴露本套语义 Token，防止误用默认颜色。 */
+@theme {
+  --color-*: initial;
+  --shadow-*: initial;
+}
+
 @theme inline {
   @keyframes accordion-down {
     from {
@@ -88,68 +107,102 @@
     }
   }
 
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --color-card: var(--card);
-  --color-card-foreground: var(--card-foreground);
-  --color-popover: var(--popover);
-  --color-popover-foreground: var(--popover-foreground);
-  --color-primary: var(--primary);
-  --color-primary-foreground: var(--primary-foreground);
-  --color-primary-hover: var(--primary-hover);
-  --color-primary-active: var(--primary-active);
-  --color-primary-subtle: var(--primary-subtle);
-  --color-active: var(--active);
-  --color-secondary: var(--secondary);
-  --color-secondary-foreground: var(--secondary-foreground);
-  --color-muted: var(--muted);
-  --color-muted-foreground: var(--muted-foreground);
-  --color-accent: var(--accent);
-  --color-accent-foreground: var(--accent-foreground);
-  --color-destructive: var(--destructive);
-  --color-destructive-foreground: var(--destructive-foreground);
-  --color-destructive-subtle: var(--destructive-subtle);
-  --color-success: var(--success);
-  --color-success-foreground: var(--success-foreground);
-  --color-success-subtle: var(--success-subtle);
-  --color-warning: var(--warning);
-  --color-warning-foreground: var(--warning-foreground);
-  --color-warning-subtle: var(--warning-subtle);
-  --color-info: var(--info);
-  --color-info-foreground: var(--info-foreground);
-  --color-info-subtle: var(--info-subtle);
-  --color-border: var(--border);
-  --color-input: var(--input);
-  --color-ring: var(--ring);
-  --color-chart-1: var(--chart-1);
-  --color-chart-2: var(--chart-2);
-  --color-chart-3: var(--chart-3);
-  --color-chart-4: var(--chart-4);
-  --color-chart-5: var(--chart-5);
-  --color-sidebar: var(--sidebar);
-  --color-sidebar-foreground: var(--sidebar-foreground);
-  --color-sidebar-primary: var(--sidebar-primary);
-  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
-  --color-sidebar-accent: var(--sidebar-accent);
-  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
-  --color-sidebar-border: var(--sidebar-border);
-  --color-sidebar-ring: var(--sidebar-ring);
+  /* 品牌与功能色 */
+  --color-primary: var(--color-primary);
+  --color-primary-hover: var(--color-primary-hover);
+  --color-primary-active: var(--color-primary-active);
+  --color-primary-bg: var(--color-primary-bg);
+  --color-on-primary: var(--color-on-primary);
+  --color-success: var(--color-success);
+  --color-success-bg: var(--color-success-bg);
+  --color-warning: var(--color-warning);
+  --color-warning-bg: var(--color-warning-bg);
+  --color-error: var(--color-error);
+  --color-error-hover: var(--color-error-hover);
+  --color-error-active: var(--color-error-active);
+  --color-error-bg: var(--color-error-bg);
 
-  --spacing-control-lg: var(--control-lg);
-  --spacing-control-md: var(--control-md);
-  --spacing-control-sm: var(--control-sm);
+  /* 背景：属性专属命名空间，生成 bg-layout / bg-container / … */
+  --background-color-layout: var(--color-bg-layout);
+  --background-color-container: var(--color-bg-container);
+  --background-color-elevated: var(--color-bg-elevated);
+  --background-color-spotlight: var(--color-bg-spotlight);
+  --background-color-mask: var(--color-bg-mask);
+  --background-color-strong: var(--color-text-primary);
+  --background-color-inverse: var(--color-text-inverse);
+
+  /* 文字：保留 text-primary 给品牌色 */
+  --text-color-default: var(--color-text-primary);
+  --text-color-secondary: var(--color-text-secondary);
+  --text-color-tertiary: var(--color-text-tertiary);
+  --text-color-disabled: var(--color-text-disabled);
+  --text-color-inverse: var(--color-text-inverse);
+
+  /* 描边：保留 border-primary 给品牌色 */
+  --border-color-strong: var(--color-border-primary);
+  --border-color-default: var(--color-border-secondary);
+  --border-color-subtle: var(--color-border-tertiary);
+  --border-color-focus: var(--color-border-focus);
+  --color-divider: var(--color-divider);
+
+  /* 非通用属性的中性色补充 */
+  --ring-color-layout: var(--color-bg-layout);
+  --ring-offset-color-layout: var(--color-bg-layout);
+  --fill-spotlight: var(--color-bg-spotlight);
+
+  /* 填充与图标 */
+  --color-fill-primary: var(--color-fill-primary);
+  --color-fill-secondary: var(--color-fill-secondary);
+  --color-fill-tertiary: var(--color-fill-tertiary);
+  --color-fill-quaternary: var(--color-fill-quaternary);
+  --color-icon: var(--color-icon);
+
+  /* 字号 */
+  --text-xs: var(--font-size-xs);
+  --text-xs--line-height: var(--line-height-base);
+  --text-sm: var(--font-size-sm);
+  --text-sm--line-height: var(--line-height-base);
+  --text-md: var(--font-size-md);
+  --text-md--line-height: var(--line-height-base);
+  --text-base: var(--font-size-md);
+  --text-base--line-height: var(--line-height-base);
+  --text-lg: var(--font-size-lg);
+  --text-lg--line-height: var(--line-height-base);
+  --text-xl: var(--font-size-xl);
+  --text-xl--line-height: var(--line-height-tight);
+
+  /* 控件尺寸 */
+  --spacing-control-sm: var(--control-height-sm);
+  --spacing-control-md: var(--control-height-md);
+  --spacing-control-lg: var(--control-height-lg);
+
+  /* 阴影 */
+  --shadow-sm: var(--shadow-sm);
+  --shadow-popover: var(--shadow-popover);
+
+  /* 动效 */
+  --ease-in-out: var(--ease-in-out);
+  --ease-out: var(--ease-out);
+  --ease-in: var(--ease-in);
 }
 
-/* 圆角不能放在 @theme inline：inline 会把 calc 直接内联进 .rounded-* 工具类，
-   [data-pp-shape] 对 --radius-* 的覆盖就无法生效。
+/* 圆角不能放在 @theme inline：inline 会把值直接内联进 .rounded-* 工具类，
+   [data-pp-shape] 对 --radius-* 的覆写就无法生效。
    这里用非 inline 的 @theme，工具类保持 var(--radius-*)，运行时按作用域取值。
-   defaults 由 tokens.css 的 [data-pp-shape="default"] 与 :root 提供。 */
+   defaults 由 tokens.css 的 [data-pp-shape] 与 :root 提供。 */
 @theme static {
-  --radius-sm: calc(var(--radius) * 0.6);
-  --radius-md: calc(var(--radius) * 0.8);
-  --radius-lg: var(--radius);
-  --radius-xl: calc(var(--radius) * 1.4);
-  --radius-2xl: calc(var(--radius) * 1.8);
-  --radius-3xl: calc(var(--radius) * 2.2);
-  --radius-4xl: calc(var(--radius) * 2.6);
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-lg: 12px;
+  --radius-full: 9999px;
+}
+
+@layer base {
+  * {
+    @apply border-subtle outline-primary/50;
+  }
+
+  body {
+    @apply bg-layout text-default;
+  }
 }

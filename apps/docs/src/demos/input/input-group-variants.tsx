@@ -7,7 +7,7 @@ export default function InputGroupVariantsDemo() {
         // demo-code-start
         <>
           <div className="grid gap-2">
-            <span className="text-xs text-muted-foreground">outlined</span>
+            <span className="text-xs text-tertiary">outlined</span>
             <InputGroup variant="outlined">
               <InputGroupAddon>
                 <InputGroupText>¥</InputGroupText>
@@ -16,7 +16,7 @@ export default function InputGroupVariantsDemo() {
             </InputGroup>
           </div>
           <div className="grid gap-2">
-            <span className="text-xs text-muted-foreground">filled</span>
+            <span className="text-xs text-tertiary">filled</span>
             <InputGroup variant="filled">
               <InputGroupAddon>
                 <InputGroupText>¥</InputGroupText>
@@ -25,7 +25,7 @@ export default function InputGroupVariantsDemo() {
             </InputGroup>
           </div>
           <div className="grid gap-2">
-            <span className="text-xs text-muted-foreground">borderless</span>
+            <span className="text-xs text-tertiary">borderless</span>
             <InputGroup variant="borderless">
               <InputGroupAddon>
                 <InputGroupText>¥</InputGroupText>
@@ -34,7 +34,7 @@ export default function InputGroupVariantsDemo() {
             </InputGroup>
           </div>
           <div className="grid gap-2">
-            <span className="text-xs text-muted-foreground">underlined</span>
+            <span className="text-xs text-tertiary">underlined</span>
             <InputGroup variant="underlined">
               <InputGroupAddon>
                 <InputGroupText>¥</InputGroupText>

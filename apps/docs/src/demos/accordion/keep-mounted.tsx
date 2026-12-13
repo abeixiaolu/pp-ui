@@ -7,7 +7,7 @@ export default function AccordionKeepMountedDemo() {
         // demo-code-start
         <>
           <div className="space-y-2">
-            <p className="text-muted-foreground text-xs">
+            <p className="text-tertiary text-xs">
               keepMounted：折叠后仍保留表单 DOM，便于统一校验
             </p>
             <Accordion
@@ -46,7 +46,7 @@ export default function AccordionKeepMountedDemo() {
           </div>
 
           <div className="space-y-2">
-            <p className="text-muted-foreground text-xs">
+            <p className="text-tertiary text-xs">
               默认 keepMounted=false：收起即卸载，适合重型表格/图表
             </p>
             <Accordion
@@ -56,7 +56,7 @@ export default function AccordionKeepMountedDemo() {
                   key: "chart",
                   label: "数据图表",
                   children: (
-                    <div className="bg-muted text-muted-foreground flex h-28 items-center justify-center rounded-md text-sm">
+                    <div className="bg-fill-tertiary text-tertiary flex h-28 items-center justify-center rounded-md text-sm">
                       重型图表占位（收起即销毁）
                     </div>
                   ),
@@ -65,7 +65,7 @@ export default function AccordionKeepMountedDemo() {
                   key: "table",
                   label: "明细表格",
                   children: (
-                    <div className="bg-muted text-muted-foreground flex h-28 items-center justify-center rounded-md text-sm">
+                    <div className="bg-fill-tertiary text-tertiary flex h-28 items-center justify-center rounded-md text-sm">
                       大型表格占位（收起即销毁）
                     </div>
                   ),

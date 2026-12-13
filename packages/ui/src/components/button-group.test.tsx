@@ -122,9 +122,9 @@ describe("ButtonGroupText appearance", () => {
     render(<ButtonGroupText>Label</ButtonGroupText>);
     const classes = classesOf(screen.getByText("Label"));
     expect(classes).toEqual(
-      expect.arrayContaining(["bg-muted", "text-foreground", "border", "font-normal", "text-sm"])
+      expect.arrayContaining(["bg-fill-tertiary", "text-default", "border", "font-normal", "text-sm"])
     );
-    expect(classes).not.toContain("shadow-xs");
+    expect(classes).not.toContain("shadow-sm");
     expect(classes).not.toContain("font-medium");
   });
 });
@@ -135,7 +135,7 @@ describe("ButtonGroupSeparator appearance", () => {
     const classes = classesOf(screen.getByTestId("separator"));
     expect(classes).toEqual(
       expect.arrayContaining([
-        "bg-input",
+        "bg-fill-tertiary",
         "relative",
         "z-20!",
         "self-stretch",

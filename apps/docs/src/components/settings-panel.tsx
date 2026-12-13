@@ -544,7 +544,7 @@ export function SettingsPanel({
                           <ToggleGroupItem
                             value={preset}
                             aria-label={cfg.label}
-                            className={`size-6 min-w-0 rounded-full p-0 shadow-none transition-transform duration-150 hover:scale-110 hover:bg-transparent focus-visible:ring-2 focus-visible:ring-primary aria-pressed:bg-transparent ${
+                            className={`size-6 min-w-0 rounded-full p-0 shadow-none transition-transform duration-fast hover:scale-110 hover:bg-transparent focus-visible:ring-2 focus-visible:ring-primary aria-pressed:bg-transparent ${
                               selected
                                 ? "scale-105 ring-2 ring-(--ff-fg) ring-offset-2 ring-offset-(--ff-surface-1)"
                                 : "shadow-[inset_0_0_0_1px_rgba(0,0,0,0.14)]"
@@ -553,7 +553,7 @@ export function SettingsPanel({
                           />
                         }
                       >
-                        {selected ? <CheckIcon className="size-3 text-white" /> : null}
+                        {selected ? <CheckIcon className="size-3 text-inverse" /> : null}
                       </TooltipTrigger>
                       <TooltipContent>{cfg.label}</TooltipContent>
                     </Tooltip>
@@ -735,7 +735,7 @@ export function SettingsPanel({
             {isModified && (
               <Badge
                 variant="secondary"
-                className="h-4.5 rounded-sm bg-white/20 px-1.5 text-[9.5px] leading-none text-white"
+                className="h-4.5 rounded-sm bg-container/20 px-1.5 text-[9.5px] leading-none text-inverse"
               >
                 {t.promptCustomized}
               </Badge>

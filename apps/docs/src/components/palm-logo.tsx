@@ -2,7 +2,7 @@ export function PalmLogoMark({ className = "size-6" }: { className?: string }) {
   return (
     <span
       aria-hidden="true"
-      className={`pp-brand-mark relative inline-flex shrink-0 items-center justify-center rounded-[7px] text-white ${className}`}
+      className={`pp-brand-mark relative inline-flex shrink-0 items-center justify-center rounded-[7px] text-inverse ${className}`}
     >
       <svg
         viewBox="0 0 20 20"

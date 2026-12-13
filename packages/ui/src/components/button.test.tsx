@@ -32,33 +32,33 @@ describe("Button appearance contract", () => {
 
   it("maps solid to opaque hover/active levels and a muted disabled surface", () => {
     const classes = classesOf(render(<Button>Save</Button>).getByRole("button"));
-    expect(classes).toEqual(expect.arrayContaining(["bg-primary", "text-primary-foreground"]));
+    expect(classes).toEqual(expect.arrayContaining(["bg-primary", "text-on-primary"]));
     expect(classes).toEqual(
       expect.arrayContaining(["hover:bg-primary-hover", "active:bg-primary-active"])
     );
-    expect(classes).not.toContain("hover:bg-primary/80");
-    expect(classes).toEqual(
-      expect.arrayContaining(["disabled:bg-muted", "disabled:border-border"])
+    expect(classes).not.toContain("hover:bg-primary/80");    expect(classes).toEqual(
+      expect.arrayContaining(["disabled:bg-fill-quaternary", "disabled:border-subtle"])
     );
   });
 
-  it("keeps the outlined background and only moves border/text color on hover and active", () => {
+  it("keeps the outlined surface and layers fill interactions", () => {
     const classes = classesOf(
       render(<Button variant="outline">Cancel</Button>).getByRole("button")
     );
-    expect(classes).toEqual(expect.arrayContaining(["bg-background", "border-border"]));
+    expect(classes).toEqual(expect.arrayContaining(["bg-transparent", "border-subtle"]));
     expect(classes).toEqual(
       expect.arrayContaining([
         "hover:border-primary-hover",
+        "hover:bg-fill-tertiary",
         "hover:text-primary-hover",
         "active:border-primary-active",
+        "active:bg-fill-primary",
         "active:text-primary-active",
       ])
     );
-    expect(classes).not.toContain("hover:bg-muted");
-    expect(classes).not.toContain("shadow-xs");
-    expect(classes).not.toContain("dark:bg-input/30");
-    expect(classes).not.toContain("aria-expanded:bg-muted");
+    expect(classes).not.toContain("shadow-sm");
+    expect(classes).not.toContain("dark:bg-fill-tertiary/30");
+    expect(classes).not.toContain("aria-expanded:bg-fill-tertiary");
     expect(splitClasses(buttonVariants({ variant: "outline" }))).not.toContain(
       "border-transparent"
     );
@@ -69,33 +69,30 @@ describe("Button appearance contract", () => {
       render(<Button variant="secondary">More</Button>).getByRole("button", { name: "More" })
     );
     expect(secondary).toEqual(
-      expect.arrayContaining([
-        "hover:bg-[color-mix(in_oklch,var(--secondary),var(--foreground)_5%)]",
-        "active:bg-[color-mix(in_oklch,var(--secondary),var(--foreground)_10%)]",
-      ])
+      expect.arrayContaining(["hover:bg-fill-secondary", "active:bg-fill-primary"])
     );
-    expect(secondary).not.toContain("hover:text-foreground");
+    expect(secondary).not.toContain("hover:text-default");
 
     const ghost = classesOf(
       render(<Button variant="ghost">Text</Button>).getByRole("button", { name: "Text" })
     );
-    expect(ghost).toEqual(expect.arrayContaining(["hover:bg-muted", "active:bg-muted"]));
-    expect(ghost).not.toContain("aria-expanded:bg-muted");
+    expect(ghost).toEqual(
+      expect.arrayContaining(["hover:bg-fill-tertiary", "active:bg-fill-primary"])
+    );
+    expect(ghost).not.toContain("aria-expanded:bg-fill-tertiary");
   });
 
-  it("keeps the subtle danger surface and adds an active step", () => {
-    const classes = classesOf(
-      render(<Button variant="destructive">Delete</Button>).getByRole("button")
-    );
+  it("keeps the subtle error surface and adds an active step", () => {
+    const classes = classesOf(render(<Button variant="error">Delete</Button>).getByRole("button"));
     expect(classes).toEqual(
       expect.arrayContaining([
-        "bg-destructive-subtle",
-        "text-destructive",
-        "hover:bg-[color-mix(in_oklch,var(--destructive-subtle),var(--destructive)_10%)]",
-        "active:bg-[color-mix(in_oklch,var(--destructive-subtle),var(--destructive)_18%)]",
+        "bg-error-bg",
+        "text-error",
+        "hover:bg-[color-mix(in_oklab,var(--color-error-bg),var(--color-error)_10%)]",
+        "active:bg-[color-mix(in_oklab,var(--color-error-bg),var(--color-error)_18%)]",
       ])
     );
-    expect(classes).not.toContain("bg-destructive/10");
+    expect(classes).not.toContain("bg-error/10");
   });
 
   it("renders links without underline or background and only changes text color", () => {
@@ -112,8 +109,8 @@ describe("Button appearance contract", () => {
     expect(button.hasAttribute("disabled")).toBe(true);
     expect(classes).toEqual(
       expect.arrayContaining([
-        "disabled:bg-muted",
-        "disabled:text-muted-foreground",
+        "disabled:bg-fill-quaternary",
+        "disabled:text-tertiary",
         "disabled:cursor-not-allowed",
       ])
     );
@@ -134,8 +131,8 @@ describe("Button appearance contract", () => {
     expect(button.getAttribute("data-loading")).toBe("");
     expect(classes).toEqual(
       expect.arrayContaining([
-        "aria-disabled:bg-muted",
-        "aria-disabled:text-muted-foreground",
+        "aria-disabled:bg-fill-quaternary",
+        "aria-disabled:text-tertiary",
         "aria-disabled:cursor-not-allowed",
       ])
     );

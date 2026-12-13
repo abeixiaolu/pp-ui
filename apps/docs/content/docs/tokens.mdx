@@ -5,30 +5,26 @@ description: Palm UI 的语义化颜色、圆角阶梯、7 套业务线预设与
 
 ## 语义色板
 
-所有设计变量均内置于 `@palmpay/ui/tokens.css`，基于原生 CSS `light-dark()` 实现亮色与暗色实时切换，无需在组件中重复编写 `dark:` 类名。色板读取的是当前作用域下计算后的真实颜色；在右侧 **自定义主题** 中切换品牌色、预设或圆角后，下方数值会跟着变。
+所有设计变量均内置于 `@palmpay/ui/tokens.css`，由 `.light` / `.dark` 两套语义层分别覆写；品牌色派生值通过 `color-mix()` 跟随 `--primary` 实时计算，无需在组件中重复编写 `dark:` 类名。色板读取的是当前作用域下计算后的真实颜色；在右侧 **自定义主题** 中切换品牌色、预设或圆角后，下方数值会跟着变。
 
 <TokenSwatches locale="zh" />
 
 ## 圆角
 
-除颜色之外，Palm UI 在 `@palmpay/ui/tokens.css` 中内置了圆角阶梯，并由 `data-pp-shape` 在三档之间切换。上方色板预览区内的圆角演示会跟随右侧 **自定义主题** 中的圆角设置。
+除颜色之外，Palm UI 在 `@palmpay/ui/tokens.css` 中内置了四档圆角变量，并由 `data-pp-shape` 在三档形态之间切换。上方色板预览区内的圆角演示会跟随右侧 **自定义主题** 中的圆角设置。
 
 ### 圆角阶梯（Radius）
 
-组件的 `rounded-*` 工具类直接消费 `--radius-*`（由基准 `--radius` 推算），并由 `data-pp-shape` 在三档之间切换。`@palmpay/ui/tokens.css` 内置下列变量：
+组件的 `rounded-*` 工具类直接消费 `--radius-sm` / `--radius-md` / `--radius-lg` / `--radius-full`，由 `data-pp-shape` 在运行时切换。`@palmpay/ui/tokens.css` 内置下列变量：
 
-| CSS 变量       | Tailwind 类名           | default | sharp | pill   | 推荐场景             |
-| -------------- | ----------------------- | ------- | ----- | ------ | -------------------- |
-| `--radius`     | 基准值（`calc` 推算用） | `10px`  | `0`   | `20px` | 不再直接应用到组件   |
-| `--radius-sm`  | `rounded-sm`            | `6px`   | `0`   | `12px` | 菜单项、紧凑控件     |
-| `--radius-md`  | `rounded-md`            | `8px`   | `0`   | `20px` | 按钮、输入框、浮层   |
-| `--radius-lg`  | `rounded-lg`            | `10px`  | `0`   | `24px` | Tabs 列表、面板      |
-| `--radius-xl`  | `rounded-xl`            | `14px`  | `0`   | `28px` | 卡片、Dialog、Drawer |
-| `--radius-2xl` | `rounded-2xl`           | `18px`  | `0`   | `32px` | 大型卡片             |
-| `--radius-3xl` | `rounded-3xl`           | `22px`  | `0`   | `36px` | 超大面板             |
-| `--radius-4xl` | `rounded-4xl`           | `26px`  | `0`   | `40px` | 全屏容器             |
+| CSS 变量        | Tailwind 类名  | default  | sharp    | pill     | 推荐场景             |
+| --------------- | -------------- | -------- | -------- | -------- | -------------------- |
+| `--radius-sm`   | `rounded-sm`   | `4px`    | `0`      | `8px`    | 菜单项、紧凑控件     |
+| `--radius-md`   | `rounded-md`   | `6px`    | `0`      | `9999px` | 按钮、输入框、浮层   |
+| `--radius-lg`   | `rounded-lg`   | `12px`   | `0`      | `20px`   | 卡片、Dialog、Drawer |
+| `--radius-full` | `rounded-full` | `9999px` | `9999px` | `9999px` | 胶囊、圆形控件       |
 
-`rounded-full` 不参与 shape 切换：Switch、Radio、Progress、Slider 与滚动条始终保持几何圆形；Avatar 外框使用 `rounded-lg`，跟随 shape 切换。
+`rounded-full` 始终保持几何圆形：Switch、Radio、Progress、Slider、滚动条与胶囊控件不随 shape 归零。
 
 切换方式：
 
@@ -46,13 +42,13 @@ description: Palm UI 的语义化颜色、圆角阶梯、7 套业务线预设与
 - 内缩距离 = 外层内边距 + 边框宽度；外层圆角随 shape 改变时，内层用 `calc()` 自动重算。
 - 只约束贴着外层角落或边缘的子元素，例如菜单首尾项、Tabs 触发项、Input Group 贴边按钮与 kbd、卡片贴边图片；四周都有空隙的内容不强制同心。
 - 超过两层时不再连续相减，深层回落到同一套计算结果；结果过小时归零。
-- `sharp` 下外层为 0，内层同样为 0；`pill` 下按公式计算，不单独写死胶囊值。
+- `sharp` 下外层的矩形圆角为 0，内层同样为 0；`pill` 下按公式计算，不单独写死胶囊值。
 
 例如 `DropdownMenuContent` 为 `rounded-md p-1`，菜单项使用 `calc(var(--radius-md) - 4px)`。
 
 ## 业务线主题预设与亮暗双色
 
-Palm UI 内置 7 套业务线品牌主题色预设。悬浮态（`--primary-hover`）、按压态（`--primary-active`）与浅底色（`--primary-subtle`）均通过 `color-mix()` 自动派生。你也可以在右侧 **自定义主题** 中实时预览全站效果。
+Palm UI 内置 7 套业务线品牌主题色预设。悬浮态（`--color-primary-hover`）、按压态（`--color-primary-active`）与浅底色（`--color-primary-bg`）均围绕 `--primary` 通过 `color-mix()` 自动派生。你也可以在右侧 **自定义主题** 中实时预览全站效果。
 
 | 预设名 (`ThemePreset`) | 业务线       | Light     | Dark      |
 | ---------------------- | ------------ | --------- | --------- |

@@ -354,7 +354,7 @@ export function HomeHero({ lang = "zh" }: HomeHeroProps) {
             params={{ lang: locale }}
             className="group inline-flex items-center gap-2.5 outline-none"
           >
-            <PalmLogoMark className="size-7 transition-transform duration-200 group-hover:scale-105" />
+            <PalmLogoMark className="size-7 transition-transform duration-normal group-hover:scale-105" />
             <div className="flex items-center gap-2">
               <span
                 className="text-[14.5px] tracking-[-0.018em] text-[var(--ff-fg)]"
@@ -420,7 +420,7 @@ export function HomeHero({ lang = "zh" }: HomeHeroProps) {
                   aria-label={cfg.label}
                   aria-pressed={selected}
                   onClick={() => handleSelectAccent(preset)}
-                  className={`relative size-3.5 cursor-pointer rounded-full transition-transform duration-150 hover:scale-125 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${
+                  className={`relative size-3.5 cursor-pointer rounded-full transition-transform duration-fast hover:scale-125 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${
                     selected
                       ? "scale-110 ring-2 ring-[var(--ff-fg)] ring-offset-2 ring-offset-[var(--ff-surface-2)]"
                       : "opacity-80 hover:opacity-100"
@@ -545,21 +545,21 @@ export function HomeHero({ lang = "zh" }: HomeHeroProps) {
                 </span>
                 <span className="inline-grid items-center justify-items-start">
                   <span
-                    className={`col-start-1 row-start-1 transition-[opacity,transform] duration-150 ${
+                    className={`col-start-1 row-start-1 transition-[opacity,transform] duration-fast ${
                       primaryCopied ? "-translate-y-1 opacity-0" : "translate-y-0 opacity-100"
                     }`}
                   >
                     {t.copyIdle}
                   </span>
                   <span
-                    className={`col-start-1 row-start-1 transition-[opacity,transform] duration-150 ${
+                    className={`col-start-1 row-start-1 transition-[opacity,transform] duration-fast ${
                       primaryCopied ? "translate-y-0 opacity-100" : "translate-y-1 opacity-0"
                     }`}
                   >
                     {t.copyDone}
                   </span>
                 </span>
-                <kbd className="ml-0.5 inline-flex h-4.5 min-w-4.5 items-center justify-center rounded-[4px] bg-white/18 px-1 font-mono text-[10px] leading-none text-white">
+                <kbd className="ml-0.5 inline-flex h-4.5 min-w-4.5 items-center justify-center rounded-[4px] bg-container/18 px-1 font-mono text-[10px] leading-none text-inverse">
                   C
                 </kbd>
               </button>
@@ -571,7 +571,7 @@ export function HomeHero({ lang = "zh" }: HomeHeroProps) {
               >
                 <span aria-hidden="true" className="ff-btn-bg" />
                 <span>{t.componentsCta}</span>
-                <ArrowRightIcon className="size-3.5 transition-transform duration-150 group-hover:translate-x-0.5" />
+                <ArrowRightIcon className="size-3.5 transition-transform duration-fast group-hover:translate-x-0.5" />
               </Link>
 
               <Link
@@ -614,7 +614,7 @@ export function HomeHero({ lang = "zh" }: HomeHeroProps) {
                     <div
                       ref={activePillRef}
                       aria-hidden="true"
-                      className="pointer-events-none absolute top-0 left-0 z-[1] rounded-[min(var(--ff-radius),6px)] bg-[var(--ff-surface-2)] opacity-0 shadow-[var(--ff-shadow-surface-2)] transition-[transform,width,height,opacity] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)]"
+                      className="pointer-events-none absolute top-0 left-0 z-[1] rounded-[min(var(--ff-radius),6px)] bg-[var(--ff-surface-2)] opacity-0 shadow-[var(--ff-shadow-surface-2)] transition-[transform,width,height,opacity] duration-normal ease-[cubic-bezier(0.22,1,0.36,1)]"
                     />
                     {MODE_TABS.map((tab) => {
                       const isActive = mode === tab.id;

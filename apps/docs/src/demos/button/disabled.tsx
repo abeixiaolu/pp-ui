@@ -13,8 +13,8 @@ export default function ButtonDisabledDemo() {
           <Button variant="outline" disabled>
             Outline
           </Button>
-          <Button variant="destructive" disabled>
-            Destructive
+          <Button variant="error" disabled>
+            Error
           </Button>
         </>
         // demo-code-end

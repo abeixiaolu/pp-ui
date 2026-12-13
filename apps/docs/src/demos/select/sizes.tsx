@@ -12,7 +12,7 @@ export default function SelectSizesDemo() {
         // demo-code-start
         <>
           <div className="grid w-full justify-items-center gap-2">
-            <span className="text-muted-foreground text-xs">sm · 24px · 表格筛选</span>
+            <span className="text-tertiary text-xs">sm · 24px · 表格筛选</span>
             <Select items={reviewStatuses} defaultValue="pending">
               <SelectTrigger size="sm" aria-label="审核状态（紧凑）">
                 <SelectValue placeholder="请选择审核状态" />
@@ -27,7 +27,7 @@ export default function SelectSizesDemo() {
             </Select>
           </div>
           <div className="grid w-full justify-items-center gap-2">
-            <span className="text-muted-foreground text-xs">md · 34px · 常规表单</span>
+            <span className="text-tertiary text-xs">md · 34px · 常规表单</span>
             <Select items={reviewStatuses} defaultValue="pending">
               <SelectTrigger aria-label="审核状态（常规）">
                 <SelectValue placeholder="请选择审核状态" />
@@ -42,7 +42,7 @@ export default function SelectSizesDemo() {
             </Select>
           </div>
           <div className="grid w-full justify-items-center gap-2">
-            <span className="text-muted-foreground text-xs">lg · 40px · 结算确认</span>
+            <span className="text-tertiary text-xs">lg · 40px · 结算确认</span>
             <Select items={reviewStatuses} defaultValue="approved">
               <SelectTrigger size="lg" aria-label="审核状态（强调）">
                 <SelectValue placeholder="请选择审核状态" />

@@ -148,7 +148,7 @@ function Toast({ className, swipeDirection, ...props }: ToastPrimitive.Root.Prop
       data-edge={top ? "top" : "bottom"}
       swipeDirection={swipeDirection ?? defaultSwipeDirection}
       className={cn(
-        "group/toast pointer-events-auto absolute z-[calc(1000-var(--toast-index))] bg-popover text-popover-foreground shadow-lg will-change-transform outline-none select-none focus-visible:ring-[3px] focus-visible:ring-ring/50",
+        "group/toast pointer-events-auto absolute z-[calc(1000-var(--toast-index))] bg-elevated text-default shadow-popover will-change-transform outline-none select-none focus-visible:ring-[3px] focus-visible:ring-primary/50",
         "rounded-lg",
         "[transition:transform_500ms_cubic-bezier(0.22,1,0.36,1),opacity_500ms,height_150ms]",
         "motion-reduce:transition-none motion-reduce:data-starting-style:transform-none motion-reduce:data-ending-style:transform-none",
@@ -183,7 +183,7 @@ function ToastTitle({ className, ...props }: ToastPrimitive.Title.Props) {
   return (
     <ToastPrimitive.Title
       data-slot="toast-title"
-      className={cn("text-sm font-medium text-foreground", className)}
+      className={cn("text-sm font-medium text-default", className)}
       {...props}
     />
   );
@@ -193,7 +193,7 @@ function ToastDescription({ className, ...props }: ToastPrimitive.Description.Pr
   return (
     <ToastPrimitive.Description
       data-slot="toast-description"
-      className={cn("text-sm text-foreground", className)}
+      className={cn("text-sm text-default", className)}
       {...props}
     />
   );
@@ -227,7 +227,7 @@ function ToastClose({
       aria-label={locale.common.close}
       render={render}
       className={cn(
-        "shrink-0 text-muted-foreground transition-colors duration-150 ease-out hover:bg-muted hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/50 motion-reduce:transition-none",
+        "shrink-0 text-tertiary transition-colors duration-fast ease-out hover:bg-fill-secondary hover:text-default focus-visible:ring-2 focus-visible:ring-primary/50 motion-reduce:transition-none",
         className
       )}
       {...props}
@@ -245,7 +245,7 @@ function ToastIcon({ type, className }: { type: string | undefined; className?: 
   }
 
   if (type === "info") {
-    icon = <IconSlot name="info" className="text-info" aria-hidden="true" />;
+    icon = <IconSlot name="info" className="text-primary" aria-hidden="true" />;
   }
 
   if (type === "warning") {
@@ -253,7 +253,7 @@ function ToastIcon({ type, className }: { type: string | undefined; className?: 
   }
 
   if (type === "error") {
-    icon = <IconSlot name="error" className="text-destructive" aria-hidden="true" />;
+    icon = <IconSlot name="error" className="text-error" aria-hidden="true" />;
   }
 
   if (type === "loading") {
@@ -319,7 +319,7 @@ function ToastList({ variant }: { variant: "message" | "notification" }) {
           <ToastContent className="relative items-start gap-3">
             <ToastIcon type={toastItem.type} className="h-6" />
             <div className="flex min-w-0 flex-1 flex-col gap-1 pr-8">
-              <ToastTitle className="text-base leading-6 font-medium text-foreground" />
+              <ToastTitle className="text-base leading-6 font-medium text-default" />
               <ToastDescription />
               {toastItem.actionProps ? (
                 <div className="mt-2 flex justify-end">

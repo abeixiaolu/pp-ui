@@ -13,7 +13,7 @@ export default function SelectVariantsDemo() {
         // demo-code-start
         <>
           <div className="grid w-full justify-items-center gap-2">
-            <span className="text-muted-foreground text-xs">outlined · 描边（默认）</span>
+            <span className="text-tertiary text-xs">outlined · 描边（默认）</span>
             <Select items={merchantTypes} defaultValue="direct">
               <SelectTrigger variant="outlined" aria-label="商户类型（描边）">
                 <SelectValue placeholder="请选择商户类型" />
@@ -28,7 +28,7 @@ export default function SelectVariantsDemo() {
             </Select>
           </div>
           <div className="grid w-full justify-items-center gap-2">
-            <span className="text-muted-foreground text-xs">filled · 浅底</span>
+            <span className="text-tertiary text-xs">filled · 浅底</span>
             <Select items={merchantTypes} defaultValue="direct">
               <SelectTrigger variant="filled" aria-label="商户类型（浅底）">
                 <SelectValue placeholder="请选择商户类型" />
@@ -43,7 +43,7 @@ export default function SelectVariantsDemo() {
             </Select>
           </div>
           <div className="grid w-full justify-items-center gap-2">
-            <span className="text-muted-foreground text-xs">borderless · 无边框</span>
+            <span className="text-tertiary text-xs">borderless · 无边框</span>
             <Select items={merchantTypes} defaultValue="isv">
               <SelectTrigger variant="borderless" aria-label="商户类型（无边框）">
                 <SelectValue placeholder="请选择商户类型" />
@@ -58,7 +58,7 @@ export default function SelectVariantsDemo() {
             </Select>
           </div>
           <div className="grid w-full justify-items-center gap-2">
-            <span className="text-muted-foreground text-xs">underlined · 仅底边</span>
+            <span className="text-tertiary text-xs">underlined · 仅底边</span>
             <Select items={merchantTypes} defaultValue="platform">
               <SelectTrigger variant="underlined" aria-label="商户类型（仅底边）">
                 <SelectValue placeholder="请选择商户类型" />

@@ -122,7 +122,7 @@ function PopoverContent({
                 {...rest}
                 ref={popupRef}
                 className={cn(
-                  "bg-popover text-popover-foreground ring-foreground/10 flex flex-col gap-4 rounded-md p-4 text-sm shadow-md ring-1 z-50 w-72 outline-hidden",
+                  "bg-elevated text-default ring-divider flex flex-col gap-4 rounded-md p-4 text-sm shadow-popover ring-1 z-50 w-72 outline-hidden",
                   popupMotionClass,
                   className
                 )}
@@ -178,7 +178,7 @@ function PopoverDescription({ className, ...props }: PopoverPrimitive.Descriptio
   return (
     <PopoverPrimitive.Description
       data-slot="popover-description"
-      className={cn("text-muted-foreground", className)}
+      className={cn("text-tertiary", className)}
       {...props}
     />
   );

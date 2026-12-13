@@ -41,10 +41,10 @@ Select 用于从一组已知选项中做出选择。组件基于 Base UI 的 `Se
 
 `variant` 表示触发器的**形态**，和 Button 的语义层级不是同一套概念。Select 提供 `outlined`、`filled`、`borderless`、`underlined` 四种形态，默认 `outlined`，样式与 `Input` 的同名形态一一对应。
 
-- **outlined**：描边形态，边框 `border-input`，hover 用 `primary-hover`，展开与键盘聚焦使用 `ring`。
-- **filled**：浅底形态，底色 `bg-muted/60`，hover 加深到 `bg-muted`，边框透明。
+- **outlined**：描边形态，边框 `border-default`，hover 用 `primary-hover`，展开与键盘聚焦使用 `border-focus`。
+- **filled**：浅底形态，底色 `bg-fill-tertiary`，hover 加深到 `bg-fill-secondary`，边框透明。
 - **borderless**：无边框、无底色、无阴影，hover 与展开使用浅底色，键盘聚焦使用焦点环。
-- **underlined**：只保留底边 `border-b-input`，圆角固定为 `rounded-none`，不跟随全局 shape。
+- **underlined**：只保留底边 `border-b-default`，圆角固定为 `rounded-none`，不跟随全局 shape。
 
 四种形态都保留 1px 边框盒，高度完全由 `size` 决定，切换形态不会跳高。展开态、错误态和禁用态都按形态分别落到边框、焦点环或底边上。
 
@@ -77,7 +77,7 @@ Select 用于从一组已知选项中做出选择。组件基于 Base UI 的 `Se
 
 ## 禁用与只读
 
-禁用态使用禁用底色 `bg-muted` 与弱化文字色，搭配 `cursor-not-allowed` 并禁用指针事件，不再只依赖 `opacity-50`。禁用不会展示清除按钮。
+禁用态使用 `bg-fill-quaternary` 与弱化文字色，搭配 `cursor-not-allowed` 并禁用指针事件，不再只依赖 `opacity-50`。禁用不会展示清除按钮。
 
 `readOnly` 与 `disabled` 不同：触发器仍可聚焦和查看，但不会改变选项，也不会展示清除按钮。
 
@@ -87,7 +87,7 @@ Select 用于从一组已知选项中做出选择。组件基于 Base UI 的 `Se
 
 ## 错误态
 
-错误态继续由 `aria-invalid="true"` 驱动：outlined / filled 使用 destructive 边框与焦点环，borderless 使用 destructive 焦点环，underlined 使用 destructive 底边。组件不提供 `status="warning"`，形态请用 `variant`，错误语义仍由 `aria-invalid` 承担。
+错误态继续由 `aria-invalid="true"` 驱动：outlined / filled 使用 error 边框与焦点环，borderless 使用 error 焦点环，underlined 使用 error 底边。组件不提供 `status="warning"`，形态请用 `variant`，错误语义仍由 `aria-invalid` 承担。
 
 <Demo src="select/invalid" />
 
@@ -161,7 +161,7 @@ Select 用于从一组已知选项中做出选择。组件基于 Base UI 的 `Se
 | `alignItemWithTrigger` | `boolean`                                | `false`    | 是否让选中项覆盖触发器；默认关闭 |
 | `className`            | `string`                                 | —          | 合并到浮层容器                   |
 
-浮层继续使用仓内 `motion/react` 的 `spring.fast`、`spring.moderate`、`popupMotionClass` 和 `FluidHoverHighlight`，并遵守 `useReducedMotion()`。浮层使用实色 `bg-popover`，不加渐变或半透明磨砂；进场为 `fast`，退场固定 60ms tween；选项悬停由 `FluidHoverHighlight` 跟随指针滑动。触发器箭头展开时的 180° 旋转使用纯 CSS，`motion-reduce` 下关闭位移与缩放、保留淡入淡出。
+浮层继续使用仓内 `motion/react` 的 `spring.fast`、`spring.moderate`、`popupMotionClass` 和 `FluidHoverHighlight`，并遵守 `useReducedMotion()`。浮层使用实色 `bg-elevated`，不加渐变或半透明磨砂；进场为 `fast`，退场固定 60ms tween；选项悬停由 `FluidHoverHighlight` 跟随指针滑动。触发器箭头展开时的 180° 旋转使用纯 CSS，`motion-reduce` 下关闭位移与缩放、保留淡入淡出。
 
 ### SelectItem
 

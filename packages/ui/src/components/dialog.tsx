@@ -100,7 +100,7 @@ function DialogOverlay({ className, ...props }: DialogPrimitive.Backdrop.Props) 
             {...rest}
             ref={backdropRef}
             className={cn(
-              "bg-black/10 supports-backdrop-filter:backdrop-blur-xs fixed inset-0 isolate z-50",
+              "bg-mask supports-backdrop-filter:backdrop-blur-xs fixed inset-0 isolate z-50",
               exiting && "pointer-events-none",
               className
             )}
@@ -161,7 +161,7 @@ function DialogContent({
               {...rest}
               ref={popupRef}
               className={cn(
-                "bg-popover text-popover-foreground ring-foreground/10 grid max-w-[calc(100%-2rem)] gap-6 rounded-xl p-6 text-sm ring-1 sm:max-w-md fixed top-1/2 left-1/2 z-50 w-full outline-none",
+                "bg-elevated text-default ring-divider grid max-w-[calc(100%-2rem)] gap-6 rounded-lg p-6 text-sm ring-1 sm:max-w-md fixed top-1/2 left-1/2 z-50 w-full outline-none",
                 className
               )}
               style={baseStyle as React.CSSProperties | undefined}
@@ -244,7 +244,7 @@ function DialogDescription({ className, ...props }: DialogPrimitive.Description.
     <DialogPrimitive.Description
       data-slot="dialog-description"
       className={cn(
-        "text-muted-foreground *:[a]:hover:text-foreground text-sm *:[a]:underline *:[a]:underline-offset-3",
+        "text-tertiary *:[a]:hover:text-default text-sm *:[a]:underline *:[a]:underline-offset-3",
         className
       )}
       {...props}

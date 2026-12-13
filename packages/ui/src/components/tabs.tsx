@@ -36,11 +36,11 @@ function Tabs({ className, orientation = "horizontal", ...props }: TabsPrimitive
 }
 
 const tabsListVariants = cva(
-  "rounded-lg p-[3px] group-data-horizontal/tabs:h-9 data-[variant=line]:rounded-none group/tabs-list relative inline-flex w-fit items-center justify-center text-muted-foreground group-data-vertical/tabs:h-fit group-data-vertical/tabs:flex-col",
+  "rounded-lg p-[3px] group-data-horizontal/tabs:h-9 data-[variant=line]:rounded-none group/tabs-list relative inline-flex w-fit items-center justify-center text-tertiary group-data-vertical/tabs:h-fit group-data-vertical/tabs:flex-col",
   {
     variants: {
       variant: {
-        default: "bg-muted",
+        default: "bg-fill-tertiary",
         line: "gap-1 bg-transparent",
       },
     },
@@ -126,8 +126,8 @@ function TabsList({
               className={cn(
                 "pointer-events-none absolute top-0 left-0 z-0",
                 isLine
-                  ? "rounded-none bg-foreground"
-                  : "rounded-[max(0px,calc(var(--radius-lg)-3px))] bg-background shadow-sm dark:bg-input/30"
+                  ? "rounded-none bg-strong"
+                  : "rounded-[max(0px,calc(var(--radius-lg)-3px))] bg-container shadow-sm"
               )}
               initial={false}
               animate={isLine ? lineAnimate : pillAnimate}
@@ -146,9 +146,9 @@ function TabsTrigger({ className, children, ...props }: TabsPrimitive.Tab.Props)
     <TabsPrimitive.Tab
       data-slot="tabs-trigger"
       className={cn(
-        "group/trigger relative z-10 gap-1.5 rounded-[max(0px,calc(var(--radius-lg)-3px))] border border-transparent px-2 py-1 text-sm group-data-[variant=line]/tabs-list:rounded-none [&_svg:not([class*='size-'])]:size-4 has-data-[icon=inline-end]:pr-1.5 has-data-[icon=inline-start]:pl-1.5 inline-flex h-[calc(100%-1px)] flex-1 items-center justify-center whitespace-nowrap bg-transparent font-medium text-foreground/60 transition-colors group-data-vertical/tabs:w-full group-data-vertical/tabs:justify-start hover:text-foreground focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-1 focus-visible:outline-ring disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 dark:text-muted-foreground dark:hover:text-foreground [&_svg]:pointer-events-none [&_svg]:shrink-0",
+        "group/trigger relative z-10 gap-1.5 rounded-[max(0px,calc(var(--radius-lg)-3px))] border border-transparent px-2 py-1 text-sm group-data-[variant=line]/tabs-list:rounded-none [&_svg:not([class*='size-'])]:size-4 has-data-[icon=inline-end]:pr-1.5 has-data-[icon=inline-start]:pl-1.5 inline-flex h-[calc(100%-1px)] flex-1 items-center justify-center whitespace-nowrap bg-transparent font-medium text-default/60 transition-colors group-data-vertical/tabs:w-full group-data-vertical/tabs:justify-start hover:text-default focus-visible:border-focus focus-visible:ring-[3px] focus-visible:ring-primary/50 focus-visible:outline-1 focus-visible:outline-primary disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 dark:text-tertiary dark:hover:text-default [&_svg]:pointer-events-none [&_svg]:shrink-0",
         "group-data-[variant=line]/tabs-list:bg-transparent dark:group-data-[variant=line]/tabs-list:data-active:border-transparent dark:group-data-[variant=line]/tabs-list:data-active:bg-transparent",
-        "data-active:text-foreground dark:data-active:text-foreground",
+        "data-active:text-default dark:data-active:text-default",
         className
       )}
       {...props}

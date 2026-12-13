@@ -12,10 +12,10 @@ function buildThemePresetsCss(): string {
   const defaultOnPrimary = resolveOnPrimaryCss(DEFAULT_THEME_PRESET);
   const presetRules = THEME_PRESET_ORDER.map(
     (preset) =>
-      `[data-pp-theme="${preset}"] {\n  --primary: ${resolveThemeCss(preset)};\n  --primary-foreground: ${resolveOnPrimaryCss(preset)};\n}`
+      `[data-pp-theme="${preset}"] {\n  --primary: ${resolveThemeCss(preset)};\n  --color-on-primary: ${resolveOnPrimaryCss(preset)};\n}`
   ).join("\n\n");
 
-  return `:root {\n  color-scheme: light dark;\n  --primary: ${defaultAccent};\n  --primary-foreground: ${defaultOnPrimary};\n}\n\n${presetRules}`;
+  return `:root {\n  color-scheme: light dark;\n  --primary: ${defaultAccent};\n  --color-on-primary: ${defaultOnPrimary};\n}\n\n${presetRules}`;
 }
 
 export default defineConfig({
@@ -50,11 +50,11 @@ export default defineConfig({
         // 产物按模块拆分后，类名散落在 dist 的各个 .mjs/.cjs 中；全量扫描以免漏掉任意值类名。
         '@source "./**/*.mjs";',
         '@source "./**/*.cjs";',
-        // tokens 先提供默认 --primary；预设规则必须在后，才能覆盖同特异性的 :root
+        // theme 先生成 @theme static 的 :root 圆角；tokens 必须在其后，
+        // 才能让 [data-pp-shape] 的运行时覆写生效。预设规则最后覆盖默认 --primary。
+        readFileSync("src/styles/theme.css", "utf8").trim(),
         readFileSync("src/styles/tokens.css", "utf8").trim(),
         buildThemePresetsCss(),
-        readFileSync("src/styles/theme.css", "utf8").trim(),
-        readFileSync("src/styles/utilities.css", "utf8").trim(),
       ];
       writeFileSync("dist/tokens.css", `${parts.join("\n\n")}\n`, "utf8");
     },

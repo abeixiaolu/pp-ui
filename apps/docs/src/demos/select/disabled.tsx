@@ -24,7 +24,7 @@ export default function SelectDisabledDemo() {
         </Select>
         // demo-code-end
       }
-      <p className="text-muted-foreground text-xs">账户已完成实名认证，类型由系统锁定。</p>
+      <p className="text-tertiary text-xs">账户已完成实名认证，类型由系统锁定。</p>
     </div>
   );
 }

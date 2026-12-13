@@ -24,7 +24,7 @@ export default function SelectReadOnlyDemo() {
         </Select>
         // demo-code-end
       }
-      <p className="text-muted-foreground text-xs">
+      <p className="text-tertiary text-xs">
         稽核范围由风控策略下发，可聚焦查看但不能修改。
       </p>
     </div>

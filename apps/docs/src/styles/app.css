@@ -425,12 +425,12 @@ pre,
   }
 
   .ff-btn-primary:hover .ff-btn-bg {
-    --btn-bg: var(--primary-hover);
+    --btn-bg: var(--color-primary-hover);
     box-shadow: var(--pp-btn-primary-shadow-hover);
   }
 
   .ff-btn-primary:active .ff-btn-bg {
-    --btn-bg: var(--primary-active);
+    --btn-bg: var(--color-primary-active);
     box-shadow: var(--pp-btn-primary-shadow-active);
   }
 
@@ -439,7 +439,7 @@ pre,
   }
 
   .ff-btn-primary[data-copied="true"] .ff-btn-bg {
-    --btn-bg: var(--success);
+    --btn-bg: var(--color-success);
   }
 
   .ff-btn-tint {
@@ -629,7 +629,7 @@ pre,
   [data-inspect-stage] {
     font-size: 1rem;
     line-height: 1.5;
-    color: var(--foreground);
+    color: var(--color-text-primary);
     font-variation-settings: normal;
   }
 
@@ -1828,7 +1828,7 @@ pre,
   padding: 2px 7px 3px;
   border-radius: 999px;
   background: var(--ai-accent);
-  color: var(--primary-foreground, #fff);
+  color: var(--color-on-primary, #fff);
   font-size: 9.5px;
   font-weight: 600;
   line-height: 1.2;

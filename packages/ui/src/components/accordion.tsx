@@ -164,7 +164,7 @@ const accordionHeaderVariants = cva("flex items-center justify-between gap-2", {
   variants: {
     variant: {
       default: "",
-      bordered: "bg-muted/40",
+      bordered: "bg-fill-tertiary/40",
       card: "",
     },
     size: {
@@ -188,7 +188,7 @@ const accordionHeaderVariants = cva("flex items-center justify-between gap-2", {
 });
 
 const accordionTriggerVariants = cva(
-  "relative flex flex-1 items-center justify-between rounded-md text-left font-medium transition-all outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 aria-disabled:pointer-events-none aria-disabled:opacity-50 disabled:pointer-events-none disabled:opacity-50",
+  "relative flex flex-1 items-center justify-between rounded-md text-left font-medium transition-all outline-none focus-visible:border-focus focus-visible:ring-3 focus-visible:ring-primary/50 aria-disabled:pointer-events-none aria-disabled:opacity-50 disabled:pointer-events-none disabled:opacity-50",
   {
     variants: {
       variant: {
@@ -210,7 +210,7 @@ const accordionTriggerVariants = cva(
 );
 
 const accordionContentInnerVariants = cva(
-  "[&_a]:underline [&_a]:underline-offset-3 [&_a]:hover:text-foreground [&_p:not(:last-child)]:mb-4",
+  "[&_a]:underline [&_a]:underline-offset-3 [&_a]:hover:text-default [&_p:not(:last-child)]:mb-4",
   {
     variants: {
       size: {
@@ -266,7 +266,7 @@ function AccordionExpandIcon({ isOpen }: { isOpen: boolean }) {
       <IconSlot
         name="chevron-down"
         data-slot="accordion-trigger-icon"
-        className="size-4 text-muted-foreground"
+        className="size-4 text-tertiary"
       />
     </motion.span>
   );
@@ -298,7 +298,7 @@ function AccordionTriggerLabel({
         {description ? (
           <span
             data-slot="accordion-trigger-description"
-            className="text-muted-foreground text-xs font-normal"
+            className="text-tertiary text-xs font-normal"
           >
             {description}
           </span>

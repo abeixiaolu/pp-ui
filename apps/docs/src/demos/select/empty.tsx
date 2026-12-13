@@ -15,7 +15,7 @@ export default function SelectEmptyDemo() {
         </Select>
         // demo-code-end
       }
-      <p className="text-muted-foreground text-xs">
+      <p className="text-tertiary text-xs">
         当前区域尚未配置服务商，请先在服务商管理中完成入驻审核。
       </p>
     </div>

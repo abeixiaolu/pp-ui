@@ -21,10 +21,8 @@ import { exitFallbackMs, spring } from "../lib/springs";
 
 /**
  * 警告提示的语义状态。
- *
- * `destructive` 是 `error` 的向后兼容别名，两者视觉与无障碍语义完全一致。
  */
-export type AlertVariant = "default" | "info" | "success" | "warning" | "error" | "destructive";
+export type AlertVariant = "default" | "info" | "success" | "warning" | "error";
 
 /** 警告提示的外观风格。`soft` 为浅色内嵌提示，`solid` 为强语义色填充。 */
 export type AlertAppearance = "soft" | "solid";
@@ -32,13 +30,10 @@ export type AlertAppearance = "soft" | "solid";
 /** 警告提示的尺寸规格。`sm` 用于紧凑场景，`md` 用于常规页面区块。 */
 export type AlertSize = "sm" | "md";
 
-/** 内部归一化后的语义状态，不再包含兼容别名 `destructive`。 */
-type ResolvedAlertVariant = Exclude<AlertVariant, "destructive">;
-
 /** Alert 上下文透传值。 */
 interface AlertContextValue {
-  /** 归一化后的语义状态。 */
-  variant: ResolvedAlertVariant;
+  /** 语义状态。 */
+  variant: AlertVariant;
   /** 尺寸规格。 */
   size: AlertSize;
   /** 外观风格。 */
@@ -68,8 +63,6 @@ function useAlertContext() {
 export interface AlertProps extends Omit<React.HTMLAttributes<HTMLDivElement>, "title"> {
   /**
    * 语义状态，默认 `default`。
-   *
-   * `destructive` 为 `error` 的向后兼容别名。
    */
   variant?: AlertVariant;
   /** 外观风格，默认 `soft`。 */
@@ -156,52 +149,52 @@ const alertVariants = cva(
       {
         appearance: "soft",
         variant: "default",
-        class: "border-border bg-card text-card-foreground",
+        class: "border-subtle bg-container text-default",
       },
       {
         appearance: "soft",
         variant: "info",
-        class: "border-info/25 bg-info-subtle text-foreground",
+        class: "border-info/25 bg-primary-bg text-default",
       },
       {
         appearance: "soft",
         variant: "success",
-        class: "border-success/25 bg-success-subtle text-foreground",
+        class: "border-success/25 bg-success-bg text-default",
       },
       {
         appearance: "soft",
         variant: "warning",
-        class: "border-warning/30 bg-warning-subtle text-foreground",
+        class: "border-warning/30 bg-warning-bg text-default",
       },
       {
         appearance: "soft",
         variant: "error",
-        class: "border-destructive/25 bg-destructive-subtle text-foreground",
+        class: "border-error/25 bg-error-bg text-default",
       },
       {
         appearance: "solid",
         variant: "default",
-        class: "border-transparent bg-foreground text-background",
+        class: "border-transparent bg-strong text-inverse",
       },
       {
         appearance: "solid",
         variant: "info",
-        class: "border-transparent bg-info text-info-foreground",
+        class: "border-transparent bg-primary text-on-primary",
       },
       {
         appearance: "solid",
         variant: "success",
-        class: "border-transparent bg-success text-success-foreground",
+        class: "border-transparent bg-success text-inverse",
       },
       {
         appearance: "solid",
         variant: "warning",
-        class: "border-transparent bg-warning text-warning-foreground",
+        class: "border-transparent bg-warning text-inverse",
       },
       {
         appearance: "solid",
         variant: "error",
-        class: "border-transparent bg-destructive text-destructive-foreground",
+        class: "border-transparent bg-error text-inverse",
       },
     ],
     defaultVariants: {
@@ -239,11 +232,11 @@ const alertIconVariants = cva(
       },
     },
     compoundVariants: [
-      { appearance: "soft", variant: "default", class: "text-muted-foreground" },
-      { appearance: "soft", variant: "info", class: "text-info" },
+      { appearance: "soft", variant: "default", class: "text-tertiary" },
+      { appearance: "soft", variant: "info", class: "text-primary" },
       { appearance: "soft", variant: "success", class: "text-success" },
       { appearance: "soft", variant: "warning", class: "text-warning" },
-      { appearance: "soft", variant: "error", class: "text-destructive" },
+      { appearance: "soft", variant: "error", class: "text-error" },
       { withDescription: true, size: "sm", class: "[&_svg]:size-4" },
       { withDescription: true, size: "md", class: "[&_svg]:size-5" },
     ],
@@ -262,7 +255,7 @@ const alertTitleVariants = cva("font-medium tracking-tight", {
       md: "text-sm leading-5",
     },
     appearance: {
-      soft: "text-foreground",
+      soft: "text-default",
       solid: "text-current",
     },
     withDescription: {
@@ -290,7 +283,7 @@ const alertDescriptionVariants = cva(
         md: "text-sm leading-5",
       },
       appearance: {
-        soft: "text-foreground",
+        soft: "text-default",
         solid: "text-current/85",
       },
     },
@@ -314,7 +307,7 @@ const alertActionVariants = cva("flex shrink-0 flex-wrap items-center", {
 });
 
 const alertCloseVariants = cva(
-  "inline-flex shrink-0 items-center justify-center rounded-md outline-none transition-colors duration-150 ease-out focus-visible:ring-2 focus-visible:ring-ring/50 motion-reduce:transition-none",
+  "inline-flex shrink-0 items-center justify-center rounded-md outline-none transition-colors duration-fast ease-out focus-visible:ring-2 focus-visible:ring-primary/50 motion-reduce:transition-none",
   {
     variants: {
       variant: {
@@ -329,7 +322,7 @@ const alertCloseVariants = cva(
         md: "size-6 [&_svg]:size-3.5",
       },
       appearance: {
-        soft: "text-muted-foreground hover:text-foreground",
+        soft: "text-tertiary hover:text-default",
         solid: "text-current/80 hover:text-current",
       },
     },
@@ -489,11 +482,6 @@ function AlertMotion({ open, appear, slide, reduceMotion, onExited, children }: 
   );
 }
 
-/** 将 `destructive` 归一化为 `error`，确保视觉与语义完全一致。 */
-function resolveVariant(variant: AlertVariant): ResolvedAlertVariant {
-  return variant === "destructive" ? "error" : variant;
-}
-
 /** 递归判断子节点中是否存在 `AlertDescription`。 */
 function hasAlertDescription(children: React.ReactNode): boolean {
   let found = false;
@@ -568,7 +556,7 @@ const Alert = React.forwardRef<HTMLDivElement, AlertProps>(function Alert(
   },
   ref
 ) {
-  const resolvedVariant = resolveVariant(variant);
+  const resolvedVariant = variant;
   const controlled = open !== undefined;
   const [uncontrolledOpen, setUncontrolledOpen] = React.useState(defaultOpen);
   const isOpen = controlled ? open : uncontrolledOpen;

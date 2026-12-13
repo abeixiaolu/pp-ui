@@ -27,7 +27,7 @@ export default function SelectAllowClearControlledDemo() {
               ))}
             </SelectContent>
           </Select>
-          <p className="text-muted-foreground text-xs">
+          <p className="text-tertiary text-xs">
             当前渠道：{channels.find((item) => item.value === channel)?.label ?? "未选择"}
           </p>
         </>

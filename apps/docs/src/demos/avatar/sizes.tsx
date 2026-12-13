@@ -6,19 +6,19 @@ export default function AvatarSizesDemo() {
       {
         // demo-code-start
         <>
-          <div className="flex flex-col items-center gap-2 text-xs text-muted-foreground">
+          <div className="flex flex-col items-center gap-2 text-xs text-tertiary">
             <Avatar size="sm">
               <AvatarFallback>林</AvatarFallback>
             </Avatar>
             <span>sm · 24px</span>
           </div>
-          <div className="flex flex-col items-center gap-2 text-xs text-muted-foreground">
+          <div className="flex flex-col items-center gap-2 text-xs text-tertiary">
             <Avatar>
               <AvatarFallback>林</AvatarFallback>
             </Avatar>
             <span>default · 32px</span>
           </div>
-          <div className="flex flex-col items-center gap-2 text-xs text-muted-foreground">
+          <div className="flex flex-col items-center gap-2 text-xs text-tertiary">
             <Avatar size="lg">
               <AvatarFallback>林</AvatarFallback>
             </Avatar>

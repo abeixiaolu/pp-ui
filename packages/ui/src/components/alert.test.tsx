@@ -91,12 +91,12 @@ describe("Alert composition mode", () => {
     expect(alert.querySelector("ul")).not.toBeNull();
   });
 
-  it("maps destructive to error visuals", () => {
-    render(<Alert variant="destructive" title="删除失败" />);
+  it("maps error to error visuals", () => {
+    render(<Alert variant="error" title="删除失败" />);
 
     const alert = screen.getByRole("alert");
-    expect(alert.getAttribute("data-variant")).toBe("destructive");
-    expect(alert.className).toContain("bg-destructive-subtle");
+    expect(alert.getAttribute("data-variant")).toBe("error");
+    expect(alert.className).toContain("bg-error-bg");
     expect(alert.getAttribute("aria-live")).toBe("assertive");
   });
 
@@ -139,8 +139,8 @@ describe("Alert icon and size variants", () => {
 
     const description = screen.getByText("请在 10 日前完成还款。");
     expect(description.className).toContain("text-sm");
-    expect(description.className).toContain("text-foreground");
-    expect(description.className).not.toContain("text-muted-foreground");
+    expect(description.className).toContain("text-default");
+    expect(description.className).not.toContain("text-tertiary");
   });
 
   it("keeps a single-line title at body size", () => {
@@ -155,7 +155,7 @@ describe("Alert icon and size variants", () => {
     render(<Alert variant="info" title="可关闭提示" closable />);
 
     const close = screen.getByRole("button", { name: "关闭" });
-    expect(close.className).toContain("hover:text-foreground");
+    expect(close.className).toContain("hover:text-default");
     expect(close.className).toContain("focus-visible:ring-2");
     expect(close.className).not.toContain("active:scale-95");
     expect(close.className).not.toContain("hover:bg-");
@@ -168,8 +168,8 @@ describe("Alert icon and size variants", () => {
     expect(alert.className).toContain("rounded-none");
     expect(alert.className).toContain("border-0");
     expect(alert.className).not.toContain("border-b");
-    expect(alert.className).toContain("bg-info");
-    expect(alert.className).toContain("text-info-foreground");
+    expect(alert.className).toContain("bg-primary");
+    expect(alert.className).toContain("text-on-primary");
     expect(alert.getAttribute("data-banner")).toBe("");
   });
 });

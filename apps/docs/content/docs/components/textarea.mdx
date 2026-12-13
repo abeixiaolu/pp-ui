@@ -13,12 +13,12 @@ Textarea 用于备注、反馈、描述等多行文本。组件负责形态、�
 
 ## 形态变体
 
-`variant` 表示控件的**形态**，和 Button 的语义层级（default、outline、secondary、ghost、destructive、link）不是同一套概念，取值不要混用。Textarea 与 Input 共用 `outlined`、`filled`、`borderless`、`underlined` 四种形态，默认 `outlined`，外观与增强前的描边文本框一致。
+`variant` 表示控件的**形态**，和 Button 的语义层级（default、outline、secondary、ghost、error、link）不是同一套概念，取值不要混用。Textarea 与 Input 共用 `outlined`、`filled`、`borderless`、`underlined` 四种形态，默认 `outlined`，外观与增强前的描边文本框一致。
 
-- **outlined**：描边形态，边框 `border-input`，hover 用 `primary-hover`，聚焦边框 `ring`。
-- **filled**：浅底形态，底色 `bg-muted/60`，hover 加深到 `bg-muted`，边框透明；聚焦时出现 `ring` 色边框。
-- **borderless**：无边框、无底色、无阴影，hover 使用浅底色，键盘聚焦时用 `ring` 焦点环提示。
-- **underlined**：只保留底边 `border-b-input`，圆角固定为 `rounded-none`，不跟随全局 shape；聚焦和错误态分别用底边 `ring` / `destructive` 表达。
+- **outlined**：描边形态，边框 `border-default`，hover 用 `primary-hover`，聚焦边框 `border-focus`。
+- **filled**：浅底形态，底色 `bg-fill-tertiary`，hover 加深到 `bg-fill-secondary`，边框透明；聚焦时出现 `border-focus` 色边框。
+- **borderless**：无边框、无底色、无阴影，hover 使用浅底色，键盘聚焦时用 `border-focus` 焦点环提示。
+- **underlined**：只保留底边 `border-b-default`，圆角固定为 `rounded-none`，不跟随全局 shape；聚焦和错误态分别用底边 `border-focus` / `error` 表达。
 
 四种形态都覆盖 hover、focus-visible、disabled 与 `aria-invalid`。高度仍由内容与 `rows` 决定，不引入 Input 的固定 `size` 高度。圆角继续跟随全局 shape（`underlined` 除外）。
 
@@ -38,7 +38,7 @@ Textarea 用于备注、反馈、描述等多行文本。组件负责形态、�
 
 ## 禁用
 
-禁用态使用禁用底色 `bg-muted` 与弱化文字色表达不可编辑，不再只依赖 `opacity-50`；同时保留 `cursor-not-allowed` 并禁用指针事件。
+禁用态使用 `bg-fill-quaternary` 与弱化文字色表达不可编辑，不再只依赖 `opacity-50`；同时保留 `cursor-not-allowed` 并禁用指针事件。
 
 <Demo src="textarea/disabled" />
 
@@ -46,7 +46,7 @@ Textarea 用于备注、反馈、描述等多行文本。组件负责形态、�
 
 ## 错误态
 
-错误态继续使用 `aria-invalid="true"`，边框和焦点环切换为 `destructive` 语义色；`borderless` 用焦点环，`underlined` 用底边表达。组件不提供 `status="warning"`，形态请用 `variant`，错误语义仍由 `aria-invalid` 承担。
+错误态继续使用 `aria-invalid="true"`，边框和焦点环切换为 `error` 语义色；`borderless` 用焦点环，`underlined` 用底边表达。组件不提供 `status="warning"`，形态请用 `variant`，错误语义仍由 `aria-invalid` 承担。
 
 <Demo src="textarea/invalid" />
 

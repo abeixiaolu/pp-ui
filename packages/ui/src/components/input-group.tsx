@@ -9,44 +9,44 @@ import { Input, type InputProps, type InputVariant } from "./input";
 import { Textarea, type TextareaProps } from "./textarea";
 
 const groupFocusRing =
-  "has-[[data-slot=input-group-control]:focus-visible]:[&:not(:has([popover]_[data-slot=input-group-control]:focus-visible))]:ring-ring/50 has-[[data-slot=input-group-control]:focus-visible]:[&:not(:has([popover]_[data-slot=input-group-control]:focus-visible))]:ring-3";
+  "has-[[data-slot=input-group-control]:focus-visible]:[&:not(:has([popover]_[data-slot=input-group-control]:focus-visible))]:ring-primary/50 has-[[data-slot=input-group-control]:focus-visible]:[&:not(:has([popover]_[data-slot=input-group-control]:focus-visible))]:ring-3";
 const groupFocusBorder =
-  "has-[[data-slot=input-group-control]:focus-visible]:[&:not(:has([popover]_[data-slot=input-group-control]:focus-visible))]:border-ring";
+  "has-[[data-slot=input-group-control]:focus-visible]:[&:not(:has([popover]_[data-slot=input-group-control]:focus-visible))]:border-focus";
 const groupInvalidRing =
-  "has-[[data-slot][aria-invalid=true]]:[&:not(:has([popover]_[data-slot][aria-invalid=true]))]:ring-destructive/20 dark:has-[[data-slot][aria-invalid=true]]:[&:not(:has([popover]_[data-slot][aria-invalid=true]))]:ring-destructive/40 has-[[data-slot][aria-invalid=true]]:[&:not(:has([popover]_[data-slot][aria-invalid=true]))]:ring-3";
+  "has-[[data-slot][aria-invalid=true]]:[&:not(:has([popover]_[data-slot][aria-invalid=true]))]:ring-error/20 dark:has-[[data-slot][aria-invalid=true]]:[&:not(:has([popover]_[data-slot][aria-invalid=true]))]:ring-error/40 has-[[data-slot][aria-invalid=true]]:[&:not(:has([popover]_[data-slot][aria-invalid=true]))]:ring-3";
 const groupInvalidBorder =
-  "has-[[data-slot][aria-invalid=true]]:[&:not(:has([popover]_[data-slot][aria-invalid=true]))]:border-destructive";
+  "has-[[data-slot][aria-invalid=true]]:[&:not(:has([popover]_[data-slot][aria-invalid=true]))]:border-error";
 const groupUnderlineFocus =
-  "has-[[data-slot=input-group-control]:focus-visible]:[&:not(:has([popover]_[data-slot=input-group-control]:focus-visible))]:border-b-ring";
+  "has-[[data-slot=input-group-control]:focus-visible]:[&:not(:has([popover]_[data-slot=input-group-control]:focus-visible))]:border-b-focus";
 const groupUnderlineInvalid =
-  "has-[[data-slot][aria-invalid=true]]:[&:not(:has([popover]_[data-slot][aria-invalid=true]))]:border-b-destructive dark:has-[[data-slot][aria-invalid=true]]:[&:not(:has([popover]_[data-slot][aria-invalid=true]))]:border-b-destructive/50";
+  "has-[[data-slot][aria-invalid=true]]:[&:not(:has([popover]_[data-slot][aria-invalid=true]))]:border-b-error dark:has-[[data-slot][aria-invalid=true]]:[&:not(:has([popover]_[data-slot][aria-invalid=true]))]:border-b-error/50";
 
 const inputGroupVariants = cva(
-  "group/input-group h-control-md rounded-md border transition-[color,box-shadow] in-data-[slot=combobox-content]:focus-within:border-inherit in-data-[slot=combobox-content]:focus-within:ring-0 has-[[data-slot=input-group-control][data-size=sm]]:h-control-sm has-[[data-slot=input-group-control][data-size=lg]]:h-control-lg has-[[data-slot=input-group-control]:disabled]:bg-muted has-[>[data-align=block-end]]:h-auto has-[>[data-align=block-end]]:flex-col has-[>[data-align=block-start]]:h-auto has-[>[data-align=block-start]]:flex-col has-[>[data-align=block-end]]:[&>input]:pt-3 has-[>[data-align=block-start]]:[&>input]:pb-3 has-[>[data-align=inline-end]]:[&>input]:pr-1.5 has-[>[data-align=inline-start]]:[&>input]:pl-1.5 relative flex w-full min-w-0 items-center overflow-visible outline-none has-[textarea]:h-auto has-[[data-slot=textarea-root]]:items-stretch",
+  "group/input-group h-control-md rounded-md border transition-[color,box-shadow] in-data-[slot=combobox-content]:focus-within:border-inherit in-data-[slot=combobox-content]:focus-within:ring-0 has-[[data-slot=input-group-control][data-size=sm]]:h-control-sm has-[[data-slot=input-group-control][data-size=lg]]:h-control-lg has-[[data-slot=input-group-control]:disabled]:bg-fill-quaternary has-[>[data-align=block-end]]:h-auto has-[>[data-align=block-end]]:flex-col has-[>[data-align=block-start]]:h-auto has-[>[data-align=block-start]]:flex-col has-[>[data-align=block-end]]:[&>input]:pt-3 has-[>[data-align=block-start]]:[&>input]:pb-3 has-[>[data-align=inline-end]]:[&>input]:pr-1.5 has-[>[data-align=inline-start]]:[&>input]:pl-1.5 relative flex w-full min-w-0 items-center overflow-visible outline-none has-[textarea]:h-auto has-[[data-slot=textarea-root]]:items-stretch",
   {
     variants: {
       variant: {
         outlined: cn(
-          "border-input bg-transparent shadow-xs hover:border-primary-hover dark:bg-input/30 has-[[data-slot=input-group-control]:disabled]:border-border",
+          "border-default bg-transparent shadow-sm hover:border-primary-hover has-[[data-slot=input-group-control]:disabled]:border-subtle",
           groupFocusBorder,
           groupFocusRing,
           groupInvalidBorder,
           groupInvalidRing
         ),
         filled: cn(
-          "border-transparent bg-muted/60 shadow-xs hover:bg-muted has-[[data-slot=input-group-control]:disabled]:border-transparent",
+          "border-transparent bg-fill-tertiary shadow-sm hover:bg-fill-secondary has-[[data-slot=input-group-control]:disabled]:border-transparent",
           groupFocusBorder,
           groupFocusRing,
           groupInvalidBorder,
           groupInvalidRing
         ),
         borderless: cn(
-          "border-transparent bg-transparent shadow-none hover:bg-muted has-[[data-slot=input-group-control]:disabled]:border-transparent",
+          "border-transparent bg-transparent shadow-none hover:bg-fill-tertiary has-[[data-slot=input-group-control]:disabled]:border-transparent",
           groupFocusRing,
           groupInvalidRing
         ),
         underlined: cn(
-          "rounded-none border-x-0 border-t-0 border-b-input bg-transparent shadow-none hover:border-b-primary-hover has-[[data-slot=input-group-control]:disabled]:border-b-border",
+          "rounded-none border-x-0 border-t-0 border-b-default bg-transparent shadow-none hover:border-b-primary-hover has-[[data-slot=input-group-control]:disabled]:border-b-divider",
           groupUnderlineFocus,
           groupUnderlineInvalid
         ),
@@ -80,7 +80,7 @@ function InputGroup({ className, variant = "outlined", ...props }: InputGroupPro
 }
 
 const inputGroupAddonVariants = cva(
-  "text-muted-foreground h-auto gap-2 py-1.5 text-sm font-medium group-data-[disabled=true]/input-group:opacity-50 [&>kbd]:rounded-[max(0px,calc(var(--radius-md)-6.6px))] [&>svg:not([class*='size-'])]:size-4 flex cursor-text items-center justify-center select-none",
+  "text-tertiary h-auto gap-2 py-1.5 text-sm font-medium group-data-[disabled=true]/input-group:opacity-50 [&>kbd]:rounded-[max(0px,calc(var(--radius-md)-6.6px))] [&>svg:not([class*='size-'])]:size-4 flex cursor-text items-center justify-center select-none",
   {
     variants: {
       align: {
@@ -163,7 +163,7 @@ function InputGroupText({ className, ...props }: React.ComponentProps<"span">) {
   return (
     <span
       className={cn(
-        "text-muted-foreground gap-2 text-sm [&_svg:not([class*='size-'])]:size-4 flex items-center [&_svg]:pointer-events-none",
+        "text-tertiary gap-2 text-sm [&_svg:not([class*='size-'])]:size-4 flex items-center [&_svg]:pointer-events-none",
         className
       )}
       {...props}

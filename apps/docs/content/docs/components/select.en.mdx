@@ -41,10 +41,10 @@ Size only changes the control height. The radius stays `rounded-md` and follows 
 
 `variant` describes the **shape** of the trigger, not a semantic hierarchy like Button's variants. Select provides `outlined`, `filled`, `borderless` and `underlined`, defaulting to `outlined`, and mirrors the same named variants on `Input`.
 
-- **outlined**: the stroke shape. Border uses `border-input`, hover uses `primary-hover`, and both the open state and keyboard focus use `ring`.
-- **filled**: a light surface using `bg-muted/60`, deepening to `bg-muted` on hover, with a transparent border.
+- **outlined**: the stroke shape. Border uses `border-default`, hover uses `primary-hover`, and both the open state and keyboard focus use `border-focus`.
+- **filled**: a light surface using `bg-fill-tertiary`, deepening to `bg-fill-secondary` on hover, with a transparent border.
 - **borderless**: no border, no background and no shadow. Hover and the open state add a muted surface; keyboard focus uses the focus ring.
-- **underlined**: only the bottom edge (`border-b-input`) with a fixed `rounded-none` radius that does not follow the global shape.
+- **underlined**: only the bottom edge (`border-b-default`) with a fixed `rounded-none` radius that does not follow the global shape.
 
 All four variants keep the 1px border box, so height is still controlled solely by `size` and never jumps when switching shape. Open, invalid and disabled states resolve to the border, focus ring or bottom edge of each variant.
 
@@ -87,7 +87,7 @@ The disabled state uses the muted surface with muted text, `cursor-not-allowed` 
 
 ## Invalid state
 
-Use `aria-invalid="true"` for the invalid state. Outlined and filled use a destructive border and focus ring, borderless uses a destructive focus ring, and underlined uses a destructive bottom edge. There is no `status="warning"` prop: use `variant` for shape and keep error semantics on `aria-invalid`.
+Use `aria-invalid="true"` for the invalid state. Outlined and filled use an error border and focus ring, borderless uses an error focus ring, and underlined uses an error bottom edge. There is no `status="warning"` prop: use `variant` for shape and keep error semantics on `aria-invalid`.
 
 <Demo src="select/invalid" />
 
@@ -161,7 +161,7 @@ Use `aria-invalid="true"` for the invalid state. Outlined and filled use a destr
 | `alignItemWithTrigger` | `boolean`                                | `false`    | Whether the selected item overlays the trigger |
 | `className`            | `string`                                 | —          | Merged onto the popup container                |
 
-The popup keeps the existing `motion/react` `spring.fast`, `spring.moderate`, `popupMotionClass` and `FluidHoverHighlight` system and respects `useReducedMotion()`. It uses a solid `bg-popover` background with no gradient or translucent frosted layer; enter uses `fast`, exit is a fixed 60ms tween, and the fluid highlight follows the pointer across options. The chevron's open-state 180° rotation is pure CSS; under `motion-reduce`, translation and scale are removed while the fade remains.
+The popup keeps the existing `motion/react` `spring.fast`, `spring.moderate`, `popupMotionClass` and `FluidHoverHighlight` system and respects `useReducedMotion()`. It uses a solid `bg-elevated` background with no gradient or translucent frosted layer; enter uses `fast`, exit is a fixed 60ms tween, and the fluid highlight follows the pointer across options. The chevron's open-state 180° rotation is pure CSS; under `motion-reduce`, translation and scale are removed while the fade remains.
 
 ### SelectItem
 

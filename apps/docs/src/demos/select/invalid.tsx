@@ -24,7 +24,7 @@ export default function SelectInvalidDemo() {
               ))}
             </SelectContent>
           </Select>
-          <p className="text-destructive text-xs">所选类目与营业执照经营范围不一致，请重新选择。</p>
+          <p className="text-error text-xs">所选类目与营业执照经营范围不一致，请重新选择。</p>
         </>
         // demo-code-end
       }

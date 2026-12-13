@@ -266,7 +266,7 @@ export const PLAYGROUNDS_B: Record<string, PlaygroundEntry> = {
       <div className="w-64 space-y-2 text-sm">
         <div>Palm UI</div>
         <Separator />
-        <div className="text-muted-foreground">Design System</div>
+        <div className="text-tertiary">Design System</div>
       </div>
     ),
     code: `<div>Palm UI</div>\n<Separator />\n<div>Design System</div>`,
@@ -318,7 +318,7 @@ export const PLAYGROUNDS_B: Record<string, PlaygroundEntry> = {
           </Sidebar>
           <SidebarInset className="flex flex-1 flex-col p-4">
             <div className="text-sm font-medium">Overview</div>
-            <p className="mt-1 text-xs text-muted-foreground">
+            <p className="mt-1 text-xs text-tertiary">
               Main workspace area alongside the sidebar navigation.
             </p>
           </SidebarInset>
