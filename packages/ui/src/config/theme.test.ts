@@ -1,5 +1,32 @@
 import { describe, expect, it } from "vite-plus/test";
-import { THEME_PRESET_ORDER, THEME_PRESETS, resolveOnPrimaryCss, resolveThemeCss } from "./theme";
+import {
+  isThemePreset,
+  THEME_PRESET_ORDER,
+  THEME_PRESETS,
+  resolveOnPrimaryCss,
+  resolveThemeCss,
+} from "./theme";
+
+describe("theme helpers", () => {
+  it("validates theme presets accurately", () => {
+    for (const preset of THEME_PRESET_ORDER) {
+      expect(isThemePreset(preset)).toBe(true);
+    }
+    expect(isThemePreset("#FF5A00")).toBe(false);
+    expect(isThemePreset({ light: "#111", dark: "#222" })).toBe(false);
+    expect(isThemePreset(null)).toBe(false);
+  });
+
+  it("resolves single and light/dark CSS values", () => {
+    expect(resolveThemeCss("business")).toBe("#6A35FF");
+    expect(resolveThemeCss("fx")).toBe("light-dark(#1ACB2D, #40E252)");
+    expect(resolveThemeCss("#FF5A00")).toBe("#FF5A00");
+    expect(resolveThemeCss({ light: "#1ACB2D", dark: "#40E252" })).toBe(
+      "light-dark(#1ACB2D, #40E252)"
+    );
+    expect(resolveThemeCss({ light: "#2D7FFB", dark: "#2D7FFB" })).toBe("#2D7FFB");
+  });
+});
 
 function toLinear(c: number): number {
   return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;

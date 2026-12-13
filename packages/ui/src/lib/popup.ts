@@ -7,6 +7,7 @@ import {
   type RefObject,
 } from "react";
 import { createPortal } from "react-dom";
+import { usePopupContainer } from "../hooks/use-popup-container";
 
 /**
  * 进入/退出编排跟随「解析后」的侧边——碰撞翻转后 Positioner 真正落在的一侧，而非请求侧。
@@ -82,6 +83,7 @@ export function PopupShield({
   open: boolean;
   anchor?: RefObject<Element | null>;
 }) {
+  const popupContainer = usePopupContainer();
   const [shield, setShield] = useState<HTMLDivElement | null>(null);
   useLayoutEffect(() => {
     const el = anchor?.current;
@@ -130,7 +132,8 @@ export function PopupShield({
     return () => shield.removeEventListener("wheel", onWheel);
   }, [shield]);
 
-  if (!open || typeof document === "undefined") return null;
+  const target = popupContainer ?? (typeof document !== "undefined" ? document.body : null);
+  if (!open || !target) return null;
   return createPortal(
     createElement("div", {
       ref: setShield,
@@ -139,6 +142,6 @@ export function PopupShield({
       className: "pointer-events-auto fixed inset-0 z-[calc(var(--z-popover,50)-1)]",
       onContextMenu: (e: MouseEvent) => e.preventDefault(),
     }),
-    document.body
+    target
   );
 }

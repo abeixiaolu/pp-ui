@@ -21,7 +21,7 @@ function buildThemePresetsCss(): string {
 export default defineConfig({
   pack: {
     // direction 只是对 Base UI 的纯再导出，作为额外入口才能同时产出可按需 require 的 CJS。
-    entry: ["src/index.ts", "src/components/direction.tsx"],
+    entry: ["src/index.ts", "src/components/direction/direction.tsx"],
     platform: "neutral",
     fixedExtension: true,
     format: ["esm", "cjs"],
@@ -45,6 +45,13 @@ export default defineConfig({
     },
     onSuccess: async () => {
       mkdirSync("dist", { recursive: true });
+      const themeCss = readFileSync("src/styles/theme.css", "utf8").trim();
+      const tokensCss = readFileSync("src/styles/tokens.css", "utf8").trim();
+      // 运行时圆角形态块（[data-pp-shape]）定义在 tokens.css；单独导出 theme.css 时
+      // 也要带上，否则独立引入 `@palmpay/ui/theme.css` 时 shape 切换不生效。
+      const shapeBlocks = (tokensCss.match(/\[data-pp-shape="[^"]+"\]\s*\{[^}]*\}/g) ?? []).join(
+        "\n\n"
+      );
       const parts = [
         '@import "tw-animate-css";',
         // 产物按模块拆分后，类名散落在 dist 的各个 .mjs/.cjs 中；全量扫描以免漏掉任意值类名。
@@ -52,8 +59,8 @@ export default defineConfig({
         '@source "./**/*.cjs";',
         // theme 先生成 @theme static 的 :root 圆角；tokens 必须在其后，
         // 才能让 [data-pp-shape] 的运行时覆写生效。预设规则最后覆盖默认 --primary。
-        readFileSync("src/styles/theme.css", "utf8").trim(),
-        readFileSync("src/styles/tokens.css", "utf8").trim(),
+        themeCss,
+        tokensCss,
         buildThemePresetsCss(),
       ];
       writeFileSync("dist/tokens.css", `${parts.join("\n\n")}\n`, "utf8");
@@ -64,7 +71,9 @@ export default defineConfig({
         '@import "tw-animate-css";',
         '@source "./**/*.mjs";',
         '@source "./**/*.cjs";',
-        readFileSync("src/styles/theme.css", "utf8").trim(),
+        themeCss,
+        // [data-pp-shape] 必须排在 @theme static 之后，运行时覆写才生效。
+        shapeBlocks,
       ];
       writeFileSync("dist/theme.css", `${themeOnly.join("\n\n")}\n`, "utf8");
     },

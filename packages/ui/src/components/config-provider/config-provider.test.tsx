@@ -1,8 +1,15 @@
 import { cleanup, render, screen } from "@testing-library/react";
+import type { ComponentProps } from "react";
 import { afterEach, describe, expect, it, vi } from "vite-plus/test";
-import { ConfigProvider, useConfig } from "./config-provider";
-import { useLocale } from "../../config/config-provider";
+import { ConfigProvider, useConfig, useLocale } from "./config-provider";
 import { enUS } from "../../config/locales";
+import { IconSlot } from "../../config/icon-context";
+import { Button } from "../button";
+import { Checkbox } from "../checkbox";
+import { Input } from "../input";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "../select";
+import { Switch } from "../switch";
+import { Textarea } from "../textarea";
 
 const toBody = () => document.body;
 const toDocumentElement = () => document.documentElement;
@@ -175,5 +182,106 @@ describe("ConfigProvider locale bridging", () => {
       </ConfigProvider>
     );
     expect(screen.getByTestId("locale").textContent).toBe("en-US");
+  });
+});
+
+function slot(container: HTMLElement, name: string): HTMLElement {
+  const el = container.querySelector<HTMLElement>(`[data-slot="${name}"]`);
+  if (!el) throw new Error(`missing [data-slot=${name}]`);
+  return el;
+}
+
+/** Base UI primitives express disabled via `data-disabled` / `aria-disabled`, native controls via `disabled`. */
+function isDisabled(el: HTMLElement): boolean {
+  return (
+    el.hasAttribute("disabled") ||
+    el.hasAttribute("data-disabled") ||
+    el.getAttribute("aria-disabled") === "true"
+  );
+}
+
+describe("ConfigProvider propagates size and disabled to controls", () => {
+  it("drives size/disabled on Button, Input, Textarea, Checkbox and Switch", () => {
+    const { container } = render(
+      <ConfigProvider size="sm" disabled>
+        <Button>B</Button>
+        <Input aria-label="i" />
+        <Textarea aria-label="t" />
+        <Checkbox aria-label="c" />
+        <Switch aria-label="s" />
+      </ConfigProvider>
+    );
+
+    const button = slot(container, "button");
+    expect(button.getAttribute("data-size")).toBe("sm");
+    expect((button as HTMLButtonElement).disabled).toBe(true);
+
+    const input = slot(container, "input");
+    expect(input.getAttribute("data-size")).toBe("sm");
+    expect((input as HTMLInputElement).disabled).toBe(true);
+
+    const textarea = slot(container, "textarea");
+    expect(textarea.getAttribute("data-size")).toBe("sm");
+    expect((textarea as HTMLTextAreaElement).disabled).toBe(true);
+
+    const checkbox = slot(container, "checkbox");
+    expect(checkbox.getAttribute("data-size")).toBe("sm");
+    expect(isDisabled(checkbox)).toBe(true);
+
+    const sw = slot(container, "switch");
+    expect(sw.getAttribute("data-size")).toBe("sm");
+    expect(isDisabled(sw)).toBe(true);
+  });
+
+  it("drives size/disabled on the Select trigger", () => {
+    const { container } = render(
+      <ConfigProvider size="sm" disabled>
+        <Select>
+          <SelectTrigger aria-label="fruit">
+            <SelectValue placeholder="Pick" />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="apple">Apple</SelectItem>
+          </SelectContent>
+        </Select>
+      </ConfigProvider>
+    );
+    const trigger = slot(container, "select-trigger");
+    expect(trigger.getAttribute("data-size")).toBe("sm");
+    expect(isDisabled(trigger)).toBe(true);
+  });
+
+  it("lets an explicit size/disabled prop override the provider", () => {
+    const { container } = render(
+      <ConfigProvider size="sm" disabled>
+        <Button size="lg" disabled={false}>
+          B
+        </Button>
+        <Input size="lg" disabled={false} aria-label="i" />
+      </ConfigProvider>
+    );
+
+    const button = slot(container, "button");
+    expect(button.getAttribute("data-size")).toBe("lg");
+    expect((button as HTMLButtonElement).disabled).toBe(false);
+
+    const input = slot(container, "input");
+    expect(input.getAttribute("data-size")).toBe("lg");
+    expect((input as HTMLInputElement).disabled).toBe(false);
+  });
+});
+
+function CustomSearch(props: ComponentProps<"svg">) {
+  return <svg data-custom="config-search" {...props} />;
+}
+
+describe("ConfigProvider icon overrides", () => {
+  it("applies icon slot overrides through the single provider", () => {
+    render(
+      <ConfigProvider icons={{ search: CustomSearch }}>
+        <IconSlot name="search" data-testid="search-icon" />
+      </ConfigProvider>
+    );
+    expect(screen.getByTestId("search-icon").getAttribute("data-custom")).toBe("config-search");
   });
 });

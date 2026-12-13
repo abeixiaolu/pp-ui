@@ -39,17 +39,18 @@ pnpm test            # 组件测试
 
 ## 2. 微动效原子能力映射表
 
-| 场景             | 用什么                                                                                        |
-| ---------------- | --------------------------------------------------------------------------------------------- |
-| 可点击按压反馈   | `ui-press`                                                                                    |
-| 键盘焦点外框     | `ui-focus-ring`                                                                               |
-| 浮层锚点感知弹出 | `ui-popover-motion`                                                                           |
-| 流体悬停背景     | `src/primitives/useFluidHover.ts`（绑定 `data-highlighted` 兼容键鼠，且与选中态视觉通道分离） |
-| 防抖加载         | `src/primitives/useDelayedLoading.ts`                                                         |
-| 图标形变         | `.t-icon-swap`                                                                                |
+| 场景             | 用什么                                                                                                                                                                                   |
+| ---------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 可点击按压反馈   | `ui-press`                                                                                                                                                                               |
+| 键盘焦点外框     | `ui-focus-ring`                                                                                                                                                                          |
+| 浮层锚点感知弹出 | `ui-popover-motion`                                                                                                                                                                      |
+| 流体悬停背景     | `src/primitives/useFluidHover.ts`（鼠标流体悬停，与选中态视觉通道分离）+ `src/primitives/use-fluid-hover-keyboard.ts`（绑定 Base UI `data-highlighted` / cmdk `data-selected` 兼容键鼠） |
+| 防抖加载         | `src/primitives/useDelayedLoading.ts`                                                                                                                                                    |
+| 图标形变         | `.t-icon-swap`                                                                                                                                                                           |
 
 ## 3. 组件架构契约
 
+- **目录结构**：每个组件必须放在 `src/components/<name>/`（`<name>.tsx` + `<name>.test.tsx`（如有）+ `index.ts` 统一 `export * from "./<name>"`）；底层微动效原语放 `src/primitives/`，新增组件沿用该目录规范。
 - 全局配置统一通过 `useConfig()` 消费 `size`、`disabled`、`locale`、`getPopupContainer`；不要另建全局单例。
 - 每个组件：透传原生 HTML 属性、转发 `ref`、合并内外事件（不覆盖调用方 handler）、SSR 安全。
 - 渲染期**不得**访问 `window` / `document`；唯一 ID 用 `useId()`；副作用放 `useEffect` / 事件处理器。

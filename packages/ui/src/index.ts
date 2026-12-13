@@ -57,13 +57,15 @@ export * from "./components/tooltip";
 export {
   ConfigProvider,
   useConfig,
+  useLocale,
   type ConfigProviderProps,
   type ConfigPreferences,
   type ConfigShape,
+  type ComponentShape,
   type ConfigSize,
   type ConfigTheme,
+  type ConfigAppearance,
 } from "./components/config-provider";
-export { useLocale, useShape, useTheme, type ComponentShape } from "./config/config-provider";
 
 export { IconSlot, useIcon, type IconName, type IconSlotMap } from "./config/icon-context";
 
@@ -96,17 +98,9 @@ export {
   type UseFluidHoverReturn,
   type FluidHoverActiveStore,
   type PickNearestInput,
-} from "./hooks/use-fluid-hover";
+} from "./primitives/useFluidHover";
 export { usePopupExit } from "./hooks/use-popup-exit";
 export { useDelayedLoading } from "./primitives/useDelayedLoading";
-export {
-  useFluidHover as useFluidHoverPrimitive,
-  FLUID_HOVER_CONTAINER_CLASS,
-  FLUID_HOVER_INDICATOR_CLASS,
-  FLUID_HOVER_ITEM_ATTR,
-  type UseFluidHoverOptions as UseFluidHoverPrimitiveOptions,
-  type UseFluidHoverResult as UseFluidHoverPrimitiveResult,
-} from "./primitives/useFluidHover";
 export { cn } from "./lib/cn";
 export { spring, exitFallbackMs } from "./lib/springs";
 export { popupMotionClass, PopupShield, POPUP_NAV_KEYS, isDisabledRow } from "./lib/popup";
@@ -117,5 +111,5 @@ export {
   resolveHighlightSource,
   type FluidHoverSource,
   type FluidHoverHighlightProps,
-} from "./components/fluid-hover-highlight";
-export { IconSwap, type IconSwapProps } from "./components/icon-swap";
+} from "./primitives/fluid-hover-highlight";
+export { IconSwap, type IconSwapProps } from "./primitives/icon-swap";

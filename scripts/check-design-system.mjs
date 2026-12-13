@@ -47,7 +47,8 @@ function scanLine(file, line, lineNo) {
   const isMotionAdapter = file === MOTION_ADAPTER;
 
   // 1a. 颜色任意值硬编码（#hex / rgb() / hsl()）。
-  const colorRe = /\b(?:bg|text|border)-\[[^\]]*(?:#[0-9a-fA-F]{3,8}|rgba?\(|hsla?\()[^\]]*\]/g;
+  const colorRe =
+    /\b(?:bg|text|border|ring|fill|stroke|from|to|outline|divide|accent|caret|decoration|shadow)-\[[^\]]*(?:#[0-9a-fA-F]{3,8}|rgba?\(|hsla?\()[^\]]*\]/g;
   for (const m of line.matchAll(colorRe)) {
     push(
       file,
@@ -135,7 +136,8 @@ function scanLine(file, line, lineNo) {
       snippet
     );
   }
-  const danger = /\bdanger\b/.exec(line);
+  // 命中 danger / danger-* / dangerColor 等衍生命名，但放过 `dangerouslySetInnerHTML` 等无关标识符。
+  const danger = /\bdanger(?![a-z])/.exec(line);
   if (danger) {
     push(
       file,
