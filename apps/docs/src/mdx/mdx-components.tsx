@@ -12,6 +12,7 @@ import { ApiTable, type ApiTableProps } from "@/components/api-table";
 import { Demo } from "@/components/demo";
 import { DemoBox } from "@/components/demo-box";
 import { ComponentPlayground, IconGallery, TokenSwatches } from "@/components/demos";
+import { RadioGroupPlayground } from "@/components/demos/radio-group-playground";
 import { copyToClipboard } from "@/lib/clipboard";
 import { useDocsSettings } from "@/lib/docs-settings";
 import { CodeBlock } from "@/mdx/code-block";
@@ -177,6 +178,9 @@ export function createMdxComponents(locale: "zh" | "en"): Record<string, Compone
     Demo,
     DemoBox,
     ComponentPlayground,
+    RadioGroupPlayground: (props: { locale?: "zh" | "en" }) => (
+      <RadioGroupPlayground locale={locale} {...props} />
+    ),
     IconGallery,
     TokenSwatches,
     AutoTypeTable: (props: ApiTableProps) => <ApiTable {...props} lang={locale} />,

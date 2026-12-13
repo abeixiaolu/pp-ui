@@ -1,6 +1,77 @@
 ---
 title: Radio Group
-description: Radio Group component built on Base UI & shadcn/ui.
+description: A single-select group for choosing one of several mutually exclusive options, with default, button, and card forms.
 ---
 
-<ComponentPlayground name="radio-group" />
+Radio Group lets users pick one value from a set of mutually exclusive options. It is commonly used for fields such as settlement method, billing cycle, and account type, and also fits view switching and plan selection. The Playground below switches form, size, orientation, and state, and keeps the matching code in sync.
+
+## Playground
+
+<RadioGroupPlayground />
+
+## Variants and sizes
+
+<Demo src="radio-group/variants-sizes" />
+
+## States
+
+<Demo src="radio-group/states" />
+
+## API
+
+### RadioGroup
+
+| Name            | Type                              | Default      | Description                                           |
+| --------------- | --------------------------------- | ------------ | ----------------------------------------------------- |
+| `variant`       | `'default' \| 'button' \| 'card'` | `'default'`  | Visual form                                           |
+| `size`          | `'sm' \| 'md' \| 'lg'`            | `'md'`       | Size                                                  |
+| `orientation`   | `'vertical' \| 'horizontal'`      | `'vertical'` | Layout direction; `button` defaults to horizontal     |
+| `options`       | `RadioOption[]`                   | —            | Data-driven options; ignores `children` when provided |
+| `value`         | `Value`                           | —            | Controlled value                                      |
+| `defaultValue`  | `Value`                           | —            | Uncontrolled initial value                            |
+| `onValueChange` | `(value: Value, details) => void` | —            | Called when the selected value changes                |
+| `name`          | `string`                          | —            | Form field name                                       |
+| `required`      | `boolean`                         | `false`      | Required before form submission                       |
+| `disabled`      | `boolean`                         | `false`      | Disable the group                                     |
+| `readOnly`      | `boolean`                         | `false`      | Read-only: focusable but not changeable               |
+| `aria-invalid`  | `boolean \| 'true' \| 'false'`    | —            | Invalid state, forwarded to every item                |
+| `className`     | `string`                          | —            | Classes merged onto the root element                  |
+| `children`      | `ReactNode`                       | —            | Composition API; ignored when `options` is set        |
+
+### RadioGroupItem
+
+| Name           | Type                           | Default | Description                                             |
+| -------------- | ------------------------------ | ------- | ------------------------------------------------------- |
+| `value`        | `Value`                        | —       | Option value (required)                                 |
+| `label`        | `ReactNode`                    | —       | Primary text; enables clicking the row / button / card  |
+| `description`  | `ReactNode`                    | —       | Secondary text, common in the `card` form               |
+| `disabled`     | `boolean`                      | `false` | Disable this option                                     |
+| `readOnly`     | `boolean`                      | `false` | Read-only                                               |
+| `aria-invalid` | `boolean \| 'true' \| 'false'` | —       | Override the invalid state for this item                |
+| `className`    | `string`                       | —       | Classes merged onto the control element                 |
+| `children`     | `ReactNode`                    | —       | Custom content; shares the content slot with label/desc |
+
+Other props are inherited from Base UI `Radio.Root`, such as `id` and `render`.
+
+### RadioOption
+
+| Name          | Type        | Default | Description        |
+| ------------- | ----------- | ------- | ------------------ |
+| `value`       | `Value`     | —       | Option value       |
+| `label`       | `ReactNode` | —       | Primary text       |
+| `description` | `ReactNode` | —       | Secondary text     |
+| `disabled`    | `boolean`   | —       | Whether to disable |
+
+## When to use
+
+- **RadioGroup vs Select**: use RadioGroup when there are few options and users should compare them directly (usually no more than 7); use Select when there are many options, space is limited, or search is needed.
+- **RadioGroup vs Switch**: use RadioGroup to pick one of several mutually exclusive options; use Switch for a single boolean on/off control.
+- **default vs button**: use `default` for regular form fields; use `button` in toolbars and view switching, where a compact horizontal group saves space.
+- **When to use card**: use `card` when options need a title plus description and the differences matter (plans, templates, schemes).
+
+## Best practices
+
+- **Provide an accessible name**: associate options with a `label` or an external `Label` via `htmlFor`; give the group an `aria-label` or `aria-labelledby`.
+- **Do not nest interactive elements**: `button` and `card` already make the whole surface clickable; do not put buttons or links inside.
+- **Let long text wrap**: the circle keeps a fixed size and never shrinks, while the text region wraps and aligns with the first line.
+- **Pair invalid state with text**: `aria-invalid` only adds semantics and visual styling; explain the actual error in nearby text.
