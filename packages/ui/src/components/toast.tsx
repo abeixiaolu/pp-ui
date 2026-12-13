@@ -8,6 +8,7 @@ import type {
 } from "@base-ui/react/toast";
 
 import { cn } from "../lib/cn";
+import { usePopupContainer } from "../hooks/use-popup-container";
 import { useLocale } from "../config/config-provider";
 import { IconSlot } from "../config/icon-context";
 import { Button } from "./button";
@@ -73,7 +74,8 @@ function ToastProvider({ ...props }: ToastPrimitive.Provider.Props) {
 }
 
 function ToastPortal({ ...props }: ToastPrimitive.Portal.Props) {
-  return <ToastPrimitive.Portal data-slot="toast-portal" {...props} />;
+  const popupContainer = usePopupContainer();
+  return <ToastPrimitive.Portal data-slot="toast-portal" container={popupContainer} {...props} />;
 }
 
 function ToastViewport({ className, ...props }: ToastPrimitive.Viewport.Props) {

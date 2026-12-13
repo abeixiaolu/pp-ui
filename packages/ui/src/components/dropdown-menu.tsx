@@ -4,6 +4,7 @@ import * as React from "react";
 import { Menu as MenuPrimitive } from "@base-ui/react/menu";
 import { motion, useReducedMotion } from "../lib/motion";
 import { cn } from "../lib/cn";
+import { usePopupContainer } from "../hooks/use-popup-container";
 import { mergeRefs } from "../lib/merge-refs";
 import { spring, exitFallbackMs } from "../lib/springs";
 import { isDisabledRow, popupMotionClass } from "../lib/popup";
@@ -96,7 +97,10 @@ function DropdownMenu({
 }
 
 function DropdownMenuPortal({ ...props }: MenuPrimitive.Portal.Props) {
-  return <MenuPrimitive.Portal data-slot="dropdown-menu-portal" {...props} />;
+  const popupContainer = usePopupContainer();
+  return (
+    <MenuPrimitive.Portal data-slot="dropdown-menu-portal" container={popupContainer} {...props} />
+  );
 }
 
 function DropdownMenuTrigger({ ...props }: MenuPrimitive.Trigger.Props) {
@@ -124,6 +128,7 @@ function DropdownMenuContent({
   const hover = useFluidHover(containerRef, { isItemDisabled: isDisabledRow, gapClick: true });
   const { handlers, registerItem, remeasure } = hover;
   const keyboardRef = useFluidHoverKeyboard(hover.setActiveIndex);
+  const popupContainer = usePopupContainer();
 
   React.useEffect(() => {
     if (!exitOpen) return;
@@ -137,7 +142,7 @@ function DropdownMenuContent({
   }, [exitOpen, exitActionsRef]);
 
   return (
-    <MenuPrimitive.Portal>
+    <MenuPrimitive.Portal container={popupContainer}>
       <MenuPrimitive.Positioner
         className="isolate z-50 outline-none"
         align={align}

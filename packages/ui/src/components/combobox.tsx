@@ -4,6 +4,7 @@ import * as React from "react";
 import { Combobox as ComboboxPrimitive } from "@base-ui/react";
 import { motion, useReducedMotion } from "../lib/motion";
 import { cn } from "../lib/cn";
+import { usePopupContainer } from "../hooks/use-popup-container";
 import { spring, exitFallbackMs } from "../lib/springs";
 import { mergeRefs } from "../lib/merge-refs";
 import { isDisabledRow, popupMotionClass } from "../lib/popup";
@@ -167,6 +168,7 @@ function ComboboxContent({
   const exitOpen = exit?.open ?? true;
   const exitActionsRef = exit?.actionsRef;
   const reduceMotion = useReducedMotion() ?? false;
+  const popupContainer = usePopupContainer();
 
   React.useEffect(() => {
     if (exitOpen) return;
@@ -175,7 +177,7 @@ function ComboboxContent({
   }, [exitOpen, exitActionsRef]);
 
   return (
-    <ComboboxPrimitive.Portal>
+    <ComboboxPrimitive.Portal container={popupContainer}>
       <ComboboxPrimitive.Positioner
         side={side}
         sideOffset={sideOffset}

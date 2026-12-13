@@ -4,6 +4,7 @@ import * as React from "react";
 import { Popover as PopoverPrimitive } from "@base-ui/react/popover";
 import { motion, useReducedMotion } from "../lib/motion";
 import { cn } from "../lib/cn";
+import { usePopupContainer } from "../hooks/use-popup-container";
 import { spring, exitFallbackMs } from "../lib/springs";
 import { popupMotionClass } from "../lib/popup";
 import { usePopupExit } from "../hooks/use-popup-exit";
@@ -90,6 +91,7 @@ function PopoverContent({
   const exitOpen = exit?.open ?? true;
   const exitActionsRef = exit?.actionsRef;
   const reduceMotion = useReducedMotion() ?? false;
+  const popupContainer = usePopupContainer();
 
   React.useEffect(() => {
     if (exitOpen) return;
@@ -98,7 +100,7 @@ function PopoverContent({
   }, [exitOpen, exitActionsRef]);
 
   return (
-    <PopoverPrimitive.Portal>
+    <PopoverPrimitive.Portal container={popupContainer}>
       <PopoverPrimitive.Positioner
         align={align}
         alignOffset={alignOffset}

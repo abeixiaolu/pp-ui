@@ -259,10 +259,6 @@
   * {
     @apply border-subtle outline-primary/50;
   }
-
-  body {
-    @apply bg-layout text-default;
-  }
 }
 
 /* 无障碍兜底：减弱动效下关闭位移/缩放过渡（保留必要的透明度反馈）。 */

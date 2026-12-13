@@ -57,6 +57,16 @@ export default defineConfig({
         buildThemePresetsCss(),
       ];
       writeFileSync("dist/tokens.css", `${parts.join("\n\n")}\n`, "utf8");
+
+      // 单独输出 theme.css（仅 token 定义 + 圆角形态，不含旧命名/组件样式），
+      // 供需要自行组合外部样式（如 micro-frontend 全屏容器）的业务方按需引入。
+      const themeOnly = [
+        '@import "tw-animate-css";',
+        '@source "./**/*.mjs";',
+        '@source "./**/*.cjs";',
+        readFileSync("src/styles/theme.css", "utf8").trim(),
+      ];
+      writeFileSync("dist/theme.css", `${themeOnly.join("\n\n")}\n`, "utf8");
     },
   },
   test: {

@@ -3,6 +3,7 @@
 import * as React from "react";
 import { ContextMenu as ContextMenuPrimitive } from "@base-ui/react/context-menu";
 import { cn } from "../lib/cn";
+import { usePopupContainer } from "../hooks/use-popup-container";
 import { mergeRefs } from "../lib/merge-refs";
 import { isDisabledRow } from "../lib/popup";
 import { useFluidHover } from "../hooks/use-fluid-hover";
@@ -48,9 +49,10 @@ function ContextMenuContent({
   const hover = useFluidHover(containerRef, { isItemDisabled: isDisabledRow, gapClick: true });
   const { handlers, registerItem } = hover;
   const keyboardRef = useFluidHoverKeyboard(hover.setActiveIndex);
+  const popupContainer = usePopupContainer();
 
   return (
-    <ContextMenuPrimitive.Portal>
+    <ContextMenuPrimitive.Portal container={popupContainer}>
       <ContextMenuPrimitive.Positioner
         className="isolate z-50 outline-none"
         align={align}

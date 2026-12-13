@@ -5,6 +5,7 @@ import { Select as SelectPrimitive } from "@base-ui/react/select";
 import { cva } from "class-variance-authority";
 import { AnimatePresence, motion, useReducedMotion } from "../lib/motion";
 import { cn } from "../lib/cn";
+import { usePopupContainer } from "../hooks/use-popup-container";
 import { mergeRefs } from "../lib/merge-refs";
 import { spring, exitFallbackMs } from "../lib/springs";
 import { isDisabledRow, popupMotionClass } from "../lib/popup";
@@ -613,6 +614,7 @@ function SelectContent({
   const hover = useFluidHover(listRef, { isItemDisabled: isDisabledRow, gapClick: true });
   const { handlers, registerItem, remeasure } = hover;
   const keyboardRef = useFluidHoverKeyboard(hover.setActiveIndex);
+  const popupContainer = usePopupContainer();
 
   const [exitComplete, setExitComplete] = React.useState(false);
   const hasOpenedRef = React.useRef(false);
@@ -647,7 +649,7 @@ function SelectContent({
   if (!exitOpen && exitComplete) return null;
 
   return (
-    <SelectPrimitive.Portal>
+    <SelectPrimitive.Portal container={popupContainer}>
       <SelectPrimitive.Positioner
         side={side}
         sideOffset={sideOffset}

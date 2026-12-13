@@ -4,6 +4,7 @@ import * as React from "react";
 import { Tooltip as TooltipPrimitive } from "@base-ui/react/tooltip";
 import { motion, useReducedMotion } from "../lib/motion";
 import { cn } from "../lib/cn";
+import { usePopupContainer } from "../hooks/use-popup-container";
 import { spring, exitFallbackMs } from "../lib/springs";
 import { popupMotionClass } from "../lib/popup";
 import { usePopupExit } from "../hooks/use-popup-exit";
@@ -94,6 +95,7 @@ function TooltipContent({
   const exitOpen = exit?.open ?? true;
   const exitActionsRef = exit?.actionsRef;
   const reduceMotion = useReducedMotion() ?? false;
+  const popupContainer = usePopupContainer();
 
   React.useEffect(() => {
     if (exitOpen) return;
@@ -102,7 +104,7 @@ function TooltipContent({
   }, [exitOpen, exitActionsRef]);
 
   return (
-    <TooltipPrimitive.Portal>
+    <TooltipPrimitive.Portal container={popupContainer}>
       <TooltipPrimitive.Positioner
         align={align}
         alignOffset={alignOffset}

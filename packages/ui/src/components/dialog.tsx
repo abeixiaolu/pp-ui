@@ -4,6 +4,7 @@ import * as React from "react";
 import { Dialog as DialogPrimitive } from "@base-ui/react/dialog";
 import { motion, useReducedMotion } from "../lib/motion";
 import { cn } from "../lib/cn";
+import { usePopupContainer } from "../hooks/use-popup-container";
 import { spring, exitFallbackMs } from "../lib/springs";
 import { usePopupExit } from "../hooks/use-popup-exit";
 
@@ -79,7 +80,8 @@ function DialogTrigger({ ...props }: DialogPrimitive.Trigger.Props) {
 }
 
 function DialogPortal({ ...props }: DialogPrimitive.Portal.Props) {
-  return <DialogPrimitive.Portal data-slot="dialog-portal" {...props} />;
+  const popupContainer = usePopupContainer();
+  return <DialogPrimitive.Portal data-slot="dialog-portal" container={popupContainer} {...props} />;
 }
 
 function DialogClose({ ...props }: DialogPrimitive.Close.Props) {

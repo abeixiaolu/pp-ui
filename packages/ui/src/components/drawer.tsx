@@ -3,6 +3,7 @@
 import * as React from "react";
 import { Drawer as DrawerPrimitive } from "@base-ui/react/drawer";
 import { cn } from "../lib/cn";
+import { usePopupContainer } from "../hooks/use-popup-container";
 import { spring, exitFallbackMs } from "../lib/springs";
 import { usePopupExit } from "../hooks/use-popup-exit";
 
@@ -98,7 +99,8 @@ function DrawerTrigger({ ...props }: DrawerPrimitive.Trigger.Props) {
 }
 
 function DrawerPortal({ ...props }: DrawerPrimitive.Portal.Props) {
-  return <DrawerPrimitive.Portal data-slot="drawer-portal" {...props} />;
+  const popupContainer = usePopupContainer();
+  return <DrawerPrimitive.Portal data-slot="drawer-portal" container={popupContainer} {...props} />;
 }
 
 function DrawerClose({ ...props }: DrawerPrimitive.Close.Props) {
