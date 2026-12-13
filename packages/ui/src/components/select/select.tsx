@@ -760,14 +760,14 @@ const SelectItem = React.forwardRef<HTMLDivElement, SelectItemProps>(function Se
       data-slot="select-item"
       data-fluid-hover-index={index}
       className={cn(
-        "text-tertiary gap-2 rounded-sm py-1.5 pr-8 pl-2 text-sm transition-colors duration-fast ease-out [&_svg:not([class*='size-'])]:size-4 *:[span]:last:flex *:[span]:last:items-center *:[span]:last:gap-2 relative z-10 flex w-full cursor-default items-center outline-hidden select-none data-disabled:pointer-events-none data-disabled:opacity-50 data-[selected]:font-medium data-[selected]:text-primary [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg]:stroke-[1.5] [&_svg]:transition-[stroke-width,color] [&_svg]:duration-fast data-[selected]:[&_svg]:stroke-2",
+        "text-tertiary gap-2 rounded-sm py-1.5 pr-8 pl-2 text-sm transition-colors duration-fast ease-out [&_svg:not([class*='size-'])]:size-4 relative z-10 flex w-full cursor-default items-center outline-hidden select-none data-disabled:pointer-events-none data-disabled:opacity-50 data-[selected]:font-medium data-[selected]:text-primary [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg]:stroke-[1.5] [&_svg]:transition-[stroke-width,color] [&_svg]:duration-fast data-[selected]:[&_svg]:stroke-2",
         className
       )}
       {...props}
     >
       <SelectPrimitive.ItemText
         data-slot="select-item-text"
-        className="flex min-w-0 flex-1 gap-2 truncate"
+        className="flex min-w-0 flex-1 items-center gap-2 truncate"
       >
         {children}
       </SelectPrimitive.ItemText>

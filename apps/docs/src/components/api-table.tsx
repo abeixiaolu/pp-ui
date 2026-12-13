@@ -1,5 +1,4 @@
 import type { ReactNode } from "react";
-import { ScrollArea } from "@palmpay/ui";
 import { API_TYPE_TABLES } from "virtual:palm-api-types";
 import {
   API_TABLE_HEADERS,
@@ -38,7 +37,7 @@ function renderInlineMarkdown(text: string): ReactNode {
   });
 }
 
-/** 对齐 FF PropsTable：无卡片壳，text-site-body + mono caption */
+/** 堆叠式属性列表：消除横向滚动，类型与说明均可自然换行 */
 export function ApiTable({ path, name, lang = "zh" }: ApiTableProps) {
   const locale: ApiLocale = lang === "en" ? "en" : "zh";
   const headers = API_TABLE_HEADERS[locale];
@@ -61,94 +60,62 @@ export function ApiTable({ path, name, lang = "zh" }: ApiTableProps) {
   }
 
   return (
-    <div className="not-prose typeset-scroll w-full min-w-0">
-      <ScrollArea className="w-full min-w-0">
-        <table className="text-site-body w-full min-w-[520px] border-collapse text-left">
-          <thead>
-            <tr className="border-b border-[var(--ff-hairline)]">
-              <th
-                scope="col"
-                className="px-3 py-2 pl-0 text-[var(--ff-fg)]"
-                style={{ fontVariationSettings: "'wght' 550, 'opsz' 18" }}
-              >
-                {headers.prop}
-              </th>
-              <th
-                scope="col"
-                className="min-w-32 px-3 py-2 text-[var(--ff-fg)]"
-                style={{ fontVariationSettings: "'wght' 550, 'opsz' 18" }}
-              >
-                {headers.type}
-              </th>
-              <th
-                scope="col"
-                className="px-3 py-2 text-[var(--ff-fg)]"
-                style={{ fontVariationSettings: "'wght' 550, 'opsz' 18" }}
-              >
-                {headers.defaultValue}
-              </th>
-              <th
-                scope="col"
-                className="min-w-64 px-3 py-2 text-[var(--ff-fg)]"
-                style={{ fontVariationSettings: "'wght' 550, 'opsz' 18" }}
-              >
-                {headers.description}
-              </th>
-            </tr>
-          </thead>
-          <tbody>
-            {entries.map(({ docName, entry }) => {
-              const rowKey = `${docName}-${entry.name}`;
-              const displayType = formatDisplayType(entry);
-              const defaultVal = resolvePropDefault(entry);
-              const description = resolvePropDescription(entry, locale, docName);
+    <dl className="not-prose w-full min-w-0">
+      {entries.map(({ docName, entry }) => {
+        const rowKey = `${docName}-${entry.name}`;
+        const displayType = formatDisplayType(entry);
+        const defaultVal = resolvePropDefault(entry);
+        const description = resolvePropDescription(entry, locale, docName);
 
-              return (
-                <tr
-                  key={rowKey}
-                  id={`api-${entry.name}`}
-                  className="align-top border-b border-[var(--ff-hairline)]/40"
+        return (
+          <div
+            key={rowKey}
+            id={`api-${entry.name}`}
+            className="border-b border-[var(--ff-hairline)] py-3 last:border-b-0"
+          >
+            {/* 第一行：属性名 + 必填 + 默认值 + 废弃 */}
+            <dt className="flex flex-wrap items-baseline gap-x-2 gap-y-1">
+              <code
+                className={`font-mono text-site-caption font-semibold text-[var(--ff-fg)] ${
+                  entry.deprecated ? "line-through opacity-50" : ""
+                }`}
+              >
+                {entry.name}
+              </code>
+              {entry.required && (
+                <span
+                  className="text-site-caption text-[var(--ff-muted)]"
+                  title={headers.required}
+                  aria-label={headers.required}
                 >
-                  <td className="px-3 py-2 pl-0">
-                    <code
-                      className={`font-mono text-site-caption text-[var(--ff-fg)] ${
-                        entry.deprecated ? "line-through opacity-50" : ""
-                      }`}
-                    >
-                      {entry.name}
-                    </code>
-                    {entry.required && (
-                      <span className="text-site-caption ml-1 text-[var(--ff-muted)]">*</span>
-                    )}
-                    {entry.deprecated && (
-                      <span className="text-site-micro ml-1.5 text-warning">
-                        {headers.deprecated}
-                      </span>
-                    )}
-                  </td>
-                  <td className="px-3 py-2">
-                    <code className="font-mono text-site-caption text-[var(--ff-muted)]">
-                      {displayType}
-                    </code>
-                  </td>
-                  <td className="px-3 py-2">
-                    {defaultVal ? (
-                      <code className="font-mono text-site-caption text-[var(--ff-fg)]">
-                        {defaultVal}
-                      </code>
-                    ) : (
-                      <span className="text-[var(--ff-subtle)]">—</span>
-                    )}
-                  </td>
-                  <td className="px-3 py-2 text-[var(--ff-muted)]">
-                    {renderInlineMarkdown(description)}
-                  </td>
-                </tr>
-              );
-            })}
-          </tbody>
-        </table>
-      </ScrollArea>
-    </div>
+                  *
+                </span>
+              )}
+              {defaultVal ? (
+                <span className="inline-flex items-baseline gap-1 text-site-caption text-[var(--ff-subtle)]">
+                  <span>{headers.defaultValue}:</span>
+                  <code className="font-mono text-[var(--ff-muted)]">{defaultVal}</code>
+                </span>
+              ) : null}
+              {entry.deprecated && (
+                <span className="text-site-micro text-warning">{headers.deprecated}</span>
+              )}
+            </dt>
+
+            {/* 第二行：完整类型，自然换行 */}
+            <dd className="mt-1.5">
+              <code className="font-mono text-site-caption break-words whitespace-pre-wrap text-[var(--ff-muted)]">
+                {displayType}
+              </code>
+            </dd>
+
+            {/* 第三行：说明文案 */}
+            <dd className="text-site-body mt-1.5 leading-relaxed text-[var(--ff-muted)]">
+              {renderInlineMarkdown(description)}
+            </dd>
+          </div>
+        );
+      })}
+    </dl>
   );
 }

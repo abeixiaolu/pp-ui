@@ -92,7 +92,7 @@ const DocsSettingsContext = createContext<DocsSettingsContextValue | null>(null)
 const TOAST_LABELS = {
   zh: {
     theme: { system: "跟随系统", light: "浅色模式", dark: "深色模式" },
-    shape: { sharp: "直角 0", default: "标准 6px", pill: "全圆角" },
+    shape: { sharp: "直角", default: "圆角", pill: "胶囊" },
     leftExpanded: "已展开左侧导航",
     leftCollapsed: "已收起左侧导航",
     rightExpanded: "已展开右侧设置",
@@ -106,8 +106,8 @@ const TOAST_LABELS = {
   en: {
     theme: { system: "System theme", light: "Light theme", dark: "Dark theme" },
     shape: {
-      sharp: "Sharp 0",
-      default: "Default 6px",
+      sharp: "Sharp",
+      default: "Rounded",
       pill: "Pill",
     },
     leftExpanded: "Sidebar expanded",

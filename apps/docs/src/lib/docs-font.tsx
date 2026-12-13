@@ -322,8 +322,17 @@ export function DocsFontWeightSelect({
   const weights = googleFontWeights(custom);
   const value = weight === null ? AUTO_WEIGHT : String(weight);
 
+  const weightItems = [
+    { value: AUTO_WEIGHT, label: "Auto" },
+    ...weights.map((w) => ({
+      value: String(w),
+      label: `${WEIGHT_NAMES[w] ?? "Weight"} ${w}`,
+    })),
+  ];
+
   return (
     <Select
+      items={weightItems}
       value={value}
       onValueChange={(v) => {
         if (!v) return;
@@ -358,8 +367,14 @@ export function DocsFontSelect({
 }) {
   const { font, fonts, custom, setFont, browse } = useDocsFont();
 
+  const fontItems = [
+    ...fonts.map((f) => ({ value: f, label: docsFontLabel(f, custom) })),
+    { value: BROWSE, label: "Browse Google Fonts…" },
+  ];
+
   return (
     <Select
+      items={fontItems}
       value={font}
       onValueChange={(v) => {
         const next = String(v ?? "");

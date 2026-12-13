@@ -487,7 +487,7 @@ export function FluidDocsShell({ locale, groups, children }: FluidDocsShellProps
                 <ScrollArea className="min-h-0 flex-1 pb-4">
                   <div className="flex flex-col">
                     <div className="px-4 pb-4">
-                      <SettingsPanel locale={locale} />
+                      <SettingsPanel locale={locale} hideHeader />
                     </div>
                     <div aria-hidden className="mx-4 mb-2 h-px shrink-0 bg-(--ff-hairline)" />
                     {groups.map((group, idx) => (

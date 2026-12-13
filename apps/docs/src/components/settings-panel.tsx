@@ -73,9 +73,9 @@ const COPY = {
     dualMode: "分别设置 Light / Dark",
     hexError: "请输入有效十六进制色值，如 #6A35FF",
     shape: "圆角",
-    shapeSharp: "0",
-    shapeDefault: "8px",
-    shapePill: "大圆角",
+    shapeSharp: "直角",
+    shapeDefault: "圆角",
+    shapePill: "胶囊",
     font: "全局字体",
     fontWeight: "字重",
     copyPrompt: "复制 AI 安装提示词",
@@ -102,8 +102,8 @@ const COPY = {
     dualMode: "Separate Light / Dark",
     hexError: "Use a valid hex color like #6A35FF",
     shape: "Radius",
-    shapeSharp: "0",
-    shapeDefault: "8px",
+    shapeSharp: "Sharp",
+    shapeDefault: "Rounded",
     shapePill: "Pill",
     font: "Font",
     fontWeight: "Weight",
@@ -122,15 +122,38 @@ const COPY = {
 const APPEARANCE_ORDER: AppearanceMode[] = ["system", "light", "dark"];
 const SHAPE_ORDER: ShapePreset[] = ["sharp", "default", "pill"];
 
+/** 圆角示意：直角 / 圆角折线 / 胶囊圆形，对齐参考面板视觉 */
 function CornerGlyph({ kind }: { kind: ShapePreset }) {
-  const r = kind === "sharp" ? 0 : kind === "default" ? 3 : 8;
+  if (kind === "pill") {
+    return (
+      <svg viewBox="0 0 14 14" fill="none" aria-hidden="true" className="size-3.5 shrink-0">
+        <circle cx="7" cy="7" r="4.5" stroke="currentColor" strokeWidth="1.5" />
+      </svg>
+    );
+  }
+
+  if (kind === "default") {
+    return (
+      <svg viewBox="0 0 14 14" fill="none" aria-hidden="true" className="size-3.5 shrink-0">
+        <path
+          d="M3 11V6.5A3.5 3.5 0 0 1 6.5 3H11"
+          stroke="currentColor"
+          strokeWidth="1.5"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
+      </svg>
+    );
+  }
+
   return (
-    <svg viewBox="0 0 14 14" fill="none" aria-hidden="true" className="size-3 shrink-0">
+    <svg viewBox="0 0 14 14" fill="none" aria-hidden="true" className="size-3.5 shrink-0">
       <path
-        d={r === 0 ? "M3 11V3H11" : `M3 11V${3 + r}A${r} ${r} 0 0 1 ${3 + r} 3H11`}
+        d="M3 11V3H11"
         stroke="currentColor"
-        strokeWidth="1.6"
+        strokeWidth="1.5"
         strokeLinecap="round"
+        strokeLinejoin="round"
       />
     </svg>
   );
@@ -163,9 +186,12 @@ function SettingsSelectRow({
 export function SettingsPanel({
   locale,
   headerAction,
+  hideHeader = false,
 }: {
   locale: DocLocale;
   headerAction?: ReactNode;
+  /** 移动端抽屉已有标题时隐藏面板内标题，避免重复 */
+  hideHeader?: boolean;
 }) {
   const {
     settings,
@@ -416,63 +442,123 @@ export function SettingsPanel({
   const pickerDark = HEX_COLOR_RE.test(darkInput) ? expandHex(darkInput) : pickerLight;
   const accentValue = themeState.type === "preset" ? [themeState.value] : [];
 
+  const appearanceItems = [
+    { value: "system" as const, label: t.system },
+    { value: "light" as const, label: t.light },
+    { value: "dark" as const, label: t.dark },
+  ];
+  const shapeItems = [
+    { value: "sharp" as const, label: t.shapeSharp },
+    { value: "default" as const, label: t.shapeDefault },
+    { value: "pill" as const, label: t.shapePill },
+  ];
+  const languageItems = [
+    { value: "zh" as const, label: "中文" },
+    { value: "en" as const, label: "EN" },
+  ];
+
   return (
     <TooltipProvider>
       <div className="flex flex-col">
-        <div className="flex h-8 items-center justify-between pl-2">
-          <div className="flex items-center gap-1.5 select-none">
-            <h2
-              className="text-site-caption text-(--ff-fg)"
-              style={{ fontVariationSettings: "'wght' 550, 'opsz' 18" }}
-            >
-              {t.title}
-            </h2>
-            {isModified && (
-              <Badge
-                variant="secondary"
-                className="h-4 min-w-4 px-1 font-mono text-[10px] font-semibold"
-                title={isZh ? `${modifiedCount} 项已自定义` : `${modifiedCount} customized`}
-              >
-                {modifiedCount}
-              </Badge>
-            )}
-          </div>
-          <div className="flex items-center gap-0.5">
-            {isModified && (
-              <Tooltip>
-                <TooltipTrigger
-                  render={
-                    <Button
-                      type="button"
-                      variant="ghost"
-                      size="sm"
-                      onClick={resetAll}
-                      aria-label={t.reset}
-                    />
-                  }
+        {!hideHeader ? (
+          <>
+            <div className="flex h-8 items-center justify-between pl-2">
+              <div className="flex items-center gap-1.5 select-none">
+                <h2
+                  className="text-site-caption text-(--ff-fg)"
+                  style={{ fontVariationSettings: "'wght' 550, 'opsz' 18" }}
                 >
-                  <RotateCcwIcon className="size-3.5!" />
-                </TooltipTrigger>
-                <TooltipContent>{t.reset}</TooltipContent>
-              </Tooltip>
-            )}
-            {headerAction}
-          </div>
-        </div>
+                  {t.title}
+                </h2>
+                {isModified && (
+                  <Badge
+                    variant="secondary"
+                    className="h-4 min-w-4 px-1 font-mono text-[10px] font-semibold"
+                    title={isZh ? `${modifiedCount} 项已自定义` : `${modifiedCount} customized`}
+                  >
+                    {modifiedCount}
+                  </Badge>
+                )}
+              </div>
+              <div className="flex items-center gap-0.5">
+                {isModified && (
+                  <Tooltip>
+                    <TooltipTrigger
+                      render={
+                        <Button
+                          type="button"
+                          variant="ghost"
+                          size="sm"
+                          onClick={resetAll}
+                          aria-label={t.reset}
+                        />
+                      }
+                    >
+                      <RotateCcwIcon className="size-3.5!" />
+                    </TooltipTrigger>
+                    <TooltipContent>{t.reset}</TooltipContent>
+                  </Tooltip>
+                )}
+                {headerAction}
+              </div>
+            </div>
 
-        <Separator className="mb-1 ml-2 mr-3 w-auto" />
+            <Separator className="mb-1 ml-2 mr-3 w-auto" />
+          </>
+        ) : isModified ? (
+          <div className="mb-1 flex h-8 items-center justify-end gap-0.5 px-2">
+            <Badge
+              variant="secondary"
+              className="h-4 min-w-4 px-1 font-mono text-[10px] font-semibold"
+              title={isZh ? `${modifiedCount} 项已自定义` : `${modifiedCount} customized`}
+            >
+              {modifiedCount}
+            </Badge>
+            <Tooltip>
+              <TooltipTrigger
+                render={
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="sm"
+                    onClick={resetAll}
+                    aria-label={t.reset}
+                  />
+                }
+              >
+                <RotateCcwIcon className="size-3.5!" />
+              </TooltipTrigger>
+              <TooltipContent>{t.reset}</TooltipContent>
+            </Tooltip>
+          </div>
+        ) : null}
 
         <div className="flex flex-col gap-3 px-2 pt-1 select-none">
           <div className="relative flex flex-col gap-0.5">
             <SettingsSelectRow label={t.theme} kbd="T">
               <Select
+                items={appearanceItems}
                 value={settings.appearance}
                 onValueChange={(value) => {
                   if (value) setAppearance(value as AppearanceMode);
                 }}
               >
                 <SelectTrigger size="sm" aria-label={t.theme} className={SELECT_TRIGGER_CLASS}>
-                  <SelectValue />
+                  <SelectValue>
+                    {(value: AppearanceMode | null) => {
+                      if (!value) return null;
+                      const Icon =
+                        value === "system" ? MonitorIcon : value === "light" ? SunIcon : MoonIcon;
+                      const label =
+                        appearanceItems.find((item) => item.value === value)?.label ?? value;
+                      return (
+                        <>
+                          <Icon className="size-3.5" />
+                          {label}
+                        </>
+                      );
+                    }}
+                  </SelectValue>
                 </SelectTrigger>
                 <SelectContent align="end" alignItemWithTrigger={false}>
                   <SelectItem value="system">
@@ -657,13 +743,25 @@ export function SettingsPanel({
 
             <SettingsSelectRow label={t.shape} kbd="R">
               <Select
+                items={shapeItems}
                 value={settings.shape}
                 onValueChange={(value) => {
                   if (value) setShape(value as ShapePreset);
                 }}
               >
                 <SelectTrigger size="sm" aria-label={t.shape} className={SELECT_TRIGGER_CLASS}>
-                  <SelectValue />
+                  <SelectValue>
+                    {(value: ShapePreset | null) => {
+                      if (!value) return null;
+                      const label = shapeItems.find((item) => item.value === value)?.label ?? value;
+                      return (
+                        <>
+                          <CornerGlyph kind={value} />
+                          {label}
+                        </>
+                      );
+                    }}
+                  </SelectValue>
                 </SelectTrigger>
                 <SelectContent align="end" alignItemWithTrigger={false}>
                   <SelectItem value="sharp">
@@ -694,6 +792,7 @@ export function SettingsPanel({
 
             <SettingsSelectRow label={t.language} kbd="L">
               <Select
+                items={languageItems}
                 value={locale}
                 onValueChange={(value) => {
                   if (!value) return;
@@ -715,21 +814,16 @@ export function SettingsPanel({
           </div>
         </div>
 
-        <div className="mt-3.5 flex flex-col gap-1.5 border-t border-(--ff-hairline) pt-3">
+        <div className="mt-3.5 flex flex-col gap-1.5 border-t border-(--ff-hairline) px-2 pt-3">
           <Button
             type="button"
             variant="default"
-            size="sm"
             onClick={() => void handleCopyPrompt()}
             data-copied={promptCopied ? "true" : undefined}
-            className="h-8 w-full justify-between px-2.5 text-[11.5px]"
+            className="w-full justify-between"
           >
             <span className="inline-flex min-w-0 items-center gap-1.5 truncate">
-              {promptCopied ? (
-                <CheckIcon className="size-3.5! shrink-0" />
-              ) : (
-                <CopyIcon className="size-3.5! shrink-0" />
-              )}
+              {promptCopied ? <CheckIcon className="shrink-0" /> : <CopyIcon className="shrink-0" />}
               <span className="truncate">{t.copyPrompt}</span>
             </span>
             {isModified && (
@@ -747,14 +841,13 @@ export function SettingsPanel({
               <Button
                 type="button"
                 variant="secondary"
-                size="sm"
                 onClick={() => void handleCopyConfig()}
-                className="mt-0.5 h-7.5 w-full justify-center gap-1.5 px-2.5 text-[11.5px]"
+                className="mt-0.5 w-full justify-center"
               >
                 {configCopied ? (
-                  <CheckIcon className="size-3.5! shrink-0 text-primary" />
+                  <CheckIcon className="shrink-0 text-primary" />
                 ) : (
-                  <CodeChevronsIcon className="size-3.5! shrink-0 text-(--ff-subtle)" />
+                  <CodeChevronsIcon className="shrink-0 text-(--ff-subtle)" />
                 )}
                 <span className={configCopied ? "text-primary" : undefined}>{t.copyConfig}</span>
               </Button>
