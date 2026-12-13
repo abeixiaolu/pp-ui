@@ -82,6 +82,61 @@
   transition-duration: var(--duration-slow);
 }
 
+/* ==========================================================================
+   微动效原子类 (Motion Primitives)
+   克制、零依赖：只消费 tokens.css 里的 --duration-* / --ease-* / 颜色 Token。
+   ========================================================================== */
+
+/* 按压微缩放：只对 transform 做过渡，按下时微缩。 */
+@utility ui-press {
+  transition: transform var(--duration-fast) var(--ease-in-out);
+
+  &:active:not(:disabled):not([data-disabled="true"]) {
+    transform: scale(0.97);
+  }
+}
+
+/* 键盘焦点分离：默认去掉 outline，仅键盘可见焦点时画环。 */
+@utility ui-focus-ring {
+  outline: none;
+
+  &:focus-visible {
+    outline: 2px solid var(--color-border-focus);
+    outline-offset: 2px;
+  }
+}
+
+/* 浮层锚点感知弹出：按 data-side 设置 transform-origin，入/退场缩放淡入淡出。 */
+@utility ui-popover-motion {
+  transform-origin: center;
+  transition:
+    transform var(--duration-normal) var(--ease-out),
+    opacity var(--duration-fast) var(--ease-out);
+
+  &[data-side="top"] {
+    transform-origin: bottom center;
+  }
+
+  &[data-side="bottom"] {
+    transform-origin: top center;
+  }
+
+  &[data-side="left"] {
+    transform-origin: right center;
+  }
+
+  &[data-side="right"] {
+    transform-origin: left center;
+  }
+
+  /* 兼容 @base-ui/react 的入场/退场状态。 */
+  &[data-starting-style],
+  &[data-ending-style] {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+}
+
 /* 默认色板与阴影全部剪枝，只暴露本套语义 Token，防止误用默认颜色。 */
 @theme {
   --color-*: initial;
@@ -204,5 +259,22 @@
 
   body {
     @apply bg-layout text-default;
+  }
+}
+
+/* 无障碍兜底：减弱动效下关闭位移/缩放过渡（保留必要的透明度反馈）。 */
+@media (prefers-reduced-motion: reduce) {
+  .ui-press,
+  .ui-popover-motion {
+    transition-duration: 0ms !important;
+  }
+
+  .ui-press:active:not(:disabled):not([data-disabled="true"]) {
+    transform: none !important;
+  }
+
+  .ui-popover-motion[data-starting-style],
+  .ui-popover-motion[data-ending-style] {
+    transform: none !important;
   }
 }

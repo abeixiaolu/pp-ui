@@ -307,3 +307,45 @@
     transition: none !important;
   }
 }
+
+/* ==========================================================================
+   5. Fluid hover（微动效原语）：CSS 变量驱动的绝对定位指示层
+   由 useFluidHover 写入 --hover-x / --hover-y / --hover-w / --hover-h /
+   --hover-opacity。容器建立独立层叠上下文，指示层用 z-index: -1 沉到内容
+   之下，且始终 pointer-events: none，不干扰命中测试。
+   ========================================================================== */
+/* 容器：定位上下文 + 独立层叠上下文，指示层用负层级沉到内容之下。 */
+.ui-fluid-hover-container {
+  position: relative;
+  isolation: isolate;
+}
+
+.ui-fluid-hover {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: -1;
+  pointer-events: none;
+  transform: translate3d(var(--hover-x, 0px), var(--hover-y, 0px), 0);
+  width: var(--hover-w, 0px);
+  height: var(--hover-h, 0px);
+  opacity: var(--hover-opacity, 0);
+  /* Enter / Leave：只淡入淡出，不位移 */
+  transition: opacity var(--duration-fast) var(--ease-out);
+}
+
+/* Move：仅项间切换时开启位移与尺寸的平滑过渡 */
+.ui-fluid-hover[data-moving="true"] {
+  transition:
+    transform var(--hover-move-duration, 180ms) var(--hover-move-ease, cubic-bezier(0.2, 0, 0, 1)),
+    width var(--hover-move-duration, 180ms) var(--hover-move-ease, cubic-bezier(0.2, 0, 0, 1)),
+    height var(--hover-move-duration, 180ms) var(--hover-move-ease, cubic-bezier(0.2, 0, 0, 1)),
+    opacity var(--duration-fast) var(--ease-out);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ui-fluid-hover,
+  .ui-fluid-hover[data-moving="true"] {
+    transition: opacity var(--duration-fast) var(--ease-out);
+  }
+}

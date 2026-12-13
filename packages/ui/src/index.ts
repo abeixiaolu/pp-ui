@@ -98,6 +98,15 @@ export {
   type PickNearestInput,
 } from "./hooks/use-fluid-hover";
 export { usePopupExit } from "./hooks/use-popup-exit";
+export { useDelayedLoading } from "./primitives/useDelayedLoading";
+export {
+  useFluidHover as useFluidHoverPrimitive,
+  FLUID_HOVER_CONTAINER_CLASS,
+  FLUID_HOVER_INDICATOR_CLASS,
+  FLUID_HOVER_ITEM_ATTR,
+  type UseFluidHoverOptions as UseFluidHoverPrimitiveOptions,
+  type UseFluidHoverResult as UseFluidHoverPrimitiveResult,
+} from "./primitives/useFluidHover";
 export { cn } from "./lib/cn";
 export { spring, exitFallbackMs } from "./lib/springs";
 export {
