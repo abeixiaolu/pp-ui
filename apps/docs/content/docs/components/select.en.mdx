@@ -1,6 +1,199 @@
 ---
 title: Select
-description: Select component built on Base UI & shadcn/ui.
+description: Dropdown select with sm / md / lg heights, four shape variants, one-click clear and a loading state. Grouping, empty states and form submission stay composable.
+badge: New
 ---
 
-<ComponentPlayground name="select" />
+Select picks one value from a known set of options. It is built on the Base UI `Select` primitive and keeps the full compositional API: trigger, popup, items, groups, separators and empty state are separate components. There is no `options` configuration prop and no built-in search, tags or create-item flow.
+
+Typical back-office scenarios:
+
+- **Form fields**: fixed enums such as settlement cycles, merchant types and approval statuses.
+- **Filter bars**: quickly filter a list by status, channel or store.
+- **Bulk actions**: apply one audit scope or settlement account to several records.
+
+## Basic usage
+
+`Select` owns state, `SelectTrigger` and `SelectValue` render the control, and `SelectContent` plus `SelectItem` render the popup. Pass `items` so `SelectValue` shows option labels instead of raw values.
+
+<Demo src="select/basic" />
+
+Always provide an accessible name: associate a `Label` with the trigger `id` through `htmlFor`, or pass `aria-label`. Long option lists automatically cap the popup height and show scroll arrows.
+
+## Selection acknowledgment
+
+Picking an option does not close the popup immediately: the check path finishes in about 80ms, the single selection surface springs to the new row, and only after about 300ms does the 60ms exit begin. This lets the user see what was picked before the popup leaves.
+
+- Pointer clicks and keyboard Enter / Space share the same acknowledgment path; another pick restarts the 300ms window.
+- Escape, an outside press, pressing the trigger again or focus-out close immediately and cancel the pending delay.
+- After a pointer pick, focus returns to the trigger without a focus ring until the next key press.
+- With reduced motion, translation and scale are removed while opacity and color changes remain.
+
+## Sizes
+
+`sm` is 24px, `md` is 34px and `lg` is 40px, using `h-control-sm`, `h-control-md` and `h-control-lg`. The default is `md`, matching `Input` and `Button` exactly. The legacy `default` value still works and maps to `md`, but is deprecated.
+
+Size only changes the control height. The radius stays `rounded-md` and follows the global `[data-pp-shape]`; there is no per-component `shape` prop.
+
+<Demo src="select/sizes" />
+
+## Shape variants
+
+`variant` describes the **shape** of the trigger, not a semantic hierarchy like Button's variants. Select provides `outlined`, `filled`, `borderless` and `underlined`, defaulting to `outlined`, and mirrors the same named variants on `Input`.
+
+- **outlined**: the stroke shape. Border uses `border-input`, hover uses `primary-hover`, and both the open state and keyboard focus use `ring`.
+- **filled**: a light surface using `bg-muted/60`, deepening to `bg-muted` on hover, with a transparent border.
+- **borderless**: no border, no background and no shadow. Hover and the open state add a muted surface; keyboard focus uses the focus ring.
+- **underlined**: only the bottom edge (`border-b-input`) with a fixed `rounded-none` radius that does not follow the global shape.
+
+All four variants keep the 1px border box, so height is still controlled solely by `size` and never jumps when switching shape. Open, invalid and disabled states resolve to the border, focus ring or bottom edge of each variant.
+
+<Demo src="select/variants" />
+
+## Clear button
+
+`allowClear` is off by default. When enabled, the clear button appears only when a value is selected and the control is neither `disabled` nor `readOnly`. Empty, disabled and read-only states do **not render the button**, avoiding an unusable leftover icon.
+
+Clearing a select:
+
+- Sets the value to `null` and fires `onValueChange`.
+- Does not open the popup, and moves focus back to the trigger.
+- Renders as a sibling of the trigger outside the `<button>`, so there is never a nested `<button>`.
+- Sits to the left of the chevron, with fixed spacing between the value, the clear button and the arrow so none of them overlap.
+
+<Demo src="select/allow-clear" />
+
+Controlled usage must write the new value back from `onValueChange`, otherwise the old value stays:
+
+<Demo src="select/allow-clear-controlled" />
+
+The accessible name comes from the active locale's `common.clear` ("清空" in Chinese, "Clear" in English) and follows `ConfigProvider`'s `locale`. The icon always comes from the global `IconSlot` `close` slot.
+
+## Loading state
+
+`loading` sets `aria-busy` and replaces the chevron with the `IconSlot` `spinner`. The current value can stay visible while loading, and the chevron with its open-state rotation returns afterwards.
+
+<Demo src="select/loading" />
+
+## Disabled and read-only
+
+The disabled state uses the muted surface with muted text, `cursor-not-allowed` and disabled pointer events instead of relying on `opacity-50`. Disabled selects never show the clear button.
+
+`readOnly` differs from `disabled`: the trigger can still be focused and inspected, but the selection cannot change, and the clear button is hidden.
+
+<Demo src="select/disabled" />
+
+<Demo src="select/read-only" />
+
+## Invalid state
+
+Use `aria-invalid="true"` for the invalid state. Outlined and filled use a destructive border and focus ring, borderless uses a destructive focus ring, and underlined uses a destructive bottom edge. There is no `status="warning"` prop: use `variant` for shape and keep error semantics on `aria-invalid`.
+
+<Demo src="select/invalid" />
+
+## Groups and separators
+
+`SelectGroup` and `SelectLabel` organize options, while `SelectSeparator` draws a divider. Grouping is visual only; the selected value is still the `SelectItem` `value`.
+
+<Demo src="select/group" />
+
+## Empty state
+
+`SelectEmpty` defaults to `useLocale().common.empty` ("暂无数据" in Chinese, "No data" in English) and accepts custom content. It is a plain content node and never changes options or values.
+
+<Demo src="select/empty" />
+
+## Using in a form
+
+`Select` supports `name` and `form`, rendering a hidden input that submits the selected value. Pair it with `Field`, `FieldLabel` and `FieldDescription` for labels and helper text.
+
+<Demo src="select/form" />
+
+## API
+
+`SelectSize`, `SelectVariant` and every subcomponent's Props type are exported from the `@palmpay/ui` entry, so wrappers can import them without reaching into internal paths.
+
+### Select
+
+| Prop            | Type                                                           | Default | Description                                          |
+| --------------- | -------------------------------------------------------------- | ------- | ---------------------------------------------------- |
+| `items`         | `Record<string, ReactNode> \| ReadonlyArray<{ label, value }>` | —       | Option data used by `SelectValue` to render labels   |
+| `value`         | `Value \| null`                                                | —       | Controlled value                                     |
+| `defaultValue`  | `Value \| null`                                                | —       | Initial uncontrolled value                           |
+| `onValueChange` | `(value, eventDetails) => void`                                | —       | Value change handler; also fired by the clear button |
+| `open`          | `boolean`                                                      | —       | Controlled open state                                |
+| `defaultOpen`   | `boolean`                                                      | `false` | Initial uncontrolled open state                      |
+| `onOpenChange`  | `(open, eventDetails) => void`                                 | —       | Open state change handler                            |
+| `name`          | `string`                                                       | —       | Form field name                                      |
+| `form`          | `string`                                                       | —       | Associated form id                                   |
+| `disabled`      | `boolean`                                                      | `false` | Disables the whole select                            |
+| `readOnly`      | `boolean`                                                      | `false` | Read-only; the selection cannot change               |
+| `required`      | `boolean`                                                      | `false` | Required for form submission                         |
+| `modal`         | `boolean`                                                      | `true`  | Whether the open popup enters a modal state          |
+| `actionsRef`    | `RefObject<{ unmount, close }>`                                | —       | Imperative actions for the popup exit animation      |
+
+### SelectTrigger
+
+| Prop         | Type                                                     | Default      | Description                                                              |
+| ------------ | -------------------------------------------------------- | ------------ | ------------------------------------------------------------------------ |
+| `size`       | `'sm' \| 'md' \| 'lg' \| 'default'`                      | `'md'`       | Height preset; `'default'` is deprecated and maps to `'md'`              |
+| `variant`    | `'outlined' \| 'filled' \| 'borderless' \| 'underlined'` | `'outlined'` | Shape of the trigger                                                     |
+| `allowClear` | `boolean`                                                | `false`      | Shows a clear button with a value; hidden for empty, disabled, read-only |
+| `loading`    | `boolean`                                                | `false`      | Shows a spinner and sets `aria-busy`                                     |
+| `disabled`   | `boolean`                                                | `false`      | Disables the trigger                                                     |
+| `className`  | `string`                                                 | —            | Merged onto the trigger; width utilities also apply to the outer wrapper |
+
+### SelectValue
+
+| Prop          | Type                                | Default | Description                            |
+| ------------- | ----------------------------------- | ------- | -------------------------------------- |
+| `placeholder` | `ReactNode`                         | —       | Content shown when nothing is selected |
+| `children`    | `ReactNode \| (value) => ReactNode` | —       | Custom summary                         |
+
+### SelectContent
+
+| Prop                   | Type                                     | Default    | Description                                    |
+| ---------------------- | ---------------------------------------- | ---------- | ---------------------------------------------- |
+| `side`                 | `'top' \| 'bottom' \| 'left' \| 'right'` | `'bottom'` | Preferred popup side                           |
+| `sideOffset`           | `number`                                 | `4`        | Gap from the trigger                           |
+| `align`                | `'start' \| 'center' \| 'end'`           | `'start'`  | Alignment to the trigger; defaults to start    |
+| `alignOffset`          | `number`                                 | `0`        | Offset along the alignment axis                |
+| `alignItemWithTrigger` | `boolean`                                | `false`    | Whether the selected item overlays the trigger |
+| `className`            | `string`                                 | —          | Merged onto the popup container                |
+
+The popup keeps the existing `motion/react` `spring.fast`, `spring.moderate`, `popupMotionClass` and `FluidHoverHighlight` system and respects `useReducedMotion()`. It uses a solid `bg-popover` background with no gradient or translucent frosted layer; enter uses `fast`, exit is a fixed 60ms tween, and the fluid highlight follows the pointer across options. The chevron's open-state 180° rotation is pure CSS; under `motion-reduce`, translation and scale are removed while the fade remains.
+
+### SelectItem
+
+| Prop        | Type      | Default | Description                              |
+| ----------- | --------- | ------- | ---------------------------------------- |
+| `value`     | `any`     | —       | Option value, required                   |
+| `disabled`  | `boolean` | `false` | Disables the option                      |
+| `label`     | `string`  | —       | Text used for keyboard letter navigation |
+| `className` | `string`  | —       | Merged onto the option                   |
+
+The selected surface is a single `bg-active` overlay inside the popup. It measures each row's `offsetTop / offsetLeft / offsetWidth / offsetHeight` when the popup opens; a value change only switches `checkedIndex` and springs the surface to the new row, with no per-row selected background. The check slot stays mounted at 16×16 (14×14 with the `sm` trigger), and the check is a self-drawn SVG path that does not animate on first render for a default value. Selected text moves from muted to foreground and icons from 1.5 to 2 stroke, both over 80ms. Long labels use `min-w-0 flex-1 truncate` and never widen the popup.
+
+### SelectGroup / SelectLabel / SelectSeparator / SelectEmpty
+
+| Component         | Main prop   | Description                                         |
+| ----------------- | ----------- | --------------------------------------------------- |
+| `SelectGroup`     | `className` | Option group container with padding                 |
+| `SelectLabel`     | `className` | Group heading in muted small type                   |
+| `SelectSeparator` | `className` | A 1px divider                                       |
+| `SelectEmpty`     | `children`  | Empty state, defaults to `useLocale().common.empty` |
+
+### SelectScrollUpButton / SelectScrollDownButton
+
+Rendered automatically when the popup exceeds the available height, using the `IconSlot` `chevron-up` and `chevron-down` slots. Manual usage is rarely needed.
+
+## Best practices
+
+- **Select for fixed enums, Combobox for search**: Select targets a known, finite option set. Use `Combobox` when you need keyword search, remote loading, tag input, create-item or custom filtering. Do not add `options` or search config to Select.
+- **Keep icons on IconSlot**: chevrons, check, clear and spinner all come from the global `IconSlot`. Override them centrally through `ConfigProvider`'s `icons`; there is no per-instance icon replacement prop.
+- **Let ConfigProvider own copy**: the clear button and empty state read `locale.common.clear` and `locale.common.empty`. Do not hard-code Chinese or English at call sites.
+- **Pick size and shape by context**: use `sm` in tables and filter bars, the default `md` in regular forms, and `lg` only for emphasis. Prefer one `variant` per form group.
+- **variant is shape, not semantics**: never use `filled` or `borderless` to express success or warning. Keep invalid state on `aria-invalid` and explain it in adjacent text.
+- **Controlled callers must write back**: `allowClear` only fires `onValueChange`; controlled usage has to update `value`.
+- **Provide an accessible name**: Select does not render a label. Associate `FieldLabel` via `htmlFor` or pass `aria-label`.
+- **Let the component truncate long labels**: do not wrap `SelectItem` content in extra `div`s or add ellipses manually; the component already truncates to one line and constrains popup width.
