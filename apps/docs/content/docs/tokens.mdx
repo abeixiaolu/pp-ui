@@ -11,18 +11,20 @@ description: Palm UI 的语义化颜色、圆角阶梯、7 套业务线预设与
 
 ## 圆角
 
-除颜色之外，Palm UI 在 `@palmpay/ui/tokens.css` 中内置了四档圆角变量，并由 `data-pp-shape` 在三档形态之间切换。上方色板预览区内的圆角演示会跟随右侧 **自定义主题** 中的圆角设置。
+除颜色之外，Palm UI 在 `@palmpay/ui/tokens.css` 中内置了多档圆角变量（含单行控件专用的 `--radius-control` 与浮层专用的 `--radius-popup`），并由 `data-pp-shape` 在三档形态之间切换。上方色板预览区内的圆角演示会跟随右侧 **自定义主题** 中的圆角设置。
 
 ### 圆角阶梯（Radius）
 
-组件的 `rounded-*` 工具类直接消费 `--radius-sm` / `--radius-md` / `--radius-lg` / `--radius-full`，由 `data-pp-shape` 在运行时切换。`@palmpay/ui/tokens.css` 内置下列变量：
+组件的 `rounded-*` 工具类直接消费 `--radius-sm` / `--radius-md` / `--radius-lg` / `--radius-control` / `--radius-popup` / `--radius-full`，由 `data-pp-shape` 在运行时切换。`@palmpay/ui/tokens.css` 内置下列变量：
 
-| CSS 变量        | Tailwind 类名  | default  | sharp    | pill     | 推荐场景             |
-| --------------- | -------------- | -------- | -------- | -------- | -------------------- |
-| `--radius-sm`   | `rounded-sm`   | `4px`    | `0`      | `8px`    | 菜单项、紧凑控件     |
-| `--radius-md`   | `rounded-md`   | `6px`    | `0`      | `9999px` | 按钮、输入框、浮层   |
-| `--radius-lg`   | `rounded-lg`   | `12px`   | `0`      | `20px`   | 卡片、Dialog、Drawer |
-| `--radius-full` | `rounded-full` | `9999px` | `9999px` | `9999px` | 胶囊、圆形控件       |
+| CSS 变量           | Tailwind 类名     | default  | sharp    | pill     | 推荐场景                                               |
+| ------------------ | ----------------- | -------- | -------- | -------- | ------------------------------------------------------ |
+| `--radius-sm`      | `rounded-sm`      | `8px`    | `0`      | `8px`    | 浮层内部选项、Checkbox、Fluid 指示块                   |
+| `--radius-md`      | `rounded-md`      | `8px`    | `0`      | `16px`   | 块级容器、多行输入、内嵌子卡片                         |
+| `--radius-lg`      | `rounded-lg`      | `12px`   | `0`      | `24px`   | 大容器、Dialog、Card                                   |
+| `--radius-control` | `rounded-control` | `8px`    | `0`      | `20px`   | 单行控件：Button、Input、Select 触发器、Tag、Segmented |
+| `--radius-popup`   | `rounded-popup`   | `12px`   | `0`      | `12px`   | 浮层面板（Popup / Menu），pill 下封顶                  |
+| `--radius-full`    | `rounded-full`    | `9999px` | `9999px` | `9999px` | 胶囊、圆形控件                                         |
 
 `rounded-full` 始终保持几何圆形：Switch、Radio、Progress、Slider、滚动条与胶囊控件不随 shape 归零。
 
@@ -44,7 +46,7 @@ description: Palm UI 的语义化颜色、圆角阶梯、7 套业务线预设与
 - 超过两层时不再连续相减，深层回落到同一套计算结果；结果过小时归零。
 - `sharp` 下外层的矩形圆角为 0，内层同样为 0；`pill` 下按公式计算，不单独写死胶囊值。
 
-例如 `DropdownMenuContent` 为 `rounded-md p-1`，菜单项使用 `calc(var(--radius-md) - 4px)`。
+例如 `DropdownMenuContent` 为 `rounded-popup p-1`，菜单项使用 `rounded-sm`（≈ 12 − 4），保持内外弧线同心。
 
 ## 业务线主题预设与亮暗双色
 

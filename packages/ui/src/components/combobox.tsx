@@ -147,7 +147,7 @@ function ComboboxInput({
 }
 
 const comboboxPopupClass =
-  "bg-elevated text-default ring-divider *:data-[slot=input-group]:rounded-[max(0px,calc(var(--radius-md)-4px))] *:data-[slot=input-group]:bg-fill-tertiary/30 *:data-[slot=input-group]:border-default/30 max-h-72 min-w-36 overflow-hidden rounded-md shadow-popover ring-1 *:data-[slot=input-group]:m-1 *:data-[slot=input-group]:mb-0 *:data-[slot=input-group]:h-8 *:data-[slot=input-group]:shadow-none relative **:data-[slot$=-separator]:bg-divider **:data-[slot$=-trigger]:aria-expanded:bg-fill-secondary! **:data-[variant=error]:text-error! **:data-[variant=error]:**:text-error! group/combobox-content relative max-h-(--available-height) w-(--anchor-width) max-w-(--available-width) min-w-[calc(var(--anchor-width)+--spacing(7))] data-[chips=true]:min-w-(--anchor-width)";
+  "bg-elevated text-default ring-divider *:data-[slot=input-group]:rounded-[max(0px,calc(var(--radius-md)-4px))] *:data-[slot=input-group]:bg-fill-tertiary/30 *:data-[slot=input-group]:border-default/30 max-h-72 min-w-36 overflow-hidden rounded-popup shadow-popover ring-1 *:data-[slot=input-group]:m-1 *:data-[slot=input-group]:mb-0 *:data-[slot=input-group]:h-8 *:data-[slot=input-group]:shadow-none relative **:data-[slot$=-separator]:bg-divider **:data-[slot$=-trigger]:aria-expanded:bg-fill-secondary! **:data-[variant=error]:text-error! **:data-[variant=error]:**:text-error! group/combobox-content relative max-h-(--available-height) w-(--anchor-width) max-w-(--available-width) min-w-[calc(var(--anchor-width)+--spacing(7))] data-[chips=true]:min-w-(--anchor-width)";
 
 function ComboboxContent({
   className,
@@ -258,11 +258,7 @@ function ComboboxList({ className, ref, ...props }: ComboboxPrimitive.List.Props
       {...props}
       render={({ children, ...listProps }) => (
         <div {...listProps}>
-          <FluidHoverHighlight
-            hover={hover}
-            hidden={!exitOpen}
-            className="rounded-[max(0px,calc(var(--radius-md)-4px))] z-0"
-          />
+          <FluidHoverHighlight hover={hover} hidden={!exitOpen} className="rounded-sm z-0" />
           <FluidHoverListProvider registerItem={registerItem}>{children}</FluidHoverListProvider>
         </div>
       )}
@@ -279,7 +275,7 @@ function ComboboxItem({ className, children, ref, ...props }: ComboboxPrimitive.
       data-slot="combobox-item"
       data-fluid-hover-index={index}
       className={cn(
-        "gap-2 rounded-[max(0px,calc(var(--radius-md)-4px))] py-1.5 pr-8 pl-2 text-sm [&_svg:not([class*='size-'])]:size-4 relative z-10 flex w-full cursor-default items-center outline-hidden select-none data-disabled:pointer-events-none data-disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0",
+        "gap-2 rounded-sm py-1.5 pr-8 pl-2 text-sm [&_svg:not([class*='size-'])]:size-4 relative z-10 flex w-full cursor-default items-center outline-hidden select-none data-disabled:pointer-events-none data-disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0",
         className
       )}
       {...props}

@@ -6,7 +6,7 @@ import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "../lib/cn";
 
 const badgeVariants = cva(
-  "h-5 gap-1 rounded-lg border border-transparent px-2 py-0.5 text-xs font-medium transition-all has-data-[icon=inline-end]:pr-1.5 has-data-[icon=inline-start]:pl-1.5 [&>svg]:size-3! group/badge inline-flex w-fit shrink-0 items-center justify-center overflow-hidden whitespace-nowrap focus-visible:border-focus focus-visible:ring-[3px] focus-visible:ring-primary/50 aria-invalid:border-error aria-invalid:ring-error/20 dark:aria-invalid:ring-error/40 [&>svg]:pointer-events-none",
+  "h-5 gap-1 rounded-control border border-transparent px-2 py-0.5 text-xs font-medium transition-all has-data-[icon=inline-end]:pr-1.5 has-data-[icon=inline-start]:pl-1.5 [&>svg]:size-3! group/badge inline-flex w-fit shrink-0 items-center justify-center overflow-hidden whitespace-nowrap focus-visible:border-focus focus-visible:ring-[3px] focus-visible:ring-primary/50 aria-invalid:border-error aria-invalid:ring-error/20 dark:aria-invalid:ring-error/40 [&>svg]:pointer-events-none",
   {
     variants: {
       variant: {
@@ -14,8 +14,7 @@ const badgeVariants = cva(
         secondary: "bg-fill-tertiary text-default [a]:hover:bg-fill-secondary",
         error:
           "bg-error/10 [a]:hover:bg-error/20 focus-visible:ring-error/20 dark:focus-visible:ring-error/40 text-error dark:bg-error/20",
-        outline:
-          "border-subtle text-default [a]:hover:bg-fill-tertiary [a]:hover:text-secondary",
+        outline: "border-subtle text-default [a]:hover:bg-fill-tertiary [a]:hover:text-secondary",
         ghost: "hover:bg-fill-tertiary hover:text-secondary",
         link: "text-primary underline-offset-4 hover:underline",
       },

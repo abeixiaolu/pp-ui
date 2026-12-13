@@ -331,20 +331,32 @@ const RADIUS_TOKENS = [
   {
     cssVar: "--radius-sm",
     twClass: "rounded-sm",
-    usageZh: "菜单项、紧凑控件",
-    usageEn: "Menu items, compact controls",
+    usageZh: "浮层内部选项、Checkbox",
+    usageEn: "Popup items, checkbox",
   },
   {
     cssVar: "--radius-md",
     twClass: "rounded-md",
-    usageZh: "按钮、输入框、浮层",
-    usageEn: "Buttons, inputs, popovers",
+    usageZh: "块级容器、多行输入",
+    usageEn: "Block containers, multiline input",
   },
   {
     cssVar: "--radius-lg",
     twClass: "rounded-lg",
-    usageZh: "卡片、Dialog、Drawer",
-    usageEn: "Cards, dialogs, drawers",
+    usageZh: "大容器、Dialog、Card",
+    usageEn: "Large containers, dialog, card",
+  },
+  {
+    cssVar: "--radius-control",
+    twClass: "rounded-control",
+    usageZh: "单行控件：按钮、输入框、Select",
+    usageEn: "Single-line controls: button, input, select",
+  },
+  {
+    cssVar: "--radius-popup",
+    twClass: "rounded-popup",
+    usageZh: "浮层面板（pill 下封顶）",
+    usageEn: "Popup panels (capped under pill)",
   },
   {
     cssVar: "--radius-full",

@@ -95,11 +95,11 @@ const selectTriggerVariants = cva(
     variants: {
       variant: {
         outlined:
-          "rounded-md border-default bg-transparent hover:border-primary-hover focus-visible:border-focus focus-visible:ring-3 focus-visible:ring-primary/50 data-popup-open:border-focus data-popup-open:ring-3 data-popup-open:ring-primary/50 aria-invalid:border-error aria-invalid:ring-3 aria-invalid:ring-error/20 dark:aria-invalid:border-error/50 dark:aria-invalid:ring-error/40 disabled:border-subtle disabled:bg-fill-quaternary",
+          "rounded-control border-default bg-transparent hover:border-primary-hover focus-visible:border-focus focus-visible:ring-3 focus-visible:ring-primary/50 data-popup-open:border-focus data-popup-open:ring-3 data-popup-open:ring-primary/50 aria-invalid:border-error aria-invalid:ring-3 aria-invalid:ring-error/20 dark:aria-invalid:border-error/50 dark:aria-invalid:ring-error/40 disabled:border-subtle disabled:bg-fill-quaternary",
         filled:
-          "rounded-md border-transparent bg-fill-tertiary hover:bg-fill-secondary focus-visible:border-focus focus-visible:ring-3 focus-visible:ring-primary/50 data-popup-open:border-focus data-popup-open:ring-3 data-popup-open:ring-primary/50 aria-invalid:border-error aria-invalid:ring-3 aria-invalid:ring-error/20 dark:aria-invalid:border-error/50 dark:aria-invalid:ring-error/40 disabled:border-transparent disabled:bg-fill-quaternary",
+          "rounded-control border-transparent bg-fill-tertiary hover:bg-fill-secondary focus-visible:border-focus focus-visible:ring-3 focus-visible:ring-primary/50 data-popup-open:border-focus data-popup-open:ring-3 data-popup-open:ring-primary/50 aria-invalid:border-error aria-invalid:ring-3 aria-invalid:ring-error/20 dark:aria-invalid:border-error/50 dark:aria-invalid:ring-error/40 disabled:border-transparent disabled:bg-fill-quaternary",
         borderless:
-          "rounded-md border-transparent bg-transparent shadow-none hover:bg-fill-tertiary focus-visible:ring-3 focus-visible:ring-primary/50 data-popup-open:bg-fill-secondary aria-invalid:ring-3 aria-invalid:ring-error/20 dark:aria-invalid:ring-error/40 disabled:border-transparent disabled:bg-fill-quaternary",
+          "rounded-control border-transparent bg-transparent shadow-none hover:bg-fill-tertiary focus-visible:ring-3 focus-visible:ring-primary/50 data-popup-open:bg-fill-secondary aria-invalid:ring-3 aria-invalid:ring-error/20 dark:aria-invalid:ring-error/40 disabled:border-transparent disabled:bg-fill-quaternary",
         underlined:
           "rounded-none border-x-0 border-t-0 border-b-default bg-transparent shadow-none hover:border-b-primary-hover focus-visible:border-b-focus data-popup-open:border-b-focus aria-invalid:border-b-error dark:aria-invalid:border-b-error/50 disabled:border-b-divider disabled:bg-fill-quaternary",
       },
@@ -592,7 +592,7 @@ export type SelectContentProps = SelectPrimitive.Popup.Props &
   >;
 
 const selectPopupClass =
-  "bg-elevated text-default ring-divider min-w-36 rounded-md shadow-popover ring-1 relative **:data-[slot$=-separator]:bg-divider **:data-[variant=error]:text-error! **:data-[variant=error]:**:text-error! isolate z-50 max-h-(--available-height) min-w-(--anchor-width) overflow-x-hidden overflow-y-auto";
+  "bg-elevated text-default ring-divider min-w-36 rounded-popup shadow-popover ring-1 relative **:data-[slot$=-separator]:bg-divider **:data-[variant=error]:text-error! **:data-[variant=error]:**:text-error! isolate z-50 max-h-(--available-height) min-w-(--anchor-width) overflow-x-hidden overflow-y-auto";
 
 function SelectContent({
   className,
@@ -699,7 +699,7 @@ function SelectContent({
                   <FluidHoverHighlight
                     hover={hover}
                     hidden={!exitOpen}
-                    className="rounded-md z-0"
+                    className="rounded-sm z-0"
                   />
                   <FluidHoverListProvider registerItem={registerItem}>
                     <SelectPrimitive.List>{children}</SelectPrimitive.List>
@@ -748,7 +748,7 @@ const SelectItem = React.forwardRef<HTMLDivElement, SelectItemProps>(function Se
       data-slot="select-item"
       data-fluid-hover-index={index}
       className={cn(
-        "text-tertiary gap-2 rounded-md in-data-[slot=select-group]:rounded-[max(0px,calc(var(--radius-md)-4px))] py-1.5 pr-8 pl-2 text-sm transition-colors duration-[80ms] ease-out [&_svg:not([class*='size-'])]:size-4 *:[span]:last:flex *:[span]:last:items-center *:[span]:last:gap-2 relative z-10 flex w-full cursor-default items-center outline-hidden select-none data-disabled:pointer-events-none data-disabled:opacity-50 data-[selected]:font-medium data-[selected]:text-primary [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg]:stroke-[1.5] [&_svg]:transition-[stroke-width,color] [&_svg]:duration-[80ms] data-[selected]:[&_svg]:stroke-2",
+        "text-tertiary gap-2 rounded-sm py-1.5 pr-8 pl-2 text-sm transition-colors duration-[80ms] ease-out [&_svg:not([class*='size-'])]:size-4 *:[span]:last:flex *:[span]:last:items-center *:[span]:last:gap-2 relative z-10 flex w-full cursor-default items-center outline-hidden select-none data-disabled:pointer-events-none data-disabled:opacity-50 data-[selected]:font-medium data-[selected]:text-primary [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg]:stroke-[1.5] [&_svg]:transition-[stroke-width,color] [&_svg]:duration-[80ms] data-[selected]:[&_svg]:stroke-2",
         className
       )}
       {...props}

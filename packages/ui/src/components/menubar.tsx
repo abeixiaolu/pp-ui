@@ -40,16 +40,13 @@ function Menubar({ className, children, ref, ...props }: MenubarPrimitive.Props)
       ref={mergeRefs(barRef, barSyncRef, ref)}
       data-slot="menubar"
       className={cn(
-        "h-9 gap-1 rounded-md border p-1 shadow-sm relative flex items-center",
+        "h-9 gap-1 rounded-lg border p-1 shadow-sm relative flex items-center",
         className
       )}
       {...barHandlers}
       {...props}
     >
-      <FluidHoverHighlight
-        hover={hover}
-        className="rounded-[max(0px,calc(var(--radius-md)-4px))] bg-fill-secondary z-0"
-      />
+      <FluidHoverHighlight hover={hover} className="rounded-control bg-fill-secondary z-0" />
       <FluidHoverListProvider registerItem={hover.registerItem}>{children}</FluidHoverListProvider>
     </MenubarPrimitive>
   );
@@ -80,7 +77,7 @@ function MenubarTrigger({
       data-slot="menubar-trigger"
       data-fluid-hover-index={index}
       className={cn(
-        "rounded-[max(0px,calc(var(--radius-md)-4px))] px-2 py-1 text-sm font-medium relative z-10 flex items-center outline-hidden select-none",
+        "rounded-control px-2 py-1 text-sm font-medium relative z-10 flex items-center outline-hidden select-none",
         className
       )}
       {...props}
@@ -102,7 +99,7 @@ function MenubarContent({
       alignOffset={alignOffset}
       sideOffset={sideOffset}
       className={cn(
-        "bg-elevated text-default data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-[side=bottom]:slide-in-from-top-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2 ring-divider min-w-36 rounded-md p-1 shadow-popover ring-1 duration-fast data-[side=inline-start]:slide-in-from-right-2 data-[side=inline-end]:slide-in-from-left-2 animate-none! relative **:data-[slot$=-separator]:bg-divider **:data-[slot$=-trigger]:aria-expanded:bg-fill-secondary! **:data-[variant=error]:text-error! **:data-[variant=error]:**:text-error!",
+        "bg-elevated text-default data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-[side=bottom]:slide-in-from-top-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2 ring-divider min-w-36 rounded-popup p-1 shadow-popover ring-1 duration-fast data-[side=inline-start]:slide-in-from-right-2 data-[side=inline-end]:slide-in-from-left-2 animate-none! relative **:data-[slot$=-separator]:bg-divider **:data-[slot$=-trigger]:aria-expanded:bg-fill-secondary! **:data-[variant=error]:text-error! **:data-[variant=error]:**:text-error!",
         className
       )}
       {...props}
@@ -122,7 +119,7 @@ function MenubarItem({
       data-inset={inset}
       data-variant={variant}
       className={cn(
-        "data-[variant=error]:text-error data-[variant=error]:*:[svg]:text-error! gap-2 rounded-[max(0px,calc(var(--radius-md)-4px))] px-2 py-1.5 text-sm data-disabled:opacity-50 data-inset:pl-8 [&_svg:not([class*='size-'])]:size-4 group/menubar-item",
+        "data-[variant=error]:text-error data-[variant=error]:*:[svg]:text-error! gap-2 rounded-sm px-2 py-1.5 text-sm data-disabled:opacity-50 data-inset:pl-8 [&_svg:not([class*='size-'])]:size-4 group/menubar-item",
         className
       )}
       {...props}
@@ -149,7 +146,7 @@ function MenubarCheckboxItem({
       data-inset={inset}
       data-fluid-hover-index={index}
       className={cn(
-        "gap-2 rounded-[max(0px,calc(var(--radius-md)-4px))] py-1.5 pr-2 pl-8 text-sm data-inset:pl-8 relative z-10 flex cursor-default items-center outline-hidden select-none data-disabled:pointer-events-none data-disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0",
+        "gap-2 rounded-sm py-1.5 pr-2 pl-8 text-sm data-inset:pl-8 relative z-10 flex cursor-default items-center outline-hidden select-none data-disabled:pointer-events-none data-disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0",
         className
       )}
       checked={checked}
@@ -187,7 +184,7 @@ function MenubarRadioItem({
       data-inset={inset}
       data-fluid-hover-index={index}
       className={cn(
-        "gap-2 rounded-[max(0px,calc(var(--radius-md)-4px))] py-1.5 pr-2 pl-8 text-sm data-disabled:opacity-50 data-inset:pl-8 [&_svg:not([class*='size-'])]:size-4 relative z-10 flex cursor-default items-center outline-hidden select-none data-disabled:pointer-events-none [&_svg]:pointer-events-none [&_svg]:shrink-0",
+        "gap-2 rounded-sm py-1.5 pr-2 pl-8 text-sm data-disabled:opacity-50 data-inset:pl-8 [&_svg:not([class*='size-'])]:size-4 relative z-10 flex cursor-default items-center outline-hidden select-none data-disabled:pointer-events-none [&_svg]:pointer-events-none [&_svg]:shrink-0",
         className
       )}
       {...props}
@@ -264,7 +261,7 @@ function MenubarSubTrigger({
       data-slot="menubar-sub-trigger"
       data-inset={inset}
       className={cn(
-        "data-open:bg-fill-secondary data-open:text-default gap-2 rounded-[max(0px,calc(var(--radius-md)-4px))] px-2 py-1.5 text-sm data-inset:pl-8 [&_svg:not([class*='size-'])]:size-4",
+        "data-open:bg-fill-secondary data-open:text-default gap-2 rounded-sm px-2 py-1.5 text-sm data-inset:pl-8 [&_svg:not([class*='size-'])]:size-4",
         className
       )}
       {...props}
@@ -280,7 +277,7 @@ function MenubarSubContent({
     <DropdownMenuSubContent
       data-slot="menubar-sub-content"
       className={cn(
-        "bg-elevated text-default data-open:animate-in data-closed:animate-out data-closed:fade-out-0 data-open:fade-in-0 data-closed:zoom-out-95 data-open:zoom-in-95 data-[side=bottom]:slide-in-from-top-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2 ring-divider min-w-32 rounded-md p-1 shadow-popover ring-1 duration-fast animate-none! relative **:data-[slot$=-separator]:bg-divider **:data-[slot$=-trigger]:aria-expanded:bg-fill-secondary! **:data-[variant=error]:text-error! **:data-[variant=error]:**:text-error!",
+        "bg-elevated text-default data-open:animate-in data-closed:animate-out data-closed:fade-out-0 data-open:fade-in-0 data-closed:zoom-out-95 data-open:zoom-in-95 data-[side=bottom]:slide-in-from-top-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2 ring-divider min-w-32 rounded-popup p-1 shadow-popover ring-1 duration-fast animate-none! relative **:data-[slot$=-separator]:bg-divider **:data-[slot$=-trigger]:aria-expanded:bg-fill-secondary! **:data-[variant=error]:text-error! **:data-[variant=error]:**:text-error!",
         className
       )}
       {...props}

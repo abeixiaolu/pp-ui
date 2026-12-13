@@ -20,7 +20,7 @@ function Checkbox({ className, ...props }: CheckboxPrimitive.Root.Props) {
     <CheckboxPrimitive.Root
       data-slot="checkbox"
       className={cn(
-        "peer relative inline-block size-4 shrink-0 cursor-pointer rounded-[5px] border-[1.5px] border-subtle bg-transparent p-0 outline-none",
+        "peer relative inline-block size-4 shrink-0 cursor-pointer rounded-sm border-[1.5px] border-subtle bg-transparent p-0 outline-none",
         // Base UI 隐藏的表单 input 为 fixed 定位，每个都会单独成层；改为 absolute 避免大表格里图层暴涨。
         "[&+input]:absolute! [&+input]:inset-auto!",
         "transition-[border-color,box-shadow] duration-80",

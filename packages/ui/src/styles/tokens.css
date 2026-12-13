@@ -75,9 +75,13 @@
   --icon-size-lg: 20px;
 
   /* --- 圆角与边框 (Border & Radius) --- */
-  --radius-sm: 4px;
-  --radius-md: 6px;
+  --radius-sm: 8px;
+  --radius-md: 8px;
   --radius-lg: 12px;
+  /* 单行控件专用圆角：与块级容器解耦，pill 下用固定的 20px（不是 9999 胶囊）。 */
+  --radius-control: 8px;
+  /* 浮层面板圆角：与页面级大容器解耦，pill 下会被封顶，避免小面板被圆成椭圆。 */
+  --radius-popup: 12px;
   --radius-full: 9999px;
   --border-width-base: 1px;
 
@@ -229,20 +233,29 @@
   --radius-sm: 0px;
   --radius-md: 0px;
   --radius-lg: 0px;
+  --radius-control: 0px;
+  --radius-popup: 0px;
   --radius-full: 9999px;
 }
 
+/* default：参考 fluid-functionalism 的 rounded —— item/merged 8 / container 12 / popup 12。 */
 [data-pp-shape="default"] {
-  --radius-sm: 4px;
-  --radius-md: 6px;
+  --radius-sm: 8px;
+  --radius-md: 8px;
   --radius-lg: 12px;
+  --radius-control: 8px;
+  --radius-popup: 12px;
   --radius-full: 9999px;
 }
 
+/* pill：参考 fluid-functionalism 的同心圆角体系（固定值，而非 9999 胶囊）。
+   单行控件 20 / 块级容器 16 / 大容器 24 / 浮层封顶 12 / 内部选项 8。 */
 [data-pp-shape="pill"] {
   --radius-sm: 8px;
-  --radius-md: 9999px;
-  --radius-lg: 20px;
+  --radius-md: 16px;
+  --radius-lg: 24px;
+  --radius-control: 20px;
+  --radius-popup: 12px;
   --radius-full: 9999px;
 }
 
@@ -348,4 +361,25 @@
   .ui-fluid-hover[data-moving="true"] {
     transition: opacity var(--duration-fast) var(--ease-out);
   }
+}
+
+/* ==========================================================================
+   6. 配置项强制降级动效：与 prefers-reduced-motion 保持一致，
+   供 <ConfigProvider reducedMotion> 通过 data-pp-reduced-motion 触发。
+   ========================================================================== */
+[data-pp-reduced-motion="true"] .t-icon-swap > .t-icon,
+[data-pp-reduced-motion="true"] .ui-press,
+[data-pp-reduced-motion="true"] .ui-popover-motion {
+  transition-duration: 0ms !important;
+}
+
+[data-pp-reduced-motion="true"] .ui-press:active:not(:disabled):not([data-disabled="true"]),
+[data-pp-reduced-motion="true"] .ui-popover-motion[data-starting-style],
+[data-pp-reduced-motion="true"] .ui-popover-motion[data-ending-style] {
+  transform: none !important;
+}
+
+[data-pp-reduced-motion="true"] .ui-fluid-hover,
+[data-pp-reduced-motion="true"] .ui-fluid-hover[data-moving="true"] {
+  transition: opacity var(--duration-fast) var(--ease-out);
 }

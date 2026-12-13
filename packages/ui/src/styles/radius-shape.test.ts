@@ -9,7 +9,14 @@ import { describe, expect, it } from "vite-plus/test";
 const tokensCss = readFileSync(resolve(process.cwd(), "src/styles/tokens.css"), "utf8");
 const themeCss = readFileSync(resolve(process.cwd(), "src/styles/theme.css"), "utf8");
 
-const RADIUS_VARS = ["--radius-sm", "--radius-md", "--radius-lg", "--radius-full"] as const;
+const RADIUS_VARS = [
+  "--radius-sm",
+  "--radius-md",
+  "--radius-lg",
+  "--radius-control",
+  "--radius-popup",
+  "--radius-full",
+] as const;
 
 type RadiusVar = (typeof RADIUS_VARS)[number];
 
@@ -68,7 +75,13 @@ describe("radius shape contract", () => {
 
   it("sharp zeroes every rectangular radius", () => {
     const values = shapeValues("sharp");
-    for (const name of ["--radius-sm", "--radius-md", "--radius-lg"] as const) {
+    for (const name of [
+      "--radius-sm",
+      "--radius-md",
+      "--radius-lg",
+      "--radius-control",
+      "--radius-popup",
+    ] as const) {
       expect(toPx(values[name])).toBe(0);
     }
     expect(toPx(values["--radius-full"])).toBe(9999);
@@ -77,18 +90,22 @@ describe("radius shape contract", () => {
   it("default keeps the new component radii", () => {
     const defaults = shapeValues("default");
     expect(Object.fromEntries(Object.entries(defaults).map(([k, v]) => [k, toPx(v)]))).toEqual({
-      "--radius-sm": 4,
-      "--radius-md": 6,
+      "--radius-sm": 8,
+      "--radius-md": 8,
       "--radius-lg": 12,
+      "--radius-control": 8,
+      "--radius-popup": 12,
       "--radius-full": 9999,
     });
   });
 
-  it("pill expands rectangular radii while keeping full circular", () => {
+  it("pill uses fixed concentric radii and caps popups instead of ballooning them", () => {
     const pill = shapeValues("pill");
     expect(toPx(pill["--radius-sm"])).toBe(8);
-    expect(toPx(pill["--radius-md"])).toBe(9999);
-    expect(toPx(pill["--radius-lg"])).toBe(20);
+    expect(toPx(pill["--radius-md"])).toBe(16);
+    expect(toPx(pill["--radius-lg"])).toBe(24);
+    expect(toPx(pill["--radius-control"])).toBe(20);
+    expect(toPx(pill["--radius-popup"])).toBe(12);
     expect(toPx(pill["--radius-full"])).toBe(9999);
   });
 

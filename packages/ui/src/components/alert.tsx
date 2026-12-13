@@ -132,7 +132,7 @@ const alertVariants = cva(
       },
       banner: {
         true: "rounded-none border-0",
-        false: "rounded-lg",
+        false: "rounded-md",
       },
     },
     compoundVariants: [

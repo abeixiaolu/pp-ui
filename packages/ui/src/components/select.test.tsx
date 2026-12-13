@@ -234,7 +234,7 @@ describe("SelectTrigger variants", () => {
 
     expect(trigger.getAttribute("data-variant")).toBe("outlined");
     expect(classesOf(trigger)).toEqual(
-      expect.arrayContaining(["rounded-md", "border-default", "bg-transparent"])
+      expect.arrayContaining(["rounded-control", "border-default", "bg-transparent"])
     );
 
     rerender(<StatusSelect variant="filled" />);

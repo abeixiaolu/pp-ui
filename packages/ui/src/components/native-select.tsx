@@ -22,7 +22,7 @@ function NativeSelect({ className, size = "default", ...props }: NativeSelectPro
       <select
         data-slot="native-select"
         data-size={size}
-        className="border-default placeholder:text-tertiary selection:bg-primary selection:text-on-primary hover:bg-fill-tertiary focus-visible:border-focus focus-visible:ring-primary/50 aria-invalid:ring-error/20 dark:aria-invalid:ring-error/40 aria-invalid:border-error dark:aria-invalid:border-error/50 h-control-md w-full min-w-0 appearance-none rounded-md border bg-transparent py-1 pr-8 pl-2.5 text-sm shadow-sm transition-[color,box-shadow] select-none focus-visible:ring-3 aria-invalid:ring-3 data-[size=sm]:h-control-sm outline-none disabled:pointer-events-none disabled:cursor-not-allowed"
+        className="border-default placeholder:text-tertiary selection:bg-primary selection:text-on-primary hover:bg-fill-tertiary focus-visible:border-focus focus-visible:ring-primary/50 aria-invalid:ring-error/20 dark:aria-invalid:ring-error/40 aria-invalid:border-error dark:aria-invalid:border-error/50 h-control-md w-full min-w-0 appearance-none rounded-control border bg-transparent py-1 pr-8 pl-2.5 text-sm shadow-sm transition-[color,box-shadow] select-none focus-visible:ring-3 aria-invalid:ring-3 data-[size=sm]:h-control-sm outline-none disabled:pointer-events-none disabled:cursor-not-allowed"
         {...props}
       />
       <IconSlot

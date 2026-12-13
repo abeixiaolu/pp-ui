@@ -61,7 +61,7 @@ describe("Input variants", () => {
 
     expect(input.getAttribute("data-variant")).toBe("outlined");
     expect(classes).toEqual(
-      expect.arrayContaining(["border-default", "bg-transparent", "rounded-md"])
+      expect.arrayContaining(["border-default", "bg-transparent", "rounded-control"])
     );
   });
 

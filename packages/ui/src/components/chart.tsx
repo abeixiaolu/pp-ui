@@ -169,7 +169,7 @@ function ChartTooltipContent({
   return (
     <div
       className={cn(
-        "border-subtle/50 bg-elevated gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs shadow-popover grid min-w-32 items-start",
+        "border-subtle/50 bg-elevated gap-1.5 rounded-popup border px-2.5 py-1.5 text-xs shadow-popover grid min-w-32 items-start",
         className
       )}
     >
@@ -226,9 +226,7 @@ function ChartTooltipContent({
                     >
                       <div className="grid gap-1.5">
                         {nestLabel ? tooltipLabel : null}
-                        <span className="text-tertiary">
-                          {itemConfig?.label ?? item.name}
-                        </span>
+                        <span className="text-tertiary">{itemConfig?.label ?? item.name}</span>
                       </div>
                       {item.value != null && (
                         <span className="font-mono font-medium text-default tabular-nums">

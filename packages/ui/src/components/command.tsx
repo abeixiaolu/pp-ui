@@ -21,7 +21,7 @@ function Command({ className, ...props }: React.ComponentProps<typeof CommandPri
     <CommandPrimitive
       data-slot="command"
       className={cn(
-        "bg-elevated text-default rounded-lg! p-1 flex size-full flex-col overflow-hidden",
+        "bg-elevated text-default rounded-popup! p-1 flex size-full flex-col overflow-hidden",
         className
       )}
       {...props}
@@ -50,7 +50,7 @@ function CommandDialog({
         <DialogDescription>{description}</DialogDescription>
       </DialogHeader>
       <DialogContent
-        className={cn("rounded-lg! top-1/3 translate-y-0 overflow-hidden p-0", className)}
+        className={cn("rounded-popup! top-1/3 translate-y-0 overflow-hidden p-0", className)}
         showCloseButton={showCloseButton}
       >
         {children}
@@ -65,7 +65,7 @@ function CommandInput({
 }: React.ComponentProps<typeof CommandPrimitive.Input>) {
   return (
     <div data-slot="command-input-wrapper" className="p-1 pb-0">
-      <InputGroup className="bg-fill-tertiary/30 border-default/30 h-8! rounded-[max(0px,calc(var(--radius-lg)-4px))]! shadow-none! *:data-[slot=input-group-addon]:pl-2!">
+      <InputGroup className="bg-fill-tertiary/30 border-default/30 h-8! rounded-sm! shadow-none! *:data-[slot=input-group-addon]:pl-2!">
         <CommandPrimitive.Input
           data-slot="command-input"
           className={cn(
@@ -115,10 +115,7 @@ function CommandList({
       onClick={handlers.onClick}
       {...props}
     >
-      <FluidHoverHighlight
-        hover={hover}
-        className="rounded-[max(0px,calc(var(--radius-lg)-4px))] bg-fill-secondary z-0"
-      />
+      <FluidHoverHighlight hover={hover} className="rounded-sm bg-fill-secondary z-0" />
       <FluidHoverListProvider registerItem={registerItem}>{children}</FluidHoverListProvider>
     </CommandPrimitive.List>
   );
@@ -181,7 +178,7 @@ function CommandItem({
       data-slot="command-item"
       data-fluid-hover-index={index}
       className={cn(
-        "data-[selected=true]:text-default data-[selected=true]:**:[svg]:text-default relative z-10 flex cursor-default items-center gap-2 rounded-[max(0px,calc(var(--radius-lg)-4px))] px-2 py-1.5 text-sm outline-hidden select-none [&_svg:not([class*='size-'])]:size-4 group/command-item data-[disabled=true]:pointer-events-none data-[disabled=true]:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0",
+        "data-[selected=true]:text-default data-[selected=true]:**:[svg]:text-default relative z-10 flex cursor-default items-center gap-2 rounded-sm px-2 py-1.5 text-sm outline-hidden select-none [&_svg:not([class*='size-'])]:size-4 group/command-item data-[disabled=true]:pointer-events-none data-[disabled=true]:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0",
         className
       )}
       {...props}

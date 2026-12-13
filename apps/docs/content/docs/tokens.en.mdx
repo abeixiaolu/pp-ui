@@ -11,18 +11,20 @@ All design tokens ship inside `@palmpay/ui/tokens.css`, with separate `.light` /
 
 ## Radius
 
-Beyond colors, `@palmpay/ui/tokens.css` provides four radius variables switched across three shape presets by `data-pp-shape`. The radius demo inside the palette preview above follows the preset in **Custom Theme**.
+Beyond colors, `@palmpay/ui/tokens.css` provides multiple radius variables (including the control-only `--radius-control` and popup-only `--radius-popup`) switched across three shape presets by `data-pp-shape`. The radius demo inside the palette preview above follows the preset in **Custom Theme**.
 
 ### Radius Scale
 
-Component `rounded-*` utilities consume `--radius-sm` / `--radius-md` / `--radius-lg` / `--radius-full` directly and switch at runtime through `data-pp-shape`. `@palmpay/ui/tokens.css` ships:
+Component `rounded-*` utilities consume `--radius-sm` / `--radius-md` / `--radius-lg` / `--radius-control` / `--radius-popup` / `--radius-full` directly and switch at runtime through `data-pp-shape`. `@palmpay/ui/tokens.css` ships:
 
-| CSS Variable    | Tailwind Class | default  | sharp    | pill     | Recommended Usage            |
-| --------------- | -------------- | -------- | -------- | -------- | ---------------------------- |
-| `--radius-sm`   | `rounded-sm`   | `4px`    | `0`      | `8px`    | Menu items, compact controls |
-| `--radius-md`   | `rounded-md`   | `6px`    | `0`      | `9999px` | Buttons, inputs, popovers    |
-| `--radius-lg`   | `rounded-lg`   | `12px`   | `0`      | `20px`   | Cards, dialogs, drawers      |
-| `--radius-full` | `rounded-full` | `9999px` | `9999px` | `9999px` | Pills and circular controls  |
+| CSS Variable       | Tailwind Class    | default  | sharp    | pill     | Recommended Usage                                        |
+| ------------------ | ----------------- | -------- | -------- | -------- | -------------------------------------------------------- |
+| `--radius-sm`      | `rounded-sm`      | `8px`    | `0`      | `8px`    | Popup items, checkbox, fluid highlight                   |
+| `--radius-md`      | `rounded-md`      | `8px`    | `0`      | `16px`   | Block containers, multiline input, inner sub-cards       |
+| `--radius-lg`      | `rounded-lg`      | `12px`   | `0`      | `24px`   | Large containers, dialog, card                           |
+| `--radius-control` | `rounded-control` | `8px`    | `0`      | `20px`   | Single-line controls: button, input, select trigger, tag |
+| `--radius-popup`   | `rounded-popup`   | `12px`   | `0`      | `12px`   | Popup panels (popup / menu), capped under pill           |
+| `--radius-full`    | `rounded-full`    | `9999px` | `9999px` | `9999px` | Pills and circular controls                              |
 
 `rounded-full` always stays circular: Switch, Radio, Progress, Slider, scrollbars, and pill controls never collapse with shape.
 
@@ -44,7 +46,7 @@ inner radius = max(0, outer radius - inset distance - border width)
 - Beyond two levels, radii are not subtracted repeatedly; deeper levels fall back to the same calculation and clamp to zero when the result is too small.
 - With `sharp` the rectangular outer radius is 0, so the inner radius is 0; with `pill` the formula still applies and no pill value is hard-coded.
 
-For example, `DropdownMenuContent` uses `rounded-md p-1`, and its items use `calc(var(--radius-md) - 4px)`.
+For example, `DropdownMenuContent` uses `rounded-popup p-1`, and its items use `rounded-sm` (≈ 12 − 4) so the inner and outer arcs stay concentric.
 
 ## Brand Theme Presets & Light/Dark Dual Accent
 

@@ -104,7 +104,7 @@ function DropdownMenuTrigger({ ...props }: MenuPrimitive.Trigger.Props) {
 }
 
 const dropdownMenuPopupClass =
-  "ring-divider bg-elevated text-default min-w-32 rounded-md p-1 shadow-popover ring-1 relative **:data-[slot$=-separator]:bg-divider **:data-[slot$=-trigger]:aria-expanded:bg-fill-secondary! **:data-[variant=error]:text-error! **:data-[variant=error]:**:text-error! z-50 max-h-(--available-height) w-(--anchor-width) overflow-x-hidden overflow-y-auto outline-none data-closed:overflow-hidden";
+  "ring-divider bg-elevated text-default min-w-32 rounded-popup p-1 shadow-popover ring-1 relative **:data-[slot$=-separator]:bg-divider **:data-[slot$=-trigger]:aria-expanded:bg-fill-secondary! **:data-[variant=error]:text-error! **:data-[variant=error]:**:text-error! z-50 max-h-(--available-height) w-(--anchor-width) overflow-x-hidden overflow-y-auto outline-none data-closed:overflow-hidden";
 
 function DropdownMenuContent({
   align = "start",
@@ -200,11 +200,7 @@ function DropdownMenuContent({
                   if (!exitOpen) exitActionsRef?.current?.unmount();
                 }}
               >
-                <FluidHoverHighlight
-                  hover={hover}
-                  hidden={!exitOpen}
-                  className="rounded-[max(0px,calc(var(--radius-md)-4px))] z-0"
-                />
+                <FluidHoverHighlight hover={hover} hidden={!exitOpen} className="rounded-sm z-0" />
                 <FluidHoverListProvider registerItem={registerItem}>
                   {children}
                 </FluidHoverListProvider>
@@ -232,10 +228,7 @@ function DropdownMenuLabel({
     <MenuPrimitive.GroupLabel
       data-slot="dropdown-menu-label"
       data-inset={inset}
-      className={cn(
-        "text-tertiary px-2 py-1.5 text-xs font-medium data-inset:pl-8",
-        className
-      )}
+      className={cn("text-tertiary px-2 py-1.5 text-xs font-medium data-inset:pl-8", className)}
       {...props}
     />
   );
@@ -261,7 +254,7 @@ function DropdownMenuItem({
       data-variant={variant}
       data-fluid-hover-index={index}
       className={cn(
-        "focus-visible:ring-primary/50 data-[variant=error]:text-error data-[variant=error]:focus-visible:bg-error/10 dark:data-[variant=error]:focus-visible:bg-error/20 data-[variant=error]:focus-visible:text-error data-[variant=error]:*:[svg]:text-error gap-2 rounded-[max(0px,calc(var(--radius-md)-4px))] px-2 py-1.5 text-sm data-inset:pl-8 [&_svg:not([class*='size-'])]:size-4 group/dropdown-menu-item relative z-10 flex cursor-default items-center outline-hidden select-none data-disabled:pointer-events-none data-disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0",
+        "focus-visible:ring-primary/50 data-[variant=error]:text-error data-[variant=error]:focus-visible:bg-error/10 dark:data-[variant=error]:focus-visible:bg-error/20 data-[variant=error]:focus-visible:text-error data-[variant=error]:*:[svg]:text-error gap-2 rounded-sm px-2 py-1.5 text-sm data-inset:pl-8 [&_svg:not([class*='size-'])]:size-4 group/dropdown-menu-item relative z-10 flex cursor-default items-center outline-hidden select-none data-disabled:pointer-events-none data-disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0",
         className
       )}
       {...props}
@@ -315,7 +308,7 @@ function DropdownMenuSubTrigger({
       data-inset={inset}
       data-fluid-hover-index={index}
       className={cn(
-        "data-open:bg-fill-secondary data-open:text-default gap-2 rounded-[max(0px,calc(var(--radius-md)-4px))] px-2 py-1.5 text-sm data-inset:pl-8 [&_svg:not([class*='size-'])]:size-4 relative z-10 flex cursor-default items-center outline-hidden select-none data-popup-open:bg-fill-secondary data-popup-open:text-default [&_svg]:pointer-events-none [&_svg]:shrink-0",
+        "data-open:bg-fill-secondary data-open:text-default gap-2 rounded-sm px-2 py-1.5 text-sm data-inset:pl-8 [&_svg:not([class*='size-'])]:size-4 relative z-10 flex cursor-default items-center outline-hidden select-none data-popup-open:bg-fill-secondary data-popup-open:text-default [&_svg]:pointer-events-none [&_svg]:shrink-0",
         className
       )}
       {...props}
@@ -366,7 +359,7 @@ function DropdownMenuCheckboxItem({
       data-inset={inset}
       data-fluid-hover-index={index}
       className={cn(
-        "gap-2 rounded-[max(0px,calc(var(--radius-md)-4px))] py-1.5 pr-8 pl-2 text-sm data-inset:pl-8 [&_svg:not([class*='size-'])]:size-4 relative z-10 flex cursor-default items-center outline-hidden select-none data-disabled:pointer-events-none data-disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0",
+        "gap-2 rounded-sm py-1.5 pr-8 pl-2 text-sm data-inset:pl-8 [&_svg:not([class*='size-'])]:size-4 relative z-10 flex cursor-default items-center outline-hidden select-none data-disabled:pointer-events-none data-disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0",
         className
       )}
       checked={checked}
@@ -407,7 +400,7 @@ function DropdownMenuRadioItem({
       data-inset={inset}
       data-fluid-hover-index={index}
       className={cn(
-        "gap-2 rounded-[max(0px,calc(var(--radius-md)-4px))] py-1.5 pr-8 pl-2 text-sm data-inset:pl-8 [&_svg:not([class*='size-'])]:size-4 relative z-10 flex cursor-default items-center outline-hidden select-none data-disabled:pointer-events-none data-disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0",
+        "gap-2 rounded-sm py-1.5 pr-8 pl-2 text-sm data-inset:pl-8 [&_svg:not([class*='size-'])]:size-4 relative z-10 flex cursor-default items-center outline-hidden select-none data-disabled:pointer-events-none data-disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0",
         className
       )}
       {...props}

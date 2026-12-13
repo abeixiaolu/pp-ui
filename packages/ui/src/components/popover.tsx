@@ -48,10 +48,15 @@ function Popover({
     },
     [openProp, onOpenChange]
   );
-  const { actionsRef, rootOpen, onOpenChange: handleOpenChange } = usePopupExit<
-    PopoverActions,
-    PopoverPrimitive.Root.ChangeEventDetails
-  >(open, setOpen, actionsRefProp);
+  const {
+    actionsRef,
+    rootOpen,
+    onOpenChange: handleOpenChange,
+  } = usePopupExit<PopoverActions, PopoverPrimitive.Root.ChangeEventDetails>(
+    open,
+    setOpen,
+    actionsRefProp
+  );
   const exit = React.useMemo(() => ({ open, actionsRef }), [open]);
 
   return (
@@ -88,10 +93,7 @@ function PopoverContent({
 
   React.useEffect(() => {
     if (exitOpen) return;
-    const id = setTimeout(
-      () => exitActionsRef?.current?.unmount(),
-      exitFallbackMs(spring.fast)
-    );
+    const id = setTimeout(() => exitActionsRef?.current?.unmount(), exitFallbackMs(spring.fast));
     return () => clearTimeout(id);
   }, [exitOpen, exitActionsRef]);
 
@@ -110,10 +112,13 @@ function PopoverContent({
           render={(popupProps, state) => {
             const ending = state.transitionStatus === "ending" || !exitOpen;
             const openOrNotEnding = !ending;
-            const { style: baseStyle, ref: popupRef, ...baseProps } =
-              popupProps as React.HTMLAttributes<HTMLDivElement> & {
-                ref?: React.Ref<HTMLDivElement>;
-              };
+            const {
+              style: baseStyle,
+              ref: popupRef,
+              ...baseProps
+            } = popupProps as React.HTMLAttributes<HTMLDivElement> & {
+              ref?: React.Ref<HTMLDivElement>;
+            };
             const rest = omitMotionProps(baseProps);
             const enterY = reduceMotion ? 0 : "var(--popup-enter-y)";
             const scaleY = reduceMotion ? 1 : 0.96;
@@ -122,7 +127,7 @@ function PopoverContent({
                 {...rest}
                 ref={popupRef}
                 className={cn(
-                  "bg-elevated text-default ring-divider flex flex-col gap-4 rounded-md p-4 text-sm shadow-popover ring-1 z-50 w-72 outline-hidden",
+                  "bg-elevated text-default ring-divider flex flex-col gap-4 rounded-popup p-4 text-sm shadow-popover ring-1 z-50 w-72 outline-hidden",
                   popupMotionClass,
                   className
                 )}
@@ -134,11 +139,7 @@ function PopoverContent({
                     : { opacity: 0, y: enterY, scaleY }
                 }
                 transition={
-                  reduceMotion
-                    ? { duration: 0 }
-                    : exitOpen
-                      ? spring.fast
-                      : spring.fast.exit
+                  reduceMotion ? { duration: 0 } : exitOpen ? spring.fast : spring.fast.exit
                 }
                 onAnimationComplete={() => {
                   if (!exitOpen) exitActionsRef?.current?.unmount();
