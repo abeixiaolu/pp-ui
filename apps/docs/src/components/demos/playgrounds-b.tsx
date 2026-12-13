@@ -7,8 +7,6 @@ import {
   MenubarItem,
   MenubarMenu,
   MenubarTrigger,
-  NativeSelect,
-  NativeSelectOption,
   NavigationMenu,
   NavigationMenuItem,
   NavigationMenuLink,
@@ -129,16 +127,6 @@ export const PLAYGROUNDS_B: Record<string, PlaygroundEntry> = {
       </Menubar>
     ),
     code: `<Menubar>\n  <MenubarMenu>\n    <MenubarTrigger>File</MenubarTrigger>\n    <MenubarContent><MenubarItem>New Tab</MenubarItem></MenubarContent>\n  </MenubarMenu>\n</Menubar>`,
-  },
-  "native-select": {
-    render: () => (
-      <NativeSelect className="w-56">
-        <NativeSelectOption value="ngn">NGN - Nigerian Naira</NativeSelectOption>
-        <NativeSelectOption value="usd">USD - US Dollar</NativeSelectOption>
-        <NativeSelectOption value="eur">EUR - Euro</NativeSelectOption>
-      </NativeSelect>
-    ),
-    code: `<NativeSelect>\n  <NativeSelectOption value="ngn">NGN</NativeSelectOption>\n  <NativeSelectOption value="usd">USD</NativeSelectOption>\n</NativeSelect>`,
   },
   "navigation-menu": {
     render: () => (
