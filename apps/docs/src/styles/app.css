@@ -1326,6 +1326,65 @@ pre,
       transform 240ms cubic-bezier(0.22, 1, 0.36, 1);
   }
 
+  /* 右栏滚动边缘渐隐 */
+  .property-rail-scroll [data-slot="scroll-area-viewport"] {
+    mask-image: linear-gradient(
+      to bottom,
+      transparent,
+      #000 12px,
+      #000 calc(100% - 16px),
+      transparent
+    );
+  }
+
+  /* fluid hover 激活时图标描边与颜色 */
+  .property-rail [data-fluid-hover-active] svg,
+  [data-slot="popover-content"] [data-fluid-hover-active] svg {
+    color: var(--ff-fg);
+  }
+
+  /* 设置行值纵向切换 */
+  @keyframes rail-value-in-up {
+    from {
+      transform: translateY(40%);
+      opacity: 0;
+      filter: blur(2px);
+    }
+    to {
+      transform: translateY(0);
+      opacity: 1;
+      filter: blur(0);
+    }
+  }
+  @keyframes rail-value-in-down {
+    from {
+      transform: translateY(-40%);
+      opacity: 0;
+      filter: blur(2px);
+    }
+    to {
+      transform: translateY(0);
+      opacity: 1;
+      filter: blur(0);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    @keyframes rail-value-in-up {
+      from,
+      to {
+        transform: none;
+        filter: none;
+      }
+    }
+    @keyframes rail-value-in-down {
+      from,
+      to {
+        transform: none;
+        filter: none;
+      }
+    }
+  }
+
   /* Progressive disclosure collapsible grid */
   .ff-collapse {
     display: grid;

@@ -18,6 +18,7 @@ import {
   CloseIcon,
 } from "@palmpay/icons";
 import { PalmLogoMark } from "@/components/palm-logo";
+import { PropertyRail } from "@/components/property-rail";
 import { SettingsPanel } from "@/components/settings-panel";
 import { useDocsSettings } from "@/lib/docs-settings";
 import { RightRailProvider, RightRailTarget } from "@/lib/right-rail";
@@ -414,44 +415,35 @@ export function FluidDocsShell({ locale, groups, children }: FluidDocsShellProps
             {children}
           </main>
 
-          <aside
+          <PropertyRail
+            open={rightRailOpen}
             aria-label="Live settings"
-            aria-hidden={!rightRailOpen}
-            className={`ff-rail sticky top-4 mt-4 hidden h-[calc(100svh-2rem)] shrink-0 self-start flex-col xl:flex ${
-              rightRailOpen
-                ? "mr-3 w-66 translate-x-0 opacity-100"
-                : "pointer-events-none mr-0 w-0 translate-x-3 overflow-hidden opacity-0"
-            }`}
           >
-            <ScrollArea className="h-full pb-4">
-              <div className="flex w-66 flex-col">
-                <SettingsPanel
-                  locale={locale}
-                  headerAction={
-                    <Tooltip
-                      content={t.collapseRight}
-                      shortcut="]"
-                      side="left"
-                      disabled={!rightRailOpen}
-                    >
-                      <Button
-                        variant="ghost"
-                        size="sm"
-                        onClick={() => setRightRailOpen(false)}
-                        aria-label={t.collapseRight}
-                        aria-keyshortcuts="]"
-                        tabIndex={rightRailOpen ? 0 : -1}
-                        className="size-7 rounded-[min(var(--ff-radius),8px)] [&_svg]:size-3.5"
-                      >
-                        <SidebarRightIcon />
-                      </Button>
-                    </Tooltip>
-                  }
-                />
-                <RightRailTarget />
-              </div>
-            </ScrollArea>
-          </aside>
+            <SettingsPanel
+              locale={locale}
+              headerAction={
+                <Tooltip
+                  content={t.collapseRight}
+                  shortcut="]"
+                  side="left"
+                  disabled={!rightRailOpen}
+                >
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    onClick={() => setRightRailOpen(false)}
+                    aria-label={t.collapseRight}
+                    aria-keyshortcuts="]"
+                    tabIndex={rightRailOpen ? 0 : -1}
+                    className="size-7 rounded-[min(var(--ff-radius),8px)] [&_svg]:size-3.5"
+                  >
+                    <SidebarRightIcon />
+                  </Button>
+                </Tooltip>
+              }
+            />
+            <RightRailTarget />
+          </PropertyRail>
 
           {mobilePresence.mounted && (
             <div className="fixed inset-0 z-50 flex xl:hidden">

@@ -28,6 +28,8 @@ export interface DemoBoxProps {
   /** 预览区内边距。none 让演示贴齐边框 */
   padding?: "default" | "compact" | "responsive" | "none";
   align?: "top" | "center" | "bottom";
+  /** 铅笔菜单等 playground 入口，渲染在工具栏右侧 */
+  playground?: ReactNode;
 }
 
 const LABELS = {
@@ -117,6 +119,7 @@ export function DemoBox({
   minHeightClass = "min-h-[120px]",
   padding = "default",
   align = "center",
+  playground,
 }: DemoBoxProps) {
   const location = useLocation();
   const pathname = location.pathname;
@@ -211,6 +214,7 @@ export function DemoBox({
         </Tabs>
         <TooltipProvider>
           <div className="ml-auto inline-flex items-center gap-1">
+            {playground}
             <Tooltip>
               <TooltipTrigger
                 render={

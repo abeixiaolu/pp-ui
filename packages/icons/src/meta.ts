@@ -253,6 +253,12 @@ export const ICONS_META: readonly IconMeta[] = [
     "viewBox": "0 0 16 16"
   },
   {
+    "name": "ShuffleIcon",
+    "slug": "shuffle",
+    "category": "outline",
+    "viewBox": "0 0 16 16"
+  },
+  {
     "name": "SidebarLeftIcon",
     "slug": "sidebar-left",
     "category": "outline",

@@ -15,7 +15,6 @@ import {
   SelectItem,
   SelectTrigger,
   SelectValue,
-  Separator,
   Switch,
   THEME_PRESETS,
   THEME_PRESET_ORDER,
@@ -54,9 +53,15 @@ import {
   extractComponentNameFromPath,
 } from "@/lib/install-prompt";
 import { expandHex, HEX_COLOR_RE, useDocTheme, type StoredTheme } from "@/lib/theme-store";
-
-const SELECT_TRIGGER_CLASS =
-  "h-auto min-w-0 w-auto justify-end border-0 bg-transparent px-1.5 py-1 text-xs shadow-none hover:bg-transparent dark:bg-transparent dark:hover:bg-transparent";
+import {
+  ControlRow,
+  RAIL_SELECT_TRIGGER_CLASS,
+  RailFluidScope,
+  RailHeader,
+  RailHairline,
+  ValueFlip,
+  useKeyCapPulse,
+} from "@/components/property-rail";
 
 const COPY = {
   zh: {
@@ -159,30 +164,6 @@ function CornerGlyph({ kind }: { kind: ShapePreset }) {
   );
 }
 
-function SettingsSelectRow({
-  label,
-  kbd,
-  children,
-}: {
-  label: ReactNode;
-  kbd?: string;
-  children: ReactNode;
-}) {
-  return (
-    <div className="relative z-10 flex items-center justify-between gap-3 rounded-[min(var(--ff-radius),8px)] px-1.5 py-1 transition-colors hover:bg-(--ff-hover)">
-      <span className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap text-[11.5px] font-medium text-(--ff-subtle)">
-        {label}
-        {kbd ? (
-          <Kbd aria-hidden="true" className="hidden sm:inline-flex">
-            {kbd}
-          </Kbd>
-        ) : null}
-      </span>
-      <div className="min-w-0 shrink-0">{children}</div>
-    </div>
-  );
-}
-
 export function SettingsPanel({
   locale,
   headerAction,
@@ -215,6 +196,16 @@ export function SettingsPanel({
   const [promptCopied, setPromptCopied] = useState(false);
   const [configCopied, setConfigCopied] = useState(false);
   const [customExpanded, setCustomExpanded] = useState(false);
+  const [popupOpenCount, setPopupOpenCount] = useState(0);
+  const themeKeyPulse = useKeyCapPulse();
+  const shapeKeyPulse = useKeyCapPulse();
+  const fontKeyPulse = useKeyCapPulse();
+  const langKeyPulse = useKeyCapPulse();
+  const accentKeyPulse = useKeyCapPulse();
+
+  const onPopupOpenChange = useCallback((open: boolean) => {
+    setPopupOpenCount((n) => Math.max(0, n + (open ? 1 : -1)));
+  }, []);
   const [dualMode, setDualMode] = useState(themeState.type === "custom" ? themeState.dual : false);
   const [lightInput, setLightInput] = useState(
     themeState.type === "custom" ? themeState.light : THEME_PRESETS[themeState.value].light
@@ -280,11 +271,13 @@ export function SettingsPanel({
       const key = e.key.toLowerCase();
       if (key === "t") {
         e.preventDefault();
+        themeKeyPulse.pulse();
         const nextIdx =
           (APPEARANCE_ORDER.indexOf(settingsRef.current.appearance) + 1) % APPEARANCE_ORDER.length;
         setAppearance(APPEARANCE_ORDER[nextIdx], true);
       } else if (key === "a") {
         e.preventDefault();
+        accentKeyPulse.pulse();
         const currentPreset =
           themeRef.current.type === "preset" ? themeRef.current.value : DEFAULT_THEME_PRESET;
         const nextIdx = (THEME_PRESET_ORDER.indexOf(currentPreset) + 1) % THEME_PRESET_ORDER.length;
@@ -298,10 +291,12 @@ export function SettingsPanel({
         );
       } else if (key === "r") {
         e.preventDefault();
+        shapeKeyPulse.pulse();
         const nextIdx = (SHAPE_ORDER.indexOf(settingsRef.current.shape) + 1) % SHAPE_ORDER.length;
         setShape(SHAPE_ORDER[nextIdx], true);
       } else if (key === "f") {
         e.preventDefault();
+        fontKeyPulse.pulse();
         const available = fontsRef.current;
         const next = available[(available.indexOf(fontRef.current) + 1) % available.length];
         fontRef.current = next;
@@ -314,6 +309,7 @@ export function SettingsPanel({
         );
       } else if (key === "l") {
         e.preventDefault();
+        langKeyPulse.pulse();
         const nextLang: DocLocale = locale === "zh" ? "en" : "zh";
         showToast("L", nextLang === "zh" ? "语言：中文" : "Language: English");
         void navigate({ to: switchLangPath(nextLang) as never });
@@ -457,364 +453,405 @@ export function SettingsPanel({
     { value: "en" as const, label: "EN" },
   ];
 
+  const resetButton = isModified ? (
+    <Tooltip>
+      <TooltipTrigger
+        render={
+          <Button
+            type="button"
+            variant="ghost"
+            size="sm"
+            onClick={resetAll}
+            aria-label={t.reset}
+          />
+        }
+      >
+        <RotateCcwIcon className="size-3.5!" />
+      </TooltipTrigger>
+      <TooltipContent>{t.reset}</TooltipContent>
+    </Tooltip>
+  ) : null;
+
+  const modifiedBadge = isModified ? (
+    <Badge
+      variant="secondary"
+      className="h-4 min-w-4 px-1 font-mono text-[10px] font-semibold"
+      title={isZh ? `${modifiedCount} 项已自定义` : `${modifiedCount} customized`}
+    >
+      {modifiedCount}
+    </Badge>
+  ) : null;
+
   return (
     <TooltipProvider>
       <div className="flex flex-col">
-        {!hideHeader ? (
+        {hideHeader ? (
+          isModified ? (
+            <div className="mb-1 flex h-8 items-center justify-end gap-0.5 px-2">
+              {modifiedBadge}
+              {resetButton}
+            </div>
+          ) : null
+        ) : (
           <>
-            <div className="flex h-8 items-center justify-between pl-2">
-              <div className="flex items-center gap-1.5 select-none">
-                <h2
-                  className="text-site-caption text-(--ff-fg)"
-                  style={{ fontVariationSettings: "'wght' 550, 'opsz' 18" }}
-                >
+            <RailHeader
+              title={
+                <span className="inline-flex items-center gap-1.5">
                   {t.title}
-                </h2>
-                {isModified && (
-                  <Badge
-                    variant="secondary"
-                    className="h-4 min-w-4 px-1 font-mono text-[10px] font-semibold"
-                    title={isZh ? `${modifiedCount} 项已自定义` : `${modifiedCount} customized`}
-                  >
-                    {modifiedCount}
-                  </Badge>
-                )}
-              </div>
-              <div className="flex items-center gap-0.5">
-                {isModified && (
-                  <Tooltip>
-                    <TooltipTrigger
-                      render={
-                        <Button
-                          type="button"
-                          variant="ghost"
-                          size="sm"
-                          onClick={resetAll}
-                          aria-label={t.reset}
-                        />
+                  {modifiedBadge}
+                </span>
+              }
+              action={
+                <div className="flex items-center gap-0.5">
+                  {resetButton}
+                  {headerAction}
+                </div>
+              }
+            />
+            <RailHairline className="mb-1" />
+          </>
+        )}
+
+        <RailFluidScope popupOpen={popupOpenCount > 0} className="select-none">
+          <ControlRow label={t.theme}>
+            <Select
+              items={appearanceItems}
+              value={settings.appearance}
+              onOpenChange={onPopupOpenChange}
+              onValueChange={(value) => {
+                if (value) setAppearance(value as AppearanceMode);
+              }}
+            >
+              <SelectTrigger
+                size="sm"
+                aria-label={t.theme}
+                aria-keyshortcuts="T"
+                className={RAIL_SELECT_TRIGGER_CLASS}
+              >
+                <SelectValue>
+                  {(value: AppearanceMode | null) => {
+                    if (!value) return null;
+                    const Icon =
+                      value === "system" ? MonitorIcon : value === "light" ? SunIcon : MoonIcon;
+                    const label =
+                      appearanceItems.find((item) => item.value === value)?.label ?? value;
+                    return (
+                      <ValueFlip valueKey={value}>
+                        <Icon className="size-4" />
+                        <span className="truncate">{label}</span>
+                      </ValueFlip>
+                    );
+                  }}
+                </SelectValue>
+                <Kbd
+                  aria-hidden
+                  className={`hidden sm:inline-flex transition-transform duration-fast ${
+                    themeKeyPulse.pulsing ? "scale-90" : ""
+                  }`}
+                >
+                  T
+                </Kbd>
+              </SelectTrigger>
+              <SelectContent align="end" alignItemWithTrigger={false}>
+                <SelectItem value="system">
+                  <MonitorIcon className="size-4" />
+                  {t.system}
+                </SelectItem>
+                <SelectItem value="light">
+                  <SunIcon className="size-4" />
+                  {t.light}
+                </SelectItem>
+                <SelectItem value="dark">
+                  <MoonIcon className="size-4" />
+                  {t.dark}
+                </SelectItem>
+              </SelectContent>
+            </Select>
+          </ControlRow>
+
+          <Collapsible open={customExpanded} onOpenChange={setCustomExpanded} className="px-2 py-1">
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-site-body inline-flex min-w-0 items-center gap-1.5 text-(--ff-subtle)">
+                <span>{t.accent}</span>
+                <ValueFlip valueKey={activeAccentLabel} className="text-(--ff-fg)">
+                  <span className="truncate">· {activeAccentLabel.replace("PalmPay ", "")}</span>
+                </ValueFlip>
+              </span>
+              <div className="flex shrink-0 items-center gap-1">
+                <CollapsibleTrigger
+                  render={
+                    <Button
+                      type="button"
+                      size="sm"
+                      variant={
+                        customExpanded || themeState.type === "custom" ? "secondary" : "outline"
                       }
-                    >
-                      <RotateCcwIcon className="size-3.5!" />
-                    </TooltipTrigger>
-                    <TooltipContent>{t.reset}</TooltipContent>
-                  </Tooltip>
-                )}
-                {headerAction}
+                      className="h-5 gap-1 px-1.5 font-mono text-[10px]"
+                    />
+                  }
+                >
+                  <PaletteIcon className="size-2.5" />
+                  <span>{t.customToggle}</span>
+                </CollapsibleTrigger>
+                <Kbd
+                  aria-hidden
+                  className={`hidden sm:inline-flex transition-transform duration-fast ${
+                    accentKeyPulse.pulsing ? "scale-90" : ""
+                  }`}
+                >
+                  A
+                </Kbd>
               </div>
             </div>
 
-            <Separator className="mb-1 ml-2 mr-3 w-auto" />
-          </>
-        ) : isModified ? (
-          <div className="mb-1 flex h-8 items-center justify-end gap-0.5 px-2">
-            <Badge
-              variant="secondary"
-              className="h-4 min-w-4 px-1 font-mono text-[10px] font-semibold"
-              title={isZh ? `${modifiedCount} 项已自定义` : `${modifiedCount} customized`}
+            <ToggleGroup
+              value={accentValue}
+              onValueChange={(values) => {
+                const next = values[0] as ThemePreset | undefined;
+                if (next) handleSelectPreset(next);
+              }}
+              className="mt-1.5 w-full justify-between rounded-[min(var(--ff-radius),8px)] bg-(--ff-surface-1) px-2.5 py-2"
+              spacing={0}
             >
-              {modifiedCount}
-            </Badge>
-            <Tooltip>
-              <TooltipTrigger
-                render={
-                  <Button
-                    type="button"
-                    variant="ghost"
+              {THEME_PRESET_ORDER.map((preset) => {
+                const cfg = THEME_PRESETS[preset];
+                const selected = themeState.type === "preset" && themeState.value === preset;
+                return (
+                  <Tooltip key={preset}>
+                    <TooltipTrigger
+                      render={
+                        <ToggleGroupItem
+                          value={preset}
+                          aria-label={cfg.label}
+                          className={`size-6 min-w-0 rounded-full p-0 shadow-none transition-transform duration-fast hover:scale-110 hover:bg-transparent focus-visible:ring-2 focus-visible:ring-primary aria-pressed:bg-transparent ${
+                            selected
+                              ? "scale-105 ring-2 ring-(--ff-fg) ring-offset-2 ring-offset-(--ff-surface-1)"
+                              : "shadow-[inset_0_0_0_1px_rgba(0,0,0,0.14)]"
+                          }`}
+                          style={{ backgroundColor: resolveThemeCss(preset) }}
+                        />
+                      }
+                    >
+                      {selected ? <CheckIcon className="size-3 text-inverse" /> : null}
+                    </TooltipTrigger>
+                    <TooltipContent>{cfg.label}</TooltipContent>
+                  </Tooltip>
+                );
+              })}
+            </ToggleGroup>
+
+            <CollapsibleContent>
+              <div className="mt-1 rounded-[min(var(--ff-radius),8px)] border border-(--ff-hairline) bg-(--ff-surface-1)/75 p-2">
+                <Label className="mb-2 flex cursor-pointer items-center justify-between gap-2 text-[11px] font-normal text-(--ff-muted)">
+                  <span>{t.dualMode}</span>
+                  <Switch
                     size="sm"
-                    onClick={resetAll}
-                    aria-label={t.reset}
-                  />
-                }
-              >
-                <RotateCcwIcon className="size-3.5!" />
-              </TooltipTrigger>
-              <TooltipContent>{t.reset}</TooltipContent>
-            </Tooltip>
-          </div>
-        ) : null}
-
-        <div className="flex flex-col gap-3 px-2 pt-1 select-none">
-          <div className="relative flex flex-col gap-0.5">
-            <SettingsSelectRow label={t.theme} kbd="T">
-              <Select
-                items={appearanceItems}
-                value={settings.appearance}
-                onValueChange={(value) => {
-                  if (value) setAppearance(value as AppearanceMode);
-                }}
-              >
-                <SelectTrigger size="sm" aria-label={t.theme} className={SELECT_TRIGGER_CLASS}>
-                  <SelectValue>
-                    {(value: AppearanceMode | null) => {
-                      if (!value) return null;
-                      const Icon =
-                        value === "system" ? MonitorIcon : value === "light" ? SunIcon : MoonIcon;
-                      const label =
-                        appearanceItems.find((item) => item.value === value)?.label ?? value;
-                      return (
-                        <>
-                          <Icon className="size-3.5" />
-                          {label}
-                        </>
-                      );
+                    checked={dualMode}
+                    onCheckedChange={(checked) => {
+                      const nextDual = Boolean(checked);
+                      setDualMode(nextDual);
+                      const validLight = HEX_COLOR_RE.test(lightInput)
+                        ? expandHex(lightInput)
+                        : "#6A35FF";
+                      const validDark = nextDual
+                        ? HEX_COLOR_RE.test(darkInput)
+                          ? expandHex(darkInput)
+                          : validLight
+                        : validLight;
+                      if (!nextDual) setDarkInput(validLight);
+                      commitTheme({
+                        type: "custom",
+                        light: validLight,
+                        dark: validDark,
+                        dual: nextDual,
+                      });
                     }}
-                  </SelectValue>
-                </SelectTrigger>
-                <SelectContent align="end" alignItemWithTrigger={false}>
-                  <SelectItem value="system">
-                    <MonitorIcon className="size-3.5" />
-                    {t.system}
-                  </SelectItem>
-                  <SelectItem value="light">
-                    <SunIcon className="size-3.5" />
-                    {t.light}
-                  </SelectItem>
-                  <SelectItem value="dark">
-                    <MoonIcon className="size-3.5" />
-                    {t.dark}
-                  </SelectItem>
-                </SelectContent>
-              </Select>
-            </SettingsSelectRow>
+                  />
+                </Label>
 
-            <Collapsible
-              open={customExpanded}
-              onOpenChange={setCustomExpanded}
-              className="space-y-1.5"
-            >
-              <div className="flex items-center justify-between px-0.5">
-                <span className="inline-flex items-center gap-1.5 text-[11.5px] font-medium text-(--ff-subtle)">
-                  <span>{t.accent}</span>
-                  <span className="text-[11px] font-normal text-(--ff-fg)">
-                    · {activeAccentLabel.replace("PalmPay ", "")}
-                  </span>
-                </span>
-                <div className="flex items-center gap-1">
-                  <CollapsibleTrigger
-                    render={
-                      <Button
-                        type="button"
-                        size="sm"
-                        variant={
-                          customExpanded || themeState.type === "custom" ? "secondary" : "outline"
-                        }
-                        className="h-5 gap-1 px-1.5 font-mono text-[10px]"
-                      />
-                    }
-                  >
-                    <PaletteIcon className="size-2.5" />
-                    <span>{t.customToggle}</span>
-                  </CollapsibleTrigger>
-                  <Kbd aria-hidden="true" className="hidden sm:inline-flex">
-                    A
-                  </Kbd>
-                </div>
-              </div>
-
-              <ToggleGroup
-                value={accentValue}
-                onValueChange={(values) => {
-                  const next = values[0] as ThemePreset | undefined;
-                  if (next) handleSelectPreset(next);
-                }}
-                className="w-full justify-between rounded-[min(var(--ff-radius),8px)] bg-(--ff-surface-1) px-2.5 py-2"
-                spacing={0}
-              >
-                {THEME_PRESET_ORDER.map((preset) => {
-                  const cfg = THEME_PRESETS[preset];
-                  const selected = themeState.type === "preset" && themeState.value === preset;
-                  return (
-                    <Tooltip key={preset}>
-                      <TooltipTrigger
-                        render={
-                          <ToggleGroupItem
-                            value={preset}
-                            aria-label={cfg.label}
-                            className={`size-6 min-w-0 rounded-full p-0 shadow-none transition-transform duration-fast hover:scale-110 hover:bg-transparent focus-visible:ring-2 focus-visible:ring-primary aria-pressed:bg-transparent ${
-                              selected
-                                ? "scale-105 ring-2 ring-(--ff-fg) ring-offset-2 ring-offset-(--ff-surface-1)"
-                                : "shadow-[inset_0_0_0_1px_rgba(0,0,0,0.14)]"
-                            }`}
-                            style={{ backgroundColor: resolveThemeCss(preset) }}
-                          />
-                        }
-                      >
-                        {selected ? <CheckIcon className="size-3 text-inverse" /> : null}
-                      </TooltipTrigger>
-                      <TooltipContent>{cfg.label}</TooltipContent>
-                    </Tooltip>
-                  );
-                })}
-              </ToggleGroup>
-
-              <CollapsibleContent>
-                <div className="mt-1 rounded-[min(var(--ff-radius),8px)] border border-(--ff-hairline) bg-(--ff-surface-1)/75 p-2">
-                  <Label className="mb-2 flex cursor-pointer items-center justify-between gap-2 text-[11px] font-normal text-(--ff-muted)">
-                    <span>{t.dualMode}</span>
-                    <Switch
-                      size="sm"
-                      checked={dualMode}
-                      onCheckedChange={(checked) => {
-                        const nextDual = Boolean(checked);
-                        setDualMode(nextDual);
-                        const validLight = HEX_COLOR_RE.test(lightInput)
-                          ? expandHex(lightInput)
-                          : "#6A35FF";
-                        const validDark = nextDual
-                          ? HEX_COLOR_RE.test(darkInput)
-                            ? expandHex(darkInput)
-                            : validLight
-                          : validLight;
-                        if (!nextDual) setDarkInput(validLight);
-                        commitTheme({
-                          type: "custom",
-                          light: validLight,
-                          dark: validDark,
-                          dual: nextDual,
-                        });
-                      }}
+                <div className={`t-input-wrap space-y-1.5 ${hexErrorChannel ? "is-error" : ""}`}>
+                  <div className="flex items-center gap-1.5">
+                    {dualMode && <SunIcon className="size-3.5 shrink-0 text-(--ff-subtle)" />}
+                    <Input
+                      type="color"
+                      aria-label="Light accent color"
+                      value={pickerLight}
+                      onChange={(e) => handleCustomColorChange("light", e.target.value)}
+                      className="size-6 shrink-0 cursor-pointer rounded-sm border border-(--ff-hairline) bg-transparent p-0.5 shadow-none"
                     />
-                  </Label>
+                    <Input
+                      ref={lightInputRef}
+                      type="text"
+                      aria-label="Light accent hex"
+                      aria-invalid={hexErrorChannel === "light" || undefined}
+                      value={lightInput}
+                      onChange={(e) => handleCustomColorChange("light", e.target.value)}
+                      onBlur={() => handleHexBlurOrEnter("light")}
+                      onKeyDown={(e) => {
+                        if (e.key === "Enter") handleHexBlurOrEnter("light");
+                      }}
+                      placeholder="#6A35FF"
+                      className={`t-input pp-tabular-nums h-6 flex-1 font-mono text-[11px] ${
+                        hexErrorChannel === "light" ? "is-error" : ""
+                      }`}
+                    />
+                  </div>
 
-                  <div className={`t-input-wrap space-y-1.5 ${hexErrorChannel ? "is-error" : ""}`}>
+                  {dualMode && (
                     <div className="flex items-center gap-1.5">
-                      {dualMode && <SunIcon className="size-3.5 shrink-0 text-(--ff-subtle)" />}
+                      <MoonIcon className="size-3.5 shrink-0 text-(--ff-subtle)" />
                       <Input
                         type="color"
-                        aria-label="Light accent color"
-                        value={pickerLight}
-                        onChange={(e) => handleCustomColorChange("light", e.target.value)}
+                        aria-label="Dark accent color"
+                        value={pickerDark}
+                        onChange={(e) => handleCustomColorChange("dark", e.target.value)}
                         className="size-6 shrink-0 cursor-pointer rounded-sm border border-(--ff-hairline) bg-transparent p-0.5 shadow-none"
                       />
                       <Input
-                        ref={lightInputRef}
+                        ref={darkInputRef}
                         type="text"
-                        aria-label="Light accent hex"
-                        aria-invalid={hexErrorChannel === "light" || undefined}
-                        value={lightInput}
-                        onChange={(e) => handleCustomColorChange("light", e.target.value)}
-                        onBlur={() => handleHexBlurOrEnter("light")}
+                        aria-label="Dark accent hex"
+                        aria-invalid={hexErrorChannel === "dark" || undefined}
+                        value={darkInput}
+                        onChange={(e) => handleCustomColorChange("dark", e.target.value)}
+                        onBlur={() => handleHexBlurOrEnter("dark")}
                         onKeyDown={(e) => {
-                          if (e.key === "Enter") handleHexBlurOrEnter("light");
+                          if (e.key === "Enter") handleHexBlurOrEnter("dark");
                         }}
-                        placeholder="#6A35FF"
+                        placeholder="#8B5CF6"
                         className={`t-input pp-tabular-nums h-6 flex-1 font-mono text-[11px] ${
-                          hexErrorChannel === "light" ? "is-error" : ""
+                          hexErrorChannel === "dark" ? "is-error" : ""
                         }`}
                       />
                     </div>
+                  )}
 
-                    {dualMode && (
-                      <div className="flex items-center gap-1.5">
-                        <MoonIcon className="size-3.5 shrink-0 text-(--ff-subtle)" />
-                        <Input
-                          type="color"
-                          aria-label="Dark accent color"
-                          value={pickerDark}
-                          onChange={(e) => handleCustomColorChange("dark", e.target.value)}
-                          className="size-6 shrink-0 cursor-pointer rounded-sm border border-(--ff-hairline) bg-transparent p-0.5 shadow-none"
-                        />
-                        <Input
-                          ref={darkInputRef}
-                          type="text"
-                          aria-label="Dark accent hex"
-                          aria-invalid={hexErrorChannel === "dark" || undefined}
-                          value={darkInput}
-                          onChange={(e) => handleCustomColorChange("dark", e.target.value)}
-                          onBlur={() => handleHexBlurOrEnter("dark")}
-                          onKeyDown={(e) => {
-                            if (e.key === "Enter") handleHexBlurOrEnter("dark");
-                          }}
-                          placeholder="#8B5CF6"
-                          className={`t-input pp-tabular-nums h-6 flex-1 font-mono text-[11px] ${
-                            hexErrorChannel === "dark" ? "is-error" : ""
-                          }`}
-                        />
-                      </div>
-                    )}
-
-                    <p role="alert" className="t-error-msg text-[10.5px] leading-3.5 text-error">
-                      {t.hexError}
-                    </p>
-                  </div>
+                  <p role="alert" className="t-error-msg text-[10.5px] leading-3.5 text-error">
+                    {t.hexError}
+                  </p>
                 </div>
-              </CollapsibleContent>
-            </Collapsible>
+              </div>
+            </CollapsibleContent>
+          </Collapsible>
 
-            <SettingsSelectRow label={t.shape} kbd="R">
-              <Select
-                items={shapeItems}
-                value={settings.shape}
-                onValueChange={(value) => {
-                  if (value) setShape(value as ShapePreset);
-                }}
+          <ControlRow label={t.shape}>
+            <Select
+              items={shapeItems}
+              value={settings.shape}
+              onOpenChange={onPopupOpenChange}
+              onValueChange={(value) => {
+                if (value) setShape(value as ShapePreset);
+              }}
+            >
+              <SelectTrigger
+                size="sm"
+                aria-label={t.shape}
+                aria-keyshortcuts="R"
+                className={RAIL_SELECT_TRIGGER_CLASS}
               >
-                <SelectTrigger size="sm" aria-label={t.shape} className={SELECT_TRIGGER_CLASS}>
-                  <SelectValue>
-                    {(value: ShapePreset | null) => {
-                      if (!value) return null;
-                      const label = shapeItems.find((item) => item.value === value)?.label ?? value;
-                      return (
-                        <>
-                          <CornerGlyph kind={value} />
-                          {label}
-                        </>
-                      );
-                    }}
-                  </SelectValue>
-                </SelectTrigger>
-                <SelectContent align="end" alignItemWithTrigger={false}>
-                  <SelectItem value="sharp">
-                    <CornerGlyph kind="sharp" />
-                    {t.shapeSharp}
-                  </SelectItem>
-                  <SelectItem value="default">
-                    <CornerGlyph kind="default" />
-                    {t.shapeDefault}
-                  </SelectItem>
-                  <SelectItem value="pill">
-                    <CornerGlyph kind="pill" />
-                    {t.shapePill}
-                  </SelectItem>
-                </SelectContent>
-              </Select>
-            </SettingsSelectRow>
+                <SelectValue>
+                  {(value: ShapePreset | null) => {
+                    if (!value) return null;
+                    const label = shapeItems.find((item) => item.value === value)?.label ?? value;
+                    return (
+                      <ValueFlip valueKey={value}>
+                        <CornerGlyph kind={value} />
+                        <span className="truncate">{label}</span>
+                      </ValueFlip>
+                    );
+                  }}
+                </SelectValue>
+                <Kbd
+                  aria-hidden
+                  className={`hidden sm:inline-flex transition-transform duration-fast ${
+                    shapeKeyPulse.pulsing ? "scale-90" : ""
+                  }`}
+                >
+                  R
+                </Kbd>
+              </SelectTrigger>
+              <SelectContent align="end" alignItemWithTrigger={false}>
+                <SelectItem value="sharp">
+                  <CornerGlyph kind="sharp" />
+                  {t.shapeSharp}
+                </SelectItem>
+                <SelectItem value="default">
+                  <CornerGlyph kind="default" />
+                  {t.shapeDefault}
+                </SelectItem>
+                <SelectItem value="pill">
+                  <CornerGlyph kind="pill" />
+                  {t.shapePill}
+                </SelectItem>
+              </SelectContent>
+            </Select>
+          </ControlRow>
 
-            <SettingsSelectRow label={t.font} kbd="F">
-              <DocsFontSelect className={SELECT_TRIGGER_CLASS} aria-label={t.font} />
-            </SettingsSelectRow>
-
-            {font === "custom" && custom ? (
-              <SettingsSelectRow label={t.fontWeight}>
-                <DocsFontWeightSelect className={SELECT_TRIGGER_CLASS} aria-label={t.fontWeight} />
-              </SettingsSelectRow>
-            ) : null}
-
-            <SettingsSelectRow label={t.language} kbd="L">
-              <Select
-                items={languageItems}
-                value={locale}
-                onValueChange={(value) => {
-                  if (!value) return;
-                  const nextLang = value as DocLocale;
-                  if (nextLang !== locale) {
-                    void navigate({ to: switchLangPath(nextLang) as never });
-                  }
-                }}
+          <ControlRow label={t.font}>
+            <DocsFontSelect
+              className={RAIL_SELECT_TRIGGER_CLASS}
+              aria-label={t.font}
+              aria-keyshortcuts="F"
+            >
+              <Kbd
+                aria-hidden
+                className={`hidden sm:inline-flex transition-transform duration-fast ${
+                  fontKeyPulse.pulsing ? "scale-90" : ""
+                }`}
               >
-                <SelectTrigger size="sm" aria-label={t.language} className={SELECT_TRIGGER_CLASS}>
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent align="end" alignItemWithTrigger={false}>
-                  <SelectItem value="zh">中文</SelectItem>
-                  <SelectItem value="en">EN</SelectItem>
-                </SelectContent>
-              </Select>
-            </SettingsSelectRow>
-          </div>
-        </div>
+                F
+              </Kbd>
+            </DocsFontSelect>
+          </ControlRow>
 
-        <div className="mt-3.5 flex flex-col gap-1.5 border-t border-(--ff-hairline) px-2 pt-3">
+          {font === "custom" && custom ? (
+            <ControlRow label={t.fontWeight}>
+              <DocsFontWeightSelect
+                className={RAIL_SELECT_TRIGGER_CLASS}
+                aria-label={t.fontWeight}
+              />
+            </ControlRow>
+          ) : null}
+
+          <ControlRow label={t.language}>
+            <Select
+              items={languageItems}
+              value={locale}
+              onOpenChange={onPopupOpenChange}
+              onValueChange={(value) => {
+                if (!value) return;
+                const nextLang = value as DocLocale;
+                if (nextLang !== locale) {
+                  void navigate({ to: switchLangPath(nextLang) as never });
+                }
+              }}
+            >
+              <SelectTrigger
+                size="sm"
+                aria-label={t.language}
+                aria-keyshortcuts="L"
+                className={RAIL_SELECT_TRIGGER_CLASS}
+              >
+                <SelectValue />
+                <Kbd
+                  aria-hidden
+                  className={`hidden sm:inline-flex transition-transform duration-fast ${
+                    langKeyPulse.pulsing ? "scale-90" : ""
+                  }`}
+                >
+                  L
+                </Kbd>
+              </SelectTrigger>
+              <SelectContent align="end" alignItemWithTrigger={false}>
+                <SelectItem value="zh">中文</SelectItem>
+                <SelectItem value="en">EN</SelectItem>
+              </SelectContent>
+            </Select>
+          </ControlRow>
+        </RailFluidScope>
+
+        <div className="mt-3.5 flex flex-col gap-1.5 px-2 pt-1">
+          <RailHairline className="mx-0 mb-2" />
           <Button
             type="button"
             variant="default"

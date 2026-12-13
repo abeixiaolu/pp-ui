@@ -44,6 +44,7 @@ export { RotateCcwIcon } from "./icons/rotate-ccw";
 export { SearchIcon } from "./icons/search";
 export { SettingsIcon } from "./icons/settings";
 export { ShieldCheckIcon } from "./icons/shield-check";
+export { ShuffleIcon } from "./icons/shuffle";
 export { SidebarLeftIcon } from "./icons/sidebar-left";
 export { SidebarRightIcon } from "./icons/sidebar-right";
 export { SparklesIcon } from "./icons/sparkles";

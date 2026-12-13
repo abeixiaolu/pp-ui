@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState, useSyncExternalStore, type ReactNode } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import {
   RadioGroup,
@@ -9,14 +9,23 @@ import {
   SelectItem,
   SelectTrigger,
   SelectValue,
-  Switch,
   type RadioGroupOrientation,
   type RadioGroupSize,
   type RadioGroupVariant,
   type RadioOption,
 } from "@palmpay/ui";
 import { DemoBox } from "@/components/demo-box";
+import {
+  ControlRow,
+  PlaygroundMenu,
+  PlaygroundPanel,
+  RAIL_SELECT_TRIGGER_CLASS,
+  ToggleRow,
+  type PlaygroundSection,
+} from "@/components/property-rail";
+import { useDocsSettings } from "@/lib/docs-settings";
 import { useRightRailNode } from "@/lib/right-rail";
+import { useIsWide, useMounted } from "@/lib/use-is-wide";
 
 const VARIANTS: RadioGroupVariant[] = ["default", "button", "card"];
 const SIZES: RadioGroupSize[] = ["sm", "md", "lg"];
@@ -27,28 +36,6 @@ const PLAN_OPTIONS: RadioOption[] = [
   { value: "pro", label: "专业版", description: "支持多门店、分账与经营分析。" },
   { value: "enterprise", label: "企业版", description: "专属通道、专属服务经理与定制报表。" },
 ];
-
-function useIsWide() {
-  return useSyncExternalStore(
-    (onStoreChange) => {
-      const query = window.matchMedia("(min-width: 1280px)");
-      query.addEventListener("change", onStoreChange);
-      return () => query.removeEventListener("change", onStoreChange);
-    },
-    () => window.matchMedia("(min-width: 1280px)").matches,
-    () => false
-  );
-}
-
-const emptySubscribe = () => () => {};
-
-function useMounted() {
-  return useSyncExternalStore(
-    emptySubscribe,
-    () => true,
-    () => false
-  );
-}
 
 function buildOptionsCode(variant: RadioGroupVariant) {
   const lines = PLAN_OPTIONS.map((option) => {
@@ -93,97 +80,8 @@ ${attrs.join("\n")}
 />`;
 }
 
-function ControlRow({ label, children }: { label: string; children: ReactNode }) {
-  return (
-    <div className="flex items-center justify-between gap-3 px-2 py-1">
-      <span className="text-sm text-tertiary">{label}</span>
-      {children}
-    </div>
-  );
-}
-
-function PlaygroundControls({
-  variant,
-  size,
-  orientation,
-  disabled,
-  invalid,
-  onVariant,
-  onSize,
-  onOrientation,
-  onDisabled,
-  onInvalid,
-}: {
-  variant: RadioGroupVariant;
-  size: RadioGroupSize;
-  orientation: RadioGroupOrientation;
-  disabled: boolean;
-  invalid: boolean;
-  onVariant: (value: RadioGroupVariant) => void;
-  onSize: (value: RadioGroupSize) => void;
-  onOrientation: (value: RadioGroupOrientation) => void;
-  onDisabled: (value: boolean) => void;
-  onInvalid: (value: boolean) => void;
-}) {
-  return (
-    <div className="flex flex-col gap-1 rounded-md border border-subtle p-2">
-      <ControlRow label="Variant">
-        <Select value={variant} onValueChange={(next) => onVariant(next as RadioGroupVariant)}>
-          <SelectTrigger size="sm" className="w-28" aria-label="Variant">
-            <SelectValue />
-          </SelectTrigger>
-          <SelectContent>
-            {VARIANTS.map((item) => (
-              <SelectItem key={item} value={item}>
-                {item}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
-      </ControlRow>
-
-      <ControlRow label="Size">
-        <Select value={size} onValueChange={(next) => onSize(next as RadioGroupSize)}>
-          <SelectTrigger size="sm" className="w-28" aria-label="Size">
-            <SelectValue />
-          </SelectTrigger>
-          <SelectContent>
-            {SIZES.map((item) => (
-              <SelectItem key={item} value={item}>
-                {item}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
-      </ControlRow>
-
-      <ControlRow label="Orientation">
-        <Select
-          value={orientation}
-          onValueChange={(next) => onOrientation(next as RadioGroupOrientation)}
-        >
-          <SelectTrigger size="sm" className="w-28" aria-label="Orientation">
-            <SelectValue />
-          </SelectTrigger>
-          <SelectContent>
-            {ORIENTATIONS.map((item) => (
-              <SelectItem key={item} value={item}>
-                {item}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
-      </ControlRow>
-
-      <ControlRow label="Disabled">
-        <Switch checked={disabled} onCheckedChange={onDisabled} aria-label="Disabled" />
-      </ControlRow>
-
-      <ControlRow label="Invalid">
-        <Switch checked={invalid} onCheckedChange={onInvalid} aria-label="Invalid" />
-      </ControlRow>
-    </div>
-  );
+function pickRandom<T>(items: readonly T[]): T {
+  return items[Math.floor(Math.random() * items.length)]!;
 }
 
 export function RadioGroupPlayground({ locale }: { locale?: "zh" | "en" }) {
@@ -193,15 +91,32 @@ export function RadioGroupPlayground({ locale }: { locale?: "zh" | "en" }) {
   const [disabled, setDisabled] = useState(false);
   const [invalid, setInvalid] = useState(false);
   const [value, setValue] = useState("pro");
+  const [popupOpen, setPopupOpen] = useState(false);
 
   const railNode = useRightRailNode();
+  const { rightRailOpen } = useDocsSettings();
   const isWide = useIsWide();
   const mounted = useMounted();
+  const demoRef = useRef<HTMLDivElement>(null);
+  const skipDemoScroll = useRef(true);
 
   const code = useMemo(
     () => buildCode({ variant, size, orientation, disabled, invalid }),
     [variant, size, orientation, disabled, invalid]
   );
+
+  // 右侧栏改 playground 参数后，把 demo 滚回居中并 focus（带 outline）
+  useEffect(() => {
+    if (skipDemoScroll.current) {
+      skipDemoScroll.current = false;
+      return;
+    }
+    const node = demoRef.current;
+    if (!node) return;
+    node.scrollIntoView({ behavior: "smooth", block: "center" });
+    // 程序化 focus 走 :focus，不依赖 :focus-visible
+    node.focus({ preventScroll: true });
+  }, [variant, size, orientation, disabled, invalid]);
 
   const options = useMemo(
     () =>
@@ -211,24 +126,195 @@ export function RadioGroupPlayground({ locale }: { locale?: "zh" | "en" }) {
     [variant]
   );
 
-  const controls = (
-    <PlaygroundControls
-      variant={variant}
-      size={size}
-      orientation={orientation}
-      disabled={disabled}
-      invalid={invalid}
-      onVariant={setVariant}
-      onSize={setSize}
-      onOrientation={setOrientation}
-      onDisabled={setDisabled}
-      onInvalid={setInvalid}
+  const handleShuffle = useCallback(() => {
+    setVariant(pickRandom(VARIANTS));
+    setSize(pickRandom(SIZES));
+    setOrientation(pickRandom(ORIENTATIONS));
+    setDisabled(Math.random() > 0.7);
+    setInvalid(Math.random() > 0.7);
+  }, []);
+
+  const variantItems = useMemo(
+    () => VARIANTS.map((item) => ({ value: item, label: item })),
+    []
+  );
+  const sizeItems = useMemo(() => SIZES.map((item) => ({ value: item, label: item })), []);
+  const orientationItems = useMemo(
+    () => ORIENTATIONS.map((item) => ({ value: item, label: item })),
+    []
+  );
+
+  const sections: PlaygroundSection[] = useMemo(
+    () => [
+      {
+        id: "radio",
+        rows: [
+          {
+            id: "variant",
+            label: "Variant",
+            valueText: variant,
+            render: () => (
+              <ControlRow label="Variant">
+                <Select
+                  items={variantItems}
+                  value={variant}
+                  onOpenChange={setPopupOpen}
+                  onValueChange={(next) => {
+                    if (next) setVariant(next as RadioGroupVariant);
+                  }}
+                >
+                  <SelectTrigger
+                    size="sm"
+                    aria-label="Variant"
+                    className={RAIL_SELECT_TRIGGER_CLASS}
+                  >
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent align="end" alignItemWithTrigger={false}>
+                    {VARIANTS.map((item) => (
+                      <SelectItem key={item} value={item}>
+                        {item}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </ControlRow>
+            ),
+          },
+          {
+            id: "size",
+            label: "Size",
+            valueText: size,
+            render: () => (
+              <ControlRow label="Size">
+                <Select
+                  items={sizeItems}
+                  value={size}
+                  onOpenChange={setPopupOpen}
+                  onValueChange={(next) => {
+                    if (next) setSize(next as RadioGroupSize);
+                  }}
+                >
+                  <SelectTrigger size="sm" aria-label="Size" className={RAIL_SELECT_TRIGGER_CLASS}>
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent align="end" alignItemWithTrigger={false}>
+                    {SIZES.map((item) => (
+                      <SelectItem key={item} value={item}>
+                        {item}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </ControlRow>
+            ),
+          },
+          {
+            id: "orientation",
+            label: "Orientation",
+            valueText: orientation,
+            render: () => (
+              <ControlRow label="Orientation">
+                <Select
+                  items={orientationItems}
+                  value={orientation}
+                  onOpenChange={setPopupOpen}
+                  onValueChange={(next) => {
+                    if (next) setOrientation(next as RadioGroupOrientation);
+                  }}
+                >
+                  <SelectTrigger
+                    size="sm"
+                    aria-label="Orientation"
+                    className={RAIL_SELECT_TRIGGER_CLASS}
+                  >
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent align="end" alignItemWithTrigger={false}>
+                    {ORIENTATIONS.map((item) => (
+                      <SelectItem key={item} value={item}>
+                        {item}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </ControlRow>
+            ),
+          },
+          {
+            id: "disabled",
+            label: "Disabled",
+            valueText: String(disabled),
+            render: () => (
+              <ToggleRow
+                label="Disabled"
+                checked={disabled}
+                onCheckedChange={setDisabled}
+                aria-label="Disabled"
+              />
+            ),
+          },
+          {
+            id: "invalid",
+            label: "Invalid",
+            valueText: String(invalid),
+            render: () => (
+              <ToggleRow
+                label="Invalid"
+                checked={invalid}
+                onCheckedChange={setInvalid}
+                aria-label="Invalid"
+              />
+            ),
+          },
+        ],
+      },
+    ],
+    [
+      disabled,
+      invalid,
+      orientation,
+      orientationItems,
+      size,
+      sizeItems,
+      variant,
+      variantItems,
+    ]
+  );
+
+  const panel = (
+    <PlaygroundPanel
+      title="Playground variant"
+      sections={sections}
+      onShuffle={handleShuffle}
+      spacing={isWide && rightRailOpen ? "playground" : "none"}
+      popupOpen={popupOpen}
     />
   );
 
+  const useRail = mounted && isWide && rightRailOpen && railNode;
+
   return (
-    <div>
-      <DemoBox code={code} locale={locale} minHeightClass="min-h-[280px]">
+    <div
+      ref={demoRef}
+      tabIndex={-1}
+      className="rounded-(--ff-radius-frame) outline-none focus:ring-3 focus:ring-primary/50"
+    >
+      <DemoBox
+        code={code}
+        locale={locale}
+        minHeightClass="min-h-[280px]"
+        playground={
+          <PlaygroundMenu label="Playground">
+            <PlaygroundPanel
+              title="Playground variant"
+              sections={sections}
+              onShuffle={handleShuffle}
+              spacing="none"
+            />
+          </PlaygroundMenu>
+        }
+      >
         <RadioGroup
           variant={variant}
           size={size}
@@ -245,11 +331,10 @@ export function RadioGroupPlayground({ locale }: { locale?: "zh" | "en" }) {
         />
       </DemoBox>
 
-      {mounted &&
-        isWide &&
-        railNode &&
-        createPortal(<div className="p-1">{controls}</div>, railNode)}
-      {mounted && !isWide && <div className="mt-4">{controls}</div>}
+      {useRail ? createPortal(panel, railNode) : null}
+      {mounted && !useRail ? (
+        <div className="playground-inline mt-3 -mx-0">{panel}</div>
+      ) : null}
     </div>
   );
 }

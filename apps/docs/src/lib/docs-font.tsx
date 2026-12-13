@@ -361,9 +361,14 @@ export function DocsFontWeightSelect({
 export function DocsFontSelect({
   className,
   "aria-label": ariaLabel = "Font",
+  "aria-keyshortcuts": ariaKeyshortcuts,
+  children,
 }: {
   className?: string;
   "aria-label"?: string;
+  "aria-keyshortcuts"?: string;
+  /** 渲染在 SelectValue 与下拉箭头之间（如快捷键 Kbd） */
+  children?: ReactNode;
 }) {
   const { font, fonts, custom, setFont, browse } = useDocsFont();
 
@@ -389,9 +394,11 @@ export function DocsFontSelect({
       <SelectTrigger
         size="sm"
         aria-label={ariaLabel}
+        aria-keyshortcuts={ariaKeyshortcuts}
         className={`w-auto max-w-32 text-xs ${className ?? ""}`}
       >
         <SelectValue />
+        {children}
       </SelectTrigger>
       <SelectContent align="end" alignItemWithTrigger={false}>
         {fonts.map((f) => (
