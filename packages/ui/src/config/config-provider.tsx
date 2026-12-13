@@ -8,7 +8,7 @@ import {
   type CSSProperties,
   type ReactNode,
 } from "react";
-import { MotionConfig } from "motion/react";
+import { MotionConfig } from "../lib/motion";
 import { IconProvider, type IconSlotMap } from "./icon-context";
 import { zhCN, type Locale } from "./locales";
 import { DEFAULT_THEME_PRESET, isThemePreset, resolveThemeCss, type ThemeColor } from "./theme";

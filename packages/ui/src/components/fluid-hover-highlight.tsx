@@ -1,11 +1,6 @@
 "use client";
 
-import {
-  motion,
-  AnimatePresence,
-  useReducedMotion,
-  type Transition,
-} from "motion/react";
+import { motion, AnimatePresence, useReducedMotion, type Transition } from "../lib/motion";
 import type { ReactNode } from "react";
 import { cn } from "../lib/cn";
 import { spring } from "../lib/springs";
@@ -65,21 +60,19 @@ export function resolveHighlightTransition(
   transition: Transition | false | undefined,
   reduceMotion: boolean
 ): Transition {
-  const positional =
-    transition === false || reduceMotion ? snap : (transition ?? spring.fast);
+  const positional = transition === false || reduceMotion ? snap : (transition ?? spring.fast);
   return { ...positional, opacity: fade };
 }
 
 /** 从 props 解析出目标矩形与 session。 */
-export function resolveHighlightSource(
-  props: FluidHoverHighlightProps
-): { rect: ItemRect | null; session: number } {
+export function resolveHighlightSource(props: FluidHoverHighlightProps): {
+  rect: ItemRect | null;
+  session: number;
+} {
   if (props.hover) {
     const { activeIndex, itemRects, isMeasured, session } = props.hover;
     const rect =
-      !props.hidden && isMeasured && activeIndex !== null
-        ? (itemRects[activeIndex] ?? null)
-        : null;
+      !props.hidden && isMeasured && activeIndex !== null ? (itemRects[activeIndex] ?? null) : null;
     return { rect, session };
   }
   return { rect: props.rect, session: props.session };
@@ -96,10 +89,7 @@ export function FluidHoverHighlight(props: FluidHoverHighlightProps) {
         <motion.div
           key={session}
           data-slot="fluid-hover-highlight"
-          className={cn(
-            "pointer-events-none absolute left-0 top-0 bg-fill-secondary",
-            className
-          )}
+          className={cn("pointer-events-none absolute left-0 top-0 bg-fill-secondary", className)}
           initial={{ opacity: fadeIn ? 0 : 1, ...toTarget(from ?? rect) }}
           animate={{ opacity: 1, ...toTarget(rect) }}
           exit={{ opacity: 0, transition: spring.fast.exit }}

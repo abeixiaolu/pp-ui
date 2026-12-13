@@ -34,6 +34,14 @@ export default defineConfig({
       "jsx-a11y/label-has-associated-control": "off",
       "import/no-unassigned-import": ["warn", { allow: ["**/*.css"] }],
       "no-underscore-dangle": ["warn", { allow: ["_splat"] }],
+      // 组件库大量使用「渲染期写 ref / 自管可变实例」等 React Compiler 启发式模式，
+      // 且无头原语包裹层的事件键盘可达性由内部 primitives 负责。这里把它们降级为
+      // 告警（规则仍启用、仍上报），避免历史噪声淹没真正的正确性错误。
+      "react/refs": "warn",
+      "react/immutability": "warn",
+      "react-hooks/exhaustive-deps": "warn",
+      "jsx-a11y/click-events-have-key-events": "warn",
+      "jsx-a11y/no-static-element-interactions": "warn",
     },
     overrides: [
       {

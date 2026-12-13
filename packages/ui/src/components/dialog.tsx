@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import { Dialog as DialogPrimitive } from "@base-ui/react/dialog";
-import { motion, useReducedMotion } from "motion/react";
+import { motion, useReducedMotion } from "../lib/motion";
 import { cn } from "../lib/cn";
 import { spring, exitFallbackMs } from "../lib/springs";
 import { usePopupExit } from "../hooks/use-popup-exit";
@@ -50,10 +50,15 @@ function Dialog({
     },
     [openProp, onOpenChange]
   );
-  const { actionsRef, rootOpen, onOpenChange: handleOpenChange } = usePopupExit<
-    DialogActions,
-    DialogPrimitive.Root.ChangeEventDetails
-  >(open, setOpen, actionsRefProp);
+  const {
+    actionsRef,
+    rootOpen,
+    onOpenChange: handleOpenChange,
+  } = usePopupExit<DialogActions, DialogPrimitive.Root.ChangeEventDetails>(
+    open,
+    setOpen,
+    actionsRefProp
+  );
   const exit = React.useMemo(() => ({ open, actionsRef }), [open]);
 
   return (
@@ -106,13 +111,7 @@ function DialogOverlay({ className, ...props }: DialogPrimitive.Backdrop.Props) 
             )}
             initial={{ opacity: 0 }}
             animate={{ opacity: exiting ? 0 : 1 }}
-            transition={
-              reduceMotion
-                ? { duration: 0 }
-                : exiting
-                  ? spring.slow.exit
-                  : spring.slow
-            }
+            transition={reduceMotion ? { duration: 0 } : exiting ? spring.slow.exit : spring.slow}
           />
         );
       }}
@@ -135,10 +134,7 @@ function DialogContent({
 
   React.useEffect(() => {
     if (exitOpen) return;
-    const id = setTimeout(
-      () => exitActionsRef?.current?.unmount(),
-      exitFallbackMs(spring.slow)
-    );
+    const id = setTimeout(() => exitActionsRef?.current?.unmount(), exitFallbackMs(spring.slow));
     return () => clearTimeout(id);
   }, [exitOpen, exitActionsRef]);
 
@@ -150,10 +146,13 @@ function DialogContent({
         {...props}
         render={(popupProps, state) => {
           const exiting = state.transitionStatus === "ending" || !exitOpen;
-          const { style: baseStyle, ref: popupRef, ...baseProps } =
-            popupProps as React.HTMLAttributes<HTMLDivElement> & {
-              ref?: React.Ref<HTMLDivElement>;
-            };
+          const {
+            style: baseStyle,
+            ref: popupRef,
+            ...baseProps
+          } = popupProps as React.HTMLAttributes<HTMLDivElement> & {
+            ref?: React.Ref<HTMLDivElement>;
+          };
           const rest = omitMotionProps(baseProps);
           const scale = reduceMotion ? 1 : exiting ? 0.97 : 1;
           return (
@@ -172,13 +171,7 @@ function DialogContent({
                 x: "-50%",
                 y: "-50%",
               }}
-              transition={
-                reduceMotion
-                  ? { duration: 0 }
-                  : exiting
-                    ? spring.slow.exit
-                    : spring.slow
-              }
+              transition={reduceMotion ? { duration: 0 } : exiting ? spring.slow.exit : spring.slow}
               onAnimationComplete={() => {
                 if (exiting) exitActionsRef?.current?.unmount();
               }}

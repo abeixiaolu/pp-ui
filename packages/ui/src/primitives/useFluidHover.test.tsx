@@ -17,11 +17,7 @@ function Harness() {
       {...hover.handlers}
       data-testid="container"
     >
-      <div
-        ref={hover.indicatorRef}
-        className={hover.indicatorClassName}
-        data-testid="indicator"
-      />
+      <div ref={hover.indicatorRef} className={hover.indicatorClassName} data-testid="indicator" />
       <button type="button" data-fluid-hover-item data-testid="item-a">
         A
       </button>
@@ -32,9 +28,8 @@ function Harness() {
         type="button"
         data-testid="keyboard-a"
         onClick={(event) => {
-          const item = event.currentTarget.parentElement?.querySelector<HTMLElement>(
-            '[data-testid="item-a"]'
-          );
+          const item =
+            event.currentTarget.parentElement?.querySelector<HTMLElement>('[data-testid="item-a"]');
           hover.setActiveElement(item ?? null);
         }}
       >
@@ -44,9 +39,8 @@ function Harness() {
         type="button"
         data-testid="keyboard-b"
         onClick={(event) => {
-          const item = event.currentTarget.parentElement?.querySelector<HTMLElement>(
-            '[data-testid="item-b"]'
-          );
+          const item =
+            event.currentTarget.parentElement?.querySelector<HTMLElement>('[data-testid="item-b"]');
           hover.setActiveElement(item ?? null);
         }}
       >

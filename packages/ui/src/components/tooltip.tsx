@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import { Tooltip as TooltipPrimitive } from "@base-ui/react/tooltip";
-import { motion, useReducedMotion } from "motion/react";
+import { motion, useReducedMotion } from "../lib/motion";
 import { cn } from "../lib/cn";
 import { spring, exitFallbackMs } from "../lib/springs";
 import { popupMotionClass } from "../lib/popup";
@@ -52,10 +52,15 @@ function Tooltip({
     },
     [openProp, onOpenChange]
   );
-  const { actionsRef, rootOpen, onOpenChange: handleOpenChange } = usePopupExit<
-    TooltipActions,
-    TooltipPrimitive.Root.ChangeEventDetails
-  >(open, setOpen, actionsRefProp);
+  const {
+    actionsRef,
+    rootOpen,
+    onOpenChange: handleOpenChange,
+  } = usePopupExit<TooltipActions, TooltipPrimitive.Root.ChangeEventDetails>(
+    open,
+    setOpen,
+    actionsRefProp
+  );
   const exit = React.useMemo(() => ({ open, actionsRef }), [open]);
 
   return (
@@ -92,10 +97,7 @@ function TooltipContent({
 
   React.useEffect(() => {
     if (exitOpen) return;
-    const id = setTimeout(
-      () => exitActionsRef?.current?.unmount(),
-      exitFallbackMs(spring.fast)
-    );
+    const id = setTimeout(() => exitActionsRef?.current?.unmount(), exitFallbackMs(spring.fast));
     return () => clearTimeout(id);
   }, [exitOpen, exitActionsRef]);
 
@@ -114,10 +116,13 @@ function TooltipContent({
           render={(popupProps, state) => {
             const ending = state.transitionStatus === "ending" || !exitOpen;
             const openOrNotEnding = !ending;
-            const { style: baseStyle, ref: popupRef, ...baseProps } =
-              popupProps as React.HTMLAttributes<HTMLDivElement> & {
-                ref?: React.Ref<HTMLDivElement>;
-              };
+            const {
+              style: baseStyle,
+              ref: popupRef,
+              ...baseProps
+            } = popupProps as React.HTMLAttributes<HTMLDivElement> & {
+              ref?: React.Ref<HTMLDivElement>;
+            };
             const rest = omitMotionProps(baseProps);
             const enterY = reduceMotion ? 0 : "var(--popup-enter-y)";
             const scaleY = reduceMotion ? 1 : 0.96;
@@ -138,18 +143,14 @@ function TooltipContent({
                     : { opacity: 0, y: enterY, scaleY }
                 }
                 transition={
-                  reduceMotion
-                    ? { duration: 0 }
-                    : exitOpen
-                      ? spring.fast
-                      : spring.fast.exit
+                  reduceMotion ? { duration: 0 } : exitOpen ? spring.fast : spring.fast.exit
                 }
                 onAnimationComplete={() => {
                   if (!exitOpen) exitActionsRef?.current?.unmount();
                 }}
               >
                 {children}
-                <TooltipPrimitive.Arrow className="size-2.5 translate-y-[calc(-50%-2px)] rotate-45 rounded-[2px] data-[side=inline-end]:top-1/2! data-[side=inline-end]:-left-1 data-[side=inline-end]:-translate-y-1/2 data-[side=inline-start]:top-1/2! data-[side=inline-start]:-right-1 data-[side=inline-start]:-translate-y-1/2 z-50 bg-spotlight fill-spotlight data-[side=bottom]:top-1 data-[side=left]:top-1/2! data-[side=left]:-right-1 data-[side=left]:-translate-y-1/2 data-[side=right]:top-1/2! data-[side=right]:-left-1 data-[side=right]:-translate-y-1/2 data-[side=top]:-bottom-2.5" />
+                <TooltipPrimitive.Arrow className="size-2.5 translate-y-[calc(-50%-2px)] rotate-45 rounded-xs data-[side=inline-end]:top-1/2! data-[side=inline-end]:-left-1 data-[side=inline-end]:-translate-y-1/2 data-[side=inline-start]:top-1/2! data-[side=inline-start]:-right-1 data-[side=inline-start]:-translate-y-1/2 z-50 bg-spotlight fill-spotlight data-[side=bottom]:top-1 data-[side=left]:top-1/2! data-[side=left]:-right-1 data-[side=left]:-translate-y-1/2 data-[side=right]:top-1/2! data-[side=right]:-left-1 data-[side=right]:-translate-y-1/2 data-[side=top]:-bottom-2.5" />
               </motion.div>
             );
           }}

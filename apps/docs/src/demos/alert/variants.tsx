@@ -16,11 +16,7 @@ export default function AlertVariantsDemo() {
           <Alert variant="success" title="转账成功" description="资金已实时到账。" />
           <Alert variant="warning" title="风险提示" description="请勿向陌生人透露验证码。" />
           <Alert variant="error" title="支付失败" description="银行卡余额不足，请更换支付方式。" />
-          <Alert
-            variant="error"
-            title="删除失败"
-            description="error 是 error 的兼容别名。"
-          />
+          <Alert variant="error" title="删除失败" description="error 是 error 的兼容别名。" />
         </>
         // demo-code-end
       }

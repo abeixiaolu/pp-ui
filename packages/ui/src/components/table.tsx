@@ -68,7 +68,11 @@ function TableBody({ className, children, ...props }: React.ComponentProps<"tbod
 
   return (
     <TableBodyIndexContext.Provider value={indexCtx.current}>
-      <tbody data-slot="table-body" className={cn("[&_tr:last-child]:border-0", className)} {...props}>
+      <tbody
+        data-slot="table-body"
+        className={cn("[&_tr:last-child]:border-0", className)}
+        {...props}
+      >
         {children}
       </tbody>
     </TableBodyIndexContext.Provider>

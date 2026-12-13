@@ -36,7 +36,8 @@ describe("Button appearance contract", () => {
     expect(classes).toEqual(
       expect.arrayContaining(["hover:bg-primary-hover", "active:bg-primary-active"])
     );
-    expect(classes).not.toContain("hover:bg-primary/80");    expect(classes).toEqual(
+    expect(classes).not.toContain("hover:bg-primary/80");
+    expect(classes).toEqual(
       expect.arrayContaining(["disabled:bg-fill-quaternary", "disabled:border-subtle"])
     );
   });

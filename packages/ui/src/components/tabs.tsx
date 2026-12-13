@@ -3,7 +3,7 @@
 import * as React from "react";
 import { Tabs as TabsPrimitive } from "@base-ui/react/tabs";
 import { cva, type VariantProps } from "class-variance-authority";
-import { motion, useReducedMotion } from "motion/react";
+import { motion, useReducedMotion } from "../lib/motion";
 import { cn } from "../lib/cn";
 import { spring } from "../lib/springs";
 

@@ -122,7 +122,13 @@ describe("ButtonGroupText appearance", () => {
     render(<ButtonGroupText>Label</ButtonGroupText>);
     const classes = classesOf(screen.getByText("Label"));
     expect(classes).toEqual(
-      expect.arrayContaining(["bg-fill-tertiary", "text-default", "border", "font-normal", "text-sm"])
+      expect.arrayContaining([
+        "bg-fill-tertiary",
+        "text-default",
+        "border",
+        "font-normal",
+        "text-sm",
+      ])
     );
     expect(classes).not.toContain("shadow-sm");
     expect(classes).not.toContain("font-medium");

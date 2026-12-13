@@ -36,12 +36,7 @@ describe("Textarea variants", () => {
 
     expect(textarea.getAttribute("data-variant")).toBe("outlined");
     expect(classes).toEqual(
-      expect.arrayContaining([
-        "border-default",
-        "bg-transparent",
-        "rounded-md",
-        "min-h-16",
-      ])
+      expect.arrayContaining(["border-default", "bg-transparent", "rounded-md", "min-h-16"])
     );
     expect(classes).toContain("hover:border-primary-hover");
   });

@@ -9,7 +9,7 @@ import {
   useReducedMotion,
   useTransform,
   type ValueAnimationTransition,
-} from "motion/react";
+} from "../lib/motion";
 
 import { IconSlot, type IconName } from "../config/icon-context";
 import { cn } from "../lib/cn";

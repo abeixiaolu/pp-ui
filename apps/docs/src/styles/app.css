@@ -667,8 +667,8 @@ pre,
     .ff-prose
       *
       + :is(p, ul, ol, pre, blockquote, figure, table, .typeset-scroll, .not-prose, img, video):not(
-          .not-prose *
-        )
+        .not-prose *
+      )
   ) {
     margin-top: var(--typeset-space-block);
   }

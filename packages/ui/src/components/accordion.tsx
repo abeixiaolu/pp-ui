@@ -3,13 +3,12 @@
 import * as React from "react";
 import { Accordion as AccordionPrimitive } from "@base-ui/react/accordion";
 import { cva, type VariantProps } from "class-variance-authority";
-import { motion, useReducedMotion } from "motion/react";
+import { motion, useReducedMotion } from "../lib/motion";
 import { cn } from "../lib/cn";
 import { exitFallbackMs, spring } from "../lib/springs";
 import { IconSlot } from "../config/icon-context";
 
-const useIsoLayoutEffect =
-  typeof window !== "undefined" ? React.useLayoutEffect : React.useEffect;
+const useIsoLayoutEffect = typeof window !== "undefined" ? React.useLayoutEffect : React.useEffect;
 
 const motionConflictKeys = [
   "onDrag",
@@ -188,7 +187,7 @@ const accordionHeaderVariants = cva("flex items-center justify-between gap-2", {
 });
 
 const accordionTriggerVariants = cva(
-  "relative flex flex-1 items-center justify-between rounded-md text-left font-medium transition-all outline-none focus-visible:border-focus focus-visible:ring-3 focus-visible:ring-primary/50 aria-disabled:pointer-events-none aria-disabled:opacity-50 disabled:pointer-events-none disabled:opacity-50",
+  "relative flex flex-1 items-center justify-between rounded-md text-left font-medium transition-colors outline-none focus-visible:border-focus focus-visible:ring-3 focus-visible:ring-primary/50 aria-disabled:pointer-events-none aria-disabled:opacity-50 disabled:pointer-events-none disabled:opacity-50",
   {
     variants: {
       variant: {

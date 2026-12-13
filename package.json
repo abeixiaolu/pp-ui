@@ -12,10 +12,11 @@
     "test": "pnpm --filter @palmpay/icons test && pnpm --filter @palmpay/ui test",
     "typecheck": "pnpm -r typecheck",
     "lint": "vp lint",
+    "lint:ds": "node scripts/check-design-system.mjs",
     "lint:fix": "vp lint --fix",
     "format": "vp fmt",
     "format:check": "vp fmt --check",
-    "check": "pnpm lint && pnpm format:check && pnpm typecheck && pnpm test && pnpm build",
+    "check": "pnpm lint && pnpm lint:ds && pnpm format:check && pnpm typecheck && pnpm test && pnpm build",
     "changeset": "changeset",
     "version-packages": "changeset version",
     "release": "pnpm build:icons && pnpm build:ui && changeset publish"

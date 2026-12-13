@@ -246,6 +246,7 @@
    这里用非 inline 的 @theme，工具类保持 var(--radius-*)，运行时按作用域取值。
    defaults 由 tokens.css 的 [data-pp-shape] 与 :root 提供。 */
 @theme static {
+  --radius-xs: 2px;
   --radius-sm: 8px;
   --radius-md: 8px;
   --radius-lg: 12px;

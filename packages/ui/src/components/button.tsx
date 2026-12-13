@@ -10,7 +10,7 @@ import {
 } from "react";
 import { Button as ButtonPrimitive } from "@base-ui/react/button";
 import { cva, type VariantProps } from "class-variance-authority";
-import { motion, useReducedMotion } from "motion/react";
+import { motion, useReducedMotion } from "../lib/motion";
 import { cn } from "../lib/cn";
 import { spring } from "../lib/springs";
 import { IconSwap } from "./icon-swap";

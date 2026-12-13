@@ -122,10 +122,7 @@ function Calendar({
         ),
         week: cn("mt-2 flex w-full", defaultClassNames.week),
         week_number_header: cn("w-(--cell-size) select-none", defaultClassNames.week_number_header),
-        week_number: cn(
-          "text-[0.8rem] text-tertiary select-none",
-          defaultClassNames.week_number
-        ),
+        week_number: cn("text-[0.8rem] text-tertiary select-none", defaultClassNames.week_number),
         day: cn(
           "group/day relative aspect-square h-full w-full rounded-(--cell-radius) p-0 text-center select-none [&:last-child[data-selected=true]_button]:rounded-r-(--cell-radius)",
           props.showWeekNumber
@@ -146,10 +143,7 @@ function Calendar({
           "rounded-(--cell-radius) bg-fill-tertiary text-default data-[selected=true]:rounded-none",
           defaultClassNames.today
         ),
-        outside: cn(
-          "text-tertiary aria-selected:text-tertiary",
-          defaultClassNames.outside
-        ),
+        outside: cn("text-tertiary aria-selected:text-tertiary", defaultClassNames.outside),
         disabled: cn("text-tertiary opacity-50", defaultClassNames.disabled),
         hidden: cn("invisible", defaultClassNames.hidden),
         ...classNames,

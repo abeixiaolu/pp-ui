@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import { Switch as SwitchPrimitive } from "@base-ui/react/switch";
-import { motion, useReducedMotion } from "motion/react";
+import { motion, useReducedMotion } from "../lib/motion";
 import { cn } from "../lib/cn";
 import { mergeRefs } from "../lib/merge-refs";
 import { spring } from "../lib/springs";
@@ -60,8 +60,7 @@ const Switch = React.forwardRef<
     return () => cancelAnimationFrame(id);
   }, []);
 
-  const xTransition =
-    reduceMotion || !motionEnabled ? { duration: 0 } : spring.moderate;
+  const xTransition = reduceMotion || !motionEnabled ? { duration: 0 } : spring.moderate;
 
   return (
     <SwitchPrimitive.Root

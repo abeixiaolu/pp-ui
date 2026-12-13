@@ -7,9 +7,7 @@ export default function AccordionKeepMountedDemo() {
         // demo-code-start
         <>
           <div className="space-y-2">
-            <p className="text-tertiary text-xs">
-              keepMounted：折叠后仍保留表单 DOM，便于统一校验
-            </p>
+            <p className="text-tertiary text-xs">keepMounted：折叠后仍保留表单 DOM，便于统一校验</p>
             <Accordion
               variant="bordered"
               keepMounted

@@ -1,4 +1,11 @@
-import { createElement, useEffect, useLayoutEffect, useState, type MouseEvent, type RefObject } from "react";
+import {
+  createElement,
+  useEffect,
+  useLayoutEffect,
+  useState,
+  type MouseEvent,
+  type RefObject,
+} from "react";
 import { createPortal } from "react-dom";
 
 /**
@@ -46,7 +53,11 @@ function canScroll(overflow: string, delta: number, at: number, size: number, vi
 /** 在 `el` 附近找到该滚轮增量会推动的最近可滚元素（不含 document）。 */
 function scrollerFor(el: Element, dx: number, dy: number): Element | null {
   const root = document.scrollingElement;
-  for (let node: Element | null = el; node && node !== root && node !== document.body; node = node.parentElement) {
+  for (
+    let node: Element | null = el;
+    node && node !== root && node !== document.body;
+    node = node.parentElement
+  ) {
     const style = getComputedStyle(node);
     if (
       canScroll(style.overflowY, dy, node.scrollTop, node.scrollHeight, node.clientHeight) ||

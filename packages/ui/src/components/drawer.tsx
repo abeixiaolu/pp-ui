@@ -64,10 +64,15 @@ function Drawer({
     [openProp, onOpenChange]
   );
   // 延迟卸载，让 CSS 退出过渡跑完（与 Dialog 一致）
-  const { actionsRef, rootOpen, onOpenChange: handleOpenChange } = usePopupExit<
-    DrawerActions,
-    DrawerPrimitive.Root.ChangeEventDetails
-  >(open, setOpen, actionsRefProp);
+  const {
+    actionsRef,
+    rootOpen,
+    onOpenChange: handleOpenChange,
+  } = usePopupExit<DrawerActions, DrawerPrimitive.Root.ChangeEventDetails>(
+    open,
+    setOpen,
+    actionsRefProp
+  );
   const exit = React.useMemo(() => ({ open, actionsRef }), [open]);
 
   return (
