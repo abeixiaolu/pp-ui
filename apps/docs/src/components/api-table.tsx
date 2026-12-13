@@ -27,6 +27,10 @@ export type ApiStackedRow = {
   deprecated?: boolean;
 };
 
+/** 描述内行内代码：与 .ff-prose 行内 code 视觉对齐 */
+const INLINE_CODE_CLASS =
+  "rounded-sm border border-subtle bg-fill-quaternary px-1 py-px font-mono text-site-caption text-default";
+
 /** 优先展示简化类型，避免展开长 import 路径 */
 function formatDisplayType(entry: ApiPropEntry): string {
   const full = entry.type.replace(/\s+/g, " ").trim();
@@ -35,13 +39,13 @@ function formatDisplayType(entry: ApiPropEntry): string {
 }
 
 function renderInlineMarkdown(text: string): ReactNode {
-  if (!text) return <span className="text-[var(--ff-subtle)]">—</span>;
+  if (!text) return <span className="text-tertiary">—</span>;
 
   const segments = text.split(/(`[^`]+`)/g);
   return segments.map((segment, idx) => {
     if (segment.startsWith("`") && segment.endsWith("`") && segment.length > 2) {
       return (
-        <code key={idx} className="font-mono text-site-caption text-[var(--ff-fg)]">
+        <code key={idx} className={INLINE_CODE_CLASS}>
           {segment.slice(1, -1)}
         </code>
       );
@@ -68,11 +72,11 @@ export function ApiStackedList({
         <div
           key={row.id}
           id={`api-${row.anchorId ?? row.id}`}
-          className="border-b border-[var(--ff-hairline)] py-3 last:border-b-0"
+          className="border-b border-subtle py-3 last:border-b-0"
         >
           <dt className="flex flex-wrap items-baseline gap-x-2 gap-y-1">
             <code
-              className={`font-mono text-site-caption font-semibold text-[var(--ff-fg)] ${
+              className={`font-mono text-site-caption font-semibold text-default ${
                 row.deprecated ? "line-through opacity-50" : ""
               }`}
             >
@@ -80,7 +84,7 @@ export function ApiStackedList({
             </code>
             {row.required && requiredLabel ? (
               <span
-                className="text-site-caption text-[var(--ff-muted)]"
+                className="text-site-caption text-tertiary"
                 title={requiredLabel}
                 aria-label={requiredLabel}
               >
@@ -88,9 +92,11 @@ export function ApiStackedList({
               </span>
             ) : null}
             {row.defaultValue != null ? (
-              <span className="inline-flex items-baseline gap-1 text-site-caption text-[var(--ff-subtle)]">
+              <span className="inline-flex items-baseline gap-1 text-site-caption text-tertiary">
                 <span>{defaultLabel}:</span>
-                <code className="font-mono text-[var(--ff-muted)]">{row.defaultValue}</code>
+                <code className="rounded-sm border border-subtle bg-fill-quaternary px-1 py-px font-mono text-secondary">
+                  {row.defaultValue}
+                </code>
               </span>
             ) : null}
             {row.deprecated && deprecatedLabel ? (
@@ -98,12 +104,12 @@ export function ApiStackedList({
             ) : null}
           </dt>
 
-          <dd className="mt-1.5 font-mono text-site-caption break-words whitespace-pre-wrap text-[var(--ff-muted)] [&_code]:font-mono [&_code]:text-site-caption [&_code]:break-words [&_code]:whitespace-pre-wrap [&_code]:text-[var(--ff-muted)]">
+          <dd className="mt-1.5 font-mono text-site-caption break-words whitespace-pre-wrap text-secondary [&_code]:font-mono [&_code]:text-site-caption [&_code]:break-words [&_code]:whitespace-pre-wrap [&_code]:text-secondary">
             {row.type}
           </dd>
 
           {row.description != null ? (
-            <dd className="text-site-body mt-1.5 leading-relaxed text-[var(--ff-muted)]">
+            <dd className="text-site-body mt-1.5 leading-relaxed text-secondary">
               {row.description}
             </dd>
           ) : null}
@@ -129,7 +135,7 @@ export function ApiTable({ path, name, lang = "zh" }: ApiTableProps) {
 
   if (entries.length === 0) {
     return (
-      <div className="not-prose typeset-scroll text-site-body py-4 text-[var(--ff-muted)]">
+      <div className="not-prose typeset-scroll text-site-body py-4 text-tertiary">
         {headers.empty}
       </div>
     );

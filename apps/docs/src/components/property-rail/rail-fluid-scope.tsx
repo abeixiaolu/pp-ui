@@ -78,7 +78,7 @@ export function RailFluidScope({
       <FluidHoverHighlight
         hover={hover}
         hidden={popupOpen}
-        className="rounded-[min(var(--ff-radius),8px)] bg-(--ff-hover)"
+        className="rounded-[min(var(--pp-radius),8px)] bg-(--pp-hover)"
       />
       <RailFluidListContext.Provider value={listValue}>{children}</RailFluidListContext.Provider>
     </div>

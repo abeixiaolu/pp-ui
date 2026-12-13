@@ -41,7 +41,7 @@ export function PlaygroundMenu({
                   aria-label={label}
                   aria-haspopup="dialog"
                   aria-expanded={open}
-                  className="size-7 rounded-[min(var(--ff-radius),8px)] [&_svg]:size-3.5"
+                  className="size-7 rounded-[min(var(--pp-radius),8px)] [&_svg]:size-3.5"
                 />
               }
             />
@@ -56,7 +56,7 @@ export function PlaygroundMenu({
         align="end"
         sideOffset={6}
         className={cn(
-          "w-[300px] max-h-[min(70vh,480px)] overflow-y-auto p-2",
+          "w-75 max-h-[min(70vh,480px)] overflow-y-auto p-2",
           "bg-elevated shadow-popover"
         )}
       >

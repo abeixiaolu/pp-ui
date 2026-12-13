@@ -14,9 +14,9 @@ const SIZES = [16, 20, 24, 32] as const;
 const COPY_FEEDBACK_MS = 1200;
 
 const SEGMENT_BUTTON =
-  "relative cursor-pointer px-1.5 py-1 text-site-caption text-(--ff-muted) hover:text-(--ff-fg) data-active:text-(--ff-fg)";
+  "relative cursor-pointer px-1.5 py-1 text-site-caption text-(--pp-muted) hover:text-(--pp-fg) data-active:text-(--pp-fg)";
 
-const SEGMENT_UNDERLINE = "pointer-events-none absolute inset-x-1.5 bottom-0 h-px bg-(--ff-fg)";
+const SEGMENT_UNDERLINE = "pointer-events-none absolute inset-x-1.5 bottom-0 h-px bg-(--pp-fg)";
 
 export interface IconGalleryProps {
   /**
@@ -141,9 +141,9 @@ export function IconGallery({ locale = "zh" }: IconGalleryProps) {
         </div>
       </div>
 
-      <div className="overflow-hidden rounded-(--ff-radius-frame) border border-(--ff-hairline) bg-(--ff-hairline)">
+      <div className="overflow-hidden rounded-(--pp-radius-frame) border border-(--pp-hairline) bg-(--pp-hairline)">
         {filtered.length === 0 ? (
-          <div className="flex min-h-40 items-center justify-center bg-(--ff-surface-2) px-4 py-10 text-site-caption text-(--ff-muted)">
+          <div className="flex min-h-40 items-center justify-center bg-(--pp-surface-2) px-4 py-10 text-site-caption text-(--pp-muted)">
             {isZh ? "未找到匹配的图标" : "No matching icons found"}
           </div>
         ) : (
@@ -161,14 +161,14 @@ export function IconGallery({ locale = "zh" }: IconGalleryProps) {
                   title={copyHint}
                   aria-label={copyHint}
                   onClick={() => void handleCopy(item.name)}
-                  className="group flex cursor-pointer flex-col items-center bg-(--ff-surface-2) px-2 pb-3 pt-2 text-(--ff-fg) hover:bg-(--ff-surface-1) focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-inset focus-visible:ring-(--ff-fg)"
+                  className="group flex cursor-pointer flex-col items-center bg-(--pp-surface-2) px-2 pb-3 pt-2 text-(--pp-fg) hover:bg-(--pp-surface-1) focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-inset focus-visible:ring-(--pp-fg)"
                 >
                   <span className="flex h-14 w-full items-center justify-center">
                     <IconComp size={size} />
                   </span>
                   <span
                     className={`w-full truncate text-center font-mono text-site-micro ${
-                      copied ? "text-(--ff-fg)" : "text-(--ff-muted) group-hover:text-(--ff-fg)"
+                      copied ? "text-(--pp-fg)" : "text-(--pp-muted) group-hover:text-(--pp-fg)"
                     }`}
                   >
                     {copied ? (isZh ? "已复制" : "Copied") : item.slug}

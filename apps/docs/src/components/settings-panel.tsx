@@ -469,7 +469,7 @@ export function SettingsPanel({
   const modifiedBadge = isModified ? (
     <Badge
       variant="secondary"
-      className="h-4 min-w-4 px-1 font-mono text-[10px] font-semibold"
+      className="h-4 min-w-4 px-1 font-mono text-xs font-semibold"
       title={isZh ? `${modifiedCount} 项已自定义` : `${modifiedCount} customized`}
     >
       {modifiedCount}
@@ -565,9 +565,9 @@ export function SettingsPanel({
 
           <Collapsible open={customExpanded} onOpenChange={setCustomExpanded} className="px-2 py-1">
             <div className="flex items-center justify-between gap-2">
-              <span className="text-site-body inline-flex min-w-0 items-center gap-1.5 text-(--ff-subtle)">
+              <span className="text-site-body inline-flex min-w-0 items-center gap-1.5 text-(--pp-subtle)">
                 <span>{t.accent}</span>
-                <ValueFlip valueKey={activeAccentLabel} className="text-(--ff-fg)">
+                <ValueFlip valueKey={activeAccentLabel} className="text-(--pp-fg)">
                   <span className="truncate">· {activeAccentLabel.replace("PalmPay ", "")}</span>
                 </ValueFlip>
               </span>
@@ -580,7 +580,7 @@ export function SettingsPanel({
                       variant={
                         customExpanded || themeState.type === "custom" ? "secondary" : "outline"
                       }
-                      className="h-5 gap-1 px-1.5 font-mono text-[10px]"
+                      className="h-5 gap-1 px-1.5 font-mono text-xs"
                     />
                   }
                 >
@@ -604,7 +604,7 @@ export function SettingsPanel({
                 const next = values[0] as ThemePreset | undefined;
                 if (next) handleSelectPreset(next);
               }}
-              className="mt-1.5 w-full justify-between rounded-[min(var(--ff-radius),8px)] bg-(--ff-surface-1) px-2.5 py-2"
+              className="mt-1.5 w-full justify-between rounded-[min(var(--pp-radius),8px)] bg-(--pp-surface-1) px-2.5 py-2"
               spacing={0}
             >
               {THEME_PRESET_ORDER.map((preset) => {
@@ -619,7 +619,7 @@ export function SettingsPanel({
                           aria-label={cfg.label}
                           className={`size-6 min-w-0 rounded-full p-0 shadow-none transition-transform duration-fast hover:scale-110 hover:bg-transparent focus-visible:ring-2 focus-visible:ring-primary aria-pressed:bg-transparent ${
                             selected
-                              ? "scale-105 ring-2 ring-(--ff-fg) ring-offset-2 ring-offset-(--ff-surface-1)"
+                              ? "scale-105 ring-2 ring-(--pp-fg) ring-offset-2 ring-offset-(--pp-surface-1)"
                               : "shadow-[inset_0_0_0_1px_rgba(0,0,0,0.14)]"
                           }`}
                           style={{ backgroundColor: resolveThemeCss(preset) }}
@@ -635,8 +635,8 @@ export function SettingsPanel({
             </ToggleGroup>
 
             <CollapsibleContent>
-              <div className="mt-1 rounded-[min(var(--ff-radius),8px)] border border-(--ff-hairline) bg-(--ff-surface-1)/75 p-2">
-                <Label className="mb-2 flex cursor-pointer items-center justify-between gap-2 text-[11px] font-normal text-(--ff-muted)">
+              <div className="mt-1 rounded-[min(var(--pp-radius),8px)] border border-(--pp-hairline) bg-(--pp-surface-1)/75 p-2">
+                <Label className="mb-2 flex cursor-pointer items-center justify-between gap-2 text-xs font-normal text-(--pp-muted)">
                   <span>{t.dualMode}</span>
                   <Switch
                     size="sm"
@@ -665,13 +665,13 @@ export function SettingsPanel({
 
                 <div className={`t-input-wrap space-y-1.5 ${hexErrorChannel ? "is-error" : ""}`}>
                   <div className="flex items-center gap-1.5">
-                    {dualMode && <SunIcon className="size-3.5 shrink-0 text-(--ff-subtle)" />}
+                    {dualMode && <SunIcon className="size-3.5 shrink-0 text-(--pp-subtle)" />}
                     <Input
                       type="color"
                       aria-label="Light accent color"
                       value={pickerLight}
                       onChange={(e) => handleCustomColorChange("light", e.target.value)}
-                      className="size-6 shrink-0 cursor-pointer rounded-sm border border-(--ff-hairline) bg-transparent p-0.5 shadow-none"
+                      className="size-6 shrink-0 cursor-pointer rounded-sm border border-(--pp-hairline) bg-transparent p-0.5 shadow-none"
                     />
                     <Input
                       ref={lightInputRef}
@@ -685,7 +685,7 @@ export function SettingsPanel({
                         if (e.key === "Enter") handleHexBlurOrEnter("light");
                       }}
                       placeholder="#6A35FF"
-                      className={`t-input pp-tabular-nums h-6 flex-1 font-mono text-[11px] ${
+                      className={`t-input pp-tabular-nums h-6 flex-1 font-mono text-xs ${
                         hexErrorChannel === "light" ? "is-error" : ""
                       }`}
                     />
@@ -693,13 +693,13 @@ export function SettingsPanel({
 
                   {dualMode && (
                     <div className="flex items-center gap-1.5">
-                      <MoonIcon className="size-3.5 shrink-0 text-(--ff-subtle)" />
+                      <MoonIcon className="size-3.5 shrink-0 text-(--pp-subtle)" />
                       <Input
                         type="color"
                         aria-label="Dark accent color"
                         value={pickerDark}
                         onChange={(e) => handleCustomColorChange("dark", e.target.value)}
-                        className="size-6 shrink-0 cursor-pointer rounded-sm border border-(--ff-hairline) bg-transparent p-0.5 shadow-none"
+                        className="size-6 shrink-0 cursor-pointer rounded-sm border border-(--pp-hairline) bg-transparent p-0.5 shadow-none"
                       />
                       <Input
                         ref={darkInputRef}
@@ -713,14 +713,14 @@ export function SettingsPanel({
                           if (e.key === "Enter") handleHexBlurOrEnter("dark");
                         }}
                         placeholder="#8B5CF6"
-                        className={`t-input pp-tabular-nums h-6 flex-1 font-mono text-[11px] ${
+                        className={`t-input pp-tabular-nums h-6 flex-1 font-mono text-xs ${
                           hexErrorChannel === "dark" ? "is-error" : ""
                         }`}
                       />
                     </div>
                   )}
 
-                  <p role="alert" className="t-error-msg text-[10.5px] leading-3.5 text-error">
+                  <p role="alert" className="t-error-msg text-xs leading-3.5 text-error">
                     {t.hexError}
                   </p>
                 </div>
@@ -864,7 +864,7 @@ export function SettingsPanel({
             {isModified && (
               <Badge
                 variant="secondary"
-                className="h-4.5 rounded-sm bg-container/20 px-1.5 text-[9.5px] leading-none text-inverse"
+                className="h-4.5 rounded-sm bg-container/20 px-1.5 text-xs leading-none text-inverse"
               >
                 {t.promptCustomized}
               </Badge>
@@ -882,7 +882,7 @@ export function SettingsPanel({
                 {configCopied ? (
                   <CheckIcon className="shrink-0 text-primary" />
                 ) : (
-                  <CodeChevronsIcon className="shrink-0 text-(--ff-subtle)" />
+                  <CodeChevronsIcon className="shrink-0 text-(--pp-subtle)" />
                 )}
                 <span className={configCopied ? "text-primary" : undefined}>{t.copyConfig}</span>
               </Button>

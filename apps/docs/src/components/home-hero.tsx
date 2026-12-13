@@ -340,14 +340,14 @@ export function HomeHero({ lang = "zh" }: HomeHeroProps) {
   const isDarkAppearance = settings.appearance === "dark";
 
   return (
-    <div className="home-hero relative flex min-h-dvh w-full flex-col overflow-hidden bg-[var(--ff-bg)] text-[var(--ff-fg)]">
+    <div className="home-hero relative flex min-h-dvh w-full flex-col overflow-hidden bg-(--pp-bg) text-(--pp-fg)">
       {/* 干净浅底 + 极淡品牌色渐变，无点阵 */}
       <div className="home-hero-bg" aria-hidden="true" />
 
       {/* ====================================================================
           FLOATING PRECISION TOP NAVIGATION BAR
          ==================================================================== */}
-      <header className="relative z-20 mx-auto flex w-full max-w-[1180px] items-center justify-between px-5 pt-4 sm:px-8 sm:pt-5">
+      <header className="relative z-20 mx-auto flex w-full max-w-295 items-center justify-between px-5 pt-4 sm:px-8 sm:pt-5">
         <div className="flex items-center gap-6">
           <Link
             to="/$lang"
@@ -357,12 +357,12 @@ export function HomeHero({ lang = "zh" }: HomeHeroProps) {
             <PalmLogoMark className="size-7 transition-transform duration-normal group-hover:scale-105" />
             <div className="flex items-center gap-2">
               <span
-                className="text-[14.5px] tracking-[-0.018em] text-[var(--ff-fg)]"
+                className="text-md tracking-[-0.018em] text-(--pp-fg)"
                 style={{ fontVariationSettings: "'wght' 650, 'opsz' 18" }}
               >
                 Palm UI
               </span>
-              <span className="hidden rounded-full border border-[var(--ff-hairline)] bg-[var(--ff-surface-2)]/80 px-2 py-0.5 font-mono text-[10px] font-medium text-[var(--ff-subtle)] backdrop-blur-sm sm:inline-flex">
+              <span className="hidden rounded-full border border-(--pp-hairline) bg-(--pp-surface-2)/80 px-2 py-0.5 font-mono text-xs font-medium text-(--pp-subtle) backdrop-blur-sm sm:inline-flex">
                 v0.1
               </span>
             </div>
@@ -370,26 +370,26 @@ export function HomeHero({ lang = "zh" }: HomeHeroProps) {
 
           <nav
             aria-label="Primary"
-            className="hidden items-center gap-1 rounded-full border border-[var(--ff-hairline)] bg-[var(--ff-surface-3)] p-1 shadow-[var(--ff-shadow-surface-2)] backdrop-blur-md md:flex"
+            className="hidden items-center gap-1 rounded-full border border-(--pp-hairline) bg-(--pp-surface-3) p-1 shadow-(--pp-shadow-surface-2) backdrop-blur-md md:flex"
           >
             <Link
               to="/$lang/docs/$"
               params={{ lang: locale, _splat: "getting-started" }}
-              className="rounded-full px-3 py-1 text-[12.5px] text-[var(--ff-muted)] transition-colors hover:bg-[var(--ff-hover)] hover:text-[var(--ff-fg)]"
+              className="rounded-full px-3 py-1 text-xs text-(--pp-muted) transition-colors hover:bg-(--pp-hover) hover:text-(--pp-fg)"
             >
               {t.navDocs}
             </Link>
             <Link
               to="/$lang/docs/$"
               params={{ lang: locale, _splat: "components/button" }}
-              className="rounded-full px-3 py-1 text-[12.5px] text-[var(--ff-muted)] transition-colors hover:bg-[var(--ff-hover)] hover:text-[var(--ff-fg)]"
+              className="rounded-full px-3 py-1 text-xs text-(--pp-muted) transition-colors hover:bg-(--pp-hover) hover:text-(--pp-fg)"
             >
               {t.navComponents}
             </Link>
             <Link
               to="/$lang/docs/$"
               params={{ lang: locale, _splat: "tokens" }}
-              className="rounded-full px-3 py-1 text-[12.5px] text-[var(--ff-muted)] transition-colors hover:bg-[var(--ff-hover)] hover:text-[var(--ff-fg)]"
+              className="rounded-full px-3 py-1 text-xs text-(--pp-muted) transition-colors hover:bg-(--pp-hover) hover:text-(--pp-fg)"
             >
               {t.navTokens}
             </Link>
@@ -397,7 +397,7 @@ export function HomeHero({ lang = "zh" }: HomeHeroProps) {
               href="/llms.txt"
               target="_blank"
               rel="noreferrer"
-              className="inline-flex items-center gap-1 rounded-full px-3 py-1 font-mono text-[11.5px] text-[var(--ff-subtle)] transition-colors hover:bg-[var(--ff-hover)] hover:text-[var(--ff-fg)]"
+              className="inline-flex items-center gap-1 rounded-full px-3 py-1 font-mono text-xs text-(--pp-subtle) transition-colors hover:bg-(--pp-hover) hover:text-(--pp-fg)"
             >
               <span>llms.txt</span>
               <ArrowUpRightIcon className="size-3" />
@@ -408,7 +408,7 @@ export function HomeHero({ lang = "zh" }: HomeHeroProps) {
         {/* Right Studio Controls: Quick Accent Swatches, Search, Theme, Locale */}
         <div className="flex items-center gap-2">
           {/* Quick 6-Brand Accent Orbs */}
-          <div className="hidden items-center gap-1.5 rounded-full border border-[var(--ff-hairline)] bg-[var(--ff-surface-3)] px-2.5 py-1.5 shadow-[var(--ff-shadow-surface-2)] backdrop-blur-md lg:flex">
+          <div className="hidden items-center gap-1.5 rounded-full border border-(--pp-hairline) bg-(--pp-surface-3) px-2.5 py-1.5 shadow-(--pp-shadow-surface-2) backdrop-blur-md lg:flex">
             {THEME_PRESET_ORDER.map((preset) => {
               const cfg = THEME_PRESETS[preset];
               const selected = themeState.type === "preset" && themeState.value === preset;
@@ -422,7 +422,7 @@ export function HomeHero({ lang = "zh" }: HomeHeroProps) {
                   onClick={() => handleSelectAccent(preset)}
                   className={`relative size-3.5 cursor-pointer rounded-full transition-transform duration-fast hover:scale-125 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${
                     selected
-                      ? "scale-110 ring-2 ring-[var(--ff-fg)] ring-offset-2 ring-offset-[var(--ff-surface-2)]"
+                      ? "scale-110 ring-2 ring-(--pp-fg) ring-offset-2 ring-offset-(--pp-surface-2)"
                       : "opacity-80 hover:opacity-100"
                   }`}
                   style={{ backgroundColor: resolveThemeCss(preset) }}
@@ -434,10 +434,10 @@ export function HomeHero({ lang = "zh" }: HomeHeroProps) {
           <button
             type="button"
             onClick={() => setSearchOpen(true)}
-            className="ff-btn ff-btn-tint h-8 rounded-full! px-3 text-[12px]"
+            className="ff-btn ff-btn-tint h-8 rounded-full! px-3 text-xs"
           >
             <span aria-hidden="true" className="ff-btn-bg" />
-            <SearchIcon className="size-3.5 text-[var(--ff-subtle)]" />
+            <SearchIcon className="size-3.5 text-(--pp-subtle)" />
             <span className="hidden sm:inline">{t.commandCta}</span>
             <kbd className="ff-kbd">{formatModKey(isMac, "K")}</kbd>
           </button>
@@ -463,7 +463,7 @@ export function HomeHero({ lang = "zh" }: HomeHeroProps) {
           <Link
             to="/$lang"
             params={{ lang: locale === "zh" ? "en" : "zh" }}
-            className="ff-btn ff-btn-tint h-8 rounded-full! px-2.5 font-mono text-[11.5px]"
+            className="ff-btn ff-btn-tint h-8 rounded-full! px-2.5 font-mono text-xs"
           >
             <span aria-hidden="true" className="ff-btn-bg" />
             <span>{t.switchLangLabel}</span>
@@ -474,17 +474,17 @@ export function HomeHero({ lang = "zh" }: HomeHeroProps) {
       {/* ====================================================================
           HERO STUDIO GRID — Editorial Left + Live Fintech Component Stage Right
          ==================================================================== */}
-      <main className="relative z-10 mx-auto flex w-full max-w-[1180px] flex-1 items-center px-5 pt-8 pb-14 sm:px-8 lg:py-10">
+      <main className="relative z-10 mx-auto flex w-full max-w-295 flex-1 items-center px-5 pt-8 pb-14 sm:px-8 lg:py-10">
         <div className="grid w-full grid-cols-1 items-center gap-10 lg:grid-cols-12 lg:gap-10">
           {/* LEFT COLUMN: Display Typography, CTAs & AI Prompt Instrument */}
           <div className="flex flex-col lg:col-span-7">
             {/* Eyebrow Badge */}
-            <div className="ff-reveal mb-4 inline-flex w-fit items-center gap-2 rounded-full border border-[var(--ff-hairline)] bg-[var(--ff-surface-3)] px-3 py-1 font-mono text-[11px] text-[var(--ff-muted)] shadow-[var(--ff-shadow-surface-2)] backdrop-blur-md">
+            <div className="ff-reveal mb-4 inline-flex w-fit items-center gap-2 rounded-full border border-(--pp-hairline) bg-(--pp-surface-3) px-3 py-1 font-mono text-xs text-(--pp-muted) shadow-(--pp-shadow-surface-2) backdrop-blur-md">
               <span className="relative flex size-2">
                 <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-primary opacity-60 motion-reduce:hidden" />
                 <span className="relative inline-flex size-2 rounded-full bg-primary" />
               </span>
-              <span className="font-medium text-[var(--ff-fg)]">@palmpay/ui</span>
+              <span className="font-medium text-(--pp-fg)">@palmpay/ui</span>
               <span aria-hidden="true" className="opacity-40">
                 ·
               </span>
@@ -493,7 +493,7 @@ export function HomeHero({ lang = "zh" }: HomeHeroProps) {
 
             {/* Sculptural Display Headline */}
             <h1
-              className="ff-reveal text-[40px] leading-[1.06] tracking-[-0.036em] text-[var(--ff-fg)] sm:text-[50px]"
+              className="ff-reveal text-[40px] leading-[1.06] tracking-[-0.036em] text-(--pp-fg) sm:text-[50px]"
               style={{
                 animationDelay: "45ms",
                 fontVariationSettings: "'wght' 740, 'opsz' 32",
@@ -501,13 +501,13 @@ export function HomeHero({ lang = "zh" }: HomeHeroProps) {
             >
               <span>Palm UI</span>
               <span
-                className="ml-2.5 inline-flex translate-y-[-6px] items-center rounded-full border border-primary/30 bg-primary-bg px-2 py-[3px] align-middle font-mono text-[10.5px] font-medium tracking-[0.02em] text-primary"
+                className="ml-2.5 inline-flex -translate-y-1.5 items-center rounded-full border border-primary/30 bg-primary-bg px-2 py-0.75 align-middle font-mono text-xs font-medium tracking-[0.02em] text-primary"
                 style={{ fontVariationSettings: "'wght' 500, 'opsz' 12" }}
               >
                 {t.internalBadge}
               </span>
               <span
-                className="mt-2 block text-[22px] leading-[1.28] tracking-[-0.024em] text-[var(--ff-muted)] sm:text-[26px]"
+                className="mt-2 block text-xl leading-[1.28] tracking-[-0.024em] text-(--pp-muted)"
                 style={{ fontVariationSettings: "'wght' 560, 'opsz' 24" }}
               >
                 {t.headlineSub}
@@ -516,7 +516,7 @@ export function HomeHero({ lang = "zh" }: HomeHeroProps) {
 
             {/* Editorial Description */}
             <p
-              className="ff-reveal mt-4 max-w-[580px] text-[14.5px] leading-[23px] text-[var(--ff-muted)]"
+              className="ff-reveal mt-4 max-w-145 text-md leading-[23px] text-(--pp-muted)"
               style={{ animationDelay: "90ms" }}
             >
               {t.desc}
@@ -532,7 +532,7 @@ export function HomeHero({ lang = "zh" }: HomeHeroProps) {
                 onClick={() => void handlePrimaryCopy()}
                 data-copied={primaryCopied ? "true" : undefined}
                 aria-live="polite"
-                className="ff-btn ff-btn-primary h-9 px-3.5 text-[13px]"
+                className="ff-btn ff-btn-primary h-9 px-3.5 text-sm"
               >
                 <span aria-hidden="true" className="ff-btn-bg" />
                 <span className="t-icon-swap" data-state={primaryCopied ? "b" : "a"}>
@@ -559,7 +559,7 @@ export function HomeHero({ lang = "zh" }: HomeHeroProps) {
                     {t.copyDone}
                   </span>
                 </span>
-                <kbd className="ml-0.5 inline-flex h-4.5 min-w-4.5 items-center justify-center rounded-[4px] bg-container/18 px-1 font-mono text-[10px] leading-none text-inverse">
+                <kbd className="ml-0.5 inline-flex h-4.5 min-w-4.5 items-center justify-center rounded-[4px] bg-container/18 px-1 font-mono text-xs leading-none text-inverse">
                   C
                 </kbd>
               </button>
@@ -567,7 +567,7 @@ export function HomeHero({ lang = "zh" }: HomeHeroProps) {
               <Link
                 to="/$lang/docs/$"
                 params={{ lang: locale, _splat: "components/button" }}
-                className="ff-btn ff-btn-tint group h-9 px-3.5 text-[13px]"
+                className="ff-btn ff-btn-tint group h-9 px-3.5 text-sm"
               >
                 <span aria-hidden="true" className="ff-btn-bg" />
                 <span>{t.componentsCta}</span>
@@ -577,7 +577,7 @@ export function HomeHero({ lang = "zh" }: HomeHeroProps) {
               <Link
                 to="/$lang/docs/$"
                 params={{ lang: locale, _splat: "getting-started" }}
-                className="ff-btn ff-btn-ghost h-9 px-3 text-[13px]"
+                className="ff-btn ff-btn-ghost h-9 px-3 text-sm"
               >
                 <span aria-hidden="true" className="ff-btn-bg" />
                 <span>{t.docsCta}</span>
@@ -593,9 +593,9 @@ export function HomeHero({ lang = "zh" }: HomeHeroProps) {
               className="ff-instrument ff-reveal mt-7"
               style={{ animationDelay: "180ms" }}
             >
-              <div className="ff-instrument-inner relative overflow-hidden bg-[var(--ff-surface-3)] backdrop-blur-xl">
+              <div className="ff-instrument-inner relative overflow-hidden bg-(--pp-surface-3) backdrop-blur-xl">
                 {/* Sheet Header */}
-                <div className="flex h-10 items-center justify-between border-b border-[var(--ff-hairline)] bg-[var(--ff-surface-1)]/85 px-2.5">
+                <div className="flex h-10 items-center justify-between border-b border-(--pp-hairline) bg-(--pp-surface-1)/85 px-2.5">
                   {/* Sliding Active Mode Tabs */}
                   <div
                     ref={tabGroupRef}
@@ -609,12 +609,12 @@ export function HomeHero({ lang = "zh" }: HomeHeroProps) {
                     <div
                       ref={hoverPillRef}
                       aria-hidden="true"
-                      className="pointer-events-none absolute top-0 left-0 z-0 rounded-[min(var(--ff-radius),6px)] bg-[var(--ff-hover)] opacity-0 transition-[transform,width,height,opacity] duration-180 ease-[cubic-bezier(0.23,1,0.32,1)]"
+                      className="pointer-events-none absolute top-0 left-0 z-0 rounded-[min(var(--pp-radius),6px)] bg-(--pp-hover) opacity-0 transition-[transform,width,height,opacity] duration-180 ease-[cubic-bezier(0.23,1,0.32,1)]"
                     />
                     <div
                       ref={activePillRef}
                       aria-hidden="true"
-                      className="pointer-events-none absolute top-0 left-0 z-[1] rounded-[min(var(--ff-radius),6px)] bg-[var(--ff-surface-2)] opacity-0 shadow-[var(--ff-shadow-surface-2)] transition-[transform,width,height,opacity] duration-normal ease-[cubic-bezier(0.22,1,0.36,1)]"
+                      className="pointer-events-none absolute top-0 left-0 z-[1] rounded-[min(var(--pp-radius),6px)] bg-(--pp-surface-2) opacity-0 shadow-(--pp-shadow-surface-2) transition-[transform,width,height,opacity] duration-normal ease-[cubic-bezier(0.22,1,0.36,1)]"
                     />
                     {MODE_TABS.map((tab) => {
                       const isActive = mode === tab.id;
@@ -630,10 +630,10 @@ export function HomeHero({ lang = "zh" }: HomeHeroProps) {
                           aria-selected={isActive}
                           onPointerOver={handleTabPointerOver}
                           onClick={() => setMode(tab.id)}
-                          className={`relative z-10 inline-flex h-[27px] cursor-pointer items-center gap-1.5 rounded-[min(var(--ff-radius),6px)] px-2.5 text-[11.5px] outline-none transition-colors duration-75 focus-visible:ring-1 focus-visible:ring-primary ${
+                          className={`relative z-10 inline-flex h-6.75 cursor-pointer items-center gap-1.5 rounded-[min(var(--pp-radius),6px)] px-2.5 text-xs outline-none transition-colors duration-75 focus-visible:ring-1 focus-visible:ring-primary ${
                             isActive
-                              ? "text-[var(--ff-fg)]"
-                              : "text-assist hover:text-[var(--ff-fg)]"
+                              ? "text-(--pp-fg)"
+                              : "text-assist hover:text-(--pp-fg)"
                           }`}
                           style={{
                             fontVariationSettings: isActive
@@ -645,7 +645,7 @@ export function HomeHero({ lang = "zh" }: HomeHeroProps) {
                           <span>{tab.label}</span>
                           <span
                             aria-hidden="true"
-                            className="hidden font-mono text-[9.5px] opacity-45 sm:inline"
+                            className="hidden font-mono text-xs opacity-45 sm:inline"
                           >
                             {tab.keyHint}
                           </span>
@@ -656,7 +656,7 @@ export function HomeHero({ lang = "zh" }: HomeHeroProps) {
 
                   {/* Live Config Pill + Copy Button */}
                   <div className="flex items-center gap-1.5">
-                    <span className="hidden items-center gap-1.5 rounded-full border border-[var(--ff-hairline)] bg-[var(--ff-surface-2)]/80 px-2 py-0.5 font-mono text-[10px] text-[var(--ff-subtle)] sm:inline-flex">
+                    <span className="hidden items-center gap-1.5 rounded-full border border-(--pp-hairline) bg-(--pp-surface-2)/80 px-2 py-0.5 font-mono text-xs text-(--pp-subtle) sm:inline-flex">
                       <span className="size-1.5 rounded-full bg-primary" />
                       <span>{activePresetKey}</span>
                     </span>
@@ -681,15 +681,15 @@ export function HomeHero({ lang = "zh" }: HomeHeroProps) {
                 </div>
 
                 {/* Monospace Snippet Body */}
-                <div className="flex min-h-[132px] flex-col justify-center gap-1.5 px-4 py-4 font-mono text-[12px] leading-[21px] text-normal sm:px-5">
+                <div className="flex min-h-33 flex-col justify-center gap-1.5 px-4 py-4 font-mono text-xs leading-[21px] text-normal sm:px-5">
                   {mode === "prompt" && (
                     <>
                       <div className="grid grid-cols-[22px_1fr] items-baseline gap-2.5">
-                        <span className="pp-tabular-nums text-[10.5px] text-assist/65 select-none">
+                        <span className="pp-tabular-nums text-xs text-assist/65 select-none">
                           01
                         </span>
                         <span>
-                          <span className="font-medium text-[var(--ff-fg)]">
+                          <span className="font-medium text-(--pp-fg)">
                             Install and configure Palm UI
                           </span>{" "}
                           (<span className="font-medium text-primary">@palmpay/ui</span>) in this
@@ -697,18 +697,18 @@ export function HomeHero({ lang = "zh" }: HomeHeroProps) {
                         </span>
                       </div>
                       <div className="grid grid-cols-[22px_1fr] items-baseline gap-2.5">
-                        <span className="pp-tabular-nums text-[10.5px] text-assist/65 select-none">
+                        <span className="pp-tabular-nums text-xs text-assist/65 select-none">
                           02
                         </span>
                         <span>
                           1. Run{" "}
-                          <span className="font-medium text-[var(--ff-fg)]">
+                          <span className="font-medium text-(--pp-fg)">
                             pnpm add @palmpay/ui
                           </span>
                         </span>
                       </div>
                       <div className="grid grid-cols-[22px_1fr] items-baseline gap-2.5">
-                        <span className="pp-tabular-nums text-[10.5px] text-assist/65 select-none">
+                        <span className="pp-tabular-nums text-xs text-assist/65 select-none">
                           03
                         </span>
                         <span>
@@ -719,12 +719,12 @@ export function HomeHero({ lang = "zh" }: HomeHeroProps) {
                         </span>
                       </div>
                       <div className="grid grid-cols-[22px_1fr] items-baseline gap-2.5">
-                        <span className="pp-tabular-nums text-[10.5px] text-assist/65 select-none">
+                        <span className="pp-tabular-nums text-xs text-assist/65 select-none">
                           04
                         </span>
                         <span>
                           3. Wrap root with{" "}
-                          <span className="font-medium text-[var(--ff-fg)]">
+                          <span className="font-medium text-(--pp-fg)">
                             &lt;ConfigProvider theme=&quot;{activePresetKey}&quot;&gt;
                           </span>
                         </span>
@@ -735,7 +735,7 @@ export function HomeHero({ lang = "zh" }: HomeHeroProps) {
                   {mode === "cli" && (
                     <>
                       <div className="grid grid-cols-[22px_1fr] items-baseline gap-2.5">
-                        <span className="pp-tabular-nums text-[10.5px] text-assist/65 select-none">
+                        <span className="pp-tabular-nums text-xs text-assist/65 select-none">
                           01
                         </span>
                         <span className="text-assist">
@@ -743,16 +743,16 @@ export function HomeHero({ lang = "zh" }: HomeHeroProps) {
                         </span>
                       </div>
                       <div className="grid grid-cols-[22px_1fr] items-baseline gap-2.5">
-                        <span className="pp-tabular-nums text-[10.5px] text-assist/65 select-none">
+                        <span className="pp-tabular-nums text-xs text-assist/65 select-none">
                           02
                         </span>
                         <span>
                           <span className="font-medium text-primary">pnpm</span>{" "}
-                          <span className="font-medium text-[var(--ff-fg)]">add @palmpay/ui</span>
+                          <span className="font-medium text-(--pp-fg)">add @palmpay/ui</span>
                         </span>
                       </div>
                       <div className="grid grid-cols-[22px_1fr] items-baseline gap-2.5">
-                        <span className="pp-tabular-nums text-[10.5px] text-assist/65 select-none">
+                        <span className="pp-tabular-nums text-xs text-assist/65 select-none">
                           03
                         </span>
                         <span className="text-assist">
@@ -766,26 +766,26 @@ export function HomeHero({ lang = "zh" }: HomeHeroProps) {
                   {mode === "css" && (
                     <>
                       <div className="grid grid-cols-[22px_1fr] items-baseline gap-2.5">
-                        <span className="pp-tabular-nums text-[10.5px] text-assist/65 select-none">
+                        <span className="pp-tabular-nums text-xs text-assist/65 select-none">
                           01
                         </span>
                         <span className="text-assist">{"/* app/globals.css */"}</span>
                       </div>
                       <div className="grid grid-cols-[22px_1fr] items-baseline gap-2.5">
-                        <span className="pp-tabular-nums text-[10.5px] text-assist/65 select-none">
+                        <span className="pp-tabular-nums text-xs text-assist/65 select-none">
                           02
                         </span>
                         <span>
-                          <span className="font-medium text-[var(--ff-fg)]">@import</span>{" "}
+                          <span className="font-medium text-(--pp-fg)">@import</span>{" "}
                           <span className="text-assist">&quot;tailwindcss&quot;</span>;
                         </span>
                       </div>
                       <div className="grid grid-cols-[22px_1fr] items-baseline gap-2.5">
-                        <span className="pp-tabular-nums text-[10.5px] text-assist/65 select-none">
+                        <span className="pp-tabular-nums text-xs text-assist/65 select-none">
                           03
                         </span>
                         <span>
-                          <span className="font-medium text-[var(--ff-fg)]">@import</span>{" "}
+                          <span className="font-medium text-(--pp-fg)">@import</span>{" "}
                           <span className="font-medium text-primary">
                             &quot;@palmpay/ui/tokens.css&quot;
                           </span>
@@ -800,19 +800,19 @@ export function HomeHero({ lang = "zh" }: HomeHeroProps) {
 
             {/* Quiet Architecture Spec Strip */}
             <div
-              className="ff-reveal mt-4 flex flex-wrap items-center gap-3 text-[12px] text-assist"
+              className="ff-reveal mt-4 flex flex-wrap items-center gap-3 text-xs text-assist"
               style={{ animationDelay: "220ms" }}
             >
               <span className="inline-flex items-center gap-1.5">
                 <ShieldCheckIcon className="size-3.5 text-primary" />
                 <span>{t.specInternal}</span>
               </span>
-              <span aria-hidden="true" className="size-[3px] rounded-full bg-assist/50" />
+              <span aria-hidden="true" className="size-0.75 rounded-full bg-assist/50" />
               <span className="inline-flex items-center gap-1.5">
                 <BoltIcon className="size-3.5 text-primary" />
                 <span>{t.specLlms}</span>
               </span>
-              <span aria-hidden="true" className="size-[3px] rounded-full bg-assist/50" />
+              <span aria-hidden="true" className="size-0.75 rounded-full bg-assist/50" />
               <span>{t.specTokens}</span>
             </div>
           </div>
@@ -824,7 +824,7 @@ export function HomeHero({ lang = "zh" }: HomeHeroProps) {
           >
             <AiBuildStage lang={locale} />
 
-            <p className="px-0.5 text-[11.5px] leading-[18px] text-[var(--ff-subtle)]">
+            <p className="px-0.5 text-xs leading-[18px] text-(--pp-subtle)">
               {isZh
                 ? "提示词逐字输入后，Agent 按区块把灰色线框生成成真实的 @palmpay/ui 组件页面。"
                 : "After the prompt is typed, Agent builds each block from wireframe into real @palmpay/ui components."}

@@ -203,19 +203,19 @@ function buildScenarios(locale: Locale): ScenarioDef[] {
         real: (
           <div className="flex items-start justify-between gap-3">
             <div className="min-w-0">
-              <div className="font-mono text-[9px] tracking-[0.14em] text-[var(--ff-subtle)] uppercase">
+              <div className="font-mono text-xs tracking-[0.14em] text-(--pp-subtle) uppercase">
                 Finance · Refunds
               </div>
-              <div className="mt-0.5 text-[15px] leading-tight tracking-[-0.02em] text-[var(--ff-fg)]">
+              <div className="mt-0.5 text-md leading-tight tracking-[-0.02em] text-(--pp-fg)">
                 {locale === "zh" ? "退款审批队列" : "Refund approval queue"}
               </div>
-              <div className="mt-0.5 text-[10.5px] text-[var(--ff-muted)]">
+              <div className="mt-0.5 text-xs text-(--pp-muted)">
                 {locale === "zh"
                   ? "优先处理高额与超时单据"
                   : "Prioritize high-value and overdue cases"}
               </div>
             </div>
-            <Button size="sm" tabIndex={-1} className="shrink-0 text-[11px]">
+            <Button size="sm" tabIndex={-1} className="shrink-0 text-xs">
               <PlusIcon className="size-3.5" />
               {locale === "zh" ? "新建" : "New"}
             </Button>
@@ -246,14 +246,14 @@ function buildScenarios(locale: Locale): ScenarioDef[] {
               <Card
                 key={item.label}
                 size="sm"
-                className="gap-1 bg-[var(--ff-surface-3)] py-2 shadow-none"
+                className="gap-1 bg-(--pp-surface-3) py-2 shadow-none"
               >
                 <CardContent className="px-2.5">
-                  <div className="text-[10px] text-[var(--ff-subtle)]">{item.label}</div>
-                  <div className="pp-tabular-nums mt-0.5 text-[15px] font-medium text-[var(--ff-fg)]">
+                  <div className="text-xs text-(--pp-subtle)">{item.label}</div>
+                  <div className="pp-tabular-nums mt-0.5 text-md font-medium text-(--pp-fg)">
                     {item.value}
                   </div>
-                  <div className="text-[9.5px] text-success">{item.delta}</div>
+                  <div className="text-xs text-success">{item.delta}</div>
                 </CardContent>
               </Card>
             ))}
@@ -273,17 +273,17 @@ function buildScenarios(locale: Locale): ScenarioDef[] {
         real: (
           <div className="flex items-center gap-1.5">
             <div className="relative min-w-0 flex-1">
-              <SearchIcon className="pointer-events-none absolute top-1/2 left-2 size-3.5 -translate-y-1/2 text-[var(--ff-subtle)]" />
+              <SearchIcon className="pointer-events-none absolute top-1/2 left-2 size-3.5 -translate-y-1/2 text-(--pp-subtle)" />
               <Input
                 size="sm"
                 readOnly
                 tabIndex={-1}
                 placeholder={locale === "zh" ? "搜索商户或单号" : "Search merchant or ID"}
-                className="pl-7 text-[11px]"
+                className="pl-7 text-xs"
               />
             </div>
             <Select items={refundFilter} defaultValue="all">
-              <SelectTrigger size="sm" tabIndex={-1} className="w-[92px] text-[11px]">
+              <SelectTrigger size="sm" tabIndex={-1} className="w-23 text-xs">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent alignItemWithTrigger={false}>
@@ -328,14 +328,14 @@ function buildScenarios(locale: Locale): ScenarioDef[] {
                 key={item.title}
                 variant="outline"
                 size="xs"
-                className="bg-[var(--ff-surface-3)]"
+                className="bg-(--pp-surface-3)"
               >
                 <ItemMedia variant="icon">
                   <span className="size-1.5 rounded-full bg-warning" />
                 </ItemMedia>
                 <ItemContent>
-                  <ItemTitle className="text-[11px]">{item.title}</ItemTitle>
-                  <ItemDescription className="text-[10px]">{item.desc}</ItemDescription>
+                  <ItemTitle className="text-xs">{item.title}</ItemTitle>
+                  <ItemDescription className="text-xs">{item.desc}</ItemDescription>
                 </ItemContent>
               </Item>
             ))}
@@ -354,17 +354,17 @@ function buildScenarios(locale: Locale): ScenarioDef[] {
           </WireCard>
         ),
         real: (
-          <div className="ai-table-shell overflow-hidden rounded-lg border border-[var(--ff-hairline)]">
-            <Table className="text-[11px]">
+          <div className="ai-table-shell overflow-hidden rounded-lg border border-(--pp-hairline)">
+            <Table className="text-xs">
               <TableHeader>
                 <TableRow className="hover:bg-transparent">
-                  <TableHead style={{ height: 26 }} className="px-2 text-[10px]">
+                  <TableHead style={{ height: 26 }} className="px-2 text-xs">
                     {locale === "zh" ? "商户" : "Merchant"}
                   </TableHead>
-                  <TableHead style={{ height: 26 }} className="px-2 text-right text-[10px]">
+                  <TableHead style={{ height: 26 }} className="px-2 text-right text-xs">
                     {locale === "zh" ? "金额" : "Amount"}
                   </TableHead>
-                  <TableHead style={{ height: 26 }} className="px-2 text-right text-[10px]">
+                  <TableHead style={{ height: 26 }} className="px-2 text-right text-xs">
                     {locale === "zh" ? "状态" : "Status"}
                   </TableHead>
                 </TableRow>
@@ -377,14 +377,14 @@ function buildScenarios(locale: Locale): ScenarioDef[] {
                         <Avatar size="sm">
                           <AvatarFallback>{row.id}</AvatarFallback>
                         </Avatar>
-                        <span className="truncate text-[11px]">{row.merchant}</span>
+                        <span className="truncate text-xs">{row.merchant}</span>
                       </span>
                     </TableCell>
                     <TableCell className="pp-tabular-nums px-2 py-1 text-right">
                       {row.amount}
                     </TableCell>
                     <TableCell className="px-2 py-1 text-right">
-                      <Badge variant="outline" className="text-[9.5px] font-normal">
+                      <Badge variant="outline" className="text-xs font-normal">
                         {statusLabel(row.status)}
                       </Badge>
                     </TableCell>
@@ -424,14 +424,14 @@ function buildScenarios(locale: Locale): ScenarioDef[] {
         real: (
           <div className="flex items-start justify-between gap-3">
             <div>
-              <div className="font-mono text-[9px] tracking-[0.14em] text-[var(--ff-subtle)] uppercase">
+              <div className="font-mono text-xs tracking-[0.14em] text-(--pp-subtle) uppercase">
                 Commerce · Orders
               </div>
-              <div className="mt-0.5 text-[15px] leading-tight tracking-[-0.02em] text-[var(--ff-fg)]">
+              <div className="mt-0.5 text-md leading-tight tracking-[-0.02em] text-(--pp-fg)">
                 {locale === "zh" ? "今日订单" : "Today's orders"}
               </div>
             </div>
-            <Button size="sm" variant="outline" tabIndex={-1} className="text-[11px]">
+            <Button size="sm" variant="outline" tabIndex={-1} className="text-xs">
               {locale === "zh" ? "导出" : "Export"}
             </Button>
           </div>
@@ -461,12 +461,12 @@ function buildScenarios(locale: Locale): ScenarioDef[] {
               <Card
                 key={item.label}
                 size="sm"
-                className="gap-1 bg-[var(--ff-surface-3)] py-2 shadow-none"
+                className="gap-1 bg-(--pp-surface-3) py-2 shadow-none"
               >
                 <CardContent className="px-2.5">
-                  <div className="text-[10px] text-[var(--ff-subtle)]">{item.label}</div>
-                  <div className="pp-tabular-nums mt-0.5 text-[14px] font-medium">{item.value}</div>
-                  <div className="text-[9.5px] text-success">{item.delta}</div>
+                  <div className="text-xs text-(--pp-subtle)">{item.label}</div>
+                  <div className="pp-tabular-nums mt-0.5 text-md font-medium">{item.value}</div>
+                  <div className="text-xs text-success">{item.delta}</div>
                 </CardContent>
               </Card>
             ))}
@@ -487,19 +487,19 @@ function buildScenarios(locale: Locale): ScenarioDef[] {
           </WireCard>
         ),
         real: (
-          <Card size="sm" className="gap-1 bg-[var(--ff-surface-3)] py-2 shadow-none">
+          <Card size="sm" className="gap-1 bg-(--pp-surface-3) py-2 shadow-none">
             <CardContent className="px-2.5">
               <div className="mb-1 flex items-baseline justify-between">
-                <span className="text-[11px] font-medium text-[var(--ff-fg)]">
+                <span className="text-xs font-medium text-(--pp-fg)">
                   {locale === "zh" ? "近 7 日订单" : "Orders by day"}
                 </span>
-                <span className="pp-tabular-nums text-[10px] text-[var(--ff-subtle)]">1,286</span>
+                <span className="pp-tabular-nums text-xs text-(--pp-subtle)">1,286</span>
               </div>
               <ChartContainer
                 config={{
                   orders: { label: locale === "zh" ? "订单" : "Orders", color: "var(--primary)" },
                 }}
-                className="aspect-auto h-[64px] w-full"
+                className="aspect-auto h-16 w-full"
                 initialDimension={{ width: 280, height: 64 }}
               >
                 <BarChart accessibilityLayer data={ORDER_CHART}>
@@ -531,17 +531,17 @@ function buildScenarios(locale: Locale): ScenarioDef[] {
           </WireCard>
         ),
         real: (
-          <div className="ai-table-shell overflow-hidden rounded-lg border border-[var(--ff-hairline)]">
-            <Table className="text-[11px]">
+          <div className="ai-table-shell overflow-hidden rounded-lg border border-(--pp-hairline)">
+            <Table className="text-xs">
               <TableHeader>
                 <TableRow className="hover:bg-transparent">
-                  <TableHead style={{ height: 24 }} className="px-2 text-[10px]">
+                  <TableHead style={{ height: 24 }} className="px-2 text-xs">
                     {locale === "zh" ? "买家" : "Buyer"}
                   </TableHead>
-                  <TableHead style={{ height: 24 }} className="px-2 text-right text-[10px]">
+                  <TableHead style={{ height: 24 }} className="px-2 text-right text-xs">
                     {locale === "zh" ? "金额" : "Total"}
                   </TableHead>
-                  <TableHead style={{ height: 24 }} className="px-2 text-right text-[10px]">
+                  <TableHead style={{ height: 24 }} className="px-2 text-right text-xs">
                     {locale === "zh" ? "状态" : "Status"}
                   </TableHead>
                 </TableRow>
@@ -556,7 +556,7 @@ function buildScenarios(locale: Locale): ScenarioDef[] {
                     <TableCell className="px-2 py-0.5 text-right">
                       <Badge
                         variant={row.status === "refund" ? "secondary" : "outline"}
-                        className="text-[9.5px] font-normal"
+                        className="text-xs font-normal"
                       >
                         {orderStatus(row.status)}
                       </Badge>
@@ -597,19 +597,19 @@ function buildScenarios(locale: Locale): ScenarioDef[] {
         real: (
           <div className="flex items-start justify-between gap-3">
             <div>
-              <div className="font-mono text-[9px] tracking-[0.14em] text-[var(--ff-subtle)] uppercase">
+              <div className="font-mono text-xs tracking-[0.14em] text-(--pp-subtle) uppercase">
                 Workspace · People
               </div>
-              <div className="mt-0.5 text-[15px] leading-tight tracking-[-0.02em] text-[var(--ff-fg)]">
+              <div className="mt-0.5 text-md leading-tight tracking-[-0.02em] text-(--pp-fg)">
                 {locale === "zh" ? "成员与权限" : "Members & roles"}
               </div>
-              <div className="mt-0.5 text-[10.5px] text-[var(--ff-muted)]">
+              <div className="mt-0.5 text-xs text-(--pp-muted)">
                 {locale === "zh"
                   ? "管理团队访问与角色分配"
                   : "Manage team access and role assignment"}
               </div>
             </div>
-            <Button size="sm" tabIndex={-1} className="text-[11px]">
+            <Button size="sm" tabIndex={-1} className="text-xs">
               <PlusIcon className="size-3.5" />
               {locale === "zh" ? "邀请" : "Invite"}
             </Button>
@@ -629,17 +629,17 @@ function buildScenarios(locale: Locale): ScenarioDef[] {
         real: (
           <div className="flex items-center gap-1.5">
             <div className="relative min-w-0 flex-1">
-              <SearchIcon className="pointer-events-none absolute top-1/2 left-2 size-3.5 -translate-y-1/2 text-[var(--ff-subtle)]" />
+              <SearchIcon className="pointer-events-none absolute top-1/2 left-2 size-3.5 -translate-y-1/2 text-(--pp-subtle)" />
               <Input
                 size="sm"
                 readOnly
                 tabIndex={-1}
                 placeholder={locale === "zh" ? "搜索姓名或邮箱" : "Search name or email"}
-                className="pl-7 text-[11px]"
+                className="pl-7 text-xs"
               />
             </div>
             <Select items={memberFilter} defaultValue="all">
-              <SelectTrigger size="sm" tabIndex={-1} className="w-[96px] text-[11px]">
+              <SelectTrigger size="sm" tabIndex={-1} className="w-24 text-xs">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent alignItemWithTrigger={false}>
@@ -678,11 +678,11 @@ function buildScenarios(locale: Locale): ScenarioDef[] {
               <Card
                 key={item.label}
                 size="sm"
-                className="gap-0.5 bg-[var(--ff-surface-3)] py-1.5 shadow-none"
+                className="gap-0.5 bg-(--pp-surface-3) py-1.5 shadow-none"
               >
                 <CardContent className="px-2">
-                  <div className="text-[9.5px] text-[var(--ff-subtle)]">{item.label}</div>
-                  <div className="pp-tabular-nums text-[13px] font-medium">{item.value}</div>
+                  <div className="text-xs text-(--pp-subtle)">{item.label}</div>
+                  <div className="pp-tabular-nums text-sm font-medium">{item.value}</div>
                 </CardContent>
               </Card>
             ))}
@@ -706,17 +706,17 @@ function buildScenarios(locale: Locale): ScenarioDef[] {
         real: (
           <ItemGroup className="gap-1">
             {MEMBER_ROWS.map((row) => (
-              <Item key={row.id} variant="outline" size="xs" className="bg-[var(--ff-surface-3)]">
+              <Item key={row.id} variant="outline" size="xs" className="bg-(--pp-surface-3)">
                 <ItemMedia variant="image">
                   <Avatar size="sm">
                     <AvatarFallback>{row.id}</AvatarFallback>
                   </Avatar>
                 </ItemMedia>
                 <ItemContent>
-                  <ItemTitle className="text-[11px]">{row.name}</ItemTitle>
-                  <ItemDescription className="text-[10px]">{row.mail}</ItemDescription>
+                  <ItemTitle className="text-xs">{row.name}</ItemTitle>
+                  <ItemDescription className="text-xs">{row.mail}</ItemDescription>
                 </ItemContent>
-                <Badge variant="secondary" className="text-[9.5px]">
+                <Badge variant="secondary" className="text-xs">
                   {row.role}
                 </Badge>
               </Item>

@@ -142,7 +142,7 @@ export function ToastPlayground({ locale }: { locale?: "zh" | "en" }) {
       onShuffle={handleShuffle}
       focusDeps={[kind, position, duration, withDescription]}
       popupOpen={popupOpen}
-      minHeightClass="min-h-[200px]"
+      minHeightClass="min-h-50"
     >
       <Toaster toastManager={manager} position={position} />
       <Button variant="outline" onClick={fire}>

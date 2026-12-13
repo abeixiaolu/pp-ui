@@ -107,7 +107,7 @@ export function AccordionPlayground({ locale }: { locale?: "zh" | "en" }) {
       onShuffle={handleShuffle}
       focusDeps={[variant, size, multiple]}
       popupOpen={popupOpen}
-      minHeightClass="min-h-[320px]"
+      minHeightClass="min-h-80"
     >
       {/* 单选 / 多选的展开值结构不同，切换时用 key 重置非受控状态 */}
       <Accordion

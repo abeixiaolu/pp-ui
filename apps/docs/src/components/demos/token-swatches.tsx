@@ -478,7 +478,7 @@ function ThemePreviewToolbar({
               type="button"
               aria-pressed={pressed}
               onClick={() => onChange(key)}
-              className={`inline-flex h-7 cursor-pointer items-center gap-1.5 rounded-md px-2.5 text-[11.5px] font-medium transition-colors ${
+              className={`inline-flex h-7 cursor-pointer items-center gap-1.5 rounded-md px-2.5 text-xs font-medium transition-colors ${
                 pressed ? "bg-container text-default shadow-sm" : "text-tertiary hover:text-default"
               }`}
             >
@@ -511,7 +511,7 @@ function CopyButtons({
       <button
         type="button"
         onClick={() => onCopy(varText)}
-        className="inline-flex h-6 cursor-pointer items-center gap-1 rounded-md border border-subtle bg-container px-1.5 font-mono text-[10px] text-default hover:bg-fill-quaternary"
+        className="inline-flex h-6 cursor-pointer items-center gap-1 rounded-md border border-subtle bg-container px-1.5 font-mono text-xs text-default hover:bg-fill-quaternary"
         title={isZh ? "复制 CSS 变量" : "Copy CSS variable"}
       >
         {copied === varText ? (
@@ -524,7 +524,7 @@ function CopyButtons({
       <button
         type="button"
         onClick={() => onCopy(twClass)}
-        className="inline-flex h-6 cursor-pointer items-center gap-1 rounded-md border border-subtle bg-container px-1.5 font-mono text-[10px] text-tertiary hover:bg-fill-quaternary hover:text-default"
+        className="inline-flex h-6 cursor-pointer items-center gap-1 rounded-md border border-subtle bg-container px-1.5 font-mono text-xs text-tertiary hover:bg-fill-quaternary hover:text-default"
         title={isZh ? "复制 Tailwind 类名" : "Copy Tailwind class"}
       >
         {copied === twClass ? (
@@ -540,7 +540,7 @@ function CopyButtons({
 
 function HexPair({ light, dark }: { light?: string; dark?: string }) {
   return (
-    <div className="mt-1 space-y-0.5 font-mono text-[10px] leading-relaxed text-tertiary">
+    <div className="mt-1 space-y-0.5 font-mono text-xs leading-relaxed text-tertiary">
       <div className="break-all">L: {light ?? "…"}</div>
       <div className="break-all">D: {dark ?? "…"}</div>
     </div>
@@ -618,7 +618,7 @@ function BrandScale({
               />
               <div className="space-y-1 p-2.5">
                 <div className="text-xs font-medium">{isZh ? token.labelZh : token.labelEn}</div>
-                <div className="font-mono text-[10px] text-tertiary break-all">
+                <div className="font-mono text-xs text-tertiary break-all">
                   {values[token.cssVar]
                     ? `L ${values[token.cssVar].light} · D ${values[token.cssVar].dark}`
                     : "…"}
@@ -643,7 +643,7 @@ function BrandScale({
             <div className="text-sm font-semibold">
               {isZh ? "主色上的文字 On Primary" : "Text on primary"}
             </div>
-            <div className="mt-0.5 font-mono text-[10px] opacity-80">
+            <div className="mt-0.5 font-mono text-xs opacity-80">
               {values["--color-on-primary"]
                 ? `L ${values["--color-text-inverse"].light} · D ${values["--color-text-inverse"].dark}`
                 : "…"}
@@ -748,7 +748,7 @@ function BorderSpecimens({
                   : { border: `2px solid var(${token.cssVar})` }
               }
             >
-              <span className="font-mono text-[11px] text-tertiary">
+              <span className="font-mono text-xs text-tertiary">
                 {isZh ? token.labelZh : token.labelEn}
               </span>
             </div>
@@ -809,7 +809,7 @@ function StatusPairs({
                   }}
                 >
                   <span className="text-sm font-semibold">{isZh ? "前景" : "Foreground"}</span>
-                  <span className="font-mono text-[10px] opacity-90">
+                  <span className="font-mono text-xs opacity-90">
                     {values[pair.fg.cssVar]?.light ?? "…"}
                   </span>
                 </div>
@@ -821,14 +821,14 @@ function StatusPairs({
                   }}
                 >
                   <span className="text-sm font-semibold">{isZh ? "浅底" : "Subtle"}</span>
-                  <span className="font-mono text-[10px]">
+                  <span className="font-mono text-xs">
                     {values[pair.subtle.cssVar]?.light ?? "…"}
                   </span>
                 </div>
               </div>
               <div className="space-y-2 p-3">
                 <div className="text-sm font-medium">{isZh ? pair.labelZh : pair.labelEn}</div>
-                <div className="font-mono text-[10px] text-tertiary">
+                <div className="font-mono text-xs text-tertiary">
                   <div>
                     FG L/D: {values[pair.fg.cssVar]?.light ?? "…"} /{" "}
                     {values[pair.fg.cssVar]?.dark ?? "…"}
@@ -842,7 +842,7 @@ function StatusPairs({
                   <button
                     type="button"
                     onClick={() => onCopy(`var(${pair.fg.cssVar})`)}
-                    className="inline-flex h-6 cursor-pointer items-center gap-1 rounded-md border border-subtle bg-container px-1.5 font-mono text-[10px] hover:bg-fill-quaternary"
+                    className="inline-flex h-6 cursor-pointer items-center gap-1 rounded-md border border-subtle bg-container px-1.5 font-mono text-xs hover:bg-fill-quaternary"
                   >
                     {copied === `var(${pair.fg.cssVar})` ? (
                       <CheckIcon className="size-3 text-success" />
@@ -854,7 +854,7 @@ function StatusPairs({
                   <button
                     type="button"
                     onClick={() => onCopy(fgTw)}
-                    className="inline-flex h-6 cursor-pointer items-center gap-1 rounded-md border border-subtle bg-container px-1.5 font-mono text-[10px] text-tertiary hover:bg-fill-quaternary"
+                    className="inline-flex h-6 cursor-pointer items-center gap-1 rounded-md border border-subtle bg-container px-1.5 font-mono text-xs text-tertiary hover:bg-fill-quaternary"
                   >
                     {copied === fgTw ? (
                       <CheckIcon className="size-3 text-success" />
@@ -866,7 +866,7 @@ function StatusPairs({
                   <button
                     type="button"
                     onClick={() => onCopy(`var(${pair.subtle.cssVar})`)}
-                    className="inline-flex h-6 cursor-pointer items-center gap-1 rounded-md border border-subtle bg-container px-1.5 font-mono text-[10px] hover:bg-fill-quaternary"
+                    className="inline-flex h-6 cursor-pointer items-center gap-1 rounded-md border border-subtle bg-container px-1.5 font-mono text-xs hover:bg-fill-quaternary"
                   >
                     {copied === `var(${pair.subtle.cssVar})` ? (
                       <CheckIcon className="size-3 text-success" />
@@ -878,7 +878,7 @@ function StatusPairs({
                   <button
                     type="button"
                     onClick={() => onCopy(subtleTw)}
-                    className="inline-flex h-6 cursor-pointer items-center gap-1 rounded-md border border-subtle bg-container px-1.5 font-mono text-[10px] text-tertiary hover:bg-fill-quaternary"
+                    className="inline-flex h-6 cursor-pointer items-center gap-1 rounded-md border border-subtle bg-container px-1.5 font-mono text-xs text-tertiary hover:bg-fill-quaternary"
                   >
                     {copied === subtleTw ? (
                       <CheckIcon className="size-3 text-success" />
@@ -890,7 +890,7 @@ function StatusPairs({
                   <button
                     type="button"
                     onClick={() => onCopy(onFg)}
-                    className="inline-flex h-6 cursor-pointer items-center gap-1 rounded-md border border-subtle bg-container px-1.5 font-mono text-[10px] text-tertiary hover:bg-fill-quaternary"
+                    className="inline-flex h-6 cursor-pointer items-center gap-1 rounded-md border border-subtle bg-container px-1.5 font-mono text-xs text-tertiary hover:bg-fill-quaternary"
                   >
                     {copied === onFg ? (
                       <CheckIcon className="size-3 text-success" />
@@ -1007,14 +1007,14 @@ function RadiusDemo({
             className="flex items-center gap-3.5 rounded-lg border border-subtle bg-container p-3.5 text-default"
           >
             <div
-              className="flex size-16 shrink-0 items-center justify-center border-2 border-primary bg-primary-bg font-mono text-[11px] font-semibold text-primary"
+              className="flex size-16 shrink-0 items-center justify-center border-2 border-primary bg-primary-bg font-mono text-xs font-semibold text-primary"
               style={{ borderRadius: `var(${item.cssVar})` }}
             >
               {radiusValues[item.cssVar]?.split(" · ")[0] ?? "…"}
             </div>
             <div className="min-w-0 flex-1">
               <div className="text-sm font-medium">{isZh ? item.usageZh : item.usageEn}</div>
-              <div className="mt-0.5 font-mono text-[10px] break-all text-tertiary">
+              <div className="mt-0.5 font-mono text-xs break-all text-tertiary">
                 {radiusValues[item.cssVar] ?? "…"}
               </div>
               <CopyButtons

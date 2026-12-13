@@ -143,7 +143,7 @@ export function InspectOverlay({ containerRef }: InspectOverlayProps) {
           y={0}
           width={size.width}
           height={RULER_TOP}
-          fill="var(--ff-bg)"
+          fill="var(--pp-bg)"
           fillOpacity={0.82}
         />
         <line
@@ -151,7 +151,7 @@ export function InspectOverlay({ containerRef }: InspectOverlayProps) {
           y1={RULER_TOP - 0.5}
           x2={size.width}
           y2={RULER_TOP - 0.5}
-          stroke="var(--ff-hairline-strong)"
+          stroke="var(--pp-hairline-strong)"
           strokeWidth={1}
         />
         {target && xBandWidth > 0 && (
@@ -201,7 +201,7 @@ export function InspectOverlay({ containerRef }: InspectOverlayProps) {
           y={0}
           width={RULER_LEFT}
           height={size.height}
-          fill="var(--ff-bg)"
+          fill="var(--pp-bg)"
           fillOpacity={0.82}
         />
         <line
@@ -209,7 +209,7 @@ export function InspectOverlay({ containerRef }: InspectOverlayProps) {
           y1={0}
           x2={RULER_LEFT - 0.5}
           y2={size.height}
-          stroke="var(--ff-hairline-strong)"
+          stroke="var(--pp-hairline-strong)"
           strokeWidth={1}
         />
         {target && yBandHeight > 0 && (
@@ -276,7 +276,7 @@ export function InspectOverlay({ containerRef }: InspectOverlayProps) {
               }}
             >
               {strip.width >= 14 && strip.height >= 12 && (
-                <span className="font-mono text-[9px] leading-none font-medium text-default dark:text-default">
+                <span className="font-mono text-xs leading-none font-medium text-default dark:text-default">
                   {strip.label}
                 </span>
               )}
@@ -304,7 +304,7 @@ export function InspectOverlay({ containerRef }: InspectOverlayProps) {
 
       {target && cardPos && (
         <div
-          className="pointer-events-none absolute z-30 rounded-(--ff-radius-control) border border-(--ff-hairline-strong) bg-(--ff-surface-2)/95 px-2.5 py-2 font-mono text-[11px] leading-4 text-(--ff-fg) shadow-(--ff-shadow-popover) backdrop-blur-sm"
+          className="pointer-events-none absolute z-30 rounded-(--pp-radius-control) border border-(--pp-hairline-strong) bg-(--pp-surface-2)/95 px-2.5 py-2 font-mono text-xs leading-4 text-(--pp-fg) shadow-(--pp-shadow-popover) backdrop-blur-sm"
           style={{
             left: cardPos.left,
             top: cardPos.top,
@@ -313,21 +313,21 @@ export function InspectOverlay({ containerRef }: InspectOverlayProps) {
         >
           <div className="flex items-center justify-between gap-2">
             <span className="truncate font-semibold text-primary">{target.anchor}</span>
-            <span className="shrink-0 text-(--ff-muted)">{target.size}</span>
+            <span className="shrink-0 text-(--pp-muted)">{target.size}</span>
           </div>
           {target.anchor !== target.tag && (
-            <div className="text-[10px] text-(--ff-subtle)">{`<${target.tag}>`}</div>
+            <div className="text-xs text-(--pp-subtle)">{`<${target.tag}>`}</div>
           )}
-          <div className="mt-1 flex flex-wrap items-center gap-x-2.5 gap-y-0.5 text-(--ff-muted)">
+          <div className="mt-1 flex flex-wrap items-center gap-x-2.5 gap-y-0.5 text-(--pp-muted)">
             <span>pad {target.padding}</span>
             {target.gap && <span>gap {target.gap}</span>}
           </div>
           {target.text && (
-            <div className="mt-0.5 flex items-center justify-between gap-2 text-(--ff-muted)">
+            <div className="mt-0.5 flex items-center justify-between gap-2 text-(--pp-muted)">
               <span>{target.text.summary}</span>
               <span className="inline-flex items-center gap-1">
                 <span
-                  className="inline-block size-2.5 rounded-sm border border-(--ff-hairline-strong)"
+                  className="inline-block size-2.5 rounded-sm border border-(--pp-hairline-strong)"
                   style={{ backgroundColor: target.text.color }}
                 />
                 <span>{target.text.color}</span>

@@ -334,7 +334,7 @@ export function FluidLatticeBg({ pulseCount, statusRight }: FluidLatticeBgProps)
       <div className="pp-hero-calm-veil absolute inset-0" />
 
       {/* Bottom precision telemetry bar */}
-      <div className="pp-tabular-nums absolute right-5 bottom-3.5 left-5 hidden items-center justify-between font-mono text-[10px] tracking-[0.06em] text-assist/75 select-none sm:right-7 sm:bottom-4 sm:left-7 md:flex">
+      <div className="pp-tabular-nums absolute right-5 bottom-3.5 left-5 hidden items-center justify-between font-mono text-xs tracking-[0.06em] text-assist/75 select-none sm:right-7 sm:bottom-4 sm:left-7 md:flex">
         <span className="inline-flex items-center gap-2">
           <span className="size-1.5 rounded-full bg-primary/75" />
           <span>FLUID LATTICE · SPRING 180MS</span>

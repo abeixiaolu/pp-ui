@@ -177,7 +177,7 @@ function HeadingWithAnchor({
           href={`#${id}`}
           onClick={handleAnchorClick}
           title={locale === "zh" ? "点击复制章节链接" : "Click to copy section link"}
-          className="no-underline hover:underline hover:decoration-[var(--ff-hairline-strong)]"
+          className="no-underline hover:underline hover:decoration-(--pp-hairline-strong)"
         >
           {children}
           <span
@@ -250,7 +250,7 @@ function MdxTable({
       <table
         {...props}
         data-desc-last={descriptionLast ? "" : undefined}
-        className="m-0 w-full min-w-[520px]"
+        className="m-0 w-full min-w-130"
       >
         {children}
       </table>

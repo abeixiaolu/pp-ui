@@ -1,0 +1,12 @@
+{
+  "skills": {
+    "tailwindcss-v4": {
+      "commit": "03feadfdd050c139663c4d9a7a7b405715ed8b1f",
+      "computedHash": "abdc2e2b481fca6b3a1d19842b1be3487ac9c5001869a049b9a8dab0fe0552ba",
+      "skillPath": "SKILL.md",
+      "source": "rushenn/tailwindcss-v4",
+      "sourceType": "github"
+    }
+  },
+  "version": 2
+}

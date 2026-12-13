@@ -37,7 +37,7 @@ export function ShortcutsDialog({ locale }: { locale: DocLocale }) {
             { keys: ["T"], desc: "循环切换明暗主题（系统 / 浅色 / 深色）" },
             { keys: ["A"], desc: "循环切换 6 套业务线主题色" },
             { keys: ["R"], desc: "循环切换圆角（0 / 6px / 全圆角）" },
-            { keys: ["F"], desc: "循环切换全局字体（Geist Sans / Inter / System / 自定义）" },
+            { keys: ["F"], desc: "循环切换全局字体（Allo / Geist Sans / Inter / System / 自定义）" },
             { keys: ["L"], desc: "中英文文档实时切换" },
           ],
         },
@@ -66,7 +66,7 @@ export function ShortcutsDialog({ locale }: { locale: DocLocale }) {
             { keys: ["T"], desc: "Cycle appearance (System / Light / Dark)" },
             { keys: ["A"], desc: "Cycle 6 business accent presets" },
             { keys: ["R"], desc: "Cycle border radius (0 / 6px / Pill)" },
-            { keys: ["F"], desc: "Cycle global font (Geist Sans / Inter / System / Custom)" },
+            { keys: ["F"], desc: "Cycle global font (Allo / Geist Sans / Inter / System / Custom)" },
             { keys: ["L"], desc: "Switch language (中文 / English)" },
           ],
         },
@@ -83,9 +83,9 @@ export function ShortcutsDialog({ locale }: { locale: DocLocale }) {
   return (
     <Dialog open={shortcutsOpen} onOpenChange={setShortcutsOpen}>
       <DialogContent className="max-w-lg overflow-hidden p-0">
-        <DialogHeader className="border-b border-(--ff-hairline) px-4 py-4 pr-12">
+        <DialogHeader className="border-b border-(--pp-hairline) px-4 py-4 pr-12">
           <DialogTitle className="flex items-center gap-2 text-pp-md font-medium">
-            <KeyboardIcon className="size-4 text-(--ff-subtle)" />
+            <KeyboardIcon className="size-4 text-(--pp-subtle)" />
             <span>{isZh ? "键盘快捷键" : "Keyboard shortcuts"}</span>
           </DialogTitle>
         </DialogHeader>
@@ -94,14 +94,14 @@ export function ShortcutsDialog({ locale }: { locale: DocLocale }) {
           <div className="space-y-5">
             {groups.map((group) => (
               <section key={group.title} className="space-y-2">
-                <h3 className="text-[11px] font-medium text-(--ff-subtle)">{group.title}</h3>
-                <ul className="divide-y divide-(--ff-hairline) rounded-[min(var(--ff-radius),10px)] border border-(--ff-hairline) bg-(--ff-surface-1)">
+                <h3 className="text-xs font-medium text-(--pp-subtle)">{group.title}</h3>
+                <ul className="divide-y divide-(--pp-hairline) rounded-[min(var(--pp-radius),10px)] border border-(--pp-hairline) bg-(--pp-surface-1)">
                   {group.items.map((item) => (
                     <li
                       key={item.desc}
-                      className="flex items-center justify-between gap-3 px-3 py-2 text-[12.5px]"
+                      className="flex items-center justify-between gap-3 px-3 py-2 text-xs"
                     >
-                      <span className="text-(--ff-muted)">{item.desc}</span>
+                      <span className="text-(--pp-muted)">{item.desc}</span>
                       <span className="flex shrink-0 items-center gap-2">
                         {item.keys.map((k, idx) => (
                           <KbdGroup key={`${k}-${idx}`}>
@@ -117,7 +117,7 @@ export function ShortcutsDialog({ locale }: { locale: DocLocale }) {
           </div>
         </ScrollArea>
 
-        <div className="flex items-center justify-between border-t border-(--ff-hairline) bg-(--ff-surface-1) px-4 py-2 text-[11px] text-(--ff-subtle)">
+        <div className="flex items-center justify-between border-t border-(--pp-hairline) bg-(--pp-surface-1) px-4 py-2 text-xs text-(--pp-subtle)">
           <span>
             {isZh ? "单键快捷键在输入框聚焦时自动暂停" : "Single-key shortcuts pause while typing"}
           </span>

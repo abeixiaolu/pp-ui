@@ -121,7 +121,7 @@ export function AlertPlayground({ locale }: { locale?: "zh" | "en" }) {
       onShuffle={handleShuffle}
       focusDeps={[variant, appearance, size, closable, description]}
       popupOpen={popupOpen}
-      minHeightClass="min-h-[200px]"
+      minHeightClass="min-h-50"
     >
       <div className="flex w-full max-w-xl flex-col items-start gap-3">
         <Alert

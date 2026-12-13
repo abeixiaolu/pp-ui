@@ -3,6 +3,7 @@
 
 @import "tailwindcss";
 @import "@palmpay/ui/tokens.css";
+@import "allo-font";
 
 /* ============================================================================
    Palm UI × Fluid Functionalism — Studio Porcelain & Obsidian Design Language
@@ -11,10 +12,10 @@
 :root,
 .light,
 .dark {
-  --ff-radius: 6px;
+  --pp-radius: 6px;
   /* 预览框用容器圆角（FF shape.container），页签用控件圆角（shape.bg） */
-  --ff-radius-frame: 10px;
-  --ff-radius-control: 6px;
+  --pp-radius-frame: 10px;
+  --pp-radius-control: 6px;
 
   /* Fluid Functionalism type scale（组件 / typeset 共用） */
   --fs-display: 28px;
@@ -69,98 +70,102 @@
 :root,
 .light {
   /* Gallery Porcelain Canvas (#FAFAFC) so pure #FFFFFF cards lift optically */
-  --ff-bg: #fafafc;
-  --ff-tray: #f4f5f8;
-  --ff-surface-1: #f2f3f7;
-  --ff-surface-2: #ffffff;
-  --ff-surface-3: rgba(255, 255, 255, 0.86);
-  --ff-fg: #14171f;
-  --ff-muted: #4a5362;
-  --ff-subtle: #7c8594;
-  --ff-fg-inv: #ffffff;
-  --ff-hover: rgb(15 23 42 / 0.045);
-  --ff-active: rgb(15 23 42 / 0.075);
-  --ff-tint: rgb(15 23 42 / 0.065);
-  --ff-tint-hover: rgb(15 23 42 / 0.1);
-  --ff-hairline: rgba(15, 23, 42, 0.08);
-  --ff-hairline-strong: rgba(15, 23, 42, 0.145);
-  --ff-shadow-color: rgb(15 23 42 / 0.06);
-  --ff-shadow-surface-2:
+  --pp-bg: #fafafc;
+  --pp-tray: #f4f5f8;
+  --pp-surface-1: #f2f3f7;
+  --pp-surface-2: #ffffff;
+  --pp-surface-3: rgba(255, 255, 255, 0.86);
+  --pp-fg: #14171f;
+  --pp-muted: #4a5362;
+  --pp-subtle: #7c8594;
+  --pp-fg-inv: #ffffff;
+  --pp-hover: rgb(15 23 42 / 0.045);
+  --pp-active: rgb(15 23 42 / 0.075);
+  --pp-tint: rgb(15 23 42 / 0.065);
+  --pp-tint-hover: rgb(15 23 42 / 0.1);
+  --pp-hairline: rgba(15, 23, 42, 0.08);
+  --pp-hairline-strong: rgba(15, 23, 42, 0.145);
+  --pp-shadow-color: rgb(15 23 42 / 0.06);
+  --pp-shadow-surface-2:
     0 0 0 1px rgba(15, 23, 42, 0.065), inset 0 1px 0 0 rgba(255, 255, 255, 0.9),
     0 1px 2px 0 rgba(15, 23, 42, 0.04);
-  --ff-shadow-card:
+  --pp-shadow-card:
     0 0 0 1px rgba(15, 23, 42, 0.07), inset 0 1px 0 0 rgba(255, 255, 255, 0.92),
     0 2px 5px -1px rgba(15, 23, 42, 0.045), 0 10px 24px -6px rgba(15, 23, 42, 0.065);
-  --ff-shadow-popover:
+  --pp-shadow-popover:
     0 0 0 1px rgba(15, 23, 42, 0.085), inset 0 1px 0 0 rgba(255, 255, 255, 0.96),
     0 6px 16px -4px rgba(15, 23, 42, 0.08), 0 20px 44px -10px rgba(15, 23, 42, 0.14);
 }
 
 .dark {
   /* Deep Obsidian Zinc Canvas (#09090B) with multi-layered specular surfaces */
-  --ff-bg: #09090b;
-  --ff-tray: #0e0e12;
-  --ff-surface-1: #131318;
-  --ff-surface-2: #191920;
-  --ff-surface-3: rgba(24, 24, 31, 0.84);
-  --ff-fg: #f5f5f8;
-  --ff-muted: #c2c1cb;
-  --ff-subtle: #878593;
-  --ff-fg-inv: #111115;
-  --ff-hover: rgb(255 255 255 / 0.055);
-  --ff-active: rgb(255 255 255 / 0.095);
-  --ff-tint: rgb(255 255 255 / 0.09);
-  --ff-tint-hover: rgb(255 255 255 / 0.14);
-  --ff-hairline: rgba(255, 255, 255, 0.075);
-  --ff-hairline-strong: rgba(255, 255, 255, 0.14);
-  --ff-shadow-color: rgb(0 0 0 / 0.36);
-  --ff-shadow-surface-2:
+  --pp-bg: #09090b;
+  --pp-tray: #0e0e12;
+  --pp-surface-1: #131318;
+  --pp-surface-2: #191920;
+  --pp-surface-3: rgba(24, 24, 31, 0.84);
+  --pp-fg: #f5f5f8;
+  --pp-muted: #c2c1cb;
+  --pp-subtle: #878593;
+  --pp-fg-inv: #111115;
+  --pp-hover: rgb(255 255 255 / 0.055);
+  --pp-active: rgb(255 255 255 / 0.095);
+  --pp-tint: rgb(255 255 255 / 0.09);
+  --pp-tint-hover: rgb(255 255 255 / 0.14);
+  --pp-hairline: rgba(255, 255, 255, 0.075);
+  --pp-hairline-strong: rgba(255, 255, 255, 0.14);
+  --pp-shadow-color: rgb(0 0 0 / 0.36);
+  --pp-shadow-surface-2:
     inset 0 1px 0 0 rgba(255, 255, 255, 0.055), 0 0 0 1px rgba(255, 255, 255, 0.065),
     0 2px 4px -1px rgba(0, 0, 0, 0.36);
-  --ff-shadow-card:
+  --pp-shadow-card:
     inset 0 1px 0 0 rgba(255, 255, 255, 0.065), 0 0 0 1px rgba(255, 255, 255, 0.075),
     0 4px 10px -2px rgba(0, 0, 0, 0.4), 0 14px 32px -8px rgba(0, 0, 0, 0.52);
-  --ff-shadow-popover:
+  --pp-shadow-popover:
     inset 0 1px 0 0 rgba(255, 255, 255, 0.08), 0 0 0 1px rgba(255, 255, 255, 0.1),
     0 10px 22px -6px rgba(0, 0, 0, 0.55), 0 26px 56px -12px rgba(0, 0, 0, 0.72);
 }
 
 /* ============================================================================
    Real-Time Shape / Radius Presets (Right Settings Panel)
-   站点 chrome 的 --ff-radius* 仍由文档站维护；
+   站点 chrome 的 --pp-radius* 仍由文档站维护；
    组件圆角 --radius-* 由 @palmpay/ui/tokens.css 的 [data-pp-shape] 统一定义，
    这里不再重复声明，避免与库里的定义冲突。
    ============================================================================ */
 [data-pp-shape="sharp"] {
-  --ff-radius: 0;
-  --ff-radius-frame: 0;
-  --ff-radius-control: 0;
+  --pp-radius: 0;
+  --pp-radius-frame: 0;
+  --pp-radius-control: 0;
 }
 
 [data-pp-shape="default"] {
-  --ff-radius: 6px;
-  --ff-radius-frame: 10px;
-  --ff-radius-control: 6px;
+  --pp-radius: 6px;
+  --pp-radius-frame: 10px;
+  --pp-radius-control: 6px;
 }
 
 [data-pp-shape="pill"] {
-  --ff-radius: 20px;
-  --ff-radius-frame: 24px;
-  --ff-radius-control: 20px;
+  --pp-radius: 20px;
+  --pp-radius-frame: 24px;
+  --pp-radius-control: 20px;
 }
 
 /* Smooth optical typography & stable scrollbar gutter */
 html {
   scrollbar-gutter: stable;
   scroll-behavior: smooth;
-  --font-sans: "Geist", -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif;
+  --font-sans: "Allo", -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif;
   --font-mono: "Geist Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
   font-family: var(--font-sans);
-  background-color: var(--ff-bg);
-  color: var(--ff-fg);
+  background-color: var(--pp-bg);
+  color: var(--pp-fg);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   text-rendering: optimizeLegibility;
+}
+
+html[data-font="allo"] {
+  --font-sans: "Allo", -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif;
 }
 
 html[data-font="inter"] {
@@ -179,7 +184,7 @@ html[data-font="system"] {
 
 html[data-font="custom"] {
   --font-sans:
-    var(--font-custom), "Geist", -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif;
+    var(--font-custom), "Allo", -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif;
   font-synthesis-weight: none;
   font-variation-settings: normal !important;
 }
@@ -191,7 +196,7 @@ html[data-font="custom"][data-font-weight] {
 
 ::selection {
   background-color: color-mix(in oklab, var(--primary) 22%, transparent);
-  color: var(--ff-fg);
+  color: var(--pp-fg);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -201,8 +206,8 @@ html[data-font="custom"][data-font-weight] {
 }
 
 body {
-  background-color: var(--ff-bg);
-  color: var(--ff-fg);
+  background-color: var(--pp-bg);
+  color: var(--pp-fg);
 }
 
 code,
@@ -243,13 +248,13 @@ pre,
     min-width: 19px;
     padding: 0 5px;
     border-radius: 4px;
-    border: 1px solid var(--ff-hairline-strong);
-    background-color: var(--ff-surface-2);
-    color: var(--ff-subtle);
+    border: 1px solid var(--pp-hairline-strong);
+    background-color: var(--pp-surface-2);
+    color: var(--pp-subtle);
     font-size: 10px;
     line-height: 1;
     box-shadow:
-      0 1px 0 0 var(--ff-hairline),
+      0 1px 0 0 var(--pp-hairline),
       inset 0 1px 0 0 rgba(255, 255, 255, 0.5);
   }
 
@@ -321,8 +326,8 @@ pre,
     ),
     radial-gradient(
       ellipse 64% 58% at 50% 50%,
-      color-mix(in oklab, var(--ff-bg) 86%, transparent) 0%,
-      color-mix(in oklab, var(--ff-bg) 46%, transparent) 60%,
+      color-mix(in oklab, var(--pp-bg) 86%, transparent) 0%,
+      color-mix(in oklab, var(--pp-bg) 46%, transparent) 60%,
       transparent 100%
     );
 }
@@ -336,8 +341,8 @@ pre,
     ),
     radial-gradient(
       ellipse 64% 58% at 50% 50%,
-      color-mix(in oklab, var(--ff-bg) 84%, transparent) 0%,
-      color-mix(in oklab, var(--ff-bg) 42%, transparent) 60%,
+      color-mix(in oklab, var(--pp-bg) 84%, transparent) 0%,
+      color-mix(in oklab, var(--pp-bg) 42%, transparent) 60%,
       transparent 100%
     );
 }
@@ -368,7 +373,7 @@ pre,
     gap: 6px;
     height: 32px;
     padding: 0 13px;
-    border-radius: min(var(--ff-radius), 9999px);
+    border-radius: min(var(--pp-radius), 9999px);
     font-size: 12.5px;
     line-height: 18px;
     font-variation-settings:
@@ -443,32 +448,32 @@ pre,
   }
 
   .ff-btn-tint {
-    color: var(--ff-fg);
+    color: var(--pp-fg);
   }
 
   .ff-btn-tint .ff-btn-bg {
-    background-color: var(--ff-surface-2);
-    box-shadow: var(--ff-shadow-surface-2);
+    background-color: var(--pp-surface-2);
+    box-shadow: var(--pp-shadow-surface-2);
   }
 
   .ff-btn-tint:hover .ff-btn-bg {
-    background-color: color-mix(in oklab, var(--ff-surface-2) 92%, var(--primary));
+    background-color: color-mix(in oklab, var(--pp-surface-2) 92%, var(--primary));
     box-shadow:
-      0 0 0 1px color-mix(in oklab, var(--primary) 35%, var(--ff-hairline-strong)),
+      0 0 0 1px color-mix(in oklab, var(--primary) 35%, var(--pp-hairline-strong)),
       inset 0 1px 0 0 rgba(255, 255, 255, 0.5),
       0 2px 6px -1px rgba(0, 0, 0, 0.08);
   }
 
   .ff-btn-tint:active .ff-btn-bg {
-    background-color: var(--ff-surface-1);
+    background-color: var(--pp-surface-1);
   }
 
   .ff-btn-ghost {
-    color: var(--ff-muted);
+    color: var(--pp-muted);
   }
 
   .ff-btn-ghost:hover {
-    color: var(--ff-fg);
+    color: var(--pp-fg);
   }
 
   .ff-btn-ghost .ff-btn-bg {
@@ -477,13 +482,13 @@ pre,
   }
 
   .ff-btn-ghost:hover .ff-btn-bg {
-    background-color: var(--ff-hover);
-    box-shadow: 0 0 0 1px var(--ff-hover);
+    background-color: var(--pp-hover);
+    box-shadow: 0 0 0 1px var(--pp-hover);
   }
 
   .ff-btn-ghost:active .ff-btn-bg {
-    background-color: var(--ff-active);
-    box-shadow: 0 0 0 0px var(--ff-active);
+    background-color: var(--pp-active);
+    box-shadow: 0 0 0 0px var(--pp-active);
   }
 
   .ff-btn svg {
@@ -496,12 +501,12 @@ pre,
    Instrument Sheet (Hero Prompt Card & Docs Playground)
    ============================================================================ */
   .ff-instrument {
-    --inst-r: min(var(--ff-radius), 14px);
+    --inst-r: min(var(--pp-radius), 14px);
     position: relative;
     border-radius: calc(var(--inst-r) + 1px);
     padding: 1px;
-    background: var(--ff-hairline-strong);
-    box-shadow: var(--ff-shadow-card);
+    background: var(--pp-hairline-strong);
+    box-shadow: var(--pp-shadow-card);
     transition:
       transform 160ms cubic-bezier(0.23, 1, 0.32, 1),
       box-shadow 200ms cubic-bezier(0.23, 1, 0.32, 1);
@@ -564,7 +569,7 @@ pre,
 /* Studio pedestal preview stage with subtle dot vignette & top accent light */
 .pp-demo-stage {
   position: relative;
-  background-color: var(--ff-surface-2);
+  background-color: var(--pp-surface-2);
   background-image:
     radial-gradient(
       ellipse 72% 60% at 50% 0%,
@@ -592,37 +597,38 @@ pre,
 }
 
 /* ============================================================================
-   Fluid Functionalism typeset（保留 .ff-prose 类名供 MDX 使用）
-   节奏对齐 FF .typeset：仅 margin-top，颜色映射到 --ff-*
+   文档正文排版（保留 .ff-prose 类名供 MDX 使用）
+   节奏：仅 margin-top；颜色/圆角绑定组件库语义 Token
    ============================================================================ */
 @layer docs {
   .ff-prose {
-    --typeset-display: var(--fs-display, 28px);
-    --typeset-display-leading: var(--lh-display, 34px);
-    --typeset-title: var(--fs-title, 16px);
-    --typeset-title-leading: var(--lh-title, 22px);
-    --typeset-subtitle: var(--fs-subtitle, 14px);
-    --typeset-subtitle-leading: var(--lh-subtitle, 20px);
-    --typeset-body: var(--fs-body, 13px);
-    --typeset-body-leading: var(--lh-body, 20px);
-    --typeset-caption: var(--fs-caption, 12px);
-    --typeset-caption-leading: var(--lh-caption, 16px);
-    --typeset-space-block: 12px;
-    --typeset-space-heading: 8px;
-    --typeset-space-section: 24px;
-    --typeset-space-subsection: 20px;
-    --typeset-space-rule: 24px;
-    --typeset-space-item: 4px;
-    --typeset-indent: 24px;
-    --typeset-sub-indent: 20px;
+    /* 字阶：阅读向，独立于站点 chrome 的紧凑 FF 刻度 */
+    --typeset-display: 30px;
+    --typeset-display-leading: 36px;
+    --typeset-title: 20px;
+    --typeset-title-leading: 26px;
+    --typeset-subtitle: 16px;
+    --typeset-subtitle-leading: 22px;
+    --typeset-heading-sm: 14px;
+    --typeset-heading-sm-leading: 20px;
+    --typeset-body: 14px;
+    --typeset-body-leading: 1.7;
+    --typeset-caption: 12px;
+    --typeset-caption-leading: 1.5;
+    --typeset-space-block: 18px;
+    --typeset-space-heading: 10px;
+    --typeset-space-section: 40px;
+    --typeset-space-subsection: 28px;
+    --typeset-space-rule: 32px;
+    --typeset-space-item: 8px;
+    --typeset-indent: 1.25em;
+    --typeset-sub-indent: 1.1em;
     font-size: var(--typeset-body);
     line-height: var(--typeset-body-leading);
-    color: var(--ff-muted);
+    color: var(--color-text-secondary);
     overflow-wrap: break-word;
     white-space: normal;
-    font-variation-settings:
-      "wght" 400,
-      "opsz" 14;
+    font-weight: var(--font-weight-regular);
   }
 
   /* 预览舞台恢复组件库默认排版，避免 .ff-prose 的继承渗入 Demo */
@@ -717,29 +723,34 @@ pre,
 
   /* 标题 / 强调样式不得渗入 .not-prose（Demo 预览区） */
   .ff-prose :is(h1, h2, h3, h4, h5, h6):not(.not-prose, .not-prose *) {
-    color: var(--ff-fg);
-    font-variation-settings:
-      "wght" 550,
-      "opsz" 18;
+    color: var(--color-text-primary);
+    font-weight: var(--font-weight-semibold);
     scroll-margin-top: 2.5rem;
   }
 
   .ff-prose h1:not(.not-prose, .not-prose *) {
     font-size: var(--typeset-display);
     line-height: var(--typeset-display-leading);
-    font-variation-settings:
-      "wght" 700,
-      "opsz" 25;
+    font-weight: var(--font-weight-bold);
+    letter-spacing: -0.025em;
   }
 
   .ff-prose h2:not(.not-prose, .not-prose *) {
     font-size: var(--typeset-title);
     line-height: var(--typeset-title-leading);
+    letter-spacing: -0.02em;
   }
 
-  .ff-prose :is(h3, h4, h5, h6):not(.not-prose, .not-prose *) {
+  .ff-prose h3:not(.not-prose, .not-prose *) {
     font-size: var(--typeset-subtitle);
     line-height: var(--typeset-subtitle-leading);
+    letter-spacing: -0.015em;
+  }
+
+  .ff-prose :is(h4, h5, h6):not(.not-prose, .not-prose *) {
+    font-size: var(--typeset-heading-sm);
+    line-height: var(--typeset-heading-sm-leading);
+    letter-spacing: -0.01em;
   }
 
   .ff-prose :is(h2, h3):not(.not-prose, .not-prose *) a {
@@ -748,37 +759,37 @@ pre,
   }
 
   .ff-prose :is(strong, b):not(.not-prose, .not-prose *) {
-    color: var(--ff-fg);
-    font-variation-settings:
-      "wght" 550,
-      "opsz" 18;
-    font-weight: 550;
+    color: var(--color-text-primary);
+    font-weight: var(--font-weight-semibold);
   }
 
   .ff-prose a:not([class], .not-prose, .not-prose *) {
-    color: var(--ff-fg);
+    color: var(--color-primary);
     text-decoration-line: underline;
     text-decoration-color: color-mix(in oklab, currentColor 35%, transparent);
     text-underline-offset: 0.2em;
-    transition: text-decoration-color 80ms ease-out;
+    transition:
+      color var(--duration-fast) var(--ease-out),
+      text-decoration-color var(--duration-fast) var(--ease-out);
   }
 
   .ff-prose a:not([class], .not-prose, .not-prose *):hover {
+    color: var(--color-primary-hover);
     text-decoration-color: currentColor;
   }
 
   .ff-prose ul:not(.not-prose, .not-prose *),
   .ff-prose ol:not(.not-prose, .not-prose *) {
-    padding-left: calc(var(--typeset-indent) - 4px);
+    padding-left: var(--typeset-indent);
   }
 
   .ff-prose li:not(.not-prose, .not-prose *) ul:not(.not-prose, .not-prose *),
   .ff-prose li:not(.not-prose, .not-prose *) ol:not(.not-prose, .not-prose *) {
-    padding-left: calc(var(--typeset-sub-indent) - 4px);
+    padding-left: var(--typeset-sub-indent);
   }
 
   .ff-prose li:not(.not-prose, .not-prose *) {
-    padding-left: 4px;
+    padding-left: 0.15em;
   }
 
   .ff-prose ul:not(.not-prose, .not-prose *) {
@@ -805,7 +816,7 @@ pre,
   }
 
   .ff-prose li:not(.not-prose, .not-prose *)::marker {
-    color: var(--ff-muted);
+    color: var(--color-text-tertiary);
   }
 
   :where(
@@ -819,7 +830,7 @@ pre,
 
   :where(.ff-prose hr:not(.not-prose, .not-prose *)) {
     border: 0;
-    border-top: 1px solid var(--ff-hairline);
+    border-top: 1px solid var(--color-border-tertiary);
     margin-top: var(--typeset-space-rule);
   }
 
@@ -859,26 +870,28 @@ pre,
 
   .ff-prose blockquote:not(.not-prose, .not-prose *) {
     padding-left: 1em;
-    border-left: 2px solid var(--ff-hairline);
-    color: var(--ff-muted);
+    border-left: 2px solid var(--color-border-secondary);
+    color: var(--color-text-tertiary);
   }
 
   .ff-prose code:not(.not-prose, .not-prose *) {
-    color: var(--ff-fg);
-    font-size: var(--typeset-caption);
+    color: var(--color-text-primary);
+    font-family: var(--font-mono);
+    font-size: 0.875em;
   }
 
   .ff-prose :not(pre) > code:not(.not-prose, .not-prose *) {
-    background: color-mix(in oklab, currentColor 7%, transparent);
-    border-radius: 4px;
-    padding: 0.1em 0.3em;
+    background: var(--color-fill-quaternary);
+    border: 1px solid var(--color-border-tertiary);
+    border-radius: var(--radius-sm);
+    padding: 0.12em 0.35em;
   }
 
   .ff-prose pre:not(.not-prose, .not-prose *) {
     font-size: var(--typeset-caption);
     line-height: var(--typeset-caption-leading);
-    background-color: color-mix(in oklab, currentColor 7%, transparent);
-    border-radius: 8px;
+    background-color: var(--color-fill-tertiary);
+    border-radius: var(--radius-md);
     padding: 0.75em 1em;
     overflow-x: auto;
   }
@@ -886,11 +899,13 @@ pre,
   .ff-prose pre:not(.not-prose, .not-prose *) code:not(.not-prose, .not-prose *) {
     font-size: 1em;
     background: none;
+    border: 0;
+    border-radius: 0;
     padding: 0;
   }
 
   .ff-prose :is(h1, h2, h3, h4, h5, h6):not(.not-prose, .not-prose *) :is(code, kbd) {
-    font-size: round(nearest, 0.875em, 1px);
+    font-size: 0.875em;
   }
 
   .ff-prose table:not(.not-prose, .not-prose *) {
@@ -904,7 +919,7 @@ pre,
     text-align: left;
     vertical-align: top;
     padding: 0.5em 0.75em;
-    border-bottom: 1px solid var(--ff-hairline);
+    border-bottom: 1px solid var(--color-border-tertiary);
   }
 
   .ff-prose th:first-child:not(.not-prose, .not-prose *),
@@ -913,10 +928,8 @@ pre,
   }
 
   .ff-prose th:not(.not-prose, .not-prose *) {
-    color: var(--ff-fg);
-    font-variation-settings:
-      "wght" 550,
-      "opsz" 18;
+    color: var(--color-text-primary);
+    font-weight: var(--font-weight-semibold);
   }
 
   /*
@@ -958,14 +971,14 @@ pre,
   .ff-prose video:not(.not-prose, .not-prose *) {
     max-width: 100%;
     height: auto;
-    border-radius: 8px;
+    border-radius: var(--radius-md);
   }
 
   .ff-prose figcaption:not(.not-prose, .not-prose *) {
     margin-top: var(--typeset-space-heading);
     font-size: var(--typeset-caption);
     line-height: var(--typeset-caption-leading);
-    color: var(--ff-muted);
+    color: var(--color-text-tertiary);
   }
 }
 
@@ -1313,7 +1326,7 @@ pre,
   .ff-prose h2:target,
   .ff-prose h3:target,
   tr[id^="api-"]:target {
-    border-radius: min(var(--ff-radius), 6px);
+    border-radius: min(var(--pp-radius), 6px);
     animation: ff-anchor-flash 1100ms cubic-bezier(0.22, 1, 0.36, 1);
   }
 
@@ -1340,7 +1353,7 @@ pre,
   /* fluid hover 激活时图标描边与颜色 */
   .property-rail [data-fluid-hover-active] svg,
   [data-slot="popover-content"] [data-fluid-hover-active] svg {
-    color: var(--ff-fg);
+    color: var(--pp-fg);
   }
 
   /* 设置行值纵向切换 */
@@ -1436,7 +1449,7 @@ pre,
       color-mix(in oklab, var(--primary) 7%, transparent),
       transparent 72%
     ),
-    var(--ff-bg);
+    var(--pp-bg);
 }
 
 .dark .home-hero-bg {
@@ -1446,7 +1459,7 @@ pre,
       color-mix(in oklab, var(--primary) 12%, transparent),
       transparent 72%
     ),
-    var(--ff-bg);
+    var(--pp-bg);
 }
 
 /* ============================================================================
@@ -1455,20 +1468,20 @@ pre,
    ============================================================================ */
 .ai-stage {
   position: relative;
-  --ai-wire-line: color-mix(in oklab, var(--ff-fg) 16%, transparent);
-  --ai-wire-fill: color-mix(in oklab, var(--ff-fg) 4%, var(--ff-surface-3));
+  --ai-wire-line: color-mix(in oklab, var(--pp-fg) 16%, transparent);
+  --ai-wire-fill: color-mix(in oklab, var(--pp-fg) 4%, var(--pp-surface-3));
   --ai-accent: var(--primary);
   --ai-accent-soft: color-mix(in oklab, var(--primary) 18%, transparent);
-  --ai-card-bg: var(--ff-surface-3);
+  --ai-card-bg: var(--pp-surface-3);
 }
 
 .ai-stage-frame {
   position: relative;
   overflow: hidden;
-  border: 1px solid var(--ff-hairline);
-  border-radius: calc(min(var(--ff-radius), 16px) + 1px);
-  background: var(--ff-surface-3);
-  box-shadow: var(--ff-shadow-card);
+  border: 1px solid var(--pp-hairline);
+  border-radius: calc(min(var(--pp-radius), 16px) + 1px);
+  background: var(--pp-surface-3);
+  box-shadow: var(--pp-shadow-card);
 }
 
 /* ---------------------------------------------------------------------------
@@ -1480,8 +1493,8 @@ pre,
   justify-content: space-between;
   gap: 10px;
   padding: 10px 12px 8px;
-  border-bottom: 1px solid var(--ff-hairline);
-  background: color-mix(in oklab, var(--ff-surface-1) 88%, transparent);
+  border-bottom: 1px solid var(--pp-hairline);
+  background: color-mix(in oklab, var(--pp-surface-1) 88%, transparent);
 }
 
 .ai-status-main {
@@ -1506,7 +1519,7 @@ pre,
 
 .ai-status-title {
   overflow: hidden;
-  color: var(--ff-fg);
+  color: var(--pp-fg);
   font-size: 12.5px;
   font-weight: 600;
   line-height: 1.25;
@@ -1518,7 +1531,7 @@ pre,
 .ai-status-sub {
   margin-top: 1px;
   overflow: hidden;
-  color: var(--ff-subtle);
+  color: var(--pp-subtle);
   font-size: 10.5px;
   line-height: 1.3;
   text-overflow: ellipsis;
@@ -1543,9 +1556,9 @@ pre,
   margin: 8px 10px 0;
   min-height: 34px;
   padding: 7px 6px 7px 9px;
-  border: 1px solid var(--ff-hairline);
+  border: 1px solid var(--pp-hairline);
   border-radius: 10px;
-  background: var(--ff-surface-2);
+  background: var(--pp-surface-2);
   transition:
     border-color 140ms ease,
     background-color 140ms ease,
@@ -1553,8 +1566,8 @@ pre,
 }
 
 .ai-prompt[data-pressed="true"] {
-  border-color: color-mix(in oklab, var(--primary) 35%, var(--ff-hairline));
-  background: color-mix(in oklab, var(--primary) 6%, var(--ff-surface-2));
+  border-color: color-mix(in oklab, var(--primary) 35%, var(--pp-hairline));
+  background: color-mix(in oklab, var(--primary) 6%, var(--pp-surface-2));
   box-shadow: 0 0 0 3px color-mix(in oklab, var(--primary) 12%, transparent);
 }
 
@@ -1568,7 +1581,7 @@ pre,
 .ai-prompt-text {
   flex: 1;
   min-width: 0;
-  color: var(--ff-fg);
+  color: var(--pp-fg);
   font-size: 11.5px;
   line-height: 1.35;
   white-space: normal;
@@ -1576,7 +1589,7 @@ pre,
 }
 
 .ai-prompt-text[data-placeholder="true"] {
-  color: var(--ff-subtle);
+  color: var(--pp-subtle);
 }
 
 .ai-caret {
@@ -1604,10 +1617,10 @@ pre,
 
 .ai-kbd {
   padding: 1px 4px;
-  border: 1px solid var(--ff-hairline);
+  border: 1px solid var(--pp-hairline);
   border-radius: 3px;
-  background: var(--ff-surface-3);
-  color: var(--ff-subtle);
+  background: var(--pp-surface-3);
+  color: var(--pp-subtle);
   font-family: var(--font-mono);
   font-size: 8.5px;
   line-height: 1.2;
@@ -1642,8 +1655,8 @@ pre,
   position: relative;
   margin: 8px 0 0;
   overflow: visible;
-  border-top: 1px solid var(--ff-hairline);
-  background-color: var(--ff-surface-1);
+  border-top: 1px solid var(--pp-hairline);
+  background-color: var(--pp-surface-1);
 }
 
 .ai-page {
@@ -1739,7 +1752,7 @@ pre,
   height: 26px;
   border: 1px solid var(--ai-wire-line);
   border-radius: 6px;
-  background: color-mix(in oklab, var(--ff-fg) 5%, transparent);
+  background: color-mix(in oklab, var(--pp-fg) 5%, transparent);
 }
 
 .ai-wire-stat {

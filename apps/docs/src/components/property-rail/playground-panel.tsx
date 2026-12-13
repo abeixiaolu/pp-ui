@@ -116,7 +116,7 @@ export function PlaygroundPanel({
             onClick={handleShuffle}
             aria-label="Shuffle"
             aria-keyshortcuts="X"
-            className="h-7 gap-1 rounded-[min(var(--ff-radius),8px)] px-1.5 text-(--ff-subtle) hover:text-(--ff-fg)"
+            className="h-7 gap-1 rounded-[min(var(--pp-radius),8px)] px-1.5 text-(--pp-subtle) hover:text-(--pp-fg)"
           />
         }
       >
@@ -139,7 +139,7 @@ export function PlaygroundPanel({
       <RailFluidScope popupOpen={popupOpen}>
         {showSearch ? (
           <div className="relative z-10 flex h-8 items-center gap-2 px-2">
-            <SearchIcon className="size-4 shrink-0 text-(--ff-subtle)" />
+            <SearchIcon className="size-4 shrink-0 text-(--pp-subtle)" />
             <Input
               ref={searchRef}
               id={searchId}
@@ -169,14 +169,14 @@ export function PlaygroundPanel({
         ) : null}
 
         {filtered.length === 0 ? (
-          <p className="text-site-body px-2 py-2 text-(--ff-subtle)">No option matches</p>
+          <p className="text-site-body px-2 py-2 text-(--pp-subtle)">No option matches</p>
         ) : (
           filtered.map((section, idx) => (
             <div key={section.id}>
               {idx > 0 ? <RailHairline className="my-1" /> : null}
               {section.label ? (
                 <div
-                  className="text-site-body px-2 pt-1 pb-0.5 font-medium text-(--ff-fg)"
+                  className="text-site-body px-2 pt-1 pb-0.5 font-medium text-(--pp-fg)"
                   style={{ fontVariationSettings: "'wght' 550, 'opsz' 18" }}
                 >
                   {section.label}

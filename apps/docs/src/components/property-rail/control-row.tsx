@@ -34,10 +34,10 @@ export function ControlRow({
           "dark:[&_[data-slot=select-trigger]]:bg-transparent dark:[&_[data-slot=select-trigger]]:hover:bg-transparent",
           // 覆盖 Select size 的 h-control-*，撑满行高，消除 fluid hover 缝隙
           "[&_[data-slot=select-trigger]]:!h-full [&_[data-slot=select-trigger]]:min-w-0",
-          "[&_[data-slot=select-trigger]]:justify-end [&_[data-slot=select-trigger]]:rounded-[min(var(--ff-radius),8px)]",
+          "[&_[data-slot=select-trigger]]:justify-end [&_[data-slot=select-trigger]]:rounded-[min(var(--pp-radius),8px)]",
           "[&_[data-slot=select-trigger]]:px-1.5 [&_[data-slot=select-trigger]]:py-0",
           "[&_[data-slot=select-trigger]]:text-site-body",
-          "[&_svg]:text-(--ff-subtle) [&_[data-fluid-hover-active]_svg]:text-(--ff-fg)",
+          "[&_svg]:text-(--pp-subtle) [&_[data-fluid-hover-active]_svg]:text-(--pp-fg)",
           "[&_svg]:stroke-[1.5] [&_[data-fluid-hover-active]_svg]:stroke-2"
         )}
       >
@@ -49,4 +49,4 @@ export function ControlRow({
 
 /** 设置面板 / playground 共用的 borderless Select trigger 类 */
 export const RAIL_SELECT_TRIGGER_CLASS =
-  "!h-full min-w-0 w-auto justify-end rounded-[min(var(--ff-radius),8px)] border-0 bg-transparent px-1.5 py-0 text-site-body shadow-none hover:bg-transparent dark:bg-transparent dark:hover:bg-transparent";
+  "!h-full min-w-0 w-auto justify-end rounded-[min(var(--pp-radius),8px)] border-0 bg-transparent px-1.5 py-0 text-site-body shadow-none hover:bg-transparent dark:bg-transparent dark:hover:bg-transparent";

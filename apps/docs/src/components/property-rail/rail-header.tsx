@@ -16,7 +16,7 @@ export function RailHeader({
       className={cn("flex h-8 items-center justify-between gap-2 pl-2 pr-1 select-none", className)}
     >
       <div
-        className="text-site-caption min-w-0 truncate text-(--ff-fg)"
+        className="text-site-caption min-w-0 truncate text-(--pp-fg)"
         style={{ fontVariationSettings: "'wght' 550, 'opsz' 18" }}
       >
         {title}

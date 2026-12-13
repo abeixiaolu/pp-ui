@@ -45,11 +45,11 @@ export function CodeBlock({
   };
 
   return (
-    <div className="not-prose group relative overflow-hidden rounded-[8px] bg-[color-mix(in_oklab,var(--ff-fg)_7%,transparent)]">
+    <div className="not-prose group relative overflow-hidden rounded-md bg-[color-mix(in_oklab,var(--pp-fg)_7%,transparent)]">
       <ScrollArea className="w-full min-w-0">
         <pre
           {...props}
-          className={`m-0 w-max min-w-full bg-transparent! px-[1em] py-[0.75em] font-mono text-[length:var(--fs-caption,12px)] leading-[var(--lh-caption,16px)] text-[var(--ff-fg)] ${className}`}
+          className={`m-0 w-max min-w-full bg-transparent! px-[1em] py-[0.75em] font-mono text-(length:--fs-caption) leading-(--lh-caption) text-(--pp-fg) ${className}`}
         >
           {children}
         </pre>
@@ -59,7 +59,7 @@ export function CodeBlock({
           type="button"
           onClick={() => void handleCopy()}
           aria-label={copied ? (isZh ? "已复制" : "Copied") : isZh ? "复制代码" : "Copy code"}
-          className="absolute top-1.5 right-2 inline-flex size-7 items-center justify-center rounded-[var(--ff-radius-control,8px)] text-[var(--ff-muted)] opacity-0 transition-opacity hover:bg-[var(--ff-hover)] hover:text-[var(--ff-fg)] group-hover:opacity-100 focus-visible:opacity-100"
+          className="absolute top-1.5 right-2 inline-flex size-7 items-center justify-center rounded-(--pp-radius-control) text-(--pp-muted) opacity-0 transition-opacity hover:bg-(--pp-hover) hover:text-(--pp-fg) group-hover:opacity-100 focus-visible:opacity-100"
         >
           {copied ? <CheckIcon className="size-3.5" /> : <CopyIcon className="size-3.5" />}
         </button>

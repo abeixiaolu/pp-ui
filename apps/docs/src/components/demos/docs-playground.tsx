@@ -27,7 +27,7 @@ export function DocsPlayground({
   sections,
   onShuffle,
   children,
-  minHeightClass = "min-h-[280px]",
+  minHeightClass = "min-h-70",
   title = "Playground",
   focusDeps,
   popupOpen,
@@ -78,7 +78,7 @@ export function DocsPlayground({
     <div
       ref={demoRef}
       tabIndex={-1}
-      className="rounded-(--ff-radius-frame) outline-none focus:ring-3 focus:ring-primary/50"
+      className="rounded-(--pp-radius-frame) outline-none focus:ring-3 focus:ring-primary/50"
     >
       <DemoBox
         code={code}

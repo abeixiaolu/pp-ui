@@ -19,7 +19,7 @@ var t=JSON.parse(localStorage.getItem("palm-ui-theme")||"null");
 if(t&&t.type==="preset"&&t.value){root.setAttribute("data-pp-theme",t.value);}
 else if(t&&t.type==="custom"&&t.light){root.style.setProperty("--primary",t.dual&&t.dark?"light-dark("+t.light+","+t.dark+")":t.light);}
 var f=JSON.parse(localStorage.getItem("palm-ui-docs-font")||"null");
-if(f&&(f.font==="geist"||f.font==="inter"||f.font==="system"||f.font==="custom")){
+if(f&&(f.font==="allo"||f.font==="geist"||f.font==="inter"||f.font==="system"||f.font==="custom")){
 root.dataset.font=f.font;
 if(f.font==="custom"&&f.customFamily){
 root.style.setProperty("--font-custom",'"'+String(f.customFamily).replace(/"/g,"")+'"');
@@ -70,7 +70,7 @@ function RootDocument() {
         <HeadContent />
         <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
       </head>
-      <body className="min-h-dvh bg-[var(--ff-bg)] text-[var(--ff-fg)] antialiased">
+      <body className="min-h-dvh bg-(--pp-bg) text-(--pp-fg) antialiased">
         <DocsSettingsProvider locale={locale}>
           <DocsFontProvider>
             <Outlet />

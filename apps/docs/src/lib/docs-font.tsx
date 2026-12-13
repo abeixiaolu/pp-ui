@@ -19,16 +19,17 @@ import {
 } from "@/lib/google-fonts";
 import { GoogleFontPicker } from "@/components/google-font-picker";
 
-export type DocsFont = "geist" | "inter" | "system" | "custom";
+export type DocsFont = "allo" | "geist" | "inter" | "system" | "custom";
 
 export const DOCS_FONTS = [
+  "allo",
   "geist",
   "inter",
   "system",
   "custom",
 ] as const satisfies readonly DocsFont[];
 
-export const DEFAULT_DOCS_FONT: DocsFont = "geist";
+export const DEFAULT_DOCS_FONT: DocsFont = "allo";
 
 export interface DocsFontState {
   font: DocsFont;
@@ -47,6 +48,7 @@ const FONT_EVENT = "palm-ui-docs-font-change";
 const BROWSE = "__browse__";
 
 const BUILT_IN_LABELS = {
+  allo: "Allo",
   geist: "Geist Sans",
   inter: "Inter",
   system: "System",
@@ -72,6 +74,7 @@ function parseStoredFont(raw: string | null): DocsFontState {
   try {
     const parsed = JSON.parse(raw) as Partial<DocsFontState>;
     const font =
+      parsed.font === "allo" ||
       parsed.font === "geist" ||
       parsed.font === "inter" ||
       parsed.font === "system" ||
@@ -428,7 +431,12 @@ export function useStoredDocsFontState(): DocsFontState {
 export function commitDocsFontState(next: DocsFontState) {
   commitFontState(next);
   if (typeof document !== "undefined") {
-    if (next.font === "geist" || next.font === "inter" || next.font === "system") {
+    if (
+      next.font === "allo" ||
+      next.font === "geist" ||
+      next.font === "inter" ||
+      next.font === "system"
+    ) {
       applyFontToRoot(next, null);
       return;
     }

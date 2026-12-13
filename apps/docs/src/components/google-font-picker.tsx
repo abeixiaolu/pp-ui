@@ -123,7 +123,7 @@ export function GoogleFontPicker({
                 >
                   <span
                     className="min-w-0 flex-1 truncate"
-                    style={{ fontFamily: `"${font.n}", var(--font-sans, Geist, sans-serif)` }}
+                    style={{ fontFamily: `"${font.n}", var(--font-sans, Allo, sans-serif)` }}
                   >
                     {font.n}
                   </span>

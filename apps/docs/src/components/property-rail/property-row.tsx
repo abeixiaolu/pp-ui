@@ -43,7 +43,7 @@ export function PropertyRow({
         className
       )}
     >
-      <span className="text-site-body shrink-0 whitespace-nowrap text-(--ff-subtle)">{label}</span>
+      <span className="text-site-body shrink-0 whitespace-nowrap text-(--pp-subtle)">{label}</span>
       <div className="rail-row-control flex min-w-0 shrink-0 self-stretch items-center justify-end">
         {children}
       </div>

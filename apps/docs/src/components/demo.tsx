@@ -77,7 +77,7 @@ export function Demo({
     return (
       <div
         role="alert"
-        className="not-prose rounded-(--ff-radius-frame) border border-error/50 bg-error/5 px-4 py-3 text-sm text-error"
+        className="not-prose rounded-(--pp-radius-frame) border border-error/50 bg-error/5 px-4 py-3 text-sm text-error"
       >
         Demo not found: <code className="font-mono">{src}</code>
       </div>

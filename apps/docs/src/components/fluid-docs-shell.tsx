@@ -68,7 +68,7 @@ function FluidLabel({ text, active }: { text: string; active?: boolean }) {
       </span>
       <span
         className={`col-start-1 row-start-1 truncate transition-[color,font-variation-settings] duration-75 ${
-          active ? "text-(--ff-fg)" : "text-(--ff-muted) group-hover/nav:text-(--ff-fg)"
+          active ? "text-(--pp-fg)" : "text-(--pp-muted) group-hover/nav:text-(--pp-fg)"
         }`}
         style={{
           fontVariationSettings: active ? "'wght' 550, 'opsz' 18" : "'wght' 400, 'opsz' 14",
@@ -122,13 +122,13 @@ function FluidNavRow({
         onClick={onNavigate}
         aria-current={active ? "page" : undefined}
         title={item.title}
-        className="group/nav relative flex h-8 w-full items-center gap-2 rounded-[min(var(--ff-radius),8px)] pr-2 pl-2 outline-none transition-colors hover:bg-(--ff-hover) focus-visible:ring-1 focus-visible:ring-primary"
+        className="group/nav relative flex h-8 w-full items-center gap-2 rounded-[min(var(--pp-radius),8px)] pr-2 pl-2 outline-none transition-colors hover:bg-(--pp-hover) focus-visible:ring-1 focus-visible:ring-primary"
       >
         <FluidLabel text={item.title} active={active} />
         {item.badge ? (
           <Badge
             variant="secondary"
-            className="ml-auto h-4 px-1.5 font-mono text-[10px] font-semibold tracking-wide uppercase"
+            className="ml-auto h-4 px-1.5 font-mono text-xs font-semibold tracking-wide uppercase"
           >
             {item.badge}
           </Badge>
@@ -153,16 +153,16 @@ function ProximityNavGroup({
         <>
           <div className="mb-1 flex h-8 items-center gap-2 px-2 select-none">
             <span
-              className="text-site-caption text-(--ff-fg)"
+              className="text-site-caption text-(--pp-fg)"
               style={{ fontVariationSettings: "'wght' 550, 'opsz' 18" }}
             >
               {group.label}
             </span>
-            <span className="text-site-caption ml-auto flex h-5 min-w-5 items-center justify-center px-1 tabular-nums text-(--ff-muted)">
+            <span className="text-site-caption ml-auto flex h-5 min-w-5 items-center justify-center px-1 tabular-nums text-(--pp-muted)">
               {group.items.length}
             </span>
           </div>
-          <div aria-hidden className="mb-1 ml-2 mr-3 h-px shrink-0 bg-(--ff-hairline)" />
+          <div aria-hidden className="mb-1 ml-2 mr-3 h-px shrink-0 bg-(--pp-hairline)" />
         </>
       )}
       <ul className="relative flex flex-col gap-0.5 select-none">
@@ -245,7 +245,7 @@ export function FluidDocsShell({ locale, groups, children }: FluidDocsShellProps
   return (
     <TooltipProvider>
       <RightRailProvider>
-        <div className="relative flex min-h-dvh w-full bg-(--ff-bg) text-(--ff-fg)">
+        <div className="relative flex min-h-dvh w-full bg-(--pp-bg) text-(--pp-fg)">
           <Tooltip content={t.expandLeft} shortcut="[" side="right" disabled={leftRailOpen}>
             <Button
               variant="ghost"
@@ -254,7 +254,7 @@ export function FluidDocsShell({ locale, groups, children }: FluidDocsShellProps
               aria-label={t.expandLeft}
               aria-keyshortcuts="["
               tabIndex={leftRailOpen ? -1 : 0}
-              className={`fixed top-4 left-4 z-40 hidden size-8 rounded-[min(var(--ff-radius),8px)] bg-(--ff-bg)/70 backdrop-blur-md transition-[opacity,transform,color,background-color] duration-normal xl:inline-flex [&_svg]:size-4 ${
+              className={`fixed top-4 left-4 z-40 hidden size-8 rounded-[min(var(--pp-radius),8px)] bg-(--pp-bg)/70 backdrop-blur-md transition-[opacity,transform,color,background-color] duration-normal xl:inline-flex [&_svg]:size-4 ${
                 leftRailOpen
                   ? "pointer-events-none -translate-x-2 opacity-0"
                   : "translate-x-0 opacity-100"
@@ -272,7 +272,7 @@ export function FluidDocsShell({ locale, groups, children }: FluidDocsShellProps
               aria-label={t.expandRight}
               aria-keyshortcuts="]"
               tabIndex={rightRailOpen ? -1 : 0}
-              className={`fixed top-4 right-4 z-40 hidden size-8 rounded-[min(var(--ff-radius),8px)] bg-(--ff-bg)/70 backdrop-blur-md transition-[opacity,transform,color,background-color] duration-normal xl:inline-flex [&_svg]:size-4 ${
+              className={`fixed top-4 right-4 z-40 hidden size-8 rounded-[min(var(--pp-radius),8px)] bg-(--pp-bg)/70 backdrop-blur-md transition-[opacity,transform,color,background-color] duration-normal xl:inline-flex [&_svg]:size-4 ${
                 rightRailOpen
                   ? "pointer-events-none translate-x-2 opacity-0"
                   : "translate-x-0 opacity-100"
@@ -319,7 +319,7 @@ export function FluidDocsShell({ locale, groups, children }: FluidDocsShellProps
                         aria-label={t.collapseLeft}
                         aria-keyshortcuts="["
                         tabIndex={leftRailOpen ? 0 : -1}
-                        className="size-7 rounded-[min(var(--ff-radius),8px)] [&_svg]:size-3.5"
+                        className="size-7 rounded-[min(var(--pp-radius),8px)] [&_svg]:size-3.5"
                       >
                         <SidebarLeftIcon />
                       </Button>
@@ -332,7 +332,7 @@ export function FluidDocsShell({ locale, groups, children }: FluidDocsShellProps
                       size="sm"
                       onClick={() => setSearchOpen(true)}
                       tabIndex={leftRailOpen ? 0 : -1}
-                      className="h-8 w-full justify-start gap-2 rounded-[min(var(--ff-radius),8px)] px-2 text-site-body [&_svg]:size-3.5"
+                      className="h-8 w-full justify-start gap-2 rounded-[min(var(--pp-radius),8px)] px-2 text-site-body [&_svg]:size-3.5"
                     >
                       <SearchIcon className="size-3.5" />
                       <span className="flex-1 truncate text-left">{t.search}</span>
@@ -348,13 +348,13 @@ export function FluidDocsShell({ locale, groups, children }: FluidDocsShellProps
                   ))}
                 </div>
 
-                <div className="mt-8 flex items-center justify-between px-4 pb-3 text-site-caption text-(--ff-muted)">
+                <div className="mt-8 flex items-center justify-between px-4 pb-3 text-site-caption text-(--pp-muted)">
                   <Link
                     to="/$lang"
                     params={{ lang: locale }}
                     activeOptions={{ exact: true }}
                     tabIndex={leftRailOpen ? 0 : -1}
-                    className="transition-colors hover:text-(--ff-fg)"
+                    className="transition-colors hover:text-(--pp-fg)"
                   >
                     ← {t.home}
                   </Link>
@@ -367,7 +367,7 @@ export function FluidDocsShell({ locale, groups, children }: FluidDocsShellProps
                         aria-label={t.shortcuts}
                         aria-keyshortcuts="?"
                         tabIndex={leftRailOpen ? 0 : -1}
-                        className="rounded-[min(var(--ff-radius),6px)] [&_svg]:size-3.5"
+                        className="rounded-[min(var(--pp-radius),6px)] [&_svg]:size-3.5"
                       >
                         <KeyboardIcon />
                       </Button>
@@ -377,7 +377,7 @@ export function FluidDocsShell({ locale, groups, children }: FluidDocsShellProps
                       target="_blank"
                       rel="noreferrer"
                       tabIndex={leftRailOpen ? 0 : -1}
-                      className="font-mono transition-colors hover:text-(--ff-fg)"
+                      className="font-mono transition-colors hover:text-(--pp-fg)"
                     >
                       llms.txt ↗
                     </a>
@@ -387,14 +387,14 @@ export function FluidDocsShell({ locale, groups, children }: FluidDocsShellProps
             </ScrollArea>
           </aside>
 
-          <main className="relative flex min-h-dvh min-w-0 flex-1 flex-col bg-(--ff-bg)">
+          <main className="relative flex min-h-dvh min-w-0 flex-1 flex-col bg-(--pp-bg)">
             <Tooltip content={t.menu} side="right">
               <Button
                 variant="ghost"
                 size="sm"
                 onClick={() => setMobileOpen(true)}
                 aria-label={t.menu}
-                className="fixed top-4 left-4 z-40 hidden size-8 rounded-[min(var(--ff-radius),8px)] bg-(--ff-bg)/70 backdrop-blur-md max-xl:inline-flex [&_svg]:size-4"
+                className="fixed top-4 left-4 z-40 hidden size-8 rounded-[min(var(--pp-radius),8px)] bg-(--pp-bg)/70 backdrop-blur-md max-xl:inline-flex [&_svg]:size-4"
               >
                 <MenuIcon />
               </Button>
@@ -406,7 +406,7 @@ export function FluidDocsShell({ locale, groups, children }: FluidDocsShellProps
                 onClick={() => setSearchOpen(true)}
                 aria-label={t.search}
                 aria-keyshortcuts="Meta+K"
-                className="fixed top-4 right-4 z-40 hidden size-8 rounded-[min(var(--ff-radius),8px)] bg-(--ff-bg)/70 backdrop-blur-md max-xl:inline-flex [&_svg]:size-4"
+                className="fixed top-4 right-4 z-40 hidden size-8 rounded-[min(var(--pp-radius),8px)] bg-(--pp-bg)/70 backdrop-blur-md max-xl:inline-flex [&_svg]:size-4"
               >
                 <SearchIcon />
               </Button>
@@ -432,7 +432,7 @@ export function FluidDocsShell({ locale, groups, children }: FluidDocsShellProps
                     aria-label={t.collapseRight}
                     aria-keyshortcuts="]"
                     tabIndex={rightRailOpen ? 0 : -1}
-                    className="size-7 rounded-[min(var(--ff-radius),8px)] [&_svg]:size-3.5"
+                    className="size-7 rounded-[min(var(--pp-radius),8px)] [&_svg]:size-3.5"
                   >
                     <SidebarRightIcon />
                   </Button>
@@ -453,11 +453,11 @@ export function FluidDocsShell({ locale, groups, children }: FluidDocsShellProps
                 open
                 aria-modal="true"
                 aria-label={t.menu}
-                className={`ff-drawer relative z-10 m-0 flex h-full w-72 max-w-[88vw] flex-col overflow-hidden border-0 bg-(--ff-bg) p-0 text-(--ff-fg) shadow-popover ${mobilePresence.stateClass}`}
+                className={`ff-drawer relative z-10 m-0 flex h-full w-72 max-w-[88vw] flex-col overflow-hidden border-0 bg-(--pp-bg) p-0 text-(--pp-fg) shadow-popover ${mobilePresence.stateClass}`}
               >
                 <div className="flex shrink-0 items-center justify-between px-4 pt-4 pb-2">
                   <span
-                    className="text-site-title leading-none text-(--ff-fg)"
+                    className="text-site-title leading-none text-(--pp-fg)"
                     style={{ fontVariationSettings: "'wght' 550, 'opsz' 18" }}
                   >
                     {locale === "zh" ? "自定义主题" : "Make them yours"}
@@ -467,7 +467,7 @@ export function FluidDocsShell({ locale, groups, children }: FluidDocsShellProps
                     size="sm"
                     onClick={() => setMobileOpen(false)}
                     aria-label={t.closeMenu}
-                    className="size-7 rounded-[min(var(--ff-radius),8px)] [&_svg]:size-4"
+                    className="size-7 rounded-[min(var(--pp-radius),8px)] [&_svg]:size-4"
                   >
                     <CloseIcon />
                   </Button>
@@ -478,7 +478,7 @@ export function FluidDocsShell({ locale, groups, children }: FluidDocsShellProps
                     <div className="px-4 pb-4">
                       <SettingsPanel locale={locale} hideHeader />
                     </div>
-                    <div aria-hidden className="mx-4 mb-2 h-px shrink-0 bg-(--ff-hairline)" />
+                    <div aria-hidden className="mx-4 mb-2 h-px shrink-0 bg-(--pp-hairline)" />
                     {groups.map((group, idx) => (
                       <ProximityNavGroup
                         key={`m-${group.label}-${idx}`}

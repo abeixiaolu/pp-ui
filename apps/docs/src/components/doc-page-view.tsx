@@ -93,15 +93,15 @@ export function DocPageView({ locale, slug }: { locale: DocLocale; slug: string 
     const attemptedPath = `/${locale}/docs/${slug}`;
     return (
       <FluidDocsShell locale={locale} groups={groups}>
-        <div className="relative z-10 mx-auto flex w-full max-w-[680px] flex-1 flex-col items-center justify-center px-6 py-24 text-center">
-          <span className="text-site-micro text-(--ff-subtle)">404 · {attemptedPath}</span>
+        <div className="relative z-10 mx-auto flex w-full max-w-170 flex-1 flex-col items-center justify-center px-6 py-24 text-center">
+          <span className="text-site-micro text-(--pp-subtle)">404 · {attemptedPath}</span>
           <h1
-            className="text-site-display mt-3 leading-none text-(--ff-fg)"
+            className="text-site-display mt-3 leading-none text-(--pp-fg)"
             style={{ fontVariationSettings: FONT_BOLD }}
           >
             {isZh ? "未找到该文档页面" : "Documentation page not found"}
           </h1>
-          <p className="text-site-body mt-2 text-(--ff-muted)">
+          <p className="text-site-body mt-2 text-(--pp-muted)">
             {isZh
               ? "该路径可能已移动或拼写有误。你可以直接跳转下方推荐页面，或按下快捷键搜索。"
               : "This path may have moved or been mistyped. Jump to a suggested page below or open search."}
@@ -123,7 +123,7 @@ export function DocPageView({ locale, slug }: { locale: DocLocale; slug: string 
 
           {suggestedPages.length > 0 && (
             <div className="mt-8 w-full text-left">
-              <div className="text-site-caption mb-2 text-(--ff-subtle)">
+              <div className="text-site-caption mb-2 text-(--pp-subtle)">
                 {isZh ? "你可能在找" : "Suggested pages"}
               </div>
               <div className="flex flex-col gap-0.5">
@@ -131,10 +131,10 @@ export function DocPageView({ locale, slug }: { locale: DocLocale; slug: string 
                   <Link
                     key={item.url}
                     to={item.url as never}
-                    className="group flex items-center gap-2 rounded-[min(var(--ff-radius),8px)] px-2 py-1.5 transition-colors hover:bg-(--ff-hover)"
+                    className="group flex items-center gap-2 rounded-[min(var(--pp-radius),8px)] px-2 py-1.5 transition-colors hover:bg-(--pp-hover)"
                   >
-                    <FileTextIcon className="size-3.5 shrink-0 text-(--ff-subtle)" />
-                    <span className="text-site-body text-(--ff-fg)">{item.frontmatter.title}</span>
+                    <FileTextIcon className="size-3.5 shrink-0 text-(--pp-subtle)" />
+                    <span className="text-site-body text-(--pp-fg)">{item.frontmatter.title}</span>
                   </Link>
                 ))}
               </div>
@@ -152,13 +152,13 @@ export function DocPageView({ locale, slug }: { locale: DocLocale; slug: string 
       <article
         key={page.url}
         data-fluid-doc-article=""
-        className="relative z-10 mx-auto w-full max-w-[680px] flex-1 py-20 sm:py-28 lg:mt-0 mt-12"
+        className="relative z-10 mx-auto w-full max-w-170 flex-1 py-20 sm:py-28 lg:mt-0 mt-12"
       >
         <div className="flex flex-col gap-8 px-6">
           <div>
             <div className="flex items-center justify-between gap-4">
               <h1
-                className="text-site-display leading-none text-(--ff-fg)"
+                className="text-site-display leading-none text-(--pp-fg)"
                 style={{ fontVariationSettings: FONT_BOLD }}
               >
                 {page.frontmatter.title}

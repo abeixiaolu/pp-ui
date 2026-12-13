@@ -23,7 +23,7 @@ export interface DemoBoxProps {
   lang?: string;
   locale?: "zh" | "en";
   className?: string;
-  /** 预览区最小高度，默认 min-h-[120px] */
+  /** 预览区最小高度，默认 min-h-30 */
   minHeightClass?: string;
   /** 预览区内边距。none 让演示贴齐边框 */
   padding?: "default" | "compact" | "responsive" | "none";
@@ -65,7 +65,7 @@ const ALIGN = {
 } as const;
 
 const FRAME =
-  "rounded-(--ff-radius-frame) border border-(--ff-hairline)/60 bg-(--ff-bg) transition-[border-color] duration-fast ease-out focus-within:border-[color-mix(in_oklab,var(--ff-fg)_40%,transparent)]";
+  "rounded-(--pp-radius-frame) border border-(--pp-hairline)/60 bg-(--pp-bg) transition-[border-color] duration-fast ease-out focus-within:border-[color-mix(in_oklab,var(--pp-fg)_40%,transparent)]";
 
 function ShikiCodeView({
   code,
@@ -88,7 +88,7 @@ function ShikiCodeView({
     };
   }, [code, lang]);
 
-  const preClass = `m-0 w-max min-w-full bg-transparent p-4 font-mono text-site-body text-(--ff-fg) ${minHeightClass}`;
+  const preClass = `m-0 w-max min-w-full bg-transparent p-4 font-mono text-site-body text-(--pp-fg) ${minHeightClass}`;
 
   if (!html) {
     return (
@@ -116,7 +116,7 @@ export function DemoBox({
   lang = "tsx",
   locale,
   className = "",
-  minHeightClass = "min-h-[120px]",
+  minHeightClass = "min-h-30",
   padding = "default",
   align = "center",
   playground,
@@ -196,7 +196,7 @@ export function DemoBox({
       className={`not-prose typeset-scroll relative isolate flex w-full flex-col ${FRAME}`}
     >
       <div
-        className="relative z-1 flex min-h-13 items-center gap-0 border-b border-(--ff-hairline)/60 bg-(--ff-bg) px-3 py-3"
+        className="relative z-1 flex min-h-13 items-center gap-0 border-b border-(--pp-hairline)/60 bg-(--pp-bg) px-3 py-3"
         style={{ borderTopLeftRadius: "inherit", borderTopRightRadius: "inherit" }}
       >
         <Tabs
