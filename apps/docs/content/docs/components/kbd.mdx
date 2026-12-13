@@ -1,6 +1,38 @@
 ---
 title: Kbd
-description: Kbd component built on Base UI & shadcn/ui.
+description: 键盘键帽，用于展示快捷键；单键用 Kbd，组合键用 KbdGroup 包一层。
 ---
 
-<ComponentPlayground name="kbd" />
+## 组合键
+
+`KbdGroup` 把多个 `Kbd` 排成一行，键帽之间用更紧的间距；每个键仍是独立键帽，不要自己塞分隔符或改组间距。
+
+<Demo src="kbd/group" />
+
+## 带图标
+
+`Kbd` 内部可放图标与文字，内部 `gap-1` 负责图文间距；未声明尺寸的 `svg` 默认 12px。
+
+<Demo src="kbd/with-icon" />
+
+## API
+
+### Kbd
+
+| 属性名      | 类型        | 默认值 | 说明                       |
+| ----------- | ----------- | ------ | -------------------------- |
+| `className` | `string`    | —      | 合并到 `kbd` 根元素的类名  |
+| `children`  | `ReactNode` | —      | 键帽内容，可以是文字或图标 |
+
+### KbdGroup
+
+| 属性名      | 类型        | 默认值 | 说明               |
+| ----------- | ----------- | ------ | ------------------ |
+| `className` | `string`    | —      | 合并到组容器的类名 |
+| `children`  | `ReactNode` | —      | 一组 `Kbd`         |
+
+## 最佳实践
+
+- **组合用 `Kbd` + `KbdGroup`**：每个物理键一个 `Kbd`，组合键外包 `KbdGroup`；不要用字符串拼接或自绘分隔符。
+- **不要塞进可点击按钮当子节点排版**：纯图标按钮会把 `Kbd` 误判成图标；快捷键提示放在按钮旁或 Tooltip `shortcut` 里。
+- **Tooltip 快捷键优先走 `shortcut`**：气泡内键帽有反色适配；独立展示仍用本组件。

@@ -1,6 +1,5 @@
 import {
   Button,
-  Kbd,
   Label,
   Menubar,
   MenubarContent,
@@ -92,15 +91,6 @@ const TABLE_INVOICES = [
 ];
 
 export const PLAYGROUNDS_B: Record<string, PlaygroundEntry> = {
-  kbd: {
-    render: () => (
-      <div className="flex items-center gap-1.5">
-        <Kbd>⌘</Kbd>
-        <Kbd>K</Kbd>
-      </div>
-    ),
-    code: `<Kbd>⌘</Kbd><Kbd>K</Kbd>`,
-  },
   label: {
     render: () => <Label htmlFor="label-demo">Username</Label>,
     code: `<Label htmlFor="username">Username</Label>`,

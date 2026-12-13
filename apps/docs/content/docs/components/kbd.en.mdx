@@ -1,6 +1,38 @@
 ---
 title: Kbd
-description: Kbd component built on Base UI & shadcn/ui.
+description: Keyboard key caps for shortcuts — use Kbd for a single key, wrap combinations in KbdGroup.
 ---
 
-<ComponentPlayground name="kbd" />
+## Key combinations
+
+`KbdGroup` lays out multiple `Kbd` caps in a row with tighter spacing. Keep each physical key as its own cap — do not invent separators or override the group gap.
+
+<Demo src="kbd/group" />
+
+## With icon
+
+`Kbd` accepts an icon beside text; the inner `gap-1` spaces them. Undeclared `svg` size defaults to 12px.
+
+<Demo src="kbd/with-icon" />
+
+## API
+
+### Kbd
+
+| Prop        | Type        | Default | Description                          |
+| ----------- | ----------- | ------- | ------------------------------------ |
+| `className` | `string`    | —       | Classes merged into the root `kbd`   |
+| `children`  | `ReactNode` | —       | Cap content — text, an icon, or both |
+
+### KbdGroup
+
+| Prop        | Type        | Default | Description                   |
+| ----------- | ----------- | ------- | ----------------------------- |
+| `className` | `string`    | —       | Classes merged into the group |
+| `children`  | `ReactNode` | —       | A set of `Kbd` caps           |
+
+## Best practices
+
+- **Compose with `Kbd` + `KbdGroup`**: one `Kbd` per physical key; wrap chords in `KbdGroup`. Skip string joining or custom separators.
+- **Do not nest as layout inside icon-only buttons**: those buttons treat `Kbd` as an icon. Put the hint beside the button or use Tooltip `shortcut`.
+- **Prefer Tooltip `shortcut` inside bubbles**: caps there get the inverted treatment; use this component for standalone display.
