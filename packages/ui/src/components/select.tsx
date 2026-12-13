@@ -21,7 +21,7 @@ import { IconSlot } from "../config/icon-context";
 
 type SelectActions = SelectPrimitive.Root.Actions;
 
-/** 选中确认窗口：勾画完、背景滑到位后再退场。 */
+/** 选中确认窗口：勾画完后再退场。 */
 const ACK_MS = 300;
 /** 底座不给关闭原因时，用「值变化后多久关闭」推断是否为选中关闭。 */
 const PICK_WINDOW_MS = 100;
@@ -29,8 +29,6 @@ const PICK_WINDOW_MS = 100;
 const SelectExitContext = React.createContext<{
   /** 视觉开合状态：驱动面板动画，不直接传给底座。 */
   open: boolean;
-  /** 每次重新打开递增，用于丢弃上一次打开时测量的选中背景坐标。 */
-  openCount: number;
   /** 退场动画结束（或兜底超时）后释放底座挂载。 */
   release: () => void;
 } | null>(null);
@@ -81,37 +79,7 @@ function createClearEventDetails(
   } as unknown as SelectPrimitive.Root.ChangeEventDetails;
 }
 
-interface SelectRowRect {
-  top: number;
-  left: number;
-  width: number;
-  height: number;
-  borderRadius: string;
-}
-
-/**
- * 用 offset* 计算行相对列表容器的矩形，避免 getBoundingClientRect 带入滚动与动画 transform。
- * 行可能嵌在分组等定位祖先里，逐级累加 offset，直到回到列表容器。
- */
-function measureRowRect(element: HTMLElement, container: HTMLElement): SelectRowRect {
-  let top = element.offsetTop;
-  let left = element.offsetLeft;
-  let ancestor = element.offsetParent as HTMLElement | null;
-  while (ancestor && ancestor !== container && container.contains(ancestor)) {
-    top += ancestor.offsetTop + ancestor.clientTop;
-    left += ancestor.offsetLeft + ancestor.clientLeft;
-    ancestor = ancestor.offsetParent as HTMLElement | null;
-  }
-  return {
-    top,
-    left,
-    width: element.offsetWidth,
-    height: element.offsetHeight,
-    borderRadius: getComputedStyle(element).borderRadius || "var(--radius-md)",
-  };
-}
-
-/** 选中背景与勾选容器的尺寸档位。 */
+/** 勾选容器的尺寸档位。 */
 const CHECK_SIZE_DEFAULT = 16;
 const CHECK_SIZE_COMPACT = 14;
 
@@ -188,13 +156,6 @@ function Select<Value>({
     // 受控 open 由外部直接打开时，底座也要同步进入打开态。
     setPrimitiveOpen(true);
   }
-  const [openCount, setOpenCount] = React.useState(open ? 1 : 0);
-  const previousOpenRef = React.useRef(open);
-  if (open !== previousOpenRef.current) {
-    previousOpenRef.current = open;
-    if (open) setOpenCount((count) => count + 1);
-  }
-
   const innerActionsRef = React.useRef<SelectActions | null>(null);
   const actionsRef = React.useMemo<React.RefObject<SelectActions | null>>(() => {
     if (!actionsRefProp) return innerActionsRef;
@@ -292,7 +253,7 @@ function Select<Value>({
     [openProp, onOpenChange]
   );
 
-  /** 选中确认：先让勾与背景完成，再启动面板退场；新的选中会重置计时。 */
+  /** 选中确认：先让勾画完，再启动面板退场；新的选中会重置计时。 */
   const scheduleAck = React.useCallback(
     (details: SelectPrimitive.Root.OpenChangeEventDetails) => {
       clearAck();
@@ -387,7 +348,7 @@ function Select<Value>({
     innerActionsRef.current?.unmount();
   }, [primitiveOpen]);
 
-  const exit = React.useMemo(() => ({ open, openCount, release }), [open, openCount, release]);
+  const exit = React.useMemo(() => ({ open, release }), [open, release]);
 
   React.useEffect(() => {
     if (!open) clearAck();
@@ -645,19 +606,13 @@ function SelectContent({
 }: SelectContentProps) {
   const exit = React.useContext(SelectExitContext);
   const exitOpen = exit?.open ?? true;
-  const openCount = exit?.openCount ?? 0;
   const release = exit?.release;
-  const selection = React.useContext(SelectContext);
-  const currentValue = selection?.value;
   const reduceMotion = useReducedMotion() ?? false;
   const listRef = React.useRef<HTMLDivElement>(null);
   const hover = useFluidHover(listRef, { isItemDisabled: isDisabledRow, gapClick: true });
   const { handlers, registerItem, remeasure } = hover;
   const keyboardRef = useFluidHoverKeyboard(hover.setActiveIndex);
 
-  const [rows, setRows] = React.useState<SelectRowRect[] | null>(null);
-  const [checkedIndex, setCheckedIndex] = React.useState<number | null>(null);
-  const [measuredCount, setMeasuredCount] = React.useState(-1);
   const [exitComplete, setExitComplete] = React.useState(false);
   const hasOpenedRef = React.useRef(false);
   if (exitOpen) {
@@ -669,54 +624,6 @@ function SelectContent({
     if (!exitOpen) return;
     remeasure();
   }, [exitOpen, remeasure]);
-
-  // 打开时量一次所有行；量完之前不挂选中背景，避免先出现在错误坐标再滑过去。
-  const measureRows = React.useCallback(() => {
-    const container = listRef.current;
-    if (!container) return false;
-    const elements = Array.from(
-      container.querySelectorAll<HTMLElement>("[data-slot='select-item']")
-    );
-    setRows(elements.map((element) => measureRowRect(element, container)));
-    const index = elements.findIndex((element) => element.hasAttribute("data-selected"));
-    setCheckedIndex(index === -1 ? null : index);
-    setMeasuredCount(openCount);
-    return true;
-  }, [openCount]);
-
-  React.useLayoutEffect(() => {
-    if (!exitOpen) return;
-    // Portal 内容可能比本组件的 effect 晚一帧挂载，最多重试三帧再测量。
-    let raf = 0;
-    const attempt = (left: number) => {
-      if (measureRows() || left <= 1) return;
-      raf = requestAnimationFrame(() => attempt(left - 1));
-    };
-    attempt(3);
-    return () => cancelAnimationFrame(raf);
-  }, [exitOpen, openCount, measureRows]);
-
-  // 值变化不重新测量行：只切换 checkedIndex，让单块背景从旧行滑到新行。
-  // Base UI 的 data-selected 在提交后由 store 同步，延后一帧读取最终选中项。
-  React.useLayoutEffect(() => {
-    if (!exitOpen || measuredCount !== openCount) return;
-    const frame = requestAnimationFrame(() => {
-      const container = listRef.current;
-      if (!container) return;
-      const elements = Array.from(
-        container.querySelectorAll<HTMLElement>("[data-slot='select-item']")
-      );
-      const index = elements.findIndex((element) => element.hasAttribute("data-selected"));
-      const next = index === -1 ? null : index;
-      setCheckedIndex((current) => (current === next ? current : next));
-    });
-    return () => cancelAnimationFrame(frame);
-  }, [currentValue, exitOpen, measuredCount, openCount]);
-
-  const checkedRect =
-    exitOpen && measuredCount === openCount && checkedIndex !== null
-      ? (rows?.[checkedIndex] ?? null)
-      : null;
 
   const finishExit = React.useCallback(() => {
     setExitComplete(true);
@@ -789,22 +696,6 @@ function SelectContent({
                   onMouseLeave={handlers.onMouseLeave}
                   onClick={handlers.onClick}
                 >
-                  {checkedRect ? (
-                    <motion.div
-                      data-slot="select-selection-background"
-                      aria-hidden="true"
-                      initial={false}
-                      animate={{
-                        top: checkedRect.top,
-                        left: checkedRect.left,
-                        width: checkedRect.width,
-                        height: checkedRect.height,
-                        borderRadius: checkedRect.borderRadius,
-                      }}
-                      transition={reduceMotion ? { duration: 0 } : spring.moderate}
-                      className="bg-fill-secondary pointer-events-none absolute z-0"
-                    />
-                  ) : null}
                   <FluidHoverHighlight
                     hover={hover}
                     hidden={!exitOpen}
@@ -857,7 +748,7 @@ const SelectItem = React.forwardRef<HTMLDivElement, SelectItemProps>(function Se
       data-slot="select-item"
       data-fluid-hover-index={index}
       className={cn(
-        "text-tertiary gap-2 rounded-md in-data-[slot=select-group]:rounded-[max(0px,calc(var(--radius-md)-4px))] py-1.5 pr-8 pl-2 text-sm transition-colors duration-[80ms] ease-out [&_svg:not([class*='size-'])]:size-4 *:[span]:last:flex *:[span]:last:items-center *:[span]:last:gap-2 relative z-10 flex w-full cursor-default items-center outline-hidden select-none data-disabled:pointer-events-none data-disabled:opacity-50 data-[selected]:font-medium data-[selected]:text-default [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg]:stroke-[1.5] [&_svg]:transition-[stroke-width,color] [&_svg]:duration-[80ms] data-[selected]:[&_svg]:stroke-2",
+        "text-tertiary gap-2 rounded-md in-data-[slot=select-group]:rounded-[max(0px,calc(var(--radius-md)-4px))] py-1.5 pr-8 pl-2 text-sm transition-colors duration-[80ms] ease-out [&_svg:not([class*='size-'])]:size-4 *:[span]:last:flex *:[span]:last:items-center *:[span]:last:gap-2 relative z-10 flex w-full cursor-default items-center outline-hidden select-none data-disabled:pointer-events-none data-disabled:opacity-50 data-[selected]:font-medium data-[selected]:text-primary [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg]:stroke-[1.5] [&_svg]:transition-[stroke-width,color] [&_svg]:duration-[80ms] data-[selected]:[&_svg]:stroke-2",
         className
       )}
       {...props}

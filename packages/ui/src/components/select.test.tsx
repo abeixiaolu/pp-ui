@@ -424,7 +424,7 @@ describe("Select composition", () => {
     expect(document.querySelector("[data-slot='select-empty']")).not.toBeNull();
   });
 
-  it("uses one sliding selection background and a fixed check slot per row", async () => {
+  it("uses primary active text and a fixed check slot per row without a selection background", async () => {
     render(<StatusSelect />);
     fireEvent.click(screen.getByTestId("trigger"));
 
@@ -438,16 +438,14 @@ describe("Select composition", () => {
     expect(popup.className).not.toContain("bg-elevated/");
     expect(popup.className).not.toContain("backdrop-blur");
 
-    // 选中背景只由一层覆盖层绘制，行本身不再画选中底色。
+    // 激活项不再绘制任何选中底色，只靠主色文字 + medium 字重 + 末尾勾选表达选中。
     const selected = screen.getByRole("option", { name: "审批中" });
     expect(classesOf(selected)).not.toContain("data-[selected]:bg-primary-bg");
+    expect(classesOf(selected)).not.toContain("data-[selected]:bg-fill-tertiary");
     expect(classesOf(selected)).toEqual(
-      expect.arrayContaining(["data-[selected]:font-medium", "data-[selected]:text-default"])
+      expect.arrayContaining(["data-[selected]:font-medium", "data-[selected]:text-primary"])
     );
-    await waitFor(() => {
-      const background = document.querySelectorAll("[data-slot='select-selection-background']");
-      expect(background.length).toBe(1);
-    });
+    expect(document.querySelector("[data-slot='select-selection-background']")).toBeNull();
 
     // 勾选容器每行常驻且固定尺寸，选中状态只控制 SVG 的出现。
     for (const option of screen.getAllByRole("option")) {
@@ -520,7 +518,7 @@ describe("SelectItem", () => {
     expect(classesOf(option)).toEqual(
       expect.arrayContaining([
         "data-[selected]:font-medium",
-        "data-[selected]:text-default",
+        "data-[selected]:text-primary",
         "data-[selected]:[&_svg]:stroke-2",
         "[&_svg]:stroke-[1.5]",
       ])

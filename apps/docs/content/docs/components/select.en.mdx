@@ -22,7 +22,7 @@ Always provide an accessible name: associate a `Label` with the trigger `id` thr
 
 ## Selection acknowledgment
 
-Picking an option does not close the popup immediately: the check path finishes in about 80ms, the single selection surface springs to the new row, and only after about 300ms does the 60ms exit begin. This lets the user see what was picked before the popup leaves.
+Picking an option does not close the popup immediately: the check path finishes in about 80ms, and only after about 300ms does the 60ms exit begin. This lets the user see what was picked before the popup leaves.
 
 - Pointer clicks and keyboard Enter / Space share the same acknowledgment path; another pick restarts the 300ms window.
 - Escape, an outside press, pressing the trigger again or focus-out close immediately and cancel the pending delay.
@@ -172,7 +172,7 @@ The popup keeps the existing `motion/react` `spring.fast`, `spring.moderate`, `p
 | `label`     | `string`  | —       | Text used for keyboard letter navigation |
 | `className` | `string`  | —       | Merged onto the option                   |
 
-The selected surface is a single `bg-active` overlay inside the popup. It measures each row's `offsetTop / offsetLeft / offsetWidth / offsetHeight` when the popup opens; a value change only switches `checkedIndex` and springs the surface to the new row, with no per-row selected background. The check slot stays mounted at 16×16 (14×14 with the `sm` trigger), and the check is a self-drawn SVG path that does not animate on first render for a default value. Selected text moves from muted to foreground and icons from 1.5 to 2 stroke, both over 80ms. Long labels use `min-w-0 flex-1 truncate` and never widen the popup.
+The active item uses no background highlight: rows draw no selected background and no overlay is rendered. The check slot stays mounted at 16×16 (14×14 with the `sm` trigger), and the check is a self-drawn SVG path (about 80ms draw-on animation) that does not animate on first render for a default value. Selected text moves from muted to `text-primary` with `font-medium`, and icons from 1.5 to 2 stroke, both over 80ms. Long labels use `min-w-0 flex-1 truncate` and never widen the popup.
 
 ### SelectGroup / SelectLabel / SelectSeparator / SelectEmpty
 

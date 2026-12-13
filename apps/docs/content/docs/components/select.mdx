@@ -22,7 +22,7 @@ Select 用于从一组已知选项中做出选择。组件基于 Base UI 的 `Se
 
 ## 选中确认
 
-点选选项后不会立刻收起面板：勾选路径约 80ms 画完，单块选中背景以 `moderate` 弹簧滑到新行，约 300ms 后才开始 60ms 退场。让用户在关闭前看清「选了什么」。
+点选选项后不会立刻收起面板：勾选路径约 80ms 画完，约 300ms 后才开始 60ms 退场。让用户在关闭前看清「选了什么」。
 
 - 指针点击与键盘 Enter / Space 走同一条确认路径；连续选中会重置 300ms 计时。
 - Escape、点击外部、再点触发器、焦点移出立即关闭，并取消待执行的确认延迟。
@@ -172,7 +172,7 @@ Select 用于从一组已知选项中做出选择。组件基于 Base UI 的 `Se
 | `label`     | `string`  | —       | 键盘字母导航使用的文本 |
 | `className` | `string`  | —       | 合并到选项             |
 
-选中背景由面板内唯一一块 `bg-active` 覆盖层绘制，打开时按行的 `offsetTop / offsetLeft / offsetWidth / offsetHeight` 测量，值变化只切换 `checkedIndex` 并滑到新行；行本身不画选中底色。右侧勾选槽位常驻，默认 16×16、`sm` 触发器 14×14，勾为自绘 SVG path，默认值首次渲染不播放入场。选中行文字从 muted 变 foreground、图标描边从 1.5 变 2，均使用 80ms 过渡。超长选项使用 `min-w-0 flex-1 truncate` 单行省略，不会撑破面板。
+激活项不使用背景激活色：行本身不画选中底色，也不绘制任何覆盖层。右侧勾选槽位常驻，默认 16×16、`sm` 触发器 14×14，勾为自绘 SVG path（约 80ms 描线动画），默认值首次渲染不播放入场。选中行文字从 muted 变主色（`text-primary`）并加 `font-medium`，图标描边从 1.5 变 2，均使用 80ms 过渡。超长选项使用 `min-w-0 flex-1 truncate` 单行省略，不会撑破面板。
 
 ### SelectGroup / SelectLabel / SelectSeparator / SelectEmpty
 
