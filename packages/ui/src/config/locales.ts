@@ -30,6 +30,7 @@ export interface Locale {
   datePicker: {
     previousMonth: string;
     nextMonth: string;
+    today: string;
   };
 }
 
@@ -65,6 +66,7 @@ export const zhCN: Locale = {
   datePicker: {
     previousMonth: "上个月",
     nextMonth: "下个月",
+    today: "今天",
   },
 };
 
@@ -100,5 +102,6 @@ export const enUS: Locale = {
   datePicker: {
     previousMonth: "Previous month",
     nextMonth: "Next month",
+    today: "Today",
   },
 };

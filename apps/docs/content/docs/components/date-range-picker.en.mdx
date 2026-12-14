@@ -1,0 +1,78 @@
+---
+title: DateRangePicker
+description: Date range picker with dual inputs + two-month panel + draft state + presets. Supports a maximum span and a confirm step; the outer value updates only when the range is complete or confirmed.
+badge: New
+---
+
+## Playground
+
+<DateRangePickerPlayground />
+
+## Basic usage
+
+Two months by default; the popup commits and closes as soon as both start and end are picked.
+
+<Demo src="date-range-picker/basic" />
+
+## Presets and confirm
+
+With `needConfirm`, picking a range or a preset only updates the draft until you click "Confirm". `presets[].value` may be a function evaluated at click time.
+
+<Demo src="date-range-picker/presets" />
+
+## Maximum span
+
+After setting `maxSpanDays`, picking a start date disables dates outside `[from - maxSpanDays, from + maxSpanDays]`. The rule resets after reselecting or closing.
+
+<Demo src="date-range-picker/max-span" />
+
+## API
+
+`DateRangePickerProps` is exported from the `@palmpay/ui` entry.
+
+### DateRangePicker
+
+| Prop              | Type                                               | Default                    | Description                                         |
+| ----------------- | -------------------------------------------------- | -------------------------- | --------------------------------------------------- |
+| `value`           | `DateRange \| null`                                | —                          | Controlled value; `null` clears it explicitly       |
+| `defaultValue`    | `DateRange \| null`                                | `null`                     | Initial uncontrolled value                          |
+| `onChange`        | `(value: DateRange \| null) => void`               | —                          | Value change handler                                |
+| `placeholder`     | `[string, string]`                                 | `['开始日期', '结束日期']` | Placeholders for the start and end inputs           |
+| `numberOfMonths`  | `1 \| 2`                                           | `2`                        | Number of visible months                            |
+| `presets`         | `DatePreset<DateRange>[]`                          | —                          | Quick presets; `value` may be a click-time function |
+| `maxSpanDays`     | `number`                                           | —                          | Maximum number of days between start and end        |
+| `allowSameDay`    | `boolean`                                          | `true`                     | Whether start and end may be the same day           |
+| `needConfirm`     | `boolean`                                          | `false`                    | Whether the range needs a Confirm click to commit   |
+| `name`            | `string`                                           | —                          | Form field name; renders one hidden input per end   |
+| `id`              | `string`                                           | —                          | Start input id                                      |
+| `disabled`        | `boolean`                                          | `false`                    | Disabled                                            |
+| `readOnly`        | `boolean`                                          | `false`                    | Read-only; the calendar can still open              |
+| `required`        | `boolean`                                          | `false`                    | Required for form submission                        |
+| `invalid`         | `boolean`                                          | `false`                    | Invalid state, forwarded as `aria-invalid`          |
+| `size`            | `'sm' \| 'md' \| 'lg'`                             | `'md'`                     | Control height preset                               |
+| `open`            | `boolean`                                          | —                          | Controlled popup open state                         |
+| `defaultOpen`     | `boolean`                                          | `false`                    | Initial uncontrolled open state                     |
+| `onOpenChange`    | `(open: boolean) => void`                          | —                          | Open state change handler                           |
+| `portalContainer` | `HTMLElement \| null`                              | —                          | Custom portal container                             |
+| `align`           | `'start' \| 'center' \| 'end'`                     | `'start'`                  | Popup alignment                                     |
+| `side`            | `'top' \| 'bottom' \| 'left' \| 'right'`           | `'bottom'`                 | Preferred popup side                                |
+| `sideOffset`      | `number`                                           | `4`                        | Gap from the anchor                                 |
+| `format`          | `string`                                           | `'yyyy-MM-dd'`             | Input and display format                            |
+| `weekStartsOn`    | `0 \| 1 \| 2 \| 3 \| 4 \| 5 \| 6`                  | `1`                        | First day of week, Monday by default                |
+| `defaultMonth`    | `Date`                                             | —                          | Initially displayed month                           |
+| `allowClear`      | `boolean`                                          | `true`                     | Show a clear button; clearing never opens the popup |
+| `allowInput`      | `boolean`                                          | `true`                     | Whether manual typing is allowed                    |
+| `disabledDate`    | `((date: Date) => boolean) \| { before?; after? }` | —                          | Per-day disable rule                                |
+| `minDate`         | `Date`                                             | —                          | Earliest selectable date                            |
+| `maxDate`         | `Date`                                             | —                          | Latest selectable date                              |
+| `renderCell`      | `(date, state) => ReactNode`                       | —                          | Custom day-cell content                             |
+| `renderFooter`    | `() => ReactNode`                                  | —                          | Custom footer content                               |
+| `className`       | `string`                                           | —                          | Merged onto the root                                |
+| `popupClassName`  | `string`                                           | —                          | Merged onto the popup                               |
+| `popoverProps`    | `Record<string, unknown>`                          | —                          | Extra props forwarded to Base UI `Popover.Popup`    |
+
+## Best practices
+
+- **Draft state rolls back**: in-popup selection writes to a draft; closing via Esc or outside click discards the draft and restores the last committed value.
+- **Span limits**: `maxSpanDays` only caps the span, while `allowSameDay` decides whether a same-day range is allowed.
+- **Confirm when needed**: use `needConfirm` when users should review the range before it is committed.

@@ -1,0 +1,83 @@
+---
+title: DatePicker
+description: Enterprise date picker built on Base UI Popover + react-day-picker + date-fns. Supports controlled / uncontrolled values, manual input, presets and multiple disable rules.
+badge: New
+---
+
+## Playground
+
+<DatePickerPlayground />
+
+## Basic usage
+
+Uncontrolled by default: click the input to open the calendar, and the popup closes after a date is picked.
+
+<Demo src="date-picker/basic" />
+
+## Controlled with presets
+
+When using `value` / `onChange`, write the new value back. `presets[].value` may be a function evaluated at click time so it never goes stale across midnight. `showToday` adds a "Today" shortcut.
+
+<Demo src="date-picker/controlled" />
+
+## Manual input
+
+With `allowInput`, you can type either the standard format (e.g. `2026-12-13`) or the compact digits format (e.g. `20261213`). A valid, non-disabled date syncs the visible month; invalid input reverts to the last valid value on blur.
+
+<Demo src="date-picker/manual-input" />
+
+## Disable rules
+
+`minDate` / `maxDate` and `disabledDate` are merged into per-day predicates. Clicking inside the calendar never triggers the input blur fallback.
+
+<Demo src="date-picker/disabled" />
+
+## API
+
+`DatePickerProps` and related types are exported from the `@palmpay/ui` entry.
+
+### DatePicker
+
+| Prop              | Type                                                | Default        | Description                                          |
+| ----------------- | --------------------------------------------------- | -------------- | ---------------------------------------------------- |
+| `value`           | `Date \| null`                                      | —              | Controlled value; `null` clears it explicitly        |
+| `defaultValue`    | `Date \| null`                                      | `null`         | Initial uncontrolled value                           |
+| `onChange`        | `(value: Date \| null) => void`                     | —              | Value change handler                                 |
+| `granularity`     | `'day' \| 'week' \| 'month' \| 'quarter' \| 'year'` | `'day'`        | Selection granularity; only `day` is implemented now |
+| `presets`         | `DatePreset<Date>[]`                                | —              | Quick presets; `value` may be a click-time function  |
+| `showToday`       | `boolean`                                           | `false`        | Show a "Today" shortcut                              |
+| `name`            | `string`                                            | —              | Form field name; renders a hidden ISO input          |
+| `id`              | `string`                                            | —              | Input id for `FieldLabel` association                |
+| `disabled`        | `boolean`                                           | `false`        | Disabled                                             |
+| `readOnly`        | `boolean`                                           | `false`        | Read-only; the calendar can still open               |
+| `required`        | `boolean`                                           | `false`        | Required for form submission                         |
+| `invalid`         | `boolean`                                           | `false`        | Invalid state, forwarded as `aria-invalid`           |
+| `size`            | `'sm' \| 'md' \| 'lg'`                              | `'md'`         | Control height preset                                |
+| `placeholder`     | `string`                                            | `'请选择日期'` | Placeholder text                                     |
+| `open`            | `boolean`                                           | —              | Controlled popup open state                          |
+| `defaultOpen`     | `boolean`                                           | `false`        | Initial uncontrolled open state                      |
+| `onOpenChange`    | `(open: boolean) => void`                           | —              | Open state change handler                            |
+| `portalContainer` | `HTMLElement \| null`                               | —              | Custom portal container                              |
+| `align`           | `'start' \| 'center' \| 'end'`                      | `'start'`      | Popup alignment                                      |
+| `side`            | `'top' \| 'bottom' \| 'left' \| 'right'`            | `'bottom'`     | Preferred popup side                                 |
+| `sideOffset`      | `number`                                            | `4`            | Gap from the anchor                                  |
+| `format`          | `string`                                            | `'yyyy-MM-dd'` | Input and display format                             |
+| `weekStartsOn`    | `0 \| 1 \| 2 \| 3 \| 4 \| 5 \| 6`                   | `1`            | First day of week, Monday by default                 |
+| `defaultMonth`    | `Date`                                              | —              | Initially displayed month                            |
+| `allowClear`      | `boolean`                                           | `true`         | Show a clear button; clearing never opens the popup  |
+| `allowInput`      | `boolean`                                           | `true`         | Whether manual typing is allowed                     |
+| `disabledDate`    | `((date: Date) => boolean) \| { before?; after? }`  | —              | Per-day disable rule                                 |
+| `minDate`         | `Date`                                              | —              | Earliest selectable date                             |
+| `maxDate`         | `Date`                                              | —              | Latest selectable date                               |
+| `renderCell`      | `(date, state) => ReactNode`                        | —              | Custom day-cell content                              |
+| `renderFooter`    | `() => ReactNode`                                   | —              | Custom footer content                                |
+| `className`       | `string`                                            | —              | Merged onto the root                                 |
+| `popupClassName`  | `string`                                            | —              | Merged onto the popup                                |
+| `popoverProps`    | `Record<string, unknown>`                           | —              | Extra props forwarded to Base UI `Popover.Popup`     |
+
+## Best practices
+
+- **Write back when controlled**: with `value`, always update it in `onChange`; use `null` to express an explicit clear.
+- **Use functions for presets**: for values that can go stale across midnight (e.g. "today"), make `presets[].value` a function evaluated on click.
+- **Prefer predicates for complex rules**: use a `disabledDate` function for complex rules and `minDate` / `maxDate` for simple bounds.
+- **Let ConfigProvider own copy**: the clear button and "Today" read `locale.common.clear` and `locale.datePicker.today`.

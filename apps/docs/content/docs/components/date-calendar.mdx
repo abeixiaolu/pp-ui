@@ -1,0 +1,54 @@
+---
+title: DateCalendar
+description: 纯内联日期面板，封装 react-day-picker v10 并统一设计 Token；支持单选与范围两种模式，可作为自定义浮层或表单的底层面板。
+badge: New
+---
+
+## Playground
+
+<DateCalendarPlayground />
+
+## 单选模式
+
+`mode="single"` 时通过 `selectedDate` 与 `onSelectDate` 受控使用。
+
+<Demo src="date-calendar/single" />
+
+## 范围模式
+
+`mode="range"` 配合 `numberOfMonths={2}` 展示双月与区间高亮。
+
+<Demo src="date-calendar/range" />
+
+## API
+
+`DateCalendar` 与 `DateCalendarProps` 从包入口 `@palmpay/ui` 导出。
+
+### DateCalendar
+
+| 属性名            | 类型                                                       | 默认值 | 说明                       |
+| ----------------- | ---------------------------------------------------------- | ------ | -------------------------- |
+| `mode`            | `'single' \| 'range'`                                      | —      | 选择模式                   |
+| `selectedDate`    | `Date \| null`                                             | —      | 单选模式选中日期           |
+| `selectedRange`   | `{ from?: Date \| null; to?: Date \| null } \| null`       | —      | 范围模式选中区间           |
+| `onSelectDate`    | `(date: Date \| undefined) => void`                        | —      | 单选回调                   |
+| `onSelectRange`   | `(range: { from?: Date; to?: Date } \| undefined) => void` | —      | 范围回调                   |
+| `month`           | `Date`                                                     | —      | 受控展示月份               |
+| `defaultMonth`    | `Date`                                                     | —      | 初始展示月份               |
+| `onMonthChange`   | `(month: Date) => void`                                    | —      | 展示月份变化回调           |
+| `numberOfMonths`  | `1 \| 2`                                                   | `1`    | 面板月数                   |
+| `weekStartsOn`    | `0 \| 1 \| 2 \| 3 \| 4 \| 5 \| 6`                          | `1`    | 每周起始日，默认周一       |
+| `showOutsideDays` | `boolean`                                                  | `true` | 是否展示相邻月份的补充日期 |
+| `disabled`        | `((date: Date) => boolean)[]`                              | —      | 逐日禁用谓词               |
+| `modifiers`       | `Record<string, ((date: Date) => boolean) \| undefined>`   | —      | 额外修饰符，如悬停区间预览 |
+| `startMonth`      | `Date`                                                     | —      | 可导航的最早月份           |
+| `endMonth`        | `Date`                                                     | —      | 可导航的最晚月份           |
+| `footer`          | `ReactNode`                                                | —      | 面板底部内容               |
+| `renderCell`      | `(date, state) => ReactNode`                               | —      | 自定义日期单元格内容       |
+| `className`       | `string`                                                   | —      | 合并到根节点               |
+
+## 最佳实践
+
+- **只做面板**：`DateCalendar` 不含输入框与浮层，适合嵌入自定义 Popover、侧栏或抽屉。
+- **统一 Token**：面板复用语义 Token 与 `IconSlot`（上/下月箭头），不要在调用点覆写颜色。
+- **键盘可用**：方向键在格子间移动、Enter 选择由 react-day-picker 提供，面板打开时保证焦点可进入。

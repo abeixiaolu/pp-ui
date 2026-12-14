@@ -27,6 +27,9 @@ import { TooltipPlayground } from "@/components/demos/tooltip-playground";
 import { AccordionPlayground } from "@/components/demos/accordion-playground";
 import { RadioGroupPlayground } from "@/components/demos/radio-group-playground";
 import { SelectPlayground } from "@/components/demos/select-playground";
+import { DatePickerPlayground } from "@/components/demos/date-picker-playground";
+import { DateRangePickerPlayground } from "@/components/demos/date-range-picker-playground";
+import { DateCalendarPlayground } from "@/components/demos/date-calendar-playground";
 import { ToastPlayground } from "@/components/demos/toast-playground";
 import { TextareaPlayground } from "@/components/demos/textarea-playground";
 import { API_TABLE_HEADERS } from "@/lib/api-i18n";
@@ -302,6 +305,15 @@ export function createMdxComponents(locale: "zh" | "en"): Record<string, Compone
     ),
     SelectPlayground: (props: { locale?: "zh" | "en" }) => (
       <SelectPlayground locale={locale} {...props} />
+    ),
+    DatePickerPlayground: (props: { locale?: "zh" | "en" }) => (
+      <DatePickerPlayground locale={locale} {...props} />
+    ),
+    DateRangePickerPlayground: (props: { locale?: "zh" | "en" }) => (
+      <DateRangePickerPlayground locale={locale} {...props} />
+    ),
+    DateCalendarPlayground: (props: { locale?: "zh" | "en" }) => (
+      <DateCalendarPlayground locale={locale} {...props} />
     ),
     AccordionPlayground: (props: { locale?: "zh" | "en" }) => (
       <AccordionPlayground locale={locale} {...props} />

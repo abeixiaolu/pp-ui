@@ -1,0 +1,78 @@
+---
+title: DateRangePicker
+description: 日期范围选择器，双输入框 + 双月面板 + 草稿态 + 快捷预设；支持最大跨度限制与二次确认，选齐或确认后才提交外部值。
+badge: New
+---
+
+## Playground
+
+<DateRangePickerPlayground />
+
+## 基础用法
+
+默认双月面板，起点与终点选齐后立即提交并关闭。
+
+<Demo src="date-range-picker/basic" />
+
+## 预设与二次确认
+
+`needConfirm` 为 true 时，选择区间或点击预设后需点击「确定」才提交；`presets[].value` 支持函数，在点击瞬间求值。
+
+<Demo src="date-range-picker/presets" />
+
+## 最大跨度
+
+设置 `maxSpanDays` 后，选定开始日期即动态禁用超出 `[from - maxSpanDays, from + maxSpanDays]` 的日期；重新选择或关闭后恢复。
+
+<Demo src="date-range-picker/max-span" />
+
+## API
+
+`DateRangePickerProps` 从包入口 `@palmpay/ui` 导出。
+
+### DateRangePicker
+
+| 属性名            | 类型                                               | 默认值                     | 说明                                      |
+| ----------------- | -------------------------------------------------- | -------------------------- | ----------------------------------------- |
+| `value`           | `DateRange \| null`                                | —                          | 受控值；`null` 表示明确清空               |
+| `defaultValue`    | `DateRange \| null`                                | `null`                     | 非受控初始值                              |
+| `onChange`        | `(value: DateRange \| null) => void`               | —                          | 值变化回调                                |
+| `placeholder`     | `[string, string]`                                 | `['开始日期', '结束日期']` | 起止输入框占位文案                        |
+| `numberOfMonths`  | `1 \| 2`                                           | `2`                        | 面板月数                                  |
+| `presets`         | `DatePreset<DateRange>[]`                          | —                          | 快捷预设；`value` 可为点击时求值的函数    |
+| `maxSpanDays`     | `number`                                           | —                          | 起止最大间隔天数                          |
+| `allowSameDay`    | `boolean`                                          | `true`                     | 是否允许起止为同一天                      |
+| `needConfirm`     | `boolean`                                          | `false`                    | 是否需点击「确定」后才提交                |
+| `name`            | `string`                                           | —                          | 表单字段名，起/止各渲染一个隐藏 input     |
+| `id`              | `string`                                           | —                          | 起始输入框 id                             |
+| `disabled`        | `boolean`                                          | `false`                    | 禁用                                      |
+| `readOnly`        | `boolean`                                          | `false`                    | 只读；仍可展开日历选择                    |
+| `required`        | `boolean`                                          | `false`                    | 表单必填                                  |
+| `invalid`         | `boolean`                                          | `false`                    | 错误态，透传 `aria-invalid`               |
+| `size`            | `'sm' \| 'md' \| 'lg'`                             | `'md'`                     | 控件高度档位                              |
+| `open`            | `boolean`                                          | —                          | 受控浮层展开状态                          |
+| `defaultOpen`     | `boolean`                                          | `false`                    | 非受控初始展开状态                        |
+| `onOpenChange`    | `(open: boolean) => void`                          | —                          | 浮层展开状态回调                          |
+| `portalContainer` | `HTMLElement \| null`                              | —                          | 自定义浮层挂载容器                        |
+| `align`           | `'start' \| 'center' \| 'end'`                     | `'start'`                  | 浮层对齐方式                              |
+| `side`            | `'top' \| 'bottom' \| 'left' \| 'right'`           | `'bottom'`                 | 浮层方位                                  |
+| `sideOffset`      | `number`                                           | `4`                        | 浮层与锚点间距                            |
+| `format`          | `string`                                           | `'yyyy-MM-dd'`             | 输入与展示格式                            |
+| `weekStartsOn`    | `0 \| 1 \| 2 \| 3 \| 4 \| 5 \| 6`                  | `1`                        | 每周起始日，默认周一                      |
+| `defaultMonth`    | `Date`                                             | —                          | 初始展示月份                              |
+| `allowClear`      | `boolean`                                          | `true`                     | 有值时显示清除按钮，且点击清空不展开浮层  |
+| `allowInput`      | `boolean`                                          | `true`                     | 是否允许手动输入                          |
+| `disabledDate`    | `((date: Date) => boolean) \| { before?; after? }` | —                          | 逐日禁用规则                              |
+| `minDate`         | `Date`                                             | —                          | 最小可选日期                              |
+| `maxDate`         | `Date`                                             | —                          | 最大可选日期                              |
+| `renderCell`      | `(date, state) => ReactNode`                       | —                          | 自定义日期单元格内容                      |
+| `renderFooter`    | `() => ReactNode`                                  | —                          | 自定义底部区域                            |
+| `className`       | `string`                                           | —                          | 合并到根节点                              |
+| `popupClassName`  | `string`                                           | —                          | 合并到浮层节点                            |
+| `popoverProps`    | `Record<string, unknown>`                          | —                          | 透传给 Base UI `Popover.Popup` 的额外属性 |
+
+## 最佳实践
+
+- **草稿态可回滚**：弹窗内选择先写入草稿，Esc / 点击外部关闭会丢弃草稿并回滚到上次已提交值。
+- **跨度限制**：`maxSpanDays` 只约束上限，`allowSameDay` 控制是否允许同一天。
+- **二次确认**：需要用户核对时使用 `needConfirm`，避免误提交。

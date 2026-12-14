@@ -1,0 +1,54 @@
+---
+title: DateCalendar
+description: A pure inline date panel that wraps react-day-picker v10 with the design tokens. Supports single and range modes and works as a base panel inside a custom popup or form.
+badge: New
+---
+
+## Playground
+
+<DateCalendarPlayground />
+
+## Single mode
+
+With `mode="single"`, drive it via `selectedDate` and `onSelectDate`.
+
+<Demo src="date-calendar/single" />
+
+## Range mode
+
+`mode="range"` with `numberOfMonths={2}` shows two months and highlights the range.
+
+<Demo src="date-calendar/range" />
+
+## API
+
+`DateCalendar` and `DateCalendarProps` are exported from the `@palmpay/ui` entry.
+
+### DateCalendar
+
+| Prop              | Type                                                       | Default | Description                           |
+| ----------------- | ---------------------------------------------------------- | ------- | ------------------------------------- |
+| `mode`            | `'single' \| 'range'`                                      | —       | Selection mode                        |
+| `selectedDate`    | `Date \| null`                                             | —       | Selected date in single mode          |
+| `selectedRange`   | `{ from?: Date \| null; to?: Date \| null } \| null`       | —       | Selected range in range mode          |
+| `onSelectDate`    | `(date: Date \| undefined) => void`                        | —       | Single-mode handler                   |
+| `onSelectRange`   | `(range: { from?: Date; to?: Date } \| undefined) => void` | —       | Range-mode handler                    |
+| `month`           | `Date`                                                     | —       | Controlled visible month              |
+| `defaultMonth`    | `Date`                                                     | —       | Initial visible month                 |
+| `onMonthChange`   | `(month: Date) => void`                                    | —       | Visible month change handler          |
+| `numberOfMonths`  | `1 \| 2`                                                   | `1`     | Number of visible months              |
+| `weekStartsOn`    | `0 \| 1 \| 2 \| 3 \| 4 \| 5 \| 6`                          | `1`     | First day of week, Monday by default  |
+| `showOutsideDays` | `boolean`                                                  | `true`  | Whether to render adjacent-month days |
+| `disabled`        | `((date: Date) => boolean)[]`                              | —       | Per-day disable predicates            |
+| `modifiers`       | `Record<string, ((date: Date) => boolean) \| undefined>`   | —       | Extra modifiers such as range hover   |
+| `startMonth`      | `Date`                                                     | —       | Earliest navigable month              |
+| `endMonth`        | `Date`                                                     | —       | Latest navigable month                |
+| `footer`          | `ReactNode`                                                | —       | Footer content                        |
+| `renderCell`      | `(date, state) => ReactNode`                               | —       | Custom day-cell content               |
+| `className`       | `string`                                                   | —       | Merged onto the root                  |
+
+## Best practices
+
+- **Panel only**: `DateCalendar` has no input or popup layer; embed it in a custom popup, sidebar or drawer.
+- **Keep tokens central**: the panel uses semantic tokens and `IconSlot` (previous/next arrows); avoid overriding colors at call sites.
+- **Keyboard ready**: day-to-day arrow movement and Enter selection come from react-day-picker; make sure focus can enter the panel when it opens.

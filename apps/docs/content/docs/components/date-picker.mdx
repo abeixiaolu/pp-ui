@@ -1,0 +1,83 @@
+---
+title: DatePicker
+description: 企业级日期选择器，基于 Base UI Popover + react-day-picker + date-fns 构建，支持受控 / 非受控、手动输入、快捷预设与多种禁用规则。
+badge: New
+---
+
+## Playground
+
+<DatePickerPlayground />
+
+## 基础用法
+
+默认非受控，点击输入框展开日历，选择日期后自动关闭。
+
+<Demo src="date-picker/basic" />
+
+## 受控与预设
+
+同时使用 `value` / `onChange` 时需回写受控值。`presets` 的 `value` 支持函数，在点击瞬间求值，避免跨零点过期；`showToday` 提供「今天」快捷入口。
+
+<Demo src="date-picker/controlled" />
+
+## 手动输入
+
+`allowInput` 开启时可直接输入标准格式（如 `2026-12-13`）或紧凑数字格式（如 `20261213`）。合法且未被禁用的日期会同步面板月份，失焦非法则回退到上一次有效值。
+
+<Demo src="date-picker/manual-input" />
+
+## 禁用规则
+
+`minDate` / `maxDate` 与 `disabledDate` 会合并为逐日禁用谓词；点击日历内部不会误触输入框失焦回退。
+
+<Demo src="date-picker/disabled" />
+
+## API
+
+`DatePickerProps` 及相关类型均从包入口 `@palmpay/ui` 导出。
+
+### DatePicker
+
+| 属性名            | 类型                                                | 默认值         | 说明                                       |
+| ----------------- | --------------------------------------------------- | -------------- | ------------------------------------------ |
+| `value`           | `Date \| null`                                      | —              | 受控值；`null` 表示明确清空                |
+| `defaultValue`    | `Date \| null`                                      | `null`         | 非受控初始值                               |
+| `onChange`        | `(value: Date \| null) => void`                     | —              | 值变化回调                                 |
+| `granularity`     | `'day' \| 'week' \| 'month' \| 'quarter' \| 'year'` | `'day'`        | 选择粒度，第一阶段仅实现 `day`             |
+| `presets`         | `DatePreset<Date>[]`                                | —              | 快捷预设；`value` 可为函数，点击时求值     |
+| `showToday`       | `boolean`                                           | `false`        | 是否展示「今天」快捷按钮                   |
+| `name`            | `string`                                            | —              | 表单字段名，渲染隐藏 input 输出 ISO 字符串 |
+| `id`              | `string`                                            | —              | 输入框 id，便于与 `FieldLabel` 关联        |
+| `disabled`        | `boolean`                                           | `false`        | 禁用                                       |
+| `readOnly`        | `boolean`                                           | `false`        | 只读；仍可展开日历选择                     |
+| `required`        | `boolean`                                           | `false`        | 表单必填                                   |
+| `invalid`         | `boolean`                                           | `false`        | 错误态，透传 `aria-invalid`                |
+| `size`            | `'sm' \| 'md' \| 'lg'`                              | `'md'`         | 控件高度档位                               |
+| `placeholder`     | `string`                                            | `'请选择日期'` | 占位文案                                   |
+| `open`            | `boolean`                                           | —              | 受控浮层展开状态                           |
+| `defaultOpen`     | `boolean`                                           | `false`        | 非受控初始展开状态                         |
+| `onOpenChange`    | `(open: boolean) => void`                           | —              | 浮层展开状态回调                           |
+| `portalContainer` | `HTMLElement \| null`                               | —              | 自定义浮层挂载容器                         |
+| `align`           | `'start' \| 'center' \| 'end'`                      | `'start'`      | 浮层对齐方式                               |
+| `side`            | `'top' \| 'bottom' \| 'left' \| 'right'`            | `'bottom'`     | 浮层方位                                   |
+| `sideOffset`      | `number`                                            | `4`            | 浮层与锚点间距                             |
+| `format`          | `string`                                            | `'yyyy-MM-dd'` | 输入与展示格式                             |
+| `weekStartsOn`    | `0 \| 1 \| 2 \| 3 \| 4 \| 5 \| 6`                   | `1`            | 每周起始日，默认周一                       |
+| `defaultMonth`    | `Date`                                              | —              | 初始展示月份                               |
+| `allowClear`      | `boolean`                                           | `true`         | 有值时显示清除按钮，且点击清空不展开浮层   |
+| `allowInput`      | `boolean`                                           | `true`         | 是否允许手动输入                           |
+| `disabledDate`    | `((date: Date) => boolean) \| { before?; after? }`  | —              | 逐日禁用规则                               |
+| `minDate`         | `Date`                                              | —              | 最小可选日期                               |
+| `maxDate`         | `Date`                                              | —              | 最大可选日期                               |
+| `renderCell`      | `(date, state) => ReactNode`                        | —              | 自定义日期单元格内容                       |
+| `renderFooter`    | `() => ReactNode`                                   | —              | 自定义底部区域                             |
+| `className`       | `string`                                            | —              | 合并到根节点                               |
+| `popupClassName`  | `string`                                            | —              | 合并到浮层节点                             |
+| `popoverProps`    | `Record<string, unknown>`                           | —              | 透传给 Base UI `Popover.Popup` 的额外属性  |
+
+## 最佳实践
+
+- **受控必回写**：使用 `value` 时务必在 `onChange` 更新值，`null` 用于表达明确清空。
+- **预设用函数**：跨零点场景（如「今天」）请把 `presets[].value` 写成函数，点击时才求值。
+- **禁用规则优先谓词**：复杂规则用 `disabledDate` 函数，简单区间用 `minDate` / `maxDate`。
+- **文案跟随 ConfigProvider**：清除按钮与「今天」分别读取 `locale.common.clear` 与 `locale.datePicker.today`。
